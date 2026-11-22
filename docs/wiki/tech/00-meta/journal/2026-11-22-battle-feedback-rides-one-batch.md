@@ -29,8 +29,8 @@ tags: [vfx, gamefeel, presentation, messagepipe]
 - Случайные снимки экрана не ловят VFX, которые живут десятые доли секунды. Раскадровка делается так: бой на
   паузу, синтетическая пачка через тот же `IPublisher`, `Step` VFX вручную (рефлексией), снимок.
 - Подписка MessagePipe тянет за собой ссылку на сборку `UniTask` (тип в сигнатуре `Subscribe`).
-- `EditorBuildSettings.scenes` и MCP `manage_build scenes` меняют сцены сборки только в памяти: на диск файл
-  ложится при сохранении проекта.
+- `EditorBuildSettings.scenes` и MCP `manage_build scenes` меняют сцены сборки в памяти; на диск файл лёг
+  только при следующем сохранении сцены, а не сразу.
 
 **Инварианты, которые легко нарушить снаружи:**
 - Каждое убийство шага приходит событием этого шага — `BattleSimTests.EveryKillOfAStepComesOutAsAnEventOfThatStep`.

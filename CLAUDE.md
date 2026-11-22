@@ -8,7 +8,9 @@ Claude Code автоматически; `AGENTS.md` в корне — указа
 `Packages/manifest.json`, обоснование —
 [журнал](docs/wiki/tech/00-meta/journal/2026-11-22-bootstrap-follows-spellcraft.md).
 
-**Стадия — фаза 3 сделана:** цикл меню → дерево → бой → итоги, сцена `Assets/_Project/Scenes/Game.unity` (стенд массовки — `CrowdStand.unity`); dev-панель — F1. Замысел — [Vision](docs/wiki/gdd/10-vision/vision.md), план работ —
+**Стадия — первая цель роадмапа собрана (фазы 0–6):** цикл меню → дерево → бой → итоги, уровни 1–11, сцена
+`Assets/_Project/Scenes/Game.unity` (стенд массовки — `CrowdStand.unity`); dev-панель — F1. Ритм экономики держит
+тест `BalanceRhythmTests`; правишь цену, уровень или ступень — гони бота (`Alebardium/Balance/Run Bot`). Замысел — [Vision](docs/wiki/gdd/10-vision/vision.md), план работ —
 [роадмап](docs/wiki/roadmap.md): **задача = сессия, одна фаза роадмапа на сессию.**
 
 ---
