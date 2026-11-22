@@ -11,8 +11,8 @@ namespace ShapesBattler.Content
     /// Всё, из чего собирается бой: враги, уровни, сила мага, числа арены и толпы, материалы показа.
     /// </summary>
     /// <remarks>
-    /// Замысел боя — карточка <c>gdd/20-combat/combat.md</c>. Порядок <see cref="Enemies"/> задаёт индекс типа в
-    /// толпе. Здесь живёт только сила голого мага: покупки дерева накладывает
+    /// Замысел боя — карточка <c>gdd/20-combat/combat.md</c>. Вид толпы — пара «тип × ступень» (ГД-решение
+    /// 2026-11-22/19: форма — тип, цвет — ступень HP): индекс вида = индекс типа × число ступеней + ступень. Здесь живёт только сила голого мага: покупки дерева накладывает
     /// <c>ShapesBattler.Meta.LoadoutBuilder</c>, и бой получает готовый <see cref="HeroLoadout"/>.
     /// </remarks>
     [CreateAssetMenu(fileName = "BattleConfig", menuName = "ShapesBattler/Battle Config")]
@@ -21,6 +21,9 @@ namespace ShapesBattler.Content
         [Header("Content")]
         [Tooltip("Враги по порядку типов толпы.")]
         [SerializeField] private EnemyDefinition[] _enemies = Array.Empty<EnemyDefinition>();
+
+        [Tooltip("Ступени HP врагов по возрастанию: ступень читается цветом, тип — формой.")]
+        [SerializeField] private EnemyTier[] _tiers = Array.Empty<EnemyTier>();
 
         [Tooltip("Уровни игры по возрастанию номера.")]
         [SerializeField] private LevelDefinition[] _levels = Array.Empty<LevelDefinition>();
@@ -126,6 +129,22 @@ namespace ShapesBattler.Content
         [SerializeField] private Color _spikeColor = new Color(0.45f, 0.08f, 0.1f);
 
         public IReadOnlyList<EnemyDefinition> Enemies => _enemies;
+        public IReadOnlyList<EnemyTier> Tiers => _tiers;
+
+        /// <summary>Сколько видов в толпе: типы × ступени.</summary>
+        public int KindCount => _enemies.Length * _tiers.Length;
+
+        /// <summary>Вид толпы для типа и ступени.</summary>
+        public int KindOf(int enemy, int tier) => enemy * _tiers.Length + tier;
+
+        /// <summary>Тип врага вида.</summary>
+        public EnemyDefinition EnemyOfKind(int kind) => _enemies[kind / _tiers.Length];
+
+        /// <summary>Ступень вида.</summary>
+        public EnemyTier TierOfKind(int kind) => _tiers[kind % _tiers.Length];
+
+        /// <summary>Уровень для боя: волны раскладываются по видам «тип × ступень».</summary>
+        public LevelPlan Plan(LevelDefinition level) => level.ToPlan(_enemies, _tiers.Length);
         public IReadOnlyList<LevelDefinition> Levels => _levels;
         public LevelDefinition ProvingGround => _provingGround;
         public int Capacity => _capacity;
@@ -180,19 +199,27 @@ namespace ShapesBattler.Content
             };
         }
 
-        /// <summary>Как ходит каждый враг, по порядку типов.</summary>
+        /// <summary>Как ходит каждый вид толпы: ступень не меняет походку.</summary>
         public CrowdKind[] ToKinds()
         {
-            var kinds = new CrowdKind[_enemies.Length];
-            for (int i = 0; i < kinds.Length; i++) kinds[i] = _enemies[i].ToKind();
+            var kinds = new CrowdKind[KindCount];
+            for (int i = 0; i < kinds.Length; i++) kinds[i] = EnemyOfKind(i).ToKind();
             return kinds;
         }
 
-        /// <summary>Как бьёт каждый враг, по порядку типов.</summary>
+        /// <summary>Как бьёт каждый вид толпы: ступень умножает HP и золото типа.</summary>
         public EnemyStats[] ToEnemyStats()
         {
-            var stats = new EnemyStats[_enemies.Length];
-            for (int i = 0; i < stats.Length; i++) stats[i] = _enemies[i].ToStats();
+            var stats = new EnemyStats[KindCount];
+            for (int i = 0; i < stats.Length; i++)
+            {
+                EnemyStats kind = EnemyOfKind(i).ToStats();
+                EnemyTier tier = TierOfKind(i);
+                kind.MaxHp *= tier.HpMultiplier;
+                kind.GoldReward *= tier.GoldMultiplier;
+                stats[i] = kind;
+            }
+
             return stats;
         }
 
@@ -208,22 +235,56 @@ namespace ShapesBattler.Content
                 _enemies[i].Validate(i);
             }
 
+            if (_tiers == null || _tiers.Length == 0) throw new InvalidOperationException($"{name}: no enemy tiers.");
+            for (int i = 0; i < _tiers.Length; i++)
+            {
+                if (_tiers[i] == null) throw new InvalidOperationException($"{name}: tier slot {i} is empty.");
+                _tiers[i].Validate(name, i);
+            }
+
             if (_levels == null || _levels.Length == 0) throw new InvalidOperationException($"{name}: no levels.");
             for (int i = 0; i < _levels.Length; i++)
             {
                 if (_levels[i] == null) throw new InvalidOperationException($"{name}: level slot {i} is empty.");
                 if (_levels[i].DevOnly) throw new InvalidOperationException($"{name}: dev-only level '{_levels[i].name}' is in the game list.");
-                _levels[i].ToPlan(_enemies);
+                Plan(_levels[i]);
             }
 
             if (_provingGround == null) throw new InvalidOperationException($"{name}: proving ground is not assigned.");
-            _provingGround.ToPlan(_enemies);
+            Plan(_provingGround);
 
             if (_shapeMaterial == null) throw new InvalidOperationException($"{name}: shape material is not assigned.");
             if (_capacity <= 0) throw new InvalidOperationException($"{name}: capacity must be positive.");
             if (_seed == 0) throw new InvalidOperationException($"{name}: seed must be non-zero.");
             ToRules().Validate();
             _baseLoadout.ToLoadout().Validate();
+        }
+
+        /// <summary>
+        /// Ступень HP врага: множители HP и золота поверх типа и цвет фигуры. Ступень видна глазом — рост сложности
+        /// читается цветом толпы, а не скрытым числом (ГД-решение 2026-11-22/19).
+        /// </summary>
+        [Serializable]
+        public sealed class EnemyTier
+        {
+            [Tooltip("Во сколько раз HP выше, чем у типа.")]
+            [SerializeField] private float _hpMultiplier = 1f;
+
+            [Tooltip("Во сколько раз золото за убийство выше, чем у типа.")]
+            [SerializeField] private float _goldMultiplier = 1f;
+
+            [Tooltip("Цвет фигур этой ступени.")]
+            [SerializeField] private Color _color = new Color(0.86f, 0.22f, 0.2f);
+
+            public float HpMultiplier => _hpMultiplier;
+            public float GoldMultiplier => _goldMultiplier;
+            public Color Color => _color;
+
+            public void Validate(string owner, int index)
+            {
+                if (!(_hpMultiplier > 0f)) throw new InvalidOperationException($"{owner}: tier {index} HP multiplier must be positive.");
+                if (!(_goldMultiplier >= 0f)) throw new InvalidOperationException($"{owner}: tier {index} gold multiplier must be non-negative.");
+            }
         }
 
         /// <summary>Сила мага в инспекторе; в бой уходит снимком <see cref="HeroLoadout"/>.</summary>

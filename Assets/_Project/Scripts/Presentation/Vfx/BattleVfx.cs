@@ -55,6 +55,7 @@ namespace ShapesBattler.Presentation.Vfx
         private InstanceBatch _glowRings;
         private InstanceBatch _glowFans;
         private float[] _enemySizes;
+        private Color[] _enemyColors;
         private float _fanAngle;
         private float _spikeDiameter;
 
@@ -76,11 +77,15 @@ namespace ShapesBattler.Presentation.Vfx
             Fan,
         }
 
-        /// <summary>Готовит пачки отрисовки. <paramref name="enemySizes"/> — габарит фигуры каждого типа врага.</summary>
-        public void Initialize(Material shardMaterial, float[] enemySizes, float spikeRadius, Bounds bounds)
+        /// <summary>
+        /// Готовит пачки отрисовки. <paramref name="kindSizes"/> и <paramref name="kindColors"/> — габарит и цвет каждого
+        /// вида толпы: кубики убитого летят цветом его ступени, поэтому <paramref name="shardMaterial"/> белый.
+        /// </summary>
+        public void Initialize(Material shardMaterial, float[] kindSizes, Color[] kindColors, float spikeRadius, Bounds bounds)
         {
             _config.Validate();
-            _enemySizes = enemySizes ?? throw new ArgumentNullException(nameof(enemySizes));
+            _enemySizes = kindSizes ?? throw new ArgumentNullException(nameof(kindSizes));
+            _enemyColors = kindColors ?? throw new ArgumentNullException(nameof(kindColors));
             _spikeDiameter = spikeRadius * 2f;
             _particles = new Particle[_config.MaxParticles];
 
@@ -202,7 +207,9 @@ namespace ShapesBattler.Presentation.Vfx
 
         private void Shatter(float2 position, int enemyKind)
         {
-            float size = _enemySizes[math.clamp(enemyKind, 0, _enemySizes.Length - 1)];
+            int kind = math.clamp(enemyKind, 0, _enemySizes.Length - 1);
+            float size = _enemySizes[kind];
+            Color color = _enemyColors[kind];
             Vector3 edge = Vector3.one * (size * _config.ShardShare);
             Vector3 center = Ground(position, size * 0.5f);
             for (int i = 0; i < _config.ShardsPerKill; i++)
@@ -210,7 +217,7 @@ namespace ShapesBattler.Presentation.Vfx
                 float2 side = _random.NextFloat2Direction() * _config.ShardSpeed * _random.NextFloat(0.4f, 1f);
                 var velocity = new Vector3(side.x, _config.ShardSpeed * _random.NextFloat(0.6f, 1.3f), side.y);
                 Vector3 offset = new Vector3(_random.NextFloat(-0.5f, 0.5f), _random.NextFloat(-0.5f, 0.5f), _random.NextFloat(-0.5f, 0.5f)) * (size * 0.6f);
-                ref Particle p = ref Spawn(Look.Shard, center + offset, velocity, _random.NextQuaternionRotation(), edge, edge, Color.white,
+                ref Particle p = ref Spawn(Look.Shard, center + offset, velocity, _random.NextQuaternionRotation(), edge, edge, color,
                     _config.ShardLife * _random.NextFloat(0.8f, 1.2f));
                 if (p.Life <= 0f) return;
 

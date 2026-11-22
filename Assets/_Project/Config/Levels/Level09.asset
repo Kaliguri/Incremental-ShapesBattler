@@ -16,37 +16,64 @@ MonoBehaviour:
   _devOnly: 0
   _hpMultiplier: 1.47
   _goldMultiplier: 1.4774555
-  _firstClearGold: 210
+  _firstClearGold: 105
   _waves:
   - _maxDelay: 12
     _enemies:
     - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 9
+      _count: 8
+      _tier: 2
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 1
+      _tier: 3
     - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
       _count: 1
+      _tier: 2
     - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
       _count: 3
+      _tier: 2
   - _maxDelay: 12
     _enemies:
     - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 13
+      _count: 12
+      _tier: 2
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 1
+      _tier: 3
     - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
       _count: 2
+      _tier: 2
     - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
       _count: 4
+      _tier: 2
   - _maxDelay: 12
     _enemies:
     - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 18
+      _count: 16
+      _tier: 2
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 2
+      _tier: 3
     - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
       _count: 2
+      _tier: 2
     - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
       _count: 5
+      _tier: 2
   - _maxDelay: 12
     _enemies:
     - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 22
+      _count: 20
+      _tier: 2
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 2
+      _tier: 3
     - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
       _count: 3
+      _tier: 2
     - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 6
+      _count: 5
+      _tier: 2
+    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
+      _count: 1
+      _tier: 3

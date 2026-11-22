@@ -55,6 +55,11 @@ namespace ShapesBattler.Balance
             for (int level = 1; level <= 5; level++) earlyAttemptsMax = Math.Max(earlyAttemptsMax, AttemptsOn(run, level));
             checks.Add(new RhythmCheck("Попыток на уровень 1–5", "1–2", "до " + earlyAttemptsMax, earlyAttemptsMax >= 1 && earlyAttemptsMax <= 3));
 
+            // Уровней в первой цели всего 11: «к 30-й минуте 9–11» не ловит слишком быстрый ритм — бот упирается в
+            // последний уровень и стоит. Середина пути ловит.
+            int at15 = run.ClearedBy(900f);
+            checks.Add(new RhythmCheck("Пройдено к 15-й минуте", "уровни 5–8", "уровень " + at15, at15 >= 5 && at15 <= 8));
+
             int at30 = run.ClearedBy(1800f);
             checks.Add(new RhythmCheck("Пройдено к 30-й минуте", "уровни 9–11", "уровень " + at30, at30 >= 9 && at30 <= 11));
             return checks;

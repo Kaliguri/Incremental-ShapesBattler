@@ -122,7 +122,7 @@ namespace ShapesBattler.Balance
                 {
                     LevelDefinition level = Frontier(progression);
                     progression.SelectLevel(level.Number);
-                    sim.Begin(level.ToPlan(battle.Enemies), progression.Snapshot().Loadout, seed++);
+                    sim.Begin(battle.Plan(level), progression.Snapshot().Loadout, seed++);
                     for (int tick = 0; tick < capTicks && sim.Outcome == BattleOutcome.None; tick += 30) sim.Step(30);
 
                     AttemptEnd end = sim.Outcome == BattleOutcome.Victory ? AttemptEnd.Victory : AttemptEnd.Defeat;
@@ -158,7 +158,7 @@ namespace ShapesBattler.Balance
         public static double GoldPerMinute(BattleConfig battle, LevelDefinition level, HeroLoadout loadout, double attemptGold, float overhead, uint seed)
         {
             using var sim = new BattleSim(battle.Capacity, battle.ToCrowdParams(SimTime.TickDuration), battle.ToKinds(), battle.ToEnemyStats(), battle.ToRules());
-            sim.Begin(level.ToPlan(battle.Enemies), loadout, seed);
+            sim.Begin(battle.Plan(level), loadout, seed);
             for (int tick = 0; tick < SimTime.TickRate * 300 && sim.Outcome == BattleOutcome.None; tick += 30) sim.Step(30);
             return (sim.Total.Gold + attemptGold) / ((sim.Elapsed + overhead) / 60.0);
         }

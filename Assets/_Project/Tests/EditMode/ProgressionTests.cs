@@ -96,8 +96,8 @@ namespace ShapesBattler.Tests.Meta
             int bareWins = 0;
             foreach (LevelDefinition level in battle.Levels)
             {
-                Assert.AreEqual(BattleOutcome.Victory, Play(sim, level.ToPlan(battle.Enemies), full), $"the full tree loses level {level.Number}");
-                if (Play(sim, level.ToPlan(battle.Enemies), bare) == BattleOutcome.Victory) bareWins++;
+                Assert.AreEqual(BattleOutcome.Victory, Play(sim, battle.Plan(level), full), $"the full tree loses level {level.Number}");
+                if (Play(sim, battle.Plan(level), bare) == BattleOutcome.Victory) bareWins++;
             }
 
             Assert.That(bareWins, Is.LessThan(battle.Levels.Count), "the bare mage clears every level: the tree buys nothing");

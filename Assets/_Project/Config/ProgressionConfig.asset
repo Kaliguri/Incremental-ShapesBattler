@@ -29,11 +29,11 @@ MonoBehaviour:
     _stat: 1
     _comingSoon: 0
     _levels:
-    - _cost: 5
-      _value: 1
-    - _cost: 12
+    - _cost: 14
       _value: 1
     - _cost: 25
+      _value: 1
+    - _cost: 55
       _value: 2
   - _id: upgrade.tempo
     _parentId: upgrade.damage
@@ -43,11 +43,11 @@ MonoBehaviour:
     _stat: 2
     _comingSoon: 0
     _levels:
-    - _cost: 8
+    - _cost: 14
       _value: 0.2
-    - _cost: 15
+    - _cost: 25
       _value: 0.2
-    - _cost: 30
+    - _cost: 55
       _value: 0.2
   - _id: upgrade.pierce
     _parentId: upgrade.damage
@@ -57,9 +57,9 @@ MonoBehaviour:
     _stat: 9
     _comingSoon: 0
     _levels:
-    - _cost: 25
+    - _cost: 100
       _value: 1
-    - _cost: 60
+    - _cost: 200
       _value: 1
   - _id: upgrade.explosion
     _parentId: upgrade.pierce
@@ -69,11 +69,11 @@ MonoBehaviour:
     _stat: 10
     _comingSoon: 0
     _levels:
-    - _cost: 60
+    - _cost: 480
       _value: 0.8
-    - _cost: 120
+    - _cost: 960
       _value: 0.4
-    - _cost: 240
+    - _cost: 1900
       _value: 0.4
   - _id: upgrade.multishot
     _parentId: upgrade.tempo
@@ -83,9 +83,9 @@ MonoBehaviour:
     _stat: 11
     _comingSoon: 0
     _levels:
-    - _cost: 50
+    - _cost: 910
       _value: 1
-    - _cost: 150
+    - _cost: 1800
       _value: 1
   - _id: upgrade.hp
     _parentId: upgrade.fireball
@@ -95,15 +95,15 @@ MonoBehaviour:
     _stat: 3
     _comingSoon: 0
     _levels:
-    - _cost: 8
+    - _cost: 14
       _value: 5
-    - _cost: 15
-      _value: 5
-    - _cost: 30
+    - _cost: 25
       _value: 5
     - _cost: 55
       _value: 5
-    - _cost: 100
+    - _cost: 110
+      _value: 5
+    - _cost: 220
       _value: 5
   - _id: upgrade.regen
     _parentId: upgrade.hp
@@ -113,9 +113,9 @@ MonoBehaviour:
     _stat: 12
     _comingSoon: 0
     _levels:
-    - _cost: 40
+    - _cost: 220
       _value: 0.5
-    - _cost: 90
+    - _cost: 440
       _value: 0.5
   - _id: upgrade.dodge
     _parentId: upgrade.fireball
@@ -125,15 +125,15 @@ MonoBehaviour:
     _stat: 4
     _comingSoon: 0
     _levels:
-    - _cost: 12
+    - _cost: 40
       _value: 0.1
-    - _cost: 20
+    - _cost: 85
       _value: 0.05
-    - _cost: 35
+    - _cost: 170
       _value: 0.05
-    - _cost: 60
+    - _cost: 330
       _value: 0.05
-    - _cost: 100
+    - _cost: 670
       _value: 0.05
   - _id: upgrade.dash
     _parentId: upgrade.dodge
@@ -143,9 +143,9 @@ MonoBehaviour:
     _stat: 5
     _comingSoon: 0
     _levels:
-    - _cost: 20
+    - _cost: 100
       _value: 0.5
-    - _cost: 45
+    - _cost: 200
       _value: 0.5
   - _id: upgrade.counter_shot
     _parentId: upgrade.dodge
@@ -155,7 +155,7 @@ MonoBehaviour:
     _stat: 6
     _comingSoon: 0
     _levels:
-    - _cost: 40
+    - _cost: 100
       _value: 1
   - _id: upgrade.kill_gold
     _parentId: upgrade.fireball
@@ -165,15 +165,15 @@ MonoBehaviour:
     _stat: 7
     _comingSoon: 0
     _levels:
-    - _cost: 40
+    - _cost: 220
       _value: 0.2
-    - _cost: 70
+    - _cost: 440
       _value: 0.2
-    - _cost: 120
+    - _cost: 880
       _value: 0.2
-    - _cost: 200
+    - _cost: 1750
       _value: 0.2
-    - _cost: 340
+    - _cost: 3500
       _value: 0.2
   - _id: upgrade.attempt_gold
     _parentId: upgrade.kill_gold
@@ -183,11 +183,11 @@ MonoBehaviour:
     _stat: 8
     _comingSoon: 0
     _levels:
-    - _cost: 30
+    - _cost: 480
       _value: 3
-    - _cost: 60
+    - _cost: 960
       _value: 5
-    - _cost: 110
+    - _cost: 1900
       _value: 8
   - _id: upgrade.cone
     _parentId: upgrade.fireball
@@ -197,7 +197,7 @@ MonoBehaviour:
     _stat: 13
     _comingSoon: 0
     _levels:
-    - _cost: 60
+    - _cost: 220
       _value: 1
   - _id: upgrade.cone_damage
     _parentId: upgrade.cone
@@ -207,11 +207,11 @@ MonoBehaviour:
     _stat: 14
     _comingSoon: 0
     _levels:
-    - _cost: 40
+    - _cost: 480
       _value: 1
-    - _cost: 80
+    - _cost: 960
       _value: 1
-    - _cost: 160
+    - _cost: 1900
       _value: 2
   - _id: upgrade.cone_range
     _parentId: upgrade.cone
@@ -221,9 +221,9 @@ MonoBehaviour:
     _stat: 16
     _comingSoon: 0
     _levels:
-    - _cost: 50
+    - _cost: 480
       _value: 1
-    - _cost: 110
+    - _cost: 960
       _value: 1
   - _id: upgrade.cone_angle
     _parentId: upgrade.cone
@@ -233,9 +233,9 @@ MonoBehaviour:
     _stat: 15
     _comingSoon: 0
     _levels:
-    - _cost: 50
+    - _cost: 910
       _value: 15
-    - _cost: 110
+    - _cost: 1800
       _value: 15
   - _id: upgrade.cone_cooldown
     _parentId: upgrade.cone_angle
@@ -245,9 +245,9 @@ MonoBehaviour:
     _stat: 17
     _comingSoon: 0
     _levels:
-    - _cost: 60
+    - _cost: 2000
       _value: 0.15
-    - _cost: 130
+    - _cost: 4000
       _value: 0.15
   - _id: upgrade.hail
     _parentId: upgrade.fireball
@@ -257,7 +257,7 @@ MonoBehaviour:
     _stat: 18
     _comingSoon: 0
     _levels:
-    - _cost: 300
+    - _cost: 4000
       _value: 1
   - _id: upgrade.hail_arrows
     _parentId: upgrade.hail
@@ -267,11 +267,11 @@ MonoBehaviour:
     _stat: 19
     _comingSoon: 0
     _levels:
-    - _cost: 150
+    - _cost: 6850
       _value: 2
-    - _cost: 300
+    - _cost: 13750
       _value: 2
-    - _cost: 600
+    - _cost: 27500
       _value: 4
   - _id: upgrade.hail_damage
     _parentId: upgrade.hail
@@ -281,9 +281,9 @@ MonoBehaviour:
     _stat: 20
     _comingSoon: 0
     _levels:
-    - _cost: 200
+    - _cost: 6850
       _value: 1
-    - _cost: 400
+    - _cost: 13750
       _value: 2
   - _id: upgrade.hail_cooldown
     _parentId: upgrade.hail
@@ -293,9 +293,9 @@ MonoBehaviour:
     _stat: 21
     _comingSoon: 0
     _levels:
-    - _cost: 250
+    - _cost: 27450
       _value: 0.15
-    - _cost: 500
+    - _cost: 54950
       _value: 0.15
   - _id: upgrade.railgun
     _parentId: upgrade.fireball
@@ -305,7 +305,7 @@ MonoBehaviour:
     _stat: 22
     _comingSoon: 1
     _levels:
-    - _cost: 1500
+    - _cost: 38500
       _value: 1
   - _id: upgrade.railgun_length
     _parentId: upgrade.railgun
@@ -315,9 +315,9 @@ MonoBehaviour:
     _stat: 23
     _comingSoon: 1
     _levels:
-    - _cost: 600
+    - _cost: 53600
       _value: 3
-    - _cost: 1200
+    - _cost: 107250
       _value: 3
   - _id: upgrade.railgun_width
     _parentId: upgrade.railgun
@@ -327,9 +327,9 @@ MonoBehaviour:
     _stat: 24
     _comingSoon: 1
     _levels:
-    - _cost: 600
+    - _cost: 53600
       _value: 0.3
-    - _cost: 1200
+    - _cost: 107250
       _value: 0.3
   - _id: upgrade.railgun_damage
     _parentId: upgrade.railgun
@@ -339,9 +339,9 @@ MonoBehaviour:
     _stat: 25
     _comingSoon: 1
     _levels:
-    - _cost: 800
+    - _cost: 74350
       _value: 3
-    - _cost: 1600
+    - _cost: 148700
       _value: 5
   - _id: upgrade.railgun_cooldown
     _parentId: upgrade.railgun_damage
@@ -351,9 +351,9 @@ MonoBehaviour:
     _stat: 26
     _comingSoon: 1
     _levels:
-    - _cost: 900
+    - _cost: 102700
       _value: 0.15
-    - _cost: 1800
+    - _cost: 205400
       _value: 0.15
   - _id: upgrade.haste
     _parentId: upgrade.fireball
@@ -363,7 +363,7 @@ MonoBehaviour:
     _stat: 27
     _comingSoon: 1
     _levels:
-    - _cost: 3000
+    - _cost: 102700
       _value: 1
   - _id: upgrade.haste_duration
     _parentId: upgrade.haste
@@ -373,9 +373,9 @@ MonoBehaviour:
     _stat: 28
     _comingSoon: 1
     _levels:
-    - _cost: 1200
+    - _cost: 141350
       _value: 1
-    - _cost: 2400
+    - _cost: 282750
       _value: 1
   - _id: upgrade.haste_strength
     _parentId: upgrade.haste
@@ -385,9 +385,9 @@ MonoBehaviour:
     _stat: 29
     _comingSoon: 1
     _levels:
-    - _cost: 1500
+    - _cost: 141350
       _value: 0.15
-    - _cost: 3000
+    - _cost: 282750
       _value: 0.15
   - _id: upgrade.haste_cooldown
     _parentId: upgrade.haste
@@ -397,9 +397,9 @@ MonoBehaviour:
     _stat: 30
     _comingSoon: 1
     _levels:
-    - _cost: 1500
+    - _cost: 194000
       _value: 0.15
-    - _cost: 3000
+    - _cost: 388000
       _value: 0.15
   _baseAttemptGold: 2
   _canvasSpacing: 130

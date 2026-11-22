@@ -26,12 +26,15 @@ namespace ShapesBattler.Tests.Battle
             var fielded = new bool[config.Enemies.Count];
             for (int level = 0; level < 3; level++)
             {
-                LevelPlan plan = config.Levels[level].ToPlan(config.Enemies);
+                LevelPlan plan = config.Plan(config.Levels[level]);
                 int kindsOnLevel = 0;
                 var onLevel = new bool[fielded.Length];
                 foreach (WavePlan wave in plan.Waves)
                 {
-                    for (int kind = 0; kind < wave.Counts.Length; kind++) onLevel[kind] |= wave.Counts[kind] > 0;
+                    for (int kind = 0; kind < wave.Counts.Length; kind++)
+                    {
+                        if (wave.Counts[kind] > 0) onLevel[kind / config.Tiers.Count] = true;
+                    }
                 }
 
                 for (int kind = 0; kind < onLevel.Length; kind++)

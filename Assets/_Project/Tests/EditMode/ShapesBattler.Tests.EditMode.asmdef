@@ -2,6 +2,7 @@
     "name": "ShapesBattler.Tests.EditMode",
     "rootNamespace": "ShapesBattler.Tests",
     "references": [
+        "ShapesBattler.Balance",
         "ShapesBattler.Content",
         "ShapesBattler.Core",
         "ShapesBattler.Meta",

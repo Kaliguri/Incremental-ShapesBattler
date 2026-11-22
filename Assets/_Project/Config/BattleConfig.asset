@@ -16,6 +16,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
   - {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
   - {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
+  _tiers:
+  - _hpMultiplier: 1
+    _goldMultiplier: 1
+    _color: {r: 0.86, g: 0.22, b: 0.2, a: 1}
+  - _hpMultiplier: 3
+    _goldMultiplier: 2.5
+    _color: {r: 0.55, g: 0.1, b: 0.22, a: 1}
+  - _hpMultiplier: 8
+    _goldMultiplier: 6
+    _color: {r: 0.42, g: 0.22, b: 0.62, a: 1}
+  - _hpMultiplier: 20
+    _goldMultiplier: 14
+    _color: {r: 0.16, g: 0.14, b: 0.17, a: 1}
   _levels:
   - {fileID: 11400000, guid: bc49dd808ed8ad74292a5819d986b30f, type: 2}
   - {fileID: 11400000, guid: 2d11c660625f7744aacf7f34f705dd16, type: 2}
@@ -34,7 +47,7 @@ MonoBehaviour:
     _moveSpeed: 4
     _bodyRadius: 0.4
     _fireballDamage: 1
-    _fireballCooldown: 1
+    _fireballCooldown: 0.6
     _fireballSpeed: 14
     _fireballRange: 12
     _dodgeChance: 0

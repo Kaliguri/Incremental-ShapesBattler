@@ -16,21 +16,26 @@ MonoBehaviour:
   _devOnly: 0
   _hpMultiplier: 1
   _goldMultiplier: 1.05
-  _firstClearGold: 20
+  _firstClearGold: 10
   _waves:
   - _maxDelay: 12
     _enemies:
     - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
       _count: 4
+      _tier: 0
   - _maxDelay: 12
     _enemies:
     - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
       _count: 3
+      _tier: 0
     - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
       _count: 1
+      _tier: 0
   - _maxDelay: 12
     _enemies:
     - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
       _count: 3
+      _tier: 0
     - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
       _count: 2
+      _tier: 0

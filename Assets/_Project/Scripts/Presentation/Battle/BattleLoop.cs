@@ -114,9 +114,15 @@ namespace ShapesBattler.Presentation.Battle
                 _config.ToRules().FireballRadius * 2f,
                 bounds);
 
-            var enemySizes = new float[_config.Enemies.Count];
-            for (int i = 0; i < enemySizes.Length; i++) enemySizes[i] = _config.Enemies[i].Size.y;
-            _vfx.Initialize(_config.ShapeMaterial, enemySizes, _config.ToRules().SpikeRadius, bounds);
+            var kindSizes = new float[_config.KindCount];
+            var kindColors = new Color[_config.KindCount];
+            for (int i = 0; i < kindSizes.Length; i++)
+            {
+                kindSizes[i] = _config.EnemyOfKind(i).Size.y;
+                kindColors[i] = _config.TierOfKind(i).Color;
+            }
+
+            _vfx.Initialize(OwnedMaterial("Shard", Color.white), kindSizes, kindColors, _config.ToRules().SpikeRadius, bounds);
             _heroView = new HeroView(_config.ShapeMaterial, _config.HeroColor, _config.FireballColor, _config.BaseLoadout.BodyRadius);
             _clock = new FixedTickClock(SimTime.TickRate, _config.MaxTicksPerFrameAtX1);
 
@@ -154,7 +160,7 @@ namespace ShapesBattler.Presentation.Battle
             _level = level;
             _loadout = loadout;
             _attempt++;
-            _sim.Begin(level.ToPlan(_config.Enemies), loadout, _config.Seed + _attempt);
+            _sim.Begin(_config.Plan(level), loadout, _config.Seed + _attempt);
             _clock.Reset();
             _paused = false;
             _running = true;
@@ -242,13 +248,20 @@ namespace ShapesBattler.Presentation.Battle
             }
         }
 
+        /// <summary>Вид толпы рисуется формой своего типа и цветом своей ступени (ГД-решение 2026-11-22/19).</summary>
         private CrowdShape[] BuildEnemyShapes()
         {
-            var shapes = new CrowdShape[_config.Enemies.Count];
+            var tierMaterials = new Material[_config.Tiers.Count];
+            for (int t = 0; t < tierMaterials.Length; t++) tierMaterials[t] = OwnedMaterial($"Enemy Tier {t + 1}", _config.Tiers[t].Color);
+
+            var meshes = new Mesh[_config.Enemies.Count];
+            for (int e = 0; e < meshes.Length; e++) meshes[e] = ShapeMeshes.ForEnemy(_config.Enemies[e].Shape);
+
+            var shapes = new CrowdShape[_config.KindCount];
             for (int i = 0; i < shapes.Length; i++)
             {
-                EnemyDefinition enemy = _config.Enemies[i];
-                shapes[i] = new CrowdShape(ShapeMeshes.ForEnemy(enemy.Shape), _config.ShapeMaterial, (float3)enemy.Size);
+                EnemyDefinition enemy = _config.EnemyOfKind(i);
+                shapes[i] = new CrowdShape(meshes[i / _config.Tiers.Count], tierMaterials[i % _config.Tiers.Count], (float3)enemy.Size);
             }
 
             return shapes;

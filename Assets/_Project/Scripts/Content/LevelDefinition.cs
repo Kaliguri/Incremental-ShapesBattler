@@ -44,11 +44,13 @@ namespace ShapesBattler.Content
         public double FirstClearGold => _firstClearGold;
 
         /// <summary>
-        /// Собирает уровень для боя. <paramref name="enemyOrder"/> — враги в порядке типов толпы; враг волны,
-        /// которого нет в этом списке, — ошибка авторинга.
+        /// Собирает уровень для боя. <paramref name="enemyOrder"/> — враги в порядке типов; враг волны, которого нет в
+        /// этом списке, или ступень за пределами <paramref name="tierCount"/> — ошибка авторинга. Вид толпы —
+        /// тип × <paramref name="tierCount"/> + ступень.
         /// </summary>
-        public LevelPlan ToPlan(IReadOnlyList<EnemyDefinition> enemyOrder)
+        public LevelPlan ToPlan(IReadOnlyList<EnemyDefinition> enemyOrder, int tierCount)
         {
+            if (tierCount < 1) throw new ArgumentOutOfRangeException(nameof(tierCount), tierCount, null);
             if (enemyOrder == null) throw new ArgumentNullException(nameof(enemyOrder));
             if (_waves == null || _waves.Length == 0) throw new InvalidOperationException($"{name}: level has no waves.");
             if (!(_firstClearGold >= 0d)) throw new InvalidOperationException($"{name}: first clear gold must be non-negative, got {_firstClearGold}.");
@@ -56,13 +58,15 @@ namespace ShapesBattler.Content
             var waves = new WavePlan[_waves.Length];
             for (int w = 0; w < _waves.Length; w++)
             {
-                var counts = new int[enemyOrder.Count];
+                var counts = new int[enemyOrder.Count * tierCount];
                 foreach (EnemyCount entry in _waves[w].Enemies)
                 {
-                    int kind = IndexOf(enemyOrder, entry.Enemy);
-                    if (kind < 0)
+                    int type = IndexOf(enemyOrder, entry.Enemy);
+                    if (type < 0)
                         throw new InvalidOperationException($"{name}: wave {w + 1} lists an enemy that the battle config does not know.");
-                    counts[kind] += entry.Count;
+                    if (entry.Tier < 0 || entry.Tier >= tierCount)
+                        throw new InvalidOperationException($"{name}: wave {w + 1} asks for tier {entry.Tier + 1}, the battle has {tierCount}.");
+                    counts[type * tierCount + entry.Tier] += entry.Count;
                 }
 
                 waves[w] = new WavePlan(counts, _waves[w].MaxDelay);
@@ -106,8 +110,12 @@ namespace ShapesBattler.Content
             [Tooltip("Сколько их.")]
             [SerializeField] private int _count = 1;
 
+            [Tooltip("Ступень HP с нуля: 0 — младшая. Читается цветом фигуры.")]
+            [SerializeField] private int _tier;
+
             public EnemyDefinition Enemy => _enemy;
             public int Count => _count;
+            public int Tier => _tier;
         }
     }
 }
