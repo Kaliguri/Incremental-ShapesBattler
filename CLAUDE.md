@@ -8,7 +8,7 @@ Claude Code автоматически; `AGENTS.md` в корне — указа
 `Packages/manifest.json`, обоснование —
 [журнал](docs/wiki/tech/00-meta/journal/2026-11-22-bootstrap-follows-spellcraft.md).
 
-**Стадия — фаза 1 сделана:** стенд массовки, сцена `Assets/_Project/Scenes/CrowdStand.unity`. Замысел — [Vision](docs/wiki/gdd/10-vision/vision.md), план работ —
+**Стадия — фаза 2 сделана:** ядро боя, сцена `Assets/_Project/Scenes/Battle.unity` (стенд массовки — `CrowdStand.unity`). Замысел — [Vision](docs/wiki/gdd/10-vision/vision.md), план работ —
 [роадмап](docs/wiki/roadmap.md): **задача = сессия, одна фаза роадмапа на сессию.**
 
 ---
