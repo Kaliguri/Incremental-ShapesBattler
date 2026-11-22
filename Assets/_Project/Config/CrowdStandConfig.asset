@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b468c02b76093254eb7baec07b1e09e9, type: 3}
+  m_Name: CrowdStandConfig
+  m_EditorClassIdentifier: ShapesBattler.Presentation::ShapesBattler.Presentation.Stand.CrowdStandConfig
+  _shapeMesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  _shapeMaterial: {fileID: 2100000, guid: 44168b58d4a2e994ab45802adbea63f0, type: 2}
+  _shapeSize: 0.55
+  _tintVariation: 0.06
+  _countSteps: e8030000b80b00008813000010270000
+  _startCountStep: 3
+  _seed: 20261122
+  _spawnRadius: 45
+  _spawnSpacing: 0.9
+  _moveSpeed: 4
+  _stopRadius: 1.5
+  _slowDistance: 2
+  _turnRateDegrees: 540
+  _bodyRadius: 0.32
+  _separationStiffness: 0.5
+  _maxPushPerTick: 0.25
+  _maxNeighbors: 24
+  _maxTicksPerFrameAtX1: 4
