@@ -88,3 +88,15 @@ docs/wiki/.trash/
 
 # MCP screenshots of the editor: local review only
 /Captures/
+
+# Vendor audio packs: trial pool, not committed; picked sounds get copied into Assets/_Project/Audio
+/Assets/Battle Music Pack DEMO/
+/Assets/Battle Music Pack DEMO.meta
+/Assets/Casual Game Sounds U6/
+/Assets/Casual Game Sounds U6.meta
+/Assets/Essential UI SFX/
+/Assets/Essential UI SFX.meta
+/Assets/Shapeforms Audio Free Sound Effects/
+/Assets/Shapeforms Audio Free Sound Effects.meta
+/Assets/UI SFX Free Pack/
+/Assets/UI SFX Free Pack.meta

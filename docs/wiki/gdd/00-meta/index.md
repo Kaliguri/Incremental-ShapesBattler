@@ -23,5 +23,6 @@ tags: [meta, index]
 |---|---|
 | [[gdd/00-meta/journal-adr\|journal-adr]] | ГД-решения Макса, свежие наверху |
 | [[gdd/00-meta/open-forks\|open-forks]] | Развилки без вердикта |
+| [[gdd/00-meta/ideas\|ideas]] | Припаркованные идеи Макса, дословно |
 | [[gdd/00-meta/open\|open]] | Личный инбокс Макса — **агент не пишет** |
 | [[roadmap]] | Фазы работ |
