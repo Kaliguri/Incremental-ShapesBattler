@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b00a1975d42c4d529a85e179655067b3, type: 3}
+  m_Name: Level10
+  m_EditorClassIdentifier: ShapesBattler.Content::ShapesBattler.Content.LevelDefinition
+  _number: 10
+  _devOnly: 0
+  _hpMultiplier: 1.54
+  _goldMultiplier: 1.5513282
+  _firstClearGold: 280
+  _waves:
+  - _maxDelay: 12
+    _enemies:
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 7
+    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
+      _count: 3
+    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
+      _count: 3
+  - _maxDelay: 12
+    _enemies:
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 10
+    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
+      _count: 4
+    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
+      _count: 4
+  - _maxDelay: 12
+    _enemies:
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 12
+    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
+      _count: 6
+    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
+      _count: 4
+  - _maxDelay: 12
+    _enemies:
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 15
+    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
+      _count: 6
+    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
+      _count: 5
+  - _maxDelay: 12
+    _enemies:
+    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
+      _count: 17
+    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
+      _count: 8
+    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
+      _count: 6

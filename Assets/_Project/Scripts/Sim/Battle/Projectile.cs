@@ -10,6 +10,9 @@ namespace ShapesBattler.Sim.Battle
 
         /// <summary>Шип дальника: навесом в мага, точка падения ведёт его до удара.</summary>
         Spike = 1,
+
+        /// <summary>Маг-стрела града: падает навесом в точку и бьёт всех в радиусе стрелы.</summary>
+        Arrow = 2,
     }
 
     /// <summary>
@@ -41,6 +44,32 @@ namespace ShapesBattler.Sim.Battle
 
         /// <summary>Шип: точка падения замерла и больше не ведёт мага.</summary>
         public bool Locked;
+
+        /// <summary>Фаербол: сколько ещё врагов он может пробить после текущего попадания.</summary>
+        public int PierceLeft;
+
+        /// <summary>Фаербол: сколько врагов он уже задел; их id лежат в <see cref="Hit0"/>..<see cref="Hit3"/>.</summary>
+        public int HitCount;
+
+        /// <summary>Id задетых врагов: пробивающий фаербол не бьёт одного врага дважды, пока пролетает сквозь него.</summary>
+        public uint Hit0, Hit1, Hit2, Hit3;
+
+        /// <summary>Задевал ли фаербол врага с этим id.</summary>
+        public bool HasHit(uint id) => (HitCount > 0 && Hit0 == id) || (HitCount > 1 && Hit1 == id) || (HitCount > 2 && Hit2 == id) || (HitCount > 3 && Hit3 == id);
+
+        /// <summary>Запоминает задетого врага.</summary>
+        public void RememberHit(uint id)
+        {
+            switch (HitCount)
+            {
+                case 0: Hit0 = id; break;
+                case 1: Hit1 = id; break;
+                case 2: Hit2 = id; break;
+                case 3: Hit3 = id; break;
+            }
+
+            HitCount++;
+        }
 
         /// <summary>Проекция на арену на прошлом тике.</summary>
         public float2 PreviousGround;

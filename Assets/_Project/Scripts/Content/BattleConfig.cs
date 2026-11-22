@@ -60,6 +60,22 @@ namespace ShapesBattler.Content
         [Tooltip("Радиус удара шипа вокруг точки падения в метрах.")]
         [SerializeField] private float _spikeRadius = 0.4f;
 
+        [Tooltip("Доля урона фаербола, которую взрыв наносит каждому врагу вокруг попадания, 0..1.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _explosionDamageShare = 0.5f;
+
+        [Tooltip("Дальность выбора цели града стрел в метрах.")]
+        [SerializeField] private float _hailRange = 14f;
+
+        [Tooltip("Сколько секунд стрела града летит до удара.")]
+        [SerializeField] private float _hailFlightTime = 0.8f;
+
+        [Tooltip("Разброс точек падения стрел вокруг цели в метрах.")]
+        [SerializeField] private float _hailScatter = 0.6f;
+
+        [Tooltip("Радиус удара одной стрелы в метрах.")]
+        [SerializeField] private float _arrowRadius = 0.5f;
+
         [Tooltip("Ширина дуги края арены, из которой выходит одна волна, в градусах.")]
         [SerializeField] private float _spawnArcDegrees = 100f;
 
@@ -153,6 +169,11 @@ namespace ShapesBattler.Content
                 DodgeLeadTime = _dodgeLeadTime,
                 FireballRadius = _fireballRadius,
                 SpikeRadius = _spikeRadius,
+                ExplosionDamageShare = _explosionDamageShare,
+                HailRange = _hailRange,
+                HailFlightTime = _hailFlightTime,
+                HailScatter = _hailScatter,
+                ArrowRadius = _arrowRadius,
                 SpawnArcDegrees = _spawnArcDegrees,
                 SpawnSpacing = _spawnSpacing,
                 FirstWaveDelay = _firstWaveDelay,
@@ -240,6 +261,30 @@ namespace ShapesBattler.Content
             [Tooltip("Ответный выстрел: бесплатный фаербол в бросившего после удачного уклонения.")]
             [SerializeField] private bool _counterShot;
 
+            [Tooltip("Фаерболов в залпе.")]
+            [SerializeField] private int _fireballCount = 1;
+
+            [Tooltip("Урон конуса каждому задетому врагу, когда конус открыт деревом.")]
+            [SerializeField] private float _coneDamage = 2f;
+
+            [Tooltip("Дальность конуса в метрах.")]
+            [SerializeField] private float _coneRange = 4f;
+
+            [Tooltip("Полный угол конуса в градусах.")]
+            [SerializeField] private float _coneAngle = 60f;
+
+            [Tooltip("Секунд между конусами.")]
+            [SerializeField] private float _coneCooldown = 3f;
+
+            [Tooltip("Стрел в залпе града, когда град открыт деревом.")]
+            [SerializeField] private int _hailArrows = 5;
+
+            [Tooltip("Урон одной стрелы града.")]
+            [SerializeField] private float _hailDamage = 2f;
+
+            [Tooltip("Секунд между залпами града.")]
+            [SerializeField] private float _hailCooldown = 4f;
+
             public HeroLoadout ToLoadout()
             {
                 return new HeroLoadout
@@ -255,6 +300,14 @@ namespace ShapesBattler.Content
                     DashDistance = _dashDistance,
                     CounterShot = _counterShot,
                     GoldMultiplier = 1f,
+                    FireballCount = _fireballCount,
+                    ConeDamage = _coneDamage,
+                    ConeRange = _coneRange,
+                    ConeAngle = _coneAngle,
+                    ConeCooldown = _coneCooldown,
+                    HailArrows = _hailArrows,
+                    HailDamage = _hailDamage,
+                    HailCooldown = _hailCooldown,
                 };
             }
         }

@@ -74,6 +74,35 @@ namespace ShapesBattler.Tests.Meta
         }
 
         [Test]
+        public void FullTreeClearsEveryGameLevelAndTheBareMageDoesNotClearThemAll()
+        {
+            // Роадмап фазы 4: всё из дерева покупается и работает в бою. Голый маг проходит только начало, иначе
+            // дерево ничего бы не значило.
+            BattleConfig battle = LoadBattle();
+            ProgressionConfig tree = LoadTree();
+            HeroLoadout full = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, id => tree.Get(id).MaxLevel, tree.BaseAttemptGold).Loadout;
+            HeroLoadout bare = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, _ => 0, tree.BaseAttemptGold).Loadout;
+
+            using var sim = new BattleSim(battle.Capacity, battle.ToCrowdParams(ShapesBattler.Core.Timing.SimTime.TickDuration),
+                battle.ToKinds(), battle.ToEnemyStats(), battle.ToRules());
+            int bareWins = 0;
+            foreach (LevelDefinition level in battle.Levels)
+            {
+                Assert.AreEqual(BattleOutcome.Victory, Play(sim, level.ToPlan(battle.Enemies), full), $"the full tree loses level {level.Number}");
+                if (Play(sim, level.ToPlan(battle.Enemies), bare) == BattleOutcome.Victory) bareWins++;
+            }
+
+            Assert.That(bareWins, Is.LessThan(battle.Levels.Count), "the bare mage clears every level: the tree buys nothing");
+        }
+
+        private static BattleOutcome Play(BattleSim sim, LevelPlan level, HeroLoadout loadout)
+        {
+            sim.Begin(level, loadout, 7u);
+            for (int tick = 0; tick < ShapesBattler.Core.Timing.SimTime.TickRate * 300 && sim.Outcome == BattleOutcome.None; tick += 30) sim.Step(30);
+            return sim.Outcome;
+        }
+
+        [Test]
         public void PurchasesReachTheLoadoutTheBattleReads()
         {
             Progression progression = NewProgression(out ProfileState profile);
@@ -108,8 +137,8 @@ namespace ShapesBattler.Tests.Meta
             profile.MarkCleared(tree.Get("upgrade.kill_gold").RequiredClearedLevel);
             Assert.IsTrue(progression.TryBuy("upgrade.kill_gold"));
 
-            Assert.AreEqual(NodeStatus.ComingSoon, progression.Inspect(tree.Get("upgrade.cone")).Status);
-            Assert.IsFalse(progression.TryBuy("upgrade.cone"));
+            Assert.AreEqual(NodeStatus.ComingSoon, progression.Inspect(tree.Get("upgrade.railgun")).Status);
+            Assert.IsFalse(progression.TryBuy("upgrade.railgun"));
         }
 
         [Test]

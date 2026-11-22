@@ -45,6 +45,51 @@ namespace ShapesBattler.Sim.Battle
         /// <summary>Множитель золота за убийство: 1 — без прокачки, ветка «Золото» поднимает его.</summary>
         public float GoldMultiplier;
 
+        /// <summary>Наибольшее число пробитий фаербола, которое держит снаряд.</summary>
+        public const int MaxPierce = 3;
+
+        /// <summary>Наибольшее число фаерболов в залпе.</summary>
+        public const int MaxFireballs = 4;
+
+        /// <summary>Сколько ещё врагов фаербол пробивает после первого попадания.</summary>
+        public int FireballPierce;
+
+        /// <summary>Радиус взрыва фаербола на каждом попадании, в метрах; 0 — без взрыва.</summary>
+        public float ExplosionRadius;
+
+        /// <summary>Фаерболов в залпе: каждый летит в своего врага, от ближайшего дальше.</summary>
+        public int FireballCount;
+
+        /// <summary>Реген HP в секунду.</summary>
+        public float HpRegen;
+
+        /// <summary>Конус открыт.</summary>
+        public bool ConeEnabled;
+
+        /// <summary>Урон конуса каждому задетому врагу.</summary>
+        public float ConeDamage;
+
+        /// <summary>Дальность конуса в метрах.</summary>
+        public float ConeRange;
+
+        /// <summary>Полный угол конуса в градусах.</summary>
+        public float ConeAngle;
+
+        /// <summary>Секунд между конусами.</summary>
+        public float ConeCooldown;
+
+        /// <summary>Град маг-стрел открыт.</summary>
+        public bool HailEnabled;
+
+        /// <summary>Стрел в залпе града.</summary>
+        public int HailArrows;
+
+        /// <summary>Урон одной стрелы.</summary>
+        public float HailDamage;
+
+        /// <summary>Секунд между залпами града.</summary>
+        public float HailCooldown;
+
         /// <summary>Бросает, если из чисел не собирается рабочий маг.</summary>
         public void Validate()
         {
@@ -58,6 +103,24 @@ namespace ShapesBattler.Sim.Battle
             if (!(DodgeChance >= 0f && DodgeChance <= 1f)) throw new ArgumentException($"{nameof(DodgeChance)} must be in [0, 1], got {DodgeChance}.");
             if (!(DashDistance >= 0f)) throw new ArgumentException($"{nameof(DashDistance)} must be non-negative, got {DashDistance}.");
             if (!(GoldMultiplier > 0f)) throw new ArgumentException($"{nameof(GoldMultiplier)} must be positive, got {GoldMultiplier}.");
+            if (FireballPierce < 0 || FireballPierce > MaxPierce) throw new ArgumentException($"{nameof(FireballPierce)} must be in [0, {MaxPierce}], got {FireballPierce}.");
+            if (!(ExplosionRadius >= 0f)) throw new ArgumentException($"{nameof(ExplosionRadius)} must be non-negative, got {ExplosionRadius}.");
+            if (FireballCount < 1 || FireballCount > MaxFireballs) throw new ArgumentException($"{nameof(FireballCount)} must be in [1, {MaxFireballs}], got {FireballCount}.");
+            if (!(HpRegen >= 0f)) throw new ArgumentException($"{nameof(HpRegen)} must be non-negative, got {HpRegen}.");
+            if (ConeEnabled)
+            {
+                if (!(ConeDamage >= 0f)) throw new ArgumentException($"{nameof(ConeDamage)} must be non-negative, got {ConeDamage}.");
+                if (!(ConeRange > 0f)) throw new ArgumentException($"{nameof(ConeRange)} must be positive, got {ConeRange}.");
+                if (!(ConeAngle > 0f && ConeAngle <= 360f)) throw new ArgumentException($"{nameof(ConeAngle)} must be in (0, 360], got {ConeAngle}.");
+                if (!(ConeCooldown > 0f)) throw new ArgumentException($"{nameof(ConeCooldown)} must be positive, got {ConeCooldown}.");
+            }
+
+            if (HailEnabled)
+            {
+                if (HailArrows < 1) throw new ArgumentException($"{nameof(HailArrows)} must be positive, got {HailArrows}.");
+                if (!(HailDamage >= 0f)) throw new ArgumentException($"{nameof(HailDamage)} must be non-negative, got {HailDamage}.");
+                if (!(HailCooldown > 0f)) throw new ArgumentException($"{nameof(HailCooldown)} must be positive, got {HailCooldown}.");
+            }
         }
     }
 
@@ -93,6 +156,21 @@ namespace ShapesBattler.Sim.Battle
         /// <summary>Радиус удара шипа вокруг точки падения; маг задет, если его тело в этом круге.</summary>
         public float SpikeRadius;
 
+        /// <summary>Доля урона фаербола, которую взрыв наносит каждому врагу вокруг попадания.</summary>
+        public float ExplosionDamageShare;
+
+        /// <summary>Дальность выбора цели града стрел, в метрах.</summary>
+        public float HailRange;
+
+        /// <summary>Сколько секунд стрела града летит до удара.</summary>
+        public float HailFlightTime;
+
+        /// <summary>Разброс точек падения стрел вокруг цели, в метрах.</summary>
+        public float HailScatter;
+
+        /// <summary>Радиус удара одной стрелы вокруг точки падения, в метрах.</summary>
+        public float ArrowRadius;
+
         /// <summary>Ширина дуги края арены, из которой выходит одна волна, в градусах.</summary>
         public float SpawnArcDegrees;
 
@@ -117,6 +195,11 @@ namespace ShapesBattler.Sim.Battle
             }
             if (!(FireballRadius > 0f)) throw new ArgumentException($"{nameof(FireballRadius)} must be positive, got {FireballRadius}.");
             if (!(SpikeRadius > 0f)) throw new ArgumentException($"{nameof(SpikeRadius)} must be positive, got {SpikeRadius}.");
+            if (!(ExplosionDamageShare >= 0f)) throw new ArgumentException($"{nameof(ExplosionDamageShare)} must be non-negative, got {ExplosionDamageShare}.");
+            if (!(HailRange > 0f)) throw new ArgumentException($"{nameof(HailRange)} must be positive, got {HailRange}.");
+            if (!(HailFlightTime > 0f)) throw new ArgumentException($"{nameof(HailFlightTime)} must be positive, got {HailFlightTime}.");
+            if (!(HailScatter >= 0f)) throw new ArgumentException($"{nameof(HailScatter)} must be non-negative, got {HailScatter}.");
+            if (!(ArrowRadius > 0f)) throw new ArgumentException($"{nameof(ArrowRadius)} must be positive, got {ArrowRadius}.");
             if (!(SpawnArcDegrees > 0f && SpawnArcDegrees <= 360f)) throw new ArgumentException($"{nameof(SpawnArcDegrees)} must be in (0, 360], got {SpawnArcDegrees}.");
             if (!(SpawnSpacing > 0f)) throw new ArgumentException($"{nameof(SpawnSpacing)} must be positive, got {SpawnSpacing}.");
             if (!(FirstWaveDelay >= 0f)) throw new ArgumentException($"{nameof(FirstWaveDelay)} must be non-negative, got {FirstWaveDelay}.");

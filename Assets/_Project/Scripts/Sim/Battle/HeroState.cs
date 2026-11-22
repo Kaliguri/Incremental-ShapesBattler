@@ -20,6 +20,18 @@ namespace ShapesBattler.Sim.Battle
         /// <summary>Секунд до следующего фаербола.</summary>
         public float FireballCooldown;
 
+        /// <summary>Секунд до следующего конуса.</summary>
+        public float ConeCooldown;
+
+        /// <summary>Секунд до следующего залпа града.</summary>
+        public float HailCooldown;
+
+        /// <summary>Куда ударил последний конус: единичный вектор на плоскости арены.</summary>
+        public float2 ConeDirection;
+
+        /// <summary>Сколько секунд прошло с последнего конуса — показ рисует по нему волну огня.</summary>
+        public float ConeAge;
+
         /// <summary>Сколько секунд рывка уклонения ещё осталось; ноль — рывка нет.</summary>
         public float DashRemaining;
 
@@ -75,5 +87,14 @@ namespace ShapesBattler.Sim.Battle
 
         /// <summary>Сколько волн вышло на арену.</summary>
         public int WavesSpawned;
+
+        /// <summary>Сколько конусов выпущено.</summary>
+        public int ConeCasts;
+
+        /// <summary>Сколько залпов града выпущено.</summary>
+        public int HailVolleys;
+
+        /// <summary>Сколько урона нанесли взрывы фаерболов.</summary>
+        public float ExplosionDamage;
     }
 }

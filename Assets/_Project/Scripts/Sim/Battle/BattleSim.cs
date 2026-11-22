@@ -36,6 +36,10 @@ namespace ShapesBattler.Sim.Battle
         private NativeArray<float> _contactDamage;
         private NativeList<int> _throwers;
         private NativeList<Projectile> _projectiles;
+        private NativeList<int> _query;
+        private readonly int[] _targets = new int[HeroLoadout.MaxFireballs];
+        private readonly float[] _targetDistances = new float[HeroLoadout.MaxFireballs];
+        private uint _nextEnemyId;
 
         private HeroLoadout _loadout;
         private LevelPlan _level;
@@ -72,6 +76,7 @@ namespace ShapesBattler.Sim.Battle
             _contactDamage = new NativeArray<float>(1, Allocator.Persistent);
             _throwers = new NativeList<int>(64, Allocator.Persistent);
             _projectiles = new NativeList<Projectile>(256, Allocator.Persistent);
+            _query = new NativeList<int>(256, Allocator.Persistent);
         }
 
         /// <summary>Толпа врагов: позиции для показа и для проверок.</summary>
@@ -141,6 +146,7 @@ namespace ShapesBattler.Sim.Battle
             _crowd.Clear();
             _projectiles.Clear();
             _nextWave = 0;
+            _nextEnemyId = 0;
             _sinceWave = -_rules.FirstWaveDelay;
             _total = default;
             Elapsed = 0f;
@@ -151,6 +157,8 @@ namespace ShapesBattler.Sim.Battle
                 PreviousPosition = float2.zero,
                 Facing = new float2(0f, -1f),
                 Hp = loadout.MaxHp,
+                ConeDirection = new float2(0f, -1f),
+                ConeAge = float.MaxValue,
             };
         }
 
@@ -172,6 +180,7 @@ namespace ShapesBattler.Sim.Battle
             if (_contactDamage.IsCreated) _contactDamage.Dispose();
             if (_throwers.IsCreated) _throwers.Dispose();
             if (_projectiles.IsCreated) _projectiles.Dispose();
+            if (_query.IsCreated) _query.Dispose();
         }
 
         private float TickDuration => _crowd.Params.TickDuration;
@@ -225,7 +234,10 @@ namespace ShapesBattler.Sim.Battle
             for (int i = 0; i < _throwers.Length; i++) ThrowSpike(hero, _throwers[i]);
 
             CastFireball(ref hero, sense, dt);
+            CastCone(ref hero, dt);
+            CastHail(ref hero, dt);
             UpdateProjectiles(ref hero, dt);
+            if (hero.Alive) hero.Hp = math.min(_loadout.MaxHp, hero.Hp + _loadout.HpRegen * dt);
 
             if (!hero.Alive)
             {
@@ -285,6 +297,7 @@ namespace ShapesBattler.Sim.Battle
                     // Разброс первого отката: волна не бьёт и не кидает шипы залпом в один тик.
                     _combat[index] = new EnemyCombat
                     {
+                        Id = ++_nextEnemyId,
                         Hp = stats.MaxHp * _level.HpMultiplier,
                         AttackCooldown = stats.AttackInterval * _random.NextFloat(0.3f, 1f),
                     };
@@ -370,6 +383,10 @@ namespace ShapesBattler.Sim.Battle
             _total.SpikesThrown++;
         }
 
+        /// <summary>
+        /// Залп по кулдауну: первый фаербол — в ближайшего, остальные — в следующих по дальности (ГД-решение
+        /// 2026-11-22/18). Целей меньше, чем фаерболов, — лишние идут по кругу тех же целей.
+        /// </summary>
         private void CastFireball(ref HeroState hero, HeroSense sense, float dt)
         {
             hero.FireballCooldown = math.max(0f, hero.FireballCooldown - dt);
@@ -378,8 +395,136 @@ namespace ShapesBattler.Sim.Battle
             float2 target = _crowd.Current[sense.NearestIndex].Position;
             if (math.distance(target, hero.Position) > _loadout.FireballRange) return;
 
-            LaunchFireball(hero.Position, LeadAim(hero.Position, sense.NearestIndex, dt));
+            int found = 1;
+            _targets[0] = sense.NearestIndex;
+            if (_loadout.FireballCount > 1) found = FindNearest(hero.Position, _loadout.FireballRange, _loadout.FireballCount);
+
+            for (int shot = 0; shot < _loadout.FireballCount; shot++)
+            {
+                int enemy = _targets[shot % found];
+                LaunchFireball(hero.Position, LeadAim(hero.Position, enemy, dt));
+            }
+
             hero.FireballCooldown = _loadout.FireballCooldown;
+        }
+
+        /// <summary>
+        /// Кладёт в начало <see cref="_targets"/> до <paramref name="count"/> ближайших живых врагов в радиусе, по
+        /// возрастанию дистанции; возвращает, сколько нашлось. Перебор всей толпы раз в каст: касты редки.
+        /// </summary>
+        private int FindNearest(float2 from, float range, int count)
+        {
+            int found = 0;
+            float rangeSq = range * range;
+            for (int i = 0; i < _crowd.Count; i++)
+            {
+                if (_combat[i].Hp <= 0f) continue;
+
+                float distanceSq = math.distancesq(_crowd.Current[i].Position, from);
+                if (distanceSq > rangeSq) continue;
+                if (found == count && distanceSq >= _targetDistances[found - 1]) continue;
+
+                int slot = found < count ? found++ : found - 1;
+                while (slot > 0 && _targetDistances[slot - 1] > distanceSq)
+                {
+                    _targets[slot] = _targets[slot - 1];
+                    _targetDistances[slot] = _targetDistances[slot - 1];
+                    slot--;
+                }
+
+                _targets[slot] = i;
+                _targetDistances[slot] = distanceSq;
+            }
+
+            return found;
+        }
+
+        /// <summary>
+        /// Конус по кулдауну: волна огня в сторону самой плотной группы в дальности — направление есть сумма единичных
+        /// векторов на врагов в радиусе конуса. Бьёт всех, чьё тело в секторе.
+        /// </summary>
+        private void CastCone(ref HeroState hero, float dt)
+        {
+            if (hero.ConeAge < float.MaxValue) hero.ConeAge += dt;
+            if (!_loadout.ConeEnabled) return;
+
+            hero.ConeCooldown = math.max(0f, hero.ConeCooldown - dt);
+            if (hero.ConeCooldown > 0f) return;
+
+            QueryRadius(hero.Position, _loadout.ConeRange);
+            if (_query.Length == 0) return;
+
+            float2 sum = float2.zero;
+            for (int k = 0; k < _query.Length; k++)
+                sum += math.normalizesafe(_crowd.Current[_query[k]].Position - hero.Position, hero.Facing);
+            float2 direction = math.normalizesafe(sum, hero.Facing);
+
+            float halfAngleCos = math.cos(math.radians(_loadout.ConeAngle * 0.5f));
+            for (int k = 0; k < _query.Length; k++)
+            {
+                int enemy = _query[k];
+                float2 to = _crowd.Current[enemy].Position - hero.Position;
+                float distance = math.length(to);
+                if (distance > 1e-4f && math.dot(to / distance, direction) < halfAngleCos) continue;
+
+                EnemyCombat combat = _combat[enemy];
+                combat.Hp -= _loadout.ConeDamage;
+                _combat[enemy] = combat;
+            }
+
+            hero.ConeCooldown = _loadout.ConeCooldown;
+            hero.ConeDirection = direction;
+            hero.ConeAge = 0f;
+            _total.ConeCasts++;
+        }
+
+        /// <summary>
+        /// Град по кулдауну: залп маг-стрел навесом в самого крепкого врага в дальности; стрелы ложатся с разбросом
+        /// вокруг точки, где цель окажется к удару при нынешней скорости.
+        /// </summary>
+        private void CastHail(ref HeroState hero, float dt)
+        {
+            if (!_loadout.HailEnabled) return;
+
+            hero.HailCooldown = math.max(0f, hero.HailCooldown - dt);
+            if (hero.HailCooldown > 0f) return;
+
+            int target = -1;
+            float bestHp = 0f;
+            float rangeSq = _rules.HailRange * _rules.HailRange;
+            for (int i = 0; i < _crowd.Count; i++)
+            {
+                float hp = _combat[i].Hp;
+                if (hp <= bestHp || math.distancesq(_crowd.Current[i].Position, hero.Position) > rangeSq) continue;
+
+                target = i;
+                bestHp = hp;
+            }
+
+            if (target < 0) return;
+
+            // Упреждение по скорости цели за прошлый тик: стрелы летят навесом почти секунду, и в точку «где была»
+            // идущий враг уже не попадает.
+            float2 position = _crowd.Current[target].Position;
+            float2 velocity = (position - _crowd.Previous[target].Position) / dt;
+            float2 center = position + velocity * _rules.HailFlightTime;
+            for (int arrow = 0; arrow < _loadout.HailArrows; arrow++)
+            {
+                float2 scatter = _random.NextFloat2Direction() * (_rules.HailScatter * math.sqrt(_random.NextFloat()));
+                _projectiles.Add(new Projectile
+                {
+                    Kind = ProjectileKind.Arrow,
+                    Origin = hero.Position,
+                    Target = center + scatter,
+                    Duration = _rules.HailFlightTime,
+                    Damage = _loadout.HailDamage,
+                    Ground = hero.Position,
+                    PreviousGround = hero.Position,
+                });
+            }
+
+            hero.HailCooldown = _loadout.HailCooldown;
+            _total.HailVolleys++;
         }
 
         /// <summary>Точка упреждения: где окажется враг, когда до него долетит фаербол, при его нынешней скорости.</summary>
@@ -407,6 +552,7 @@ namespace ShapesBattler.Sim.Battle
                 Target = direction,
                 Duration = _loadout.FireballRange / _loadout.FireballSpeed,
                 Damage = _loadout.FireballDamage,
+                PierceLeft = _loadout.FireballPierce,
                 Ground = from,
                 PreviousGround = from,
             });
@@ -420,30 +566,74 @@ namespace ShapesBattler.Sim.Battle
                 Projectile projectile = _projectiles[i];
                 projectile.Elapsed += dt;
 
-                bool done = projectile.Kind == ProjectileKind.Fireball
-                    ? UpdateFireball(ref projectile)
-                    : UpdateSpike(ref projectile, ref hero);
+                bool done;
+                switch (projectile.Kind)
+                {
+                    case ProjectileKind.Fireball:
+                        done = UpdateFireball(ref projectile);
+                        break;
+                    case ProjectileKind.Spike:
+                        done = UpdateSpike(ref projectile, ref hero);
+                        break;
+                    default:
+                        done = UpdateArrow(ref projectile);
+                        break;
+                }
 
                 if (done) _projectiles.RemoveAtSwapBack(i);
                 else _projectiles[i] = projectile;
             }
         }
 
-        /// <summary>Летит прямо; бьёт первого живого врага, которого коснулся. Возвращает, кончился ли полёт.</summary>
+        /// <summary>
+        /// Летит прямо; бьёт первого живого врага, которого ещё не задевал. Взрыв (если прокачан) задевает всех вокруг
+        /// попадания, пробитие (если прокачано) несёт фаербол дальше. Возвращает, кончился ли полёт.
+        /// </summary>
         private bool UpdateFireball(ref Projectile fireball)
         {
             fireball.Ground = fireball.Origin + fireball.Target * (_loadout.FireballSpeed * math.min(fireball.Elapsed, fireball.Duration));
 
-            int hit = FindEnemyAt(fireball.Ground, _rules.FireballRadius);
+            int hit = FindEnemyAt(fireball.Ground, _rules.FireballRadius, fireball);
             if (hit >= 0)
             {
                 EnemyCombat combat = _combat[hit];
                 combat.Hp -= fireball.Damage;
                 _combat[hit] = combat;
-                return true;
+                fireball.RememberHit(combat.Id);
+
+                if (_loadout.ExplosionRadius > 0f) Explode(fireball.Ground, _loadout.ExplosionRadius, fireball.Damage * _rules.ExplosionDamageShare, hit);
+                if (fireball.PierceLeft <= 0) return true;
+
+                fireball.PierceLeft--;
             }
 
             return fireball.Elapsed >= fireball.Duration;
+        }
+
+        /// <summary>Урон всем живым в радиусе вокруг точки, кроме <paramref name="except"/>.</summary>
+        private void Explode(float2 center, float radius, float damage, int except)
+        {
+            QueryRadius(center, radius);
+            for (int k = 0; k < _query.Length; k++)
+            {
+                int enemy = _query[k];
+                if (enemy == except) continue;
+
+                EnemyCombat combat = _combat[enemy];
+                combat.Hp -= damage;
+                _combat[enemy] = combat;
+                if (except >= 0) _total.ExplosionDamage += damage;
+            }
+        }
+
+        /// <summary>Стрела града: летит навесом в точку и бьёт всех в радиусе стрелы. Возвращает, упала ли.</summary>
+        private bool UpdateArrow(ref Projectile arrow)
+        {
+            arrow.Ground = math.lerp(arrow.Origin, arrow.Target, arrow.Progress);
+            if (arrow.Elapsed < arrow.Duration) return false;
+
+            Explode(arrow.Target, _rules.ArrowRadius, arrow.Damage, -1);
+            return true;
         }
 
         /// <summary>
@@ -500,7 +690,7 @@ namespace ShapesBattler.Sim.Battle
         /// Сетка собрана в начале шага толпы, поэтому окно поиска расширено на дистанцию взаимодействия: за тик
         /// фигура сдвигается меньше.
         /// </summary>
-        private int FindEnemyAt(float2 point, float radius)
+        private int FindEnemyAt(float2 point, float radius, in Projectile skip)
         {
             SpatialGrid grid = _crowd.Grid;
             SpatialGridLayout layout = grid.Layout;
@@ -521,7 +711,7 @@ namespace ShapesBattler.Sim.Battle
                     for (int k = grid.CellStart[cell]; k < end; k++)
                     {
                         int index = grid.SortedAgents[k];
-                        if (index >= _crowd.Count || _combat[index].Hp <= 0f) continue;
+                        if (index >= _crowd.Count || _combat[index].Hp <= 0f || skip.HasHit(_combat[index].Id)) continue;
 
                         CrowdAgent agent = agents[index];
                         float distance = math.distance(agent.Position, point);
@@ -534,6 +724,39 @@ namespace ShapesBattler.Sim.Battle
             }
 
             return best;
+        }
+
+        /// <summary>
+        /// Кладёт в <see cref="_query"/> индексы живых врагов, чьё тело касается круга <paramref name="radius"/> вокруг
+        /// точки. Окно сетки расширено так же, как в <see cref="FindEnemyAt"/>: сетка собрана в начале шага толпы.
+        /// </summary>
+        private void QueryRadius(float2 point, float radius)
+        {
+            _query.Clear();
+            SpatialGrid grid = _crowd.Grid;
+            SpatialGridLayout layout = grid.Layout;
+            float window = radius + _crowd.MaxInteractionDistance * 1.5f;
+            int2 min = layout.CellCoord(point - window);
+            int2 max = layout.CellCoord(point + window);
+            NativeArray<CrowdAgent> agents = _crowd.Current;
+            NativeArray<CrowdKind> kinds = _crowd.Kinds;
+
+            for (int y = min.y; y <= max.y; y++)
+            {
+                for (int x = min.x; x <= max.x; x++)
+                {
+                    int cell = layout.CellIndex(new int2(x, y));
+                    int end = grid.CellStart[cell + 1];
+                    for (int k = grid.CellStart[cell]; k < end; k++)
+                    {
+                        int index = grid.SortedAgents[k];
+                        if (index >= _crowd.Count || _combat[index].Hp <= 0f) continue;
+
+                        CrowdAgent agent = agents[index];
+                        if (math.distance(agent.Position, point) <= radius + kinds[agent.Kind].BodyRadius) _query.Add(index);
+                    }
+                }
+            }
         }
 
         /// <summary>

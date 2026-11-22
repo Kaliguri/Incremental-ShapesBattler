@@ -20,6 +20,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bc49dd808ed8ad74292a5819d986b30f, type: 2}
   - {fileID: 11400000, guid: 2d11c660625f7744aacf7f34f705dd16, type: 2}
   - {fileID: 11400000, guid: 2488790a54019854a9262f672595ea69, type: 2}
+  - {fileID: 11400000, guid: fadd2c191adb72747b15a94d1a2595ee, type: 2}
+  - {fileID: 11400000, guid: 89ddec27f066fa349a7ff498fc07bcc4, type: 2}
+  - {fileID: 11400000, guid: 8eb7435ad7f8d6142aeef5a20d178a56, type: 2}
+  - {fileID: 11400000, guid: 44c999a971b48694697dcc56aea9e6cd, type: 2}
+  - {fileID: 11400000, guid: 2feeec2407d39ca4b8d667cffaaf4d70, type: 2}
+  - {fileID: 11400000, guid: dd14a90b92333394e83ee07e099f4117, type: 2}
+  - {fileID: 11400000, guid: dba63cc9d6e6b7a4ca66e7aded4e4324, type: 2}
+  - {fileID: 11400000, guid: 4dc2a71526f9c244bbe02768fa19e97c, type: 2}
   _provingGround: {fileID: 11400000, guid: ac7c47af65defc946ae998f53b2b348e, type: 2}
   _baseLoadout:
     _maxHp: 10
@@ -32,6 +40,14 @@ MonoBehaviour:
     _dodgeChance: 0
     _dashDistance: 2
     _counterShot: 0
+    _fireballCount: 1
+    _coneDamage: 2
+    _coneRange: 4
+    _coneAngle: 60
+    _coneCooldown: 3
+    _hailArrows: 5
+    _hailDamage: 2
+    _hailCooldown: 4
   _capacity: 4096
   _arenaRadius: 18
   _wallMargin: 4
@@ -41,6 +57,11 @@ MonoBehaviour:
   _dodgeLeadTime: 0.2
   _fireballRadius: 0.3
   _spikeRadius: 0.4
+  _explosionDamageShare: 0.5
+  _hailRange: 14
+  _hailFlightTime: 0.8
+  _hailScatter: 0.6
+  _arrowRadius: 0.5
   _spawnArcDegrees: 100
   _spawnSpacing: 0.9
   _firstWaveDelay: 1

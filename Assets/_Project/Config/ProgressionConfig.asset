@@ -55,7 +55,7 @@ MonoBehaviour:
     _requiredClearedLevel: 3
     _position: {x: -2.5, y: -0.75}
     _stat: 9
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 25
       _value: 1
@@ -67,7 +67,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: -3.5, y: -0.75}
     _stat: 10
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 60
       _value: 0.8
@@ -81,7 +81,7 @@ MonoBehaviour:
     _requiredClearedLevel: 5
     _position: {x: -3.5, y: 0.75}
     _stat: 11
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 50
       _value: 1
@@ -111,7 +111,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: 0, y: -2.5}
     _stat: 12
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 40
       _value: 0.5
@@ -195,7 +195,7 @@ MonoBehaviour:
     _requiredClearedLevel: 4
     _position: {x: 1.75, y: -1.75}
     _stat: 13
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 60
       _value: 1
@@ -205,7 +205,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: 2.75, y: -1.75}
     _stat: 14
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 40
       _value: 1
@@ -219,7 +219,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: 1.75, y: -2.75}
     _stat: 16
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 50
       _value: 1
@@ -231,7 +231,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: 2.75, y: -2.75}
     _stat: 15
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 50
       _value: 15
@@ -243,7 +243,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: 3.75, y: -2.75}
     _stat: 17
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 60
       _value: 0.15
@@ -255,7 +255,7 @@ MonoBehaviour:
     _requiredClearedLevel: 8
     _position: {x: -1.75, y: -1.75}
     _stat: 18
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 300
       _value: 1
@@ -265,7 +265,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: -2.75, y: -1.75}
     _stat: 19
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 150
       _value: 2
@@ -279,7 +279,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: -1.75, y: -2.75}
     _stat: 20
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 200
       _value: 1
@@ -291,7 +291,7 @@ MonoBehaviour:
     _requiredClearedLevel: 0
     _position: {x: -2.75, y: -2.75}
     _stat: 21
-    _comingSoon: 1
+    _comingSoon: 0
     _levels:
     - _cost: 250
       _value: 0.15

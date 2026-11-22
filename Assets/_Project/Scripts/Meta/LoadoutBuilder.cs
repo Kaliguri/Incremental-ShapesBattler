@@ -44,6 +44,19 @@ namespace ShapesBattler.Meta
                 case UpgradeStat.CounterShot:
                 case UpgradeStat.KillGold:
                 case UpgradeStat.AttemptGold:
+                case UpgradeStat.FireballPierce:
+                case UpgradeStat.FireballExplosion:
+                case UpgradeStat.FireballCount:
+                case UpgradeStat.HpRegen:
+                case UpgradeStat.ConeUnlock:
+                case UpgradeStat.ConeDamage:
+                case UpgradeStat.ConeAngle:
+                case UpgradeStat.ConeRange:
+                case UpgradeStat.ConeCooldown:
+                case UpgradeStat.HailUnlock:
+                case UpgradeStat.HailArrows:
+                case UpgradeStat.HailDamage:
+                case UpgradeStat.HailCooldown:
                     return true;
                 default:
                     return false;
@@ -73,6 +86,14 @@ namespace ShapesBattler.Meta
             return new ProgressionSnapshot(loadout, attemptGold);
         }
 
+        /// <summary>Вклад-счётчик (цели, снаряды, стрелы) обязан быть целым: дробь — ошибка авторинга.</summary>
+        private static int Count(UpgradeNode node, float value)
+        {
+            int count = (int)Math.Round(value);
+            if (Math.Abs(value - count) > 1e-4f) throw new InvalidOperationException($"'{node.Id}' adds {value} of {node.Stat}, a count must be whole.");
+            return count;
+        }
+
         private static void Apply(UpgradeNode node, float value, ref HeroLoadout loadout, ref double attemptGold)
         {
             switch (node.Stat)
@@ -100,6 +121,45 @@ namespace ShapesBattler.Meta
                     break;
                 case UpgradeStat.AttemptGold:
                     attemptGold += value;
+                    break;
+                case UpgradeStat.FireballPierce:
+                    loadout.FireballPierce += Count(node, value);
+                    break;
+                case UpgradeStat.FireballExplosion:
+                    loadout.ExplosionRadius += value;
+                    break;
+                case UpgradeStat.FireballCount:
+                    loadout.FireballCount += Count(node, value);
+                    break;
+                case UpgradeStat.HpRegen:
+                    loadout.HpRegen += value;
+                    break;
+                case UpgradeStat.ConeUnlock:
+                    loadout.ConeEnabled = true;
+                    break;
+                case UpgradeStat.ConeDamage:
+                    loadout.ConeDamage += value;
+                    break;
+                case UpgradeStat.ConeAngle:
+                    loadout.ConeAngle += value;
+                    break;
+                case UpgradeStat.ConeRange:
+                    loadout.ConeRange += value;
+                    break;
+                case UpgradeStat.ConeCooldown:
+                    loadout.ConeCooldown *= 1f - value;
+                    break;
+                case UpgradeStat.HailUnlock:
+                    loadout.HailEnabled = true;
+                    break;
+                case UpgradeStat.HailArrows:
+                    loadout.HailArrows += Count(node, value);
+                    break;
+                case UpgradeStat.HailDamage:
+                    loadout.HailDamage += value;
+                    break;
+                case UpgradeStat.HailCooldown:
+                    loadout.HailCooldown *= 1f - value;
                     break;
                 default:
                     throw new NotSupportedException($"'{node.Id}' is buyable, but the battle does not read {node.Stat} yet: mark it coming soon.");
