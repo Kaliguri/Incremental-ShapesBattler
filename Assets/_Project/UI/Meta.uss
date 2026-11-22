@@ -1,0 +1,312 @@
+/* Экраны меты: меню, настройки, дерево, итоги. Палитра — с мейн-сайта Макса: тёплый янтарь на угольном фоне. */
+
+.meta-screen {
+    background-color: rgb(20, 18, 16);
+}
+
+.meta-overlay {
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(20, 18, 16, 0.55);
+}
+
+.meta-card {
+    width: 420px;
+    padding: 24px;
+    align-items: stretch;
+    background-color: rgb(28, 25, 23);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: rgb(42, 37, 34);
+}
+
+.meta-title {
+    color: rgb(245, 165, 36);
+    font-size: 22px;
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+    white-space: normal;
+}
+
+.meta-caption {
+    color: rgb(168, 162, 158);
+    font-size: 13px;
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+
+.meta-field {
+    margin-top: 8px;
+    color: rgb(245, 244, 242);
+}
+
+.meta-field Label {
+    color: rgb(168, 162, 158);
+    min-width: 140px;
+}
+
+.meta-button {
+    height: 40px;
+    margin: 4px;
+    padding: 0 14px;
+    font-size: 16px;
+    color: rgb(245, 244, 242);
+    background-color: rgb(41, 37, 36);
+    border-width: 0;
+    border-radius: 8px;
+}
+
+.meta-button:hover {
+    background-color: rgb(68, 64, 60);
+}
+
+.meta-button--primary {
+    color: rgb(28, 18, 7);
+    background-color: rgb(245, 165, 36);
+    -unity-font-style: bold;
+}
+
+.meta-button--primary:hover {
+    background-color: rgb(251, 191, 36);
+}
+
+.meta-button:disabled {
+    opacity: 0.45;
+}
+
+/* Меню */
+
+.menu-column {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.menu-column > .meta-button {
+    width: 320px;
+}
+
+.menu-title {
+    color: rgb(245, 165, 36);
+    font-size: 56px;
+    -unity-font-style: bold;
+    margin-bottom: 28px;
+}
+
+.menu-levels {
+    width: 320px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.menu-level {
+    width: 56px;
+    height: 44px;
+    margin: 4px;
+    font-size: 18px;
+    color: rgb(245, 244, 242);
+    background-color: rgb(41, 37, 36);
+    border-width: 2px;
+    border-color: rgb(41, 37, 36);
+    border-radius: 8px;
+}
+
+.menu-level:hover {
+    background-color: rgb(68, 64, 60);
+}
+
+.menu-level:disabled {
+    opacity: 0.35;
+}
+
+.menu-level--cleared {
+    color: rgb(245, 165, 36);
+}
+
+.menu-level--selected {
+    border-color: rgb(245, 165, 36);
+}
+
+.menu-notice {
+    margin-top: 16px;
+    width: 420px;
+    color: rgb(220, 64, 52);
+    font-size: 14px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+/* Дерево */
+
+.tree-viewport {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.tree-content {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: visible;
+}
+
+.tree-edges {
+    position: absolute;
+    --tree-edge-owned: rgb(245, 165, 36);
+    --tree-edge-idle: rgb(120, 113, 108);
+}
+
+.tree-node {
+    position: absolute;
+    padding: 6px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(41, 37, 36);
+    border-width: 2px;
+    border-color: rgb(68, 64, 60);
+    border-radius: 10px;
+}
+
+.tree-node:hover {
+    border-color: rgb(168, 162, 158);
+}
+
+.tree-node-name {
+    color: rgb(245, 244, 242);
+    font-size: 12px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.tree-node-level {
+    color: rgb(245, 165, 36);
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.tree-node--affordable {
+    border-color: rgb(245, 165, 36);
+}
+
+.tree-node--locked .tree-node-name,
+.tree-node--locked .tree-node-level {
+    color: rgb(120, 113, 108);
+}
+
+.tree-node--soon {
+    background-color: rgb(26, 23, 21);
+    border-color: rgb(52, 48, 45);
+}
+
+.tree-node--soon .tree-node-name,
+.tree-node--soon .tree-node-level {
+    color: rgb(87, 83, 78);
+}
+
+.tree-node--owned {
+    background-color: rgb(68, 47, 18);
+}
+
+.tree-node--maxed {
+    background-color: rgb(120, 78, 16);
+    border-color: rgb(245, 165, 36);
+}
+
+.tree-node--selected {
+    border-color: rgb(245, 244, 242);
+    border-width: 3px;
+}
+
+.tree-top {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tree-gold {
+    color: rgb(245, 165, 36);
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+.tree-battle-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.tree-details {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 340px;
+    padding: 16px;
+    background-color: rgba(28, 25, 23, 0.96);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: rgb(42, 37, 34);
+}
+
+.tree-detail-text {
+    margin-top: 6px;
+    color: rgb(245, 244, 242);
+    font-size: 15px;
+    white-space: normal;
+}
+
+.tree-detail-status {
+    margin-top: 10px;
+    color: rgb(168, 162, 158);
+    font-size: 14px;
+    white-space: normal;
+}
+
+.tree-hint {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    color: rgb(120, 113, 108);
+    font-size: 13px;
+}
+
+/* Итоги */
+
+.results-title {
+    color: rgb(245, 165, 36);
+    font-size: 36px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-bottom: 12px;
+}
+
+.results-title--defeat {
+    color: rgb(220, 64, 52);
+}
+
+.results-line {
+    color: rgb(245, 244, 242);
+    font-size: 17px;
+    -unity-text-align: middle-center;
+    margin-top: 4px;
+}
+
+.results-total {
+    color: rgb(245, 165, 36);
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-top: 12px;
+    margin-bottom: 16px;
+}

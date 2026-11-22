@@ -1,0 +1,276 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Upgrades Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Upgrades
+  m_TableCollectionNameGuidString: 0b4577395534e0b49b53f0adb7381610
+  m_Entries:
+  - m_Id: 342945792
+    m_Key: upgrade.fireball.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 376500224
+    m_Key: upgrade.fireball.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 376500225
+    m_Key: upgrade.damage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694528
+    m_Key: upgrade.damage.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694529
+    m_Key: upgrade.tempo.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694530
+    m_Key: upgrade.tempo.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694531
+    m_Key: upgrade.pierce.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694532
+    m_Key: upgrade.pierce.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694533
+    m_Key: upgrade.explosion.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694534
+    m_Key: upgrade.explosion.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694535
+    m_Key: upgrade.multishot.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694536
+    m_Key: upgrade.multishot.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694537
+    m_Key: upgrade.hp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694538
+    m_Key: upgrade.hp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694539
+    m_Key: upgrade.regen.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694540
+    m_Key: upgrade.regen.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694541
+    m_Key: upgrade.dodge.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694542
+    m_Key: upgrade.dodge.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694543
+    m_Key: upgrade.dash.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694544
+    m_Key: upgrade.dash.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694545
+    m_Key: upgrade.counter_shot.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694546
+    m_Key: upgrade.counter_shot.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694547
+    m_Key: upgrade.kill_gold.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694548
+    m_Key: upgrade.kill_gold.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694549
+    m_Key: upgrade.attempt_gold.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694550
+    m_Key: upgrade.attempt_gold.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694551
+    m_Key: upgrade.cone.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694552
+    m_Key: upgrade.cone.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694553
+    m_Key: upgrade.cone_damage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694554
+    m_Key: upgrade.cone_damage.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694555
+    m_Key: upgrade.cone_range.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694556
+    m_Key: upgrade.cone_range.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694557
+    m_Key: upgrade.cone_angle.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694558
+    m_Key: upgrade.cone_angle.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694559
+    m_Key: upgrade.cone_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694560
+    m_Key: upgrade.cone_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694561
+    m_Key: upgrade.hail.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694562
+    m_Key: upgrade.hail.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694563
+    m_Key: upgrade.hail_arrows.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694564
+    m_Key: upgrade.hail_arrows.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694565
+    m_Key: upgrade.hail_damage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694566
+    m_Key: upgrade.hail_damage.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694567
+    m_Key: upgrade.hail_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694568
+    m_Key: upgrade.hail_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694569
+    m_Key: upgrade.railgun.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694570
+    m_Key: upgrade.railgun.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694571
+    m_Key: upgrade.railgun_length.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694572
+    m_Key: upgrade.railgun_length.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694573
+    m_Key: upgrade.railgun_width.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888832
+    m_Key: upgrade.railgun_width.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888833
+    m_Key: upgrade.railgun_damage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888834
+    m_Key: upgrade.railgun_damage.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888835
+    m_Key: upgrade.railgun_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888836
+    m_Key: upgrade.railgun_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888837
+    m_Key: upgrade.haste.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888838
+    m_Key: upgrade.haste.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888839
+    m_Key: upgrade.haste_duration.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888840
+    m_Key: upgrade.haste_duration.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888841
+    m_Key: upgrade.haste_strength.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888842
+    m_Key: upgrade.haste_strength.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888843
+    m_Key: upgrade.haste_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888844
+    m_Key: upgrade.haste_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 175980637708091488
+  references:
+    version: 2
+    RefIds:
+    - rid: 175980637708091488
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1795364415237

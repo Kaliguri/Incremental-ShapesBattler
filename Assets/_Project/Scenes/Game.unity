@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 249560453}
   - component: {fileID: 249560452}
   m_Layer: 0
-  m_Name: Battle Scope
+  m_Name: GameScope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -153,10 +153,12 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects: []
   _config: {fileID: 11400000, guid: 52067900754634948849c39eeea1ae09, type: 2}
+  _progression: {fileID: 11400000, guid: dccc933c1c4271e42bc76f94357853ea, type: 2}
   _hudDocument: {fileID: 1352392669}
   _hudStyles:
   - {fileID: 7433441132597879392, guid: abab3385e5734c640a106b785146178f, type: 3}
   - {fileID: 7433441132597879392, guid: b631e69be91d5524a8c30d78ebe2caa7, type: 3}
+  - {fileID: 7433441132597879392, guid: 4022b61671111594797a6f6752712a9e, type: 3}
 --- !u!4 &249560453
 Transform:
   m_ObjectHideFlags: 0
@@ -398,6 +400,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1699013040}
   - component: {fileID: 1699013039}
+  - component: {fileID: 1699013041}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -485,6 +488,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1699013041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699013038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1755405374
 GameObject:
   m_ObjectHideFlags: 0

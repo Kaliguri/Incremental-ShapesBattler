@@ -28,6 +28,9 @@ namespace ShapesBattler.Content
         [Tooltip("Во сколько раз золото за убийство выше базового.")]
         [SerializeField] private float _goldMultiplier = 1f;
 
+        [Tooltip("Разовый бонус золотом за первую победу на уровне; у dev-полигона ноль.")]
+        [SerializeField] private double _firstClearGold;
+
         [Tooltip("Волны по порядку выхода.")]
         [SerializeField] private Wave[] _waves = Array.Empty<Wave>();
 
@@ -37,6 +40,9 @@ namespace ShapesBattler.Content
         /// <summary>Dev-уровень, не входит в игру.</summary>
         public bool DevOnly => _devOnly;
 
+        /// <summary>Разовый бонус золотом за первую победу (карточка <c>gdd/40-progression/economy.md</c>).</summary>
+        public double FirstClearGold => _firstClearGold;
+
         /// <summary>
         /// Собирает уровень для боя. <paramref name="enemyOrder"/> — враги в порядке типов толпы; враг волны,
         /// которого нет в этом списке, — ошибка авторинга.
@@ -45,6 +51,7 @@ namespace ShapesBattler.Content
         {
             if (enemyOrder == null) throw new ArgumentNullException(nameof(enemyOrder));
             if (_waves == null || _waves.Length == 0) throw new InvalidOperationException($"{name}: level has no waves.");
+            if (!(_firstClearGold >= 0d)) throw new InvalidOperationException($"{name}: first clear gold must be non-negative, got {_firstClearGold}.");
 
             var waves = new WavePlan[_waves.Length];
             for (int w = 0; w < _waves.Length; w++)

@@ -31,24 +31,12 @@ MonoBehaviour:
     m_Key: battle.gold
     m_Metadata:
       m_Items: []
-  - m_Id: 1307635715
-    m_Key: battle.victory
+  - m_Id: 162756467683328
+    m_Key: battle.pause
     m_Metadata:
       m_Items: []
-  - m_Id: 1307635716
-    m_Key: battle.defeat
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1307635717
-    m_Key: battle.gold_earned
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1307635718
-    m_Key: battle.retry
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1307635719
-    m_Key: battle.next
+  - m_Id: 162756538986496
+    m_Key: battle.exit
     m_Metadata:
       m_Items: []
   m_Metadata:

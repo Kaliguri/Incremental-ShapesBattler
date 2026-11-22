@@ -16,6 +16,7 @@ MonoBehaviour:
   _devOnly: 0
   _hpMultiplier: 1
   _goldMultiplier: 1
+  _firstClearGold: 10
   _waves:
   - _maxDelay: 12
     _enemies:

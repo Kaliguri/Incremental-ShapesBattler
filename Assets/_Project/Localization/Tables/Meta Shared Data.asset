@@ -1,0 +1,180 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Meta Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Meta
+  m_TableCollectionNameGuidString: 125f9ef60986d8b488ade32698465e7c
+  m_Entries:
+  - m_Id: 774959104
+    m_Key: menu.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707840
+    m_Key: menu.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707841
+    m_Key: menu.levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707842
+    m_Key: menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707843
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707844
+    m_Key: menu.save_restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707845
+    m_Key: menu.save_corrupted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707846
+    m_Key: menu.save_too_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707847
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707848
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707849
+    m_Key: settings.window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707850
+    m_Key: settings.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707851
+    m_Key: settings.windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707852
+    m_Key: settings.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902144
+    m_Key: settings.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902145
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902146
+    m_Key: settings.effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902147
+    m_Key: meta.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902148
+    m_Key: tree.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902149
+    m_Key: tree.battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902150
+    m_Key: meta.gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902151
+    m_Key: tree.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902152
+    m_Key: tree.maxed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902153
+    m_Key: tree.coming_soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902154
+    m_Key: tree.needs_parent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902155
+    m_Key: tree.needs_parent_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902156
+    m_Key: tree.needs_clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902157
+    m_Key: tree.needs_gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902158
+    m_Key: tree.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902159
+    m_Key: tree.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902160
+    m_Key: results.victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902161
+    m_Key: results.defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902162
+    m_Key: results.retreat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902163
+    m_Key: results.kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902164
+    m_Key: results.attempt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902165
+    m_Key: results.first_clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902166
+    m_Key: results.total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902167
+    m_Key: results.to_tree
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 175980637708091487
+  references:
+    version: 2
+    RefIds:
+    - rid: 175980637708091487
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1795364415042

@@ -42,6 +42,9 @@ namespace ShapesBattler.Sim.Battle
         /// <summary>После удачного уклонения в бросившего летит бесплатный фаербол.</summary>
         public bool CounterShot;
 
+        /// <summary>Множитель золота за убийство: 1 — без прокачки, ветка «Золото» поднимает его.</summary>
+        public float GoldMultiplier;
+
         /// <summary>Бросает, если из чисел не собирается рабочий маг.</summary>
         public void Validate()
         {
@@ -54,6 +57,7 @@ namespace ShapesBattler.Sim.Battle
             if (!(FireballRange > 0f)) throw new ArgumentException($"{nameof(FireballRange)} must be positive, got {FireballRange}.");
             if (!(DodgeChance >= 0f && DodgeChance <= 1f)) throw new ArgumentException($"{nameof(DodgeChance)} must be in [0, 1], got {DodgeChance}.");
             if (!(DashDistance >= 0f)) throw new ArgumentException($"{nameof(DashDistance)} must be non-negative, got {DashDistance}.");
+            if (!(GoldMultiplier > 0f)) throw new ArgumentException($"{nameof(GoldMultiplier)} must be positive, got {GoldMultiplier}.");
         }
     }
 

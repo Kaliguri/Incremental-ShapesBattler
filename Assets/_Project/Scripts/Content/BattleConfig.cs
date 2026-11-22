@@ -12,8 +12,8 @@ namespace ShapesBattler.Content
     /// </summary>
     /// <remarks>
     /// Замысел боя — карточка <c>gdd/20-combat/combat.md</c>. Порядок <see cref="Enemies"/> задаёт индекс типа в
-    /// толпе. Сила мага пока живёт здесь снимком: дерево прокачки (фаза 3 роадмапа) будет собирать
-    /// <see cref="HeroLoadout"/> само, и бой этого не заметит.
+    /// толпе. Здесь живёт только сила голого мага: покупки дерева накладывает
+    /// <c>ShapesBattler.Meta.LoadoutBuilder</c>, и бой получает готовый <see cref="HeroLoadout"/>.
     /// </remarks>
     [CreateAssetMenu(fileName = "BattleConfig", menuName = "ShapesBattler/Battle Config")]
     public sealed class BattleConfig : ScriptableObject
@@ -31,9 +31,6 @@ namespace ShapesBattler.Content
         [Header("Hero")]
         [Tooltip("Сила мага без прокачки — базовые числа экономики.")]
         [SerializeField] private HeroLoadoutData _baseLoadout = new HeroLoadoutData();
-
-        [Tooltip("Dev-снимок «прокачанного» мага: проверить уровни, которые голым магом не пройти.")]
-        [SerializeField] private HeroLoadoutData _devLoadout = new HeroLoadoutData();
 
         [Header("Arena")]
         [Tooltip("Сколько врагов одновременно вмещает арена: под это выделяется память сима и рендера.")]
@@ -125,8 +122,8 @@ namespace ShapesBattler.Content
         public Color SpikeColor => _spikeColor;
         public float ArenaRadius => _arenaRadius;
 
-        /// <summary>Сила мага: базовая или dev-снимок.</summary>
-        public HeroLoadout Loadout(bool dev) => (dev ? _devLoadout : _baseLoadout).ToLoadout();
+        /// <summary>Сила мага без прокачки; дерево накладывает покупки поверх неё.</summary>
+        public HeroLoadout BaseLoadout => _baseLoadout.ToLoadout();
 
         /// <summary>Общие числа шага толпы.</summary>
         public CrowdParams ToCrowdParams(float tickDuration)
@@ -206,7 +203,6 @@ namespace ShapesBattler.Content
             if (_seed == 0) throw new InvalidOperationException($"{name}: seed must be non-zero.");
             ToRules().Validate();
             _baseLoadout.ToLoadout().Validate();
-            _devLoadout.ToLoadout().Validate();
         }
 
         /// <summary>Сила мага в инспекторе; в бой уходит снимком <see cref="HeroLoadout"/>.</summary>
@@ -258,6 +254,7 @@ namespace ShapesBattler.Content
                     DodgeChance = _dodgeChance,
                     DashDistance = _dashDistance,
                     CounterShot = _counterShot,
+                    GoldMultiplier = 1f,
                 };
             }
         }

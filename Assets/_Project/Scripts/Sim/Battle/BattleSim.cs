@@ -546,7 +546,7 @@ namespace ShapesBattler.Sim.Battle
             {
                 if (_combat[i].Hp > 0f) continue;
 
-                double gold = _stats[_crowd.Current[i].Kind].GoldReward * (double)_level.GoldMultiplier;
+                double gold = _stats[_crowd.Current[i].Kind].GoldReward * (double)_level.GoldMultiplier * _loadout.GoldMultiplier;
                 _total.Kills++;
                 _total.Gold += gold;
 

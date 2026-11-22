@@ -15,6 +15,18 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Russian (ru)
   m_GUID: aafc55f049fd05f4d9a4c09d3701f85e
   m_SerializeEntries:
+  - m_GUID: 1125c0ede60fbe9418c170068e18b04a
+    m_Address: Meta_ru
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ru
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e027265617cd8b41bb46913bd40d095
+    m_Address: Upgrades_ru
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ru
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7355ff993ee9d0c4080d86a3029d539b
     m_Address: Battle_ru
     m_ReadOnly: 1

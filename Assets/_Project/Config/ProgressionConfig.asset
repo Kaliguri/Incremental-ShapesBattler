@@ -1,0 +1,405 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fd1bf7e97866cc4fb6d48dc8b1547bf, type: 3}
+  m_Name: ProgressionConfig
+  m_EditorClassIdentifier: ShapesBattler.Content::ShapesBattler.Content.ProgressionConfig
+  _nodes:
+  - _id: upgrade.fireball
+    _parentId: 
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 0, y: 0}
+    _stat: 0
+    _comingSoon: 0
+    _levels: []
+  - _id: upgrade.damage
+    _parentId: upgrade.fireball
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: -1.5, y: 0}
+    _stat: 1
+    _comingSoon: 0
+    _levels:
+    - _cost: 5
+      _value: 1
+    - _cost: 12
+      _value: 1
+    - _cost: 25
+      _value: 2
+  - _id: upgrade.tempo
+    _parentId: upgrade.damage
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: -2.5, y: 0.75}
+    _stat: 2
+    _comingSoon: 0
+    _levels:
+    - _cost: 8
+      _value: 0.2
+    - _cost: 15
+      _value: 0.2
+    - _cost: 30
+      _value: 0.2
+  - _id: upgrade.pierce
+    _parentId: upgrade.damage
+    _parentRule: 0
+    _requiredClearedLevel: 3
+    _position: {x: -2.5, y: -0.75}
+    _stat: 9
+    _comingSoon: 1
+    _levels:
+    - _cost: 25
+      _value: 1
+    - _cost: 60
+      _value: 1
+  - _id: upgrade.explosion
+    _parentId: upgrade.pierce
+    _parentRule: 1
+    _requiredClearedLevel: 0
+    _position: {x: -3.5, y: -0.75}
+    _stat: 10
+    _comingSoon: 1
+    _levels:
+    - _cost: 60
+      _value: 0.8
+    - _cost: 120
+      _value: 0.4
+    - _cost: 240
+      _value: 0.4
+  - _id: upgrade.multishot
+    _parentId: upgrade.tempo
+    _parentRule: 1
+    _requiredClearedLevel: 5
+    _position: {x: -3.5, y: 0.75}
+    _stat: 11
+    _comingSoon: 1
+    _levels:
+    - _cost: 50
+      _value: 1
+    - _cost: 150
+      _value: 1
+  - _id: upgrade.hp
+    _parentId: upgrade.fireball
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 0, y: -1.5}
+    _stat: 3
+    _comingSoon: 0
+    _levels:
+    - _cost: 8
+      _value: 5
+    - _cost: 15
+      _value: 5
+    - _cost: 30
+      _value: 5
+    - _cost: 55
+      _value: 5
+    - _cost: 100
+      _value: 5
+  - _id: upgrade.regen
+    _parentId: upgrade.hp
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 0, y: -2.5}
+    _stat: 12
+    _comingSoon: 1
+    _levels:
+    - _cost: 40
+      _value: 0.5
+    - _cost: 90
+      _value: 0.5
+  - _id: upgrade.dodge
+    _parentId: upgrade.fireball
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 1.5, y: 0}
+    _stat: 4
+    _comingSoon: 0
+    _levels:
+    - _cost: 12
+      _value: 0.1
+    - _cost: 20
+      _value: 0.05
+    - _cost: 35
+      _value: 0.05
+    - _cost: 60
+      _value: 0.05
+    - _cost: 100
+      _value: 0.05
+  - _id: upgrade.dash
+    _parentId: upgrade.dodge
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 2.5, y: -0.75}
+    _stat: 5
+    _comingSoon: 0
+    _levels:
+    - _cost: 20
+      _value: 0.5
+    - _cost: 45
+      _value: 0.5
+  - _id: upgrade.counter_shot
+    _parentId: upgrade.dodge
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 2.5, y: 0.75}
+    _stat: 6
+    _comingSoon: 0
+    _levels:
+    - _cost: 40
+      _value: 1
+  - _id: upgrade.kill_gold
+    _parentId: upgrade.fireball
+    _parentRule: 0
+    _requiredClearedLevel: 4
+    _position: {x: 0, y: 1.5}
+    _stat: 7
+    _comingSoon: 0
+    _levels:
+    - _cost: 40
+      _value: 0.2
+    - _cost: 70
+      _value: 0.2
+    - _cost: 120
+      _value: 0.2
+    - _cost: 200
+      _value: 0.2
+    - _cost: 340
+      _value: 0.2
+  - _id: upgrade.attempt_gold
+    _parentId: upgrade.kill_gold
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 0, y: 2.5}
+    _stat: 8
+    _comingSoon: 0
+    _levels:
+    - _cost: 30
+      _value: 3
+    - _cost: 60
+      _value: 5
+    - _cost: 110
+      _value: 8
+  - _id: upgrade.cone
+    _parentId: upgrade.fireball
+    _parentRule: 0
+    _requiredClearedLevel: 4
+    _position: {x: 1.75, y: -1.75}
+    _stat: 13
+    _comingSoon: 1
+    _levels:
+    - _cost: 60
+      _value: 1
+  - _id: upgrade.cone_damage
+    _parentId: upgrade.cone
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 2.75, y: -1.75}
+    _stat: 14
+    _comingSoon: 1
+    _levels:
+    - _cost: 40
+      _value: 1
+    - _cost: 80
+      _value: 1
+    - _cost: 160
+      _value: 2
+  - _id: upgrade.cone_range
+    _parentId: upgrade.cone
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 1.75, y: -2.75}
+    _stat: 16
+    _comingSoon: 1
+    _levels:
+    - _cost: 50
+      _value: 1
+    - _cost: 110
+      _value: 1
+  - _id: upgrade.cone_angle
+    _parentId: upgrade.cone
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 2.75, y: -2.75}
+    _stat: 15
+    _comingSoon: 1
+    _levels:
+    - _cost: 50
+      _value: 15
+    - _cost: 110
+      _value: 15
+  - _id: upgrade.cone_cooldown
+    _parentId: upgrade.cone_angle
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 3.75, y: -2.75}
+    _stat: 17
+    _comingSoon: 1
+    _levels:
+    - _cost: 60
+      _value: 0.15
+    - _cost: 130
+      _value: 0.15
+  - _id: upgrade.hail
+    _parentId: upgrade.fireball
+    _parentRule: 0
+    _requiredClearedLevel: 8
+    _position: {x: -1.75, y: -1.75}
+    _stat: 18
+    _comingSoon: 1
+    _levels:
+    - _cost: 300
+      _value: 1
+  - _id: upgrade.hail_arrows
+    _parentId: upgrade.hail
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: -2.75, y: -1.75}
+    _stat: 19
+    _comingSoon: 1
+    _levels:
+    - _cost: 150
+      _value: 2
+    - _cost: 300
+      _value: 2
+    - _cost: 600
+      _value: 4
+  - _id: upgrade.hail_damage
+    _parentId: upgrade.hail
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: -1.75, y: -2.75}
+    _stat: 20
+    _comingSoon: 1
+    _levels:
+    - _cost: 200
+      _value: 1
+    - _cost: 400
+      _value: 2
+  - _id: upgrade.hail_cooldown
+    _parentId: upgrade.hail
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: -2.75, y: -2.75}
+    _stat: 21
+    _comingSoon: 1
+    _levels:
+    - _cost: 250
+      _value: 0.15
+    - _cost: 500
+      _value: 0.15
+  - _id: upgrade.railgun
+    _parentId: upgrade.fireball
+    _parentRule: 0
+    _requiredClearedLevel: 12
+    _position: {x: 1.75, y: 1.75}
+    _stat: 22
+    _comingSoon: 1
+    _levels:
+    - _cost: 1500
+      _value: 1
+  - _id: upgrade.railgun_length
+    _parentId: upgrade.railgun
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 2.75, y: 1.75}
+    _stat: 23
+    _comingSoon: 1
+    _levels:
+    - _cost: 600
+      _value: 3
+    - _cost: 1200
+      _value: 3
+  - _id: upgrade.railgun_width
+    _parentId: upgrade.railgun
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 1.75, y: 2.75}
+    _stat: 24
+    _comingSoon: 1
+    _levels:
+    - _cost: 600
+      _value: 0.3
+    - _cost: 1200
+      _value: 0.3
+  - _id: upgrade.railgun_damage
+    _parentId: upgrade.railgun
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 2.75, y: 2.75}
+    _stat: 25
+    _comingSoon: 1
+    _levels:
+    - _cost: 800
+      _value: 3
+    - _cost: 1600
+      _value: 5
+  - _id: upgrade.railgun_cooldown
+    _parentId: upgrade.railgun_damage
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: 3.75, y: 2.75}
+    _stat: 26
+    _comingSoon: 1
+    _levels:
+    - _cost: 900
+      _value: 0.15
+    - _cost: 1800
+      _value: 0.15
+  - _id: upgrade.haste
+    _parentId: upgrade.fireball
+    _parentRule: 0
+    _requiredClearedLevel: 15
+    _position: {x: -1.75, y: 1.75}
+    _stat: 27
+    _comingSoon: 1
+    _levels:
+    - _cost: 3000
+      _value: 1
+  - _id: upgrade.haste_duration
+    _parentId: upgrade.haste
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: -2.75, y: 1.75}
+    _stat: 28
+    _comingSoon: 1
+    _levels:
+    - _cost: 1200
+      _value: 1
+    - _cost: 2400
+      _value: 1
+  - _id: upgrade.haste_strength
+    _parentId: upgrade.haste
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: -1.75, y: 2.75}
+    _stat: 29
+    _comingSoon: 1
+    _levels:
+    - _cost: 1500
+      _value: 0.15
+    - _cost: 3000
+      _value: 0.15
+  - _id: upgrade.haste_cooldown
+    _parentId: upgrade.haste
+    _parentRule: 0
+    _requiredClearedLevel: 0
+    _position: {x: -2.75, y: 2.75}
+    _stat: 30
+    _comingSoon: 1
+    _levels:
+    - _cost: 1500
+      _value: 0.15
+    - _cost: 3000
+      _value: 0.15
+  _baseAttemptGold: 2
+  _canvasSpacing: 130

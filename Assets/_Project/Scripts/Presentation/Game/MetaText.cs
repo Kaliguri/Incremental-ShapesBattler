@@ -1,0 +1,169 @@
+using System;
+using System.Globalization;
+using ShapesBattler.Content;
+using UnityEngine.Localization.Settings;
+
+namespace ShapesBattler.Presentation.Game
+{
+    /// <summary>
+    /// Игровой текст меты через лок-ключи (EN + RU): экраны — таблица <see cref="Table"/>, узлы дерева — таблица
+    /// <see cref="UpgradesTable"/> с ключами <c>{id}.name</c> / <c>{id}.desc</c>.
+    /// </summary>
+    /// <remarks>
+    /// Ключ без перевода — ошибка авторинга: Localization вернёт заглушку «No translation found», и она будет видна
+    /// на экране. Полноту обеих таблиц сверяют тесты контента.
+    /// </remarks>
+    public sealed class MetaText
+    {
+        /// <summary>Таблица строк экранов меты.</summary>
+        public const string Table = "Meta";
+
+        /// <summary>Таблица имён и описаний узлов дерева.</summary>
+        public const string UpgradesTable = "Upgrades";
+
+        public const string MenuTitle = "menu.title";
+        public const string MenuPlay = "menu.play";
+        public const string MenuLevels = "menu.levels";
+        public const string MenuSettings = "menu.settings";
+        public const string MenuQuit = "menu.quit";
+        public const string SaveRestored = "menu.save_restored";
+        public const string SaveCorrupted = "menu.save_corrupted";
+        public const string SaveTooNew = "menu.save_too_new";
+
+        public const string SettingsTitle = "settings.title";
+        public const string SettingsLanguage = "settings.language";
+        public const string SettingsWindow = "settings.window";
+        public const string SettingsFullscreen = "settings.fullscreen";
+        public const string SettingsWindowed = "settings.windowed";
+        public const string SettingsResolution = "settings.resolution";
+        public const string SettingsMaster = "settings.master";
+        public const string SettingsMusic = "settings.music";
+        public const string SettingsEffects = "settings.effects";
+        public const string Back = "meta.back";
+
+        public const string TreeMenu = "tree.menu";
+        public const string TreeBattle = "tree.battle";
+        public const string Gold = "meta.gold";
+        public const string TreeBuy = "tree.buy";
+        public const string TreeMaxed = "tree.maxed";
+        public const string TreeComingSoon = "tree.coming_soon";
+        public const string TreeNeedsParent = "tree.needs_parent";
+        public const string TreeNeedsParentMax = "tree.needs_parent_max";
+        public const string TreeNeedsClear = "tree.needs_clear";
+        public const string TreeNeedsGold = "tree.needs_gold";
+        public const string TreeLevel = "tree.level";
+        public const string TreeHint = "tree.hint";
+
+        public const string ResultVictory = "results.victory";
+        public const string ResultDefeat = "results.defeat";
+        public const string ResultRetreat = "results.retreat";
+        public const string ResultKills = "results.kills";
+        public const string ResultAttempt = "results.attempt";
+        public const string ResultFirstClear = "results.first_clear";
+        public const string ResultTotal = "results.total";
+        public const string ResultToTree = "results.to_tree";
+
+        /// <summary>Все ключи экранов меты: по этому списку тест сверяет таблицу.</summary>
+        public static readonly string[] AllKeys =
+        {
+            MenuTitle, MenuPlay, MenuLevels, MenuSettings, MenuQuit, SaveRestored, SaveCorrupted, SaveTooNew,
+            SettingsTitle, SettingsLanguage, SettingsWindow, SettingsFullscreen, SettingsWindowed, SettingsResolution,
+            SettingsMaster, SettingsMusic, SettingsEffects, Back,
+            TreeMenu, TreeBattle, Gold, TreeBuy, TreeMaxed, TreeComingSoon, TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear,
+            TreeNeedsGold, TreeLevel, TreeHint,
+            ResultVictory, ResultDefeat, ResultRetreat, ResultKills, ResultAttempt, ResultFirstClear, ResultTotal, ResultToTree,
+        };
+
+        /// <summary>Строка экрана по ключу на текущем языке.</summary>
+        public string Get(string key)
+        {
+            if (string.IsNullOrEmpty(key)) throw new ArgumentException("Localization key is empty.", nameof(key));
+            return LocalizationSettings.StringDatabase.GetLocalizedString(Table, key);
+        }
+
+        /// <summary>Строка экрана с подставленными аргументами.</summary>
+        public string Format(string key, params object[] arguments)
+        {
+            if (string.IsNullOrEmpty(key)) throw new ArgumentException("Localization key is empty.", nameof(key));
+            return LocalizationSettings.StringDatabase.GetLocalizedString(Table, key, arguments);
+        }
+
+        /// <summary>Имя узла дерева.</summary>
+        public string NodeName(UpgradeNode node) => LocalizationSettings.StringDatabase.GetLocalizedString(UpgradesTable, node.NameKey);
+
+        /// <summary>Описание узла с вкладом уровня <paramref name="levelIndex"/>, подставленным в <c>{0}</c>.</summary>
+        public string NodeDescription(UpgradeNode node, int levelIndex)
+        {
+            string value = node.MaxLevel == 0 ? string.Empty : UpgradeFormat.Value(node.Stat, node.Levels[levelIndex].Value);
+            return LocalizationSettings.StringDatabase.GetLocalizedString(UpgradesTable, node.DescriptionKey, new object[] { value });
+        }
+
+        /// <summary>Золото для экрана: целое, с разрядами.</summary>
+        public static string GoldAmount(double gold) => Math.Floor(gold).ToString("#,0", CultureInfo.InvariantCulture).Replace(',', ' ');
+    }
+
+    /// <summary>Как вклад уровня узла читается игроком: прибавка, доля или срез кулдауна.</summary>
+    public static class UpgradeFormat
+    {
+        /// <summary>Вклад уровня строкой со знаком; у переключателей — пусто.</summary>
+        public static string Value(UpgradeStat stat, float value)
+        {
+            switch (stat)
+            {
+                case UpgradeStat.None:
+                case UpgradeStat.CounterShot:
+                case UpgradeStat.ConeUnlock:
+                case UpgradeStat.HailUnlock:
+                case UpgradeStat.RailgunUnlock:
+                case UpgradeStat.HasteUnlock:
+                    return string.Empty;
+
+                case UpgradeStat.FireballCooldown:
+                case UpgradeStat.ConeCooldown:
+                case UpgradeStat.HailCooldown:
+                case UpgradeStat.RailgunCooldown:
+                case UpgradeStat.HasteCooldown:
+                    return "−" + Percent(value);
+
+                case UpgradeStat.DodgeChance:
+                case UpgradeStat.KillGold:
+                case UpgradeStat.HasteStrength:
+                    return "+" + Percent(value);
+
+                case UpgradeStat.FireballDamage:
+                case UpgradeStat.MaxHp:
+                case UpgradeStat.DashDistance:
+                case UpgradeStat.AttemptGold:
+                case UpgradeStat.FireballPierce:
+                case UpgradeStat.FireballExplosion:
+                case UpgradeStat.FireballCount:
+                case UpgradeStat.HpRegen:
+                case UpgradeStat.ConeDamage:
+                case UpgradeStat.ConeAngle:
+                case UpgradeStat.ConeRange:
+                case UpgradeStat.HailArrows:
+                case UpgradeStat.HailDamage:
+                case UpgradeStat.RailgunLength:
+                case UpgradeStat.RailgunWidth:
+                case UpgradeStat.RailgunDamage:
+                case UpgradeStat.HasteDuration:
+                    return "+" + value.ToString("0.##", CultureInfo.InvariantCulture);
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(stat), stat, "No display rule for this stat.");
+            }
+        }
+
+        /// <summary>Римская цифра уровня узла: I, II, III…</summary>
+        public static string Roman(int number)
+        {
+            if (number <= 0) return string.Empty;
+
+            string[] tens = { "", "X", "XX", "XXX" };
+            string[] ones = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX" };
+            return tens[Math.Min(number / 10, 3)] + ones[number % 10];
+        }
+
+        private static string Percent(float share) => (share * 100f).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+    }
+}

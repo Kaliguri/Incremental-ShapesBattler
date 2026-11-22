@@ -4,9 +4,11 @@
     "references": [
         "ShapesBattler.Content",
         "ShapesBattler.Core",
+        "ShapesBattler.Meta",
         "ShapesBattler.Sim",
         "Unity.Burst",
         "Unity.Collections",
+        "Unity.InputSystem",
         "Unity.Localization",
         "Unity.Mathematics",
         "VContainer"

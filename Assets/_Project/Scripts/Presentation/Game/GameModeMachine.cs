@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using ShapesBattler.Content;
+using ShapesBattler.Meta;
+using ShapesBattler.Meta.Save;
+using ShapesBattler.Presentation.Battle;
+using ShapesBattler.Sim.Battle;
+using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.UIElements;
+using VContainer.Unity;
+
+namespace ShapesBattler.Presentation.Game
+{
+    /// <summary>Режим игры: какой экран перед игроком.</summary>
+    public enum GameMode
+    {
+        Menu = 0,
+        Tree = 1,
+        Battle = 2,
+        Results = 3,
+    }
+
+    /// <summary>
+    /// Машина режимов: меню, дерево, бой, итоги. Владеет переходами цикла
+    /// <c>Меню → Дерево ⇄ Бой → Итоги → Дерево</c> и мостом «дерево → снимок силы → бой → зачисление».
+    /// </summary>
+    /// <remarks>
+    /// Цикл — <c>gdd/10-vision/vision.md</c> §«Три режима». Одна сцена: арена с камерой живёт всегда, режим только
+    /// переключает экраны UI и решает, идёт ли бой. Попытка кончается одним из трёх исходов — победа, смерть или
+    /// выход игрока — и каждый сразу зачисляет золото попытки и пишет сейв (<see cref="Progression.Settle"/>).
+    /// Настройки — оверлей меню, а не режим: из них возвращаются туда же.
+    /// </remarks>
+    public sealed class GameModeMachine : IStartable, IDisposable
+    {
+        private readonly UIDocument _document;
+        private readonly IReadOnlyList<StyleSheet> _styleSheets;
+        private readonly BattleConfig _battleConfig;
+        private readonly Progression _progression;
+        private readonly SettingsStore _settingsStore;
+        private readonly SettingsApplier _settingsApplier;
+        private readonly BattleLoop _battle;
+        private readonly BattleHud _hud;
+        private readonly MenuScreen _menu;
+        private readonly SettingsScreen _settings;
+        private readonly TreeScreen _tree;
+        private readonly ResultsScreen _results;
+        private readonly DevPanel _dev;
+        private readonly List<LevelDefinition> _devLevels = new List<LevelDefinition>();
+
+        private GameMode _mode;
+
+        public GameModeMachine(
+            UIDocument document,
+            IReadOnlyList<StyleSheet> styleSheets,
+            BattleConfig battleConfig,
+            Progression progression,
+            SettingsStore settingsStore,
+            SettingsApplier settingsApplier,
+            BattleLoop battle,
+            BattleHud hud,
+            MenuScreen menu,
+            SettingsScreen settings,
+            TreeScreen tree,
+            ResultsScreen results,
+            DevPanel dev)
+        {
+            _document = document;
+            _styleSheets = styleSheets;
+            _battleConfig = battleConfig;
+            _progression = progression;
+            _settingsStore = settingsStore;
+            _settingsApplier = settingsApplier;
+            _battle = battle;
+            _hud = hud;
+            _menu = menu;
+            _settings = settings;
+            _tree = tree;
+            _results = results;
+            _dev = dev;
+        }
+
+        /// <summary>Текущий режим.</summary>
+        public GameMode Mode => _mode;
+
+        public void Start()
+        {
+            _progression.Tree.Validate();
+            _settingsStore.Load();
+            _settingsApplier.ApplyCurrent();
+            _progression.Load();
+
+            VisualElement root = _document.rootVisualElement;
+            if (root == null) throw new InvalidOperationException("UIDocument has no root yet: build the screens after OnEnable.");
+            foreach (StyleSheet sheet in _styleSheets) root.styleSheets.Add(sheet);
+
+            _hud.Build(root);
+            _tree.Build(root);
+            _results.Build(root);
+            _menu.Build(root);
+            _settings.Build(root);
+            _battle.Initialize();
+
+            _devLevels.AddRange(_battleConfig.Levels);
+            _devLevels.Add(_battleConfig.ProvingGround);
+            var labels = new List<string>();
+            foreach (LevelDefinition level in _devLevels) labels.Add(level.DevOnly ? "Proving" : level.Number.ToString());
+            _dev.Build(root, labels);
+
+            _menu.ShowSaveStatus(_progression.ProfileStatus, _settingsStore.Status);
+            Subscribe();
+            Enter(GameMode.Menu);
+        }
+
+        public void Dispose()
+        {
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+            _battle.AttemptEnded -= OnAttemptEnded;
+            _battle.StatsMeasured -= _dev.ShowStats;
+        }
+
+        private void Subscribe()
+        {
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+
+            _menu.PlayRequested += () => Enter(GameMode.Tree);
+            _menu.LevelChosen += number =>
+            {
+                _progression.SelectLevel(number);
+                Enter(GameMode.Tree);
+            };
+            _menu.SettingsRequested += () => _settings.SetVisible(true);
+            _menu.QuitRequested += Quit;
+            _settings.BackRequested += () => _settings.SetVisible(false);
+
+            _tree.MenuRequested += () => Enter(GameMode.Menu);
+            _tree.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
+
+            _hud.ExitRequested += Retreat;
+            _battle.AttemptEnded += OnAttemptEnded;
+            _battle.StatsMeasured += _dev.ShowStats;
+
+            _results.TreeRequested += () => Enter(GameMode.Tree);
+            _results.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
+
+            _dev.LevelRequested += index => StartAttempt(_devLevels[index]);
+            _dev.RestartRequested += () =>
+            {
+                if (_battle.Level != null) StartAttempt(_battle.Level);
+            };
+            _dev.GoldRequested += () => _progression.GrantGold(_dev.GoldPerCheat);
+            _dev.BuyAllRequested += _progression.BuyAll;
+            _dev.ResetRequested += _progression.ResetProfile;
+        }
+
+        private void Enter(GameMode mode)
+        {
+            _mode = mode;
+            _menu.SetVisible(mode == GameMode.Menu);
+            if (mode != GameMode.Menu) _settings.SetVisible(false);
+            _tree.SetVisible(mode == GameMode.Tree);
+            _hud.SetVisible(mode == GameMode.Battle || mode == GameMode.Results);
+            _results.SetVisible(mode == GameMode.Results);
+        }
+
+        /// <summary>Попытка на уровне: дерево собирает снимок силы, бой получает его готовым.</summary>
+        private void StartAttempt(LevelDefinition level)
+        {
+            ProgressionSnapshot snapshot = _progression.Snapshot();
+            _battle.BeginAttempt(level, snapshot.Loadout);
+            Enter(GameMode.Battle);
+        }
+
+        private void OnAttemptEnded(BattleOutcome outcome, double killGold)
+        {
+            AttemptEnd end = outcome == BattleOutcome.Victory ? AttemptEnd.Victory : AttemptEnd.Defeat;
+            Settle(end, killGold);
+        }
+
+        /// <summary>Выход игрока из боя: исход «отступление», зачисляется золото за убийства.</summary>
+        private void Retreat()
+        {
+            if (_mode != GameMode.Battle || !_battle.Running) return;
+
+            double killGold = _battle.KillGold;
+            _battle.Abort();
+            Settle(AttemptEnd.Retreat, killGold);
+        }
+
+        private void Settle(AttemptEnd end, double killGold)
+        {
+            AttemptResult result = _progression.Settle(_battle.Level, end, killGold);
+            _results.Show(result);
+            Enter(GameMode.Results);
+        }
+
+        private void OnLocaleChanged(Locale _)
+        {
+            _hud.Refresh();
+            _menu.Refresh();
+            _settings.Refresh();
+            _tree.Refresh();
+            _results.Refresh();
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}

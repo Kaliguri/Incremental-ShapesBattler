@@ -4,6 +4,7 @@
     "references": [
         "ShapesBattler.Content",
         "ShapesBattler.Core",
+        "ShapesBattler.Meta",
         "ShapesBattler.Presentation",
         "ShapesBattler.Sim",
         "Unity.Burst",
@@ -11,8 +12,8 @@
         "Unity.Localization",
         "Unity.Localization.Editor",
         "Unity.Mathematics",
-        "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "UnityEngine.TestRunner"
     ],
     "includePlatforms": [
         "Editor"
@@ -21,6 +22,7 @@
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
+        "Newtonsoft.Json.dll",
         "nunit.framework.dll"
     ],
     "autoReferenced": false,

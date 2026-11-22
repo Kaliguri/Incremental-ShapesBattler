@@ -1,0 +1,177 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Meta_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 125f9ef60986d8b488ade32698465e7c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 774959104
+    m_Localized: Shapes Battler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707840
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707841
+    m_Localized: Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707842
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707843
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707844
+    m_Localized: The save was damaged and has been restored from a backup.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707845
+    m_Localized: 'The save was damaged and no backup survived: progress starts over.
+      The damaged file is kept next to it as .corrupt.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707846
+    m_Localized: This save comes from a newer version of the game. It is left untouched,
+      and progress is not being saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707847
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707848
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707849
+    m_Localized: Window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707850
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707851
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812707852
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902144
+    m_Localized: Master volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902145
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902146
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902147
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902148
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902149
+    m_Localized: "Fight \xB7 Level {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902150
+    m_Localized: 'Gold: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902151
+    m_Localized: "Buy \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902152
+    m_Localized: Fully upgraded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902153
+    m_Localized: Coming soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902154
+    m_Localized: Buy the previous upgrade first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902155
+    m_Localized: Max out the previous upgrade first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902156
+    m_Localized: Unlocks after a win on level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902157
+    m_Localized: 'Not enough gold: {0} needed'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902158
+    m_Localized: Level {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902159
+    m_Localized: "Drag to move \xB7 scroll to zoom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902160
+    m_Localized: Victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902161
+    m_Localized: Defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902162
+    m_Localized: Retreat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902163
+    m_Localized: For kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902164
+    m_Localized: For the attempt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902165
+    m_Localized: First clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902166
+    m_Localized: Total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 816902167
+    m_Localized: Upgrades
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

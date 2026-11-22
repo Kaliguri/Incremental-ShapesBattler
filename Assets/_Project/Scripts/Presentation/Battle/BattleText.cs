@@ -19,14 +19,11 @@ namespace ShapesBattler.Presentation.Battle
         public const string ProvingGround = "battle.proving_ground";
         public const string Wave = "battle.wave";
         public const string Gold = "battle.gold";
-        public const string Victory = "battle.victory";
-        public const string Defeat = "battle.defeat";
-        public const string GoldEarned = "battle.gold_earned";
-        public const string Retry = "battle.retry";
-        public const string Next = "battle.next";
+        public const string Pause = "battle.pause";
+        public const string Exit = "battle.exit";
 
         /// <summary>Все ключи экрана: по этому списку тест сверяет таблицу.</summary>
-        public static readonly string[] AllKeys = { Level, ProvingGround, Wave, Gold, Victory, Defeat, GoldEarned, Retry, Next };
+        public static readonly string[] AllKeys = { Level, ProvingGround, Wave, Gold, Pause, Exit };
 
         /// <summary>Строка по ключу на текущем языке.</summary>
         public string Get(string key)

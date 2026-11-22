@@ -196,6 +196,7 @@ namespace ShapesBattler.Tests.Battle
                 FireballRange = 12f,
                 DodgeChance = 0f,
                 DashDistance = 2f,
+                GoldMultiplier = 1f,
             };
         }
 

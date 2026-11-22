@@ -15,6 +15,16 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: 4ff63292f16805841b15a282309c9b22
   m_SerializeEntries:
+  - m_GUID: 0b4577395534e0b49b53f0adb7381610
+    m_Address: Assets/_Project/Localization/Tables/Upgrades Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 125f9ef60986d8b488ade32698465e7c
+    m_Address: Assets/_Project/Localization/Tables/Meta Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a52a8f58684fdcc4b98639170c4920f0
     m_Address: Assets/_Project/Localization/Tables/Battle Shared Data.asset
     m_ReadOnly: 1

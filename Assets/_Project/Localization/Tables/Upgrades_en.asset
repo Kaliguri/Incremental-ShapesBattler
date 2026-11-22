@@ -1,0 +1,271 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Upgrades_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 0b4577395534e0b49b53f0adb7381610, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 342945792
+    m_Localized: Fireball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 376500224
+    m_Localized: 'Your main spell: flies at the nearest enemy.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 376500225
+    m_Localized: Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694528
+    m_Localized: Fireball damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694529
+    m_Localized: Tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694530
+    m_Localized: Fireball cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694531
+    m_Localized: Pierce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694532
+    m_Localized: Enemies pierced {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694533
+    m_Localized: Explosion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694534
+    m_Localized: Explosion radius {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694535
+    m_Localized: Multishot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694536
+    m_Localized: Fireballs per cast {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694537
+    m_Localized: Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694538
+    m_Localized: Max HP {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694539
+    m_Localized: Regeneration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694540
+    m_Localized: HP per second {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694541
+    m_Localized: Dodge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694542
+    m_Localized: Chance to dodge a ranged attack {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694543
+    m_Localized: Dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694544
+    m_Localized: Dodge dash length {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694545
+    m_Localized: Counter-shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694546
+    m_Localized: After a dodge, a free fireball flies at the thrower.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694547
+    m_Localized: Bounty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694548
+    m_Localized: Gold per kill {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694549
+    m_Localized: Stipend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694550
+    m_Localized: Gold per attempt {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694551
+    m_Localized: Cone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694552
+    m_Localized: A wave of fire towards the densest group.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694553
+    m_Localized: Cone damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694554
+    m_Localized: Cone damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694555
+    m_Localized: Cone range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694556
+    m_Localized: Cone range {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694557
+    m_Localized: Cone angle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694558
+    m_Localized: "Cone angle {0}\xB0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694559
+    m_Localized: Cone tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694560
+    m_Localized: Cone cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694561
+    m_Localized: Arrow hail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694562
+    m_Localized: A volley of magic arrows falls on the toughest enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694563
+    m_Localized: Arrows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694564
+    m_Localized: Arrows per volley {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694565
+    m_Localized: Hail damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694566
+    m_Localized: Arrow damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694567
+    m_Localized: Hail tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694568
+    m_Localized: Hail cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694569
+    m_Localized: Railgun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694570
+    m_Localized: A long thin beam forward that pierces everything in its path.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694571
+    m_Localized: Beam length
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694572
+    m_Localized: Beam length {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380694573
+    m_Localized: Beam width
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888832
+    m_Localized: Beam width {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888833
+    m_Localized: Railgun damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888834
+    m_Localized: Railgun damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888835
+    m_Localized: Railgun tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888836
+    m_Localized: Railgun cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888837
+    m_Localized: Haste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888838
+    m_Localized: Briefly raises run speed and dodge chance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888839
+    m_Localized: Haste duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888840
+    m_Localized: Haste duration {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888841
+    m_Localized: Haste strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888842
+    m_Localized: Speed and dodge bonus {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888843
+    m_Localized: Haste tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384888844
+    m_Localized: Haste cooldown {0}
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

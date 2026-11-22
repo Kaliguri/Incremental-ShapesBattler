@@ -55,57 +55,21 @@
     top: 120px;
 }
 
-.battle-result {
+.screen {
     position: absolute;
     left: 0;
     right: 0;
     top: 0;
     bottom: 0;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(28, 25, 23, 0.35);
 }
 
-.battle-result-card {
-    width: 360px;
-    padding: 24px;
-    align-items: stretch;
-    background-color: rgba(28, 25, 23, 0.92);
-    border-radius: 12px;
-    border-width: 1px;
-    border-color: rgb(42, 37, 34);
-}
-
-.battle-result-title {
-    color: rgb(245, 165, 36);
-    font-size: 36px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-
-.battle-result-title--defeat {
-    color: rgb(220, 64, 52);
-}
-
-.battle-result-gold {
-    margin-top: 8px;
-    margin-bottom: 18px;
-    color: rgb(245, 244, 242);
-    font-size: 18px;
-    -unity-text-align: middle-center;
-}
-
-.battle-result-button {
-    flex-grow: 1;
-    height: 36px;
-    margin: 0 4px;
-    font-size: 15px;
-    color: rgb(28, 18, 7);
-    background-color: rgb(245, 165, 36);
-    border-width: 0;
-    border-radius: 8px;
-}
-
-.battle-result-button:hover {
-    background-color: rgb(251, 191, 36);
+.battle-controls {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 340px;
+    flex-direction: row;
+    padding: 8px;
+    background-color: rgba(28, 25, 23, 0.88);
+    border-radius: 10px;
 }
