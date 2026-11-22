@@ -1,0 +1,49 @@
+# Line endings: let git normalize text, keep Unity YAML stable across machines.
+* text=auto
+
+# Unity YAML assets: text, but merging them by line produces garbage.
+# Resolve conflicts by picking a side (or UnityYAMLMerge), never by hand-merge.
+*.unity         text -merge
+*.prefab        text -merge
+*.asset         text -merge
+*.mat           text -merge
+*.anim          text -merge
+*.controller    text -merge
+*.overrideController text -merge
+*.physicMaterial text -merge
+*.playable      text -merge
+*.mask          text -merge
+*.meta          text
+
+# TMP SDF font assets carry a baked glyph atlas (large, effectively binary).
+# A regenerated atlas otherwise shows as hundreds of thousands of diff lines.
+*SDF*.asset     -diff -merge
+
+# Binary art and audio. No LFS for now: low-poly assets are small and the
+# free LFS quota is 1 GB. Revisit when heavy textures appear.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.psd           binary
+*.tga           binary
+*.exr           binary
+*.hdr           binary
+*.fbx           binary
+*.FBX           binary
+*.blend         binary
+*.obj           binary
+*.wav           binary
+*.ogg           binary
+*.mp3           binary
+*.ttf           binary
+*.otf           binary
+*.bank          binary
+*.dll           binary
+
+# GitHub Linguist: utility scripts and docs do not skew language stats.
+scripts/*.ps1   linguist-documentation
+*.yml           linguist-documentation
+*.json          linguist-documentation
+*.md            linguist-documentation
+*.cs            linguist-language=C#
+*.asmdef        linguist-documentation
