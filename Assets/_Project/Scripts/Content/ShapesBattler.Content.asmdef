@@ -1,0 +1,18 @@
+{
+    "name": "ShapesBattler.Content",
+    "rootNamespace": "ShapesBattler.Content",
+    "references": [
+        "ShapesBattler.Core",
+        "ShapesBattler.Sim",
+        "Unity.Mathematics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

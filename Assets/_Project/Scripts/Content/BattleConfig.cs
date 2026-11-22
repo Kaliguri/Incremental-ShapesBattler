@@ -1,0 +1,265 @@
+using System;
+using System.Collections.Generic;
+using ShapesBattler.Sim.Battle;
+using ShapesBattler.Sim.Crowd;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace ShapesBattler.Content
+{
+    /// <summary>
+    /// Всё, из чего собирается бой: враги, уровни, сила мага, числа арены и толпы, материалы показа.
+    /// </summary>
+    /// <remarks>
+    /// Замысел боя — карточка <c>gdd/20-combat/combat.md</c>. Порядок <see cref="Enemies"/> задаёт индекс типа в
+    /// толпе. Сила мага пока живёт здесь снимком: дерево прокачки (фаза 3 роадмапа) будет собирать
+    /// <see cref="HeroLoadout"/> само, и бой этого не заметит.
+    /// </remarks>
+    [CreateAssetMenu(fileName = "BattleConfig", menuName = "ShapesBattler/Battle Config")]
+    public sealed class BattleConfig : ScriptableObject
+    {
+        [Header("Content")]
+        [Tooltip("Враги по порядку типов толпы.")]
+        [SerializeField] private EnemyDefinition[] _enemies = Array.Empty<EnemyDefinition>();
+
+        [Tooltip("Уровни игры по возрастанию номера.")]
+        [SerializeField] private LevelDefinition[] _levels = Array.Empty<LevelDefinition>();
+
+        [Tooltip("Dev-полигон со всеми типами врагов для ручной проверки механик.")]
+        [SerializeField] private LevelDefinition _provingGround;
+
+        [Header("Hero")]
+        [Tooltip("Сила мага без прокачки — базовые числа экономики.")]
+        [SerializeField] private HeroLoadoutData _baseLoadout = new HeroLoadoutData();
+
+        [Tooltip("Dev-снимок «прокачанного» мага: проверить уровни, которые голым магом не пройти.")]
+        [SerializeField] private HeroLoadoutData _devLoadout = new HeroLoadoutData();
+
+        [Header("Arena")]
+        [Tooltip("Сколько врагов одновременно вмещает арена: под это выделяется память сима и рендера.")]
+        [SerializeField] private int _capacity = 4096;
+
+        [Tooltip("Радиус арены в метрах: маг не выходит за него, волны выходят из-за его края.")]
+        [SerializeField] private float _arenaRadius = 18f;
+
+        [Tooltip("За сколько метров до края арены маг начинает отворачивать от него.")]
+        [SerializeField] private float _wallMargin = 4f;
+
+        [Tooltip("Враги ближе этого давят на мага, и он кайтит, в метрах.")]
+        [SerializeField] private float _threatRadius = 5f;
+
+        [Tooltip("Давление толпы, на котором маг бежит в полную скорость; слабее — медленнее. Сумма весов врагов, вес = близость 0..1.")]
+        [SerializeField] private float _fullKitePressure = 0.6f;
+
+        [Tooltip("Сколько секунд длится рывок уклонения.")]
+        [SerializeField] private float _dashDuration = 0.15f;
+
+        [Tooltip("За сколько секунд до удара шипа маг уходит рывком; не меньше длительности рывка.")]
+        [SerializeField] private float _dodgeLeadTime = 0.2f;
+
+        [Tooltip("Радиус фаербола в метрах.")]
+        [SerializeField] private float _fireballRadius = 0.3f;
+
+        [Tooltip("Радиус удара шипа вокруг точки падения в метрах.")]
+        [SerializeField] private float _spikeRadius = 0.4f;
+
+        [Tooltip("Ширина дуги края арены, из которой выходит одна волна, в градусах.")]
+        [SerializeField] private float _spawnArcDegrees = 100f;
+
+        [Tooltip("Шаг между врагами в полосе спавна в метрах.")]
+        [SerializeField] private float _spawnSpacing = 0.9f;
+
+        [Tooltip("Пауза перед первой волной в секундах.")]
+        [SerializeField] private float _firstWaveDelay = 1f;
+
+        [Tooltip("Сид боя: одна попытка с тем же сидом и снимком играется одинаково.")]
+        [SerializeField] private uint _seed = 20261122;
+
+        [Header("Crowd")]
+        [Tooltip("За сколько метров до своей дистанции враг плавно сбрасывает скорость.")]
+        [SerializeField] private float _slowDistance = 1f;
+
+        [Tooltip("Доля перекрытия пары, которую расталкивание снимает за тик, 0..1.")]
+        [Range(0.05f, 1f)]
+        [SerializeField] private float _separationStiffness = 0.5f;
+
+        [Tooltip("Потолок сдвига от расталкивания за тик в метрах.")]
+        [SerializeField] private float _maxPushPerTick = 0.25f;
+
+        [Tooltip("Сколько соседей учитывается при расталкивании.")]
+        [SerializeField] private int _maxNeighbors = 24;
+
+        [Tooltip("Скорость доворота врагов в градусах в секунду.")]
+        [SerializeField] private float _turnRateDegrees = 540f;
+
+        [Tooltip("Потолок тиков сима за кадр на скорости ×1; на ×N — в N раз выше.")]
+        [SerializeField] private int _maxTicksPerFrameAtX1 = 4;
+
+        [Header("Look")]
+        [Tooltip("Материал фигур: шейдер ShapesBattler/FlatShape с GPU-инстансингом. Цвет орды — в нём; маг и снаряды берут его копию со своим цветом.")]
+        [SerializeField] private Material _shapeMaterial;
+
+        [Tooltip("Разброс яркости врагов вокруг цвета материала, доля.")]
+        [Range(0f, 0.5f)]
+        [SerializeField] private float _tintVariation = 0.06f;
+
+        [Tooltip("Цвет мага.")]
+        [SerializeField] private Color _heroColor = new Color(0.2f, 0.42f, 0.9f);
+
+        [Tooltip("Цвет навершия посоха и фаербола.")]
+        [SerializeField] private Color _fireballColor = new Color(1f, 0.55f, 0.15f);
+
+        [Tooltip("Цвет шипа дальника.")]
+        [SerializeField] private Color _spikeColor = new Color(0.45f, 0.08f, 0.1f);
+
+        public IReadOnlyList<EnemyDefinition> Enemies => _enemies;
+        public IReadOnlyList<LevelDefinition> Levels => _levels;
+        public LevelDefinition ProvingGround => _provingGround;
+        public int Capacity => _capacity;
+        public uint Seed => _seed;
+        public int MaxTicksPerFrameAtX1 => _maxTicksPerFrameAtX1;
+        public Material ShapeMaterial => _shapeMaterial;
+        public float TintVariation => _tintVariation;
+        public Color HeroColor => _heroColor;
+        public Color FireballColor => _fireballColor;
+        public Color SpikeColor => _spikeColor;
+        public float ArenaRadius => _arenaRadius;
+
+        /// <summary>Сила мага: базовая или dev-снимок.</summary>
+        public HeroLoadout Loadout(bool dev) => (dev ? _devLoadout : _baseLoadout).ToLoadout();
+
+        /// <summary>Общие числа шага толпы.</summary>
+        public CrowdParams ToCrowdParams(float tickDuration)
+        {
+            return new CrowdParams
+            {
+                TickDuration = tickDuration,
+                Goal = float2.zero,
+                SlowDistance = _slowDistance,
+                SeparationStiffness = _separationStiffness,
+                MaxPushPerTick = _maxPushPerTick,
+                MaxNeighbors = _maxNeighbors,
+                TurnRate = math.radians(_turnRateDegrees),
+            };
+        }
+
+        /// <summary>Неизменяемые числа боя.</summary>
+        public BattleRules ToRules()
+        {
+            return new BattleRules
+            {
+                ArenaRadius = _arenaRadius,
+                WallMargin = _wallMargin,
+                ThreatRadius = _threatRadius,
+                FullKitePressure = _fullKitePressure,
+                DashDuration = _dashDuration,
+                DodgeLeadTime = _dodgeLeadTime,
+                FireballRadius = _fireballRadius,
+                SpikeRadius = _spikeRadius,
+                SpawnArcDegrees = _spawnArcDegrees,
+                SpawnSpacing = _spawnSpacing,
+                FirstWaveDelay = _firstWaveDelay,
+            };
+        }
+
+        /// <summary>Как ходит каждый враг, по порядку типов.</summary>
+        public CrowdKind[] ToKinds()
+        {
+            var kinds = new CrowdKind[_enemies.Length];
+            for (int i = 0; i < kinds.Length; i++) kinds[i] = _enemies[i].ToKind();
+            return kinds;
+        }
+
+        /// <summary>Как бьёт каждый враг, по порядку типов.</summary>
+        public EnemyStats[] ToEnemyStats()
+        {
+            var stats = new EnemyStats[_enemies.Length];
+            for (int i = 0; i < stats.Length; i++) stats[i] = _enemies[i].ToStats();
+            return stats;
+        }
+
+        /// <summary>
+        /// Бросает, если конфиг собран неверно. Пустая ссылка или битое число — баг авторинга, фолбэка нет.
+        /// </summary>
+        public void Validate()
+        {
+            if (_enemies == null || _enemies.Length == 0) throw new InvalidOperationException($"{name}: no enemies.");
+            for (int i = 0; i < _enemies.Length; i++)
+            {
+                if (_enemies[i] == null) throw new InvalidOperationException($"{name}: enemy slot {i} is empty.");
+                _enemies[i].Validate(i);
+            }
+
+            if (_levels == null || _levels.Length == 0) throw new InvalidOperationException($"{name}: no levels.");
+            for (int i = 0; i < _levels.Length; i++)
+            {
+                if (_levels[i] == null) throw new InvalidOperationException($"{name}: level slot {i} is empty.");
+                if (_levels[i].DevOnly) throw new InvalidOperationException($"{name}: dev-only level '{_levels[i].name}' is in the game list.");
+                _levels[i].ToPlan(_enemies);
+            }
+
+            if (_provingGround == null) throw new InvalidOperationException($"{name}: proving ground is not assigned.");
+            _provingGround.ToPlan(_enemies);
+
+            if (_shapeMaterial == null) throw new InvalidOperationException($"{name}: shape material is not assigned.");
+            if (_capacity <= 0) throw new InvalidOperationException($"{name}: capacity must be positive.");
+            if (_seed == 0) throw new InvalidOperationException($"{name}: seed must be non-zero.");
+            ToRules().Validate();
+            _baseLoadout.ToLoadout().Validate();
+            _devLoadout.ToLoadout().Validate();
+        }
+
+        /// <summary>Сила мага в инспекторе; в бой уходит снимком <see cref="HeroLoadout"/>.</summary>
+        [Serializable]
+        public sealed class HeroLoadoutData
+        {
+            [Tooltip("Наибольшее HP.")]
+            [SerializeField] private float _maxHp = 10f;
+
+            [Tooltip("Скорость бега в метрах в секунду.")]
+            [SerializeField] private float _moveSpeed = 4f;
+
+            [Tooltip("Радиус тела мага в метрах.")]
+            [SerializeField] private float _bodyRadius = 0.4f;
+
+            [Tooltip("Урон фаербола.")]
+            [SerializeField] private float _fireballDamage = 1f;
+
+            [Tooltip("Секунд между фаерболами.")]
+            [SerializeField] private float _fireballCooldown = 1f;
+
+            [Tooltip("Скорость фаербола, метров в секунду.")]
+            [SerializeField] private float _fireballSpeed = 14f;
+
+            [Tooltip("Дальность каста и полёта фаербола, в метрах.")]
+            [SerializeField] private float _fireballRange = 12f;
+
+            [Tooltip("Шанс уклониться от снаряда дальнего боя, 0..1.")]
+            [Range(0f, 1f)]
+            [SerializeField] private float _dodgeChance;
+
+            [Tooltip("Длина рывка уклонения в метрах; больше радиуса удара шипа плюс радиуса мага.")]
+            [SerializeField] private float _dashDistance = 2f;
+
+            [Tooltip("Ответный выстрел: бесплатный фаербол в бросившего после удачного уклонения.")]
+            [SerializeField] private bool _counterShot;
+
+            public HeroLoadout ToLoadout()
+            {
+                return new HeroLoadout
+                {
+                    MaxHp = _maxHp,
+                    MoveSpeed = _moveSpeed,
+                    BodyRadius = _bodyRadius,
+                    FireballDamage = _fireballDamage,
+                    FireballCooldown = _fireballCooldown,
+                    FireballSpeed = _fireballSpeed,
+                    FireballRange = _fireballRange,
+                    DodgeChance = _dodgeChance,
+                    DashDistance = _dashDistance,
+                    CounterShot = _counterShot,
+                };
+            }
+        }
+    }
+}

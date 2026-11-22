@@ -2,10 +2,14 @@
     "name": "ShapesBattler.Tests.EditMode",
     "rootNamespace": "ShapesBattler.Tests",
     "references": [
+        "ShapesBattler.Content",
         "ShapesBattler.Core",
+        "ShapesBattler.Presentation",
         "ShapesBattler.Sim",
         "Unity.Burst",
         "Unity.Collections",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
         "Unity.Mathematics",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

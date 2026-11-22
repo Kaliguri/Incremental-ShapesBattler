@@ -2,10 +2,12 @@
     "name": "ShapesBattler.Presentation",
     "rootNamespace": "ShapesBattler.Presentation",
     "references": [
+        "ShapesBattler.Content",
         "ShapesBattler.Core",
         "ShapesBattler.Sim",
         "Unity.Burst",
         "Unity.Collections",
+        "Unity.Localization",
         "Unity.Mathematics",
         "VContainer"
     ],

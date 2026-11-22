@@ -42,7 +42,6 @@ namespace ShapesBattler.Sim.Battle
         private Random _random;
         private int _nextWave;
         private float _sinceWave;
-        private BattleReport _pending;
         private BattleReport _total;
 
         /// <param name="capacity">Сколько врагов одновременно вмещает арена.</param>
@@ -143,7 +142,6 @@ namespace ShapesBattler.Sim.Battle
             _projectiles.Clear();
             _nextWave = 0;
             _sinceWave = -_rules.FirstWaveDelay;
-            _pending = default;
             _total = default;
             Elapsed = 0f;
             Outcome = BattleOutcome.None;
@@ -163,14 +161,6 @@ namespace ShapesBattler.Sim.Battle
             if (ticks < 0) throw new ArgumentOutOfRangeException(nameof(ticks), ticks, null);
 
             for (int i = 0; i < ticks && Outcome == BattleOutcome.None; i++) TickOnce();
-        }
-
-        /// <summary>Отдаёт события, накопленные с прошлого вызова, и обнуляет накопитель.</summary>
-        public BattleReport TakeReport()
-        {
-            BattleReport report = _pending;
-            _pending = default;
-            return report;
         }
 
         public void Dispose()
@@ -261,7 +251,6 @@ namespace ShapesBattler.Sim.Battle
             SpawnWave(wave);
             _nextWave++;
             _sinceWave = 0f;
-            _pending.WavesSpawned++;
             _total.WavesSpawned++;
         }
 
@@ -357,7 +346,6 @@ namespace ShapesBattler.Sim.Battle
             if (damage <= 0f) return;
 
             hero.Hp -= damage;
-            _pending.DamageTaken += damage;
             _total.DamageTaken += damage;
         }
 
@@ -379,7 +367,6 @@ namespace ShapesBattler.Sim.Battle
                 Ground = origin,
                 PreviousGround = origin,
             });
-            _pending.SpikesThrown++;
             _total.SpikesThrown++;
         }
 
@@ -423,7 +410,6 @@ namespace ShapesBattler.Sim.Battle
                 Ground = from,
                 PreviousGround = from,
             });
-            _pending.FireballsCast++;
             _total.FireballsCast++;
         }
 
@@ -501,13 +487,11 @@ namespace ShapesBattler.Sim.Battle
 
             hero.DashRemaining = _rules.DashDuration;
             hero.DashVelocity = side * (_loadout.DashDistance / _rules.DashDuration);
-            _pending.Dodges++;
             _total.Dodges++;
 
             if (!_loadout.CounterShot) return;
 
             LaunchFireball(hero.Position, thrower);
-            _pending.CounterShots++;
             _total.CounterShots++;
         }
 
@@ -563,8 +547,6 @@ namespace ShapesBattler.Sim.Battle
                 if (_combat[i].Hp > 0f) continue;
 
                 double gold = _stats[_crowd.Current[i].Kind].GoldReward * (double)_level.GoldMultiplier;
-                _pending.Kills++;
-                _pending.Gold += gold;
                 _total.Kills++;
                 _total.Gold += gold;
 

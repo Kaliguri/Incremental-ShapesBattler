@@ -47,8 +47,8 @@ namespace ShapesBattler.Sim.Battle
     }
 
     /// <summary>
-    /// Что случилось в бою с прошлого снятия отчёта. События уходят наружу пачкой, а не поштучно: на сотнях убийств в
-    /// секунду поштучная рассылка топит показ (кор «толпа — данные»).
+    /// Счётчики попытки: убийства, золото, урон, броски и уклонения. Наружу уходят пачкой, а не поштучными
+    /// событиями: на сотнях убийств в секунду поштучная рассылка топит показ (кор «толпа — данные»).
     /// </summary>
     public struct BattleReport
     {
@@ -75,18 +75,5 @@ namespace ShapesBattler.Sim.Battle
 
         /// <summary>Сколько волн вышло на арену.</summary>
         public int WavesSpawned;
-
-        /// <summary>Складывает два отчёта.</summary>
-        public void Add(BattleReport other)
-        {
-            Kills += other.Kills;
-            Gold += other.Gold;
-            DamageTaken += other.DamageTaken;
-            FireballsCast += other.FireballsCast;
-            SpikesThrown += other.SpikesThrown;
-            Dodges += other.Dodges;
-            CounterShots += other.CounterShots;
-            WavesSpawned += other.WavesSpawned;
-        }
     }
 }
