@@ -37,6 +37,7 @@ namespace ShapesBattler.Sim.Battle
         private NativeList<int> _throwers;
         private NativeList<Projectile> _projectiles;
         private NativeList<int> _query;
+        private NativeList<BattleEvent> _events;
         private readonly int[] _targets = new int[HeroLoadout.MaxFireballs];
         private readonly float[] _targetDistances = new float[HeroLoadout.MaxFireballs];
         private uint _nextEnemyId;
@@ -77,6 +78,7 @@ namespace ShapesBattler.Sim.Battle
             _throwers = new NativeList<int>(64, Allocator.Persistent);
             _projectiles = new NativeList<Projectile>(256, Allocator.Persistent);
             _query = new NativeList<int>(256, Allocator.Persistent);
+            _events = new NativeList<BattleEvent>(256, Allocator.Persistent);
         }
 
         /// <summary>Толпа врагов: позиции для показа и для проверок.</summary>
@@ -112,6 +114,12 @@ namespace ShapesBattler.Sim.Battle
         /// <summary>Сколько секунд игрового времени длится попытка.</summary>
         public float Elapsed { get; private set; }
 
+        /// <summary>
+        /// События последнего вызова <see cref="Step"/>: всё, что случилось за его тики. Действительны до следующего
+        /// вызова <see cref="Step"/> или <see cref="Begin"/>.
+        /// </summary>
+        public NativeArray<BattleEvent> Events => _events.AsArray();
+
         /// <summary>Итог попытки с начала: убийства, золото, урон.</summary>
         public BattleReport Total => _total;
 
@@ -145,6 +153,7 @@ namespace ShapesBattler.Sim.Battle
             _random = new Random(seed);
             _crowd.Clear();
             _projectiles.Clear();
+            _events.Clear();
             _nextWave = 0;
             _nextEnemyId = 0;
             _sinceWave = -_rules.FirstWaveDelay;
@@ -168,6 +177,7 @@ namespace ShapesBattler.Sim.Battle
             if (_level == null) throw new InvalidOperationException("Call Begin before stepping the battle.");
             if (ticks < 0) throw new ArgumentOutOfRangeException(nameof(ticks), ticks, null);
 
+            _events.Clear();
             for (int i = 0; i < ticks && Outcome == BattleOutcome.None; i++) TickOnce();
         }
 
@@ -181,6 +191,7 @@ namespace ShapesBattler.Sim.Battle
             if (_throwers.IsCreated) _throwers.Dispose();
             if (_projectiles.IsCreated) _projectiles.Dispose();
             if (_query.IsCreated) _query.Dispose();
+            if (_events.IsCreated) _events.Dispose();
         }
 
         private float TickDuration => _crowd.Params.TickDuration;
@@ -360,6 +371,7 @@ namespace ShapesBattler.Sim.Battle
 
             hero.Hp -= damage;
             _total.DamageTaken += damage;
+            Emit(BattleEventKind.HeroHit, hero.Position, float2.zero, damage);
         }
 
         private void ThrowSpike(HeroState hero, int thrower)
@@ -399,6 +411,7 @@ namespace ShapesBattler.Sim.Battle
             _targets[0] = sense.NearestIndex;
             if (_loadout.FireballCount > 1) found = FindNearest(hero.Position, _loadout.FireballRange, _loadout.FireballCount);
 
+            Emit(BattleEventKind.FireballCast, hero.Position, hero.Facing, _loadout.FireballCount);
             for (int shot = 0; shot < _loadout.FireballCount; shot++)
             {
                 int enemy = _targets[shot % found];
@@ -476,6 +489,7 @@ namespace ShapesBattler.Sim.Battle
             hero.ConeDirection = direction;
             hero.ConeAge = 0f;
             _total.ConeCasts++;
+            Emit(BattleEventKind.Cone, hero.Position, direction, _loadout.ConeRange);
         }
 
         /// <summary>
@@ -600,7 +614,9 @@ namespace ShapesBattler.Sim.Battle
                 combat.Hp -= fireball.Damage;
                 _combat[hit] = combat;
                 fireball.RememberHit(combat.Id);
+                Emit(BattleEventKind.FireballHit, fireball.Ground, fireball.Target, fireball.Damage);
 
+                if (_loadout.ExplosionRadius > 0f) Emit(BattleEventKind.Explosion, fireball.Ground, float2.zero, _loadout.ExplosionRadius);
                 if (_loadout.ExplosionRadius > 0f) Explode(fireball.Ground, _loadout.ExplosionRadius, fireball.Damage * _rules.ExplosionDamageShare, hit);
                 if (fireball.PierceLeft <= 0) return true;
 
@@ -633,6 +649,7 @@ namespace ShapesBattler.Sim.Battle
             if (arrow.Elapsed < arrow.Duration) return false;
 
             Explode(arrow.Target, _rules.ArrowRadius, arrow.Damage, -1);
+            Emit(BattleEventKind.ArrowImpact, arrow.Target, float2.zero, _rules.ArrowRadius);
             return true;
         }
 
@@ -658,7 +675,9 @@ namespace ShapesBattler.Sim.Battle
             spike.Ground = math.lerp(spike.Origin, spike.Target, spike.Progress);
             if (spike.Elapsed < spike.Duration) return false;
 
-            if (math.distance(spike.Target, hero.Position) <= _rules.SpikeRadius + _loadout.BodyRadius) DamageHero(ref hero, spike.Damage);
+            bool struck = math.distance(spike.Target, hero.Position) <= _rules.SpikeRadius + _loadout.BodyRadius;
+            Emit(BattleEventKind.SpikeImpact, spike.Target, float2.zero, struck ? 1f : 0f);
+            if (struck) DamageHero(ref hero, spike.Damage);
             return true;
         }
 
@@ -678,6 +697,7 @@ namespace ShapesBattler.Sim.Battle
             hero.DashRemaining = _rules.DashDuration;
             hero.DashVelocity = side * (_loadout.DashDistance / _rules.DashDuration);
             _total.Dodges++;
+            Emit(BattleEventKind.Dodge, hero.Position, side, _loadout.DashDistance);
 
             if (!_loadout.CounterShot) return;
 
@@ -772,10 +792,22 @@ namespace ShapesBattler.Sim.Battle
                 double gold = _stats[_crowd.Current[i].Kind].GoldReward * (double)_level.GoldMultiplier * _loadout.GoldMultiplier;
                 _total.Kills++;
                 _total.Gold += gold;
+                _events.Add(new BattleEvent
+                {
+                    Kind = BattleEventKind.Kill,
+                    Position = _crowd.Current[i].Position,
+                    Value = (float)gold,
+                    EnemyKind = _crowd.Current[i].Kind,
+                });
 
                 int moved = _crowd.RemoveSwapBack(i);
                 _combat[i] = _combat[moved];
             }
+        }
+
+        private void Emit(BattleEventKind kind, float2 position, float2 direction, float value)
+        {
+            _events.Add(new BattleEvent { Kind = kind, Position = position, Direction = direction, Value = value, EnemyKind = -1 });
         }
 
         private void Finish(BattleOutcome outcome)

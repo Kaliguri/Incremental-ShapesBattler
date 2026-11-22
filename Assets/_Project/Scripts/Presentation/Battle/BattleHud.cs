@@ -74,6 +74,9 @@ namespace ShapesBattler.Presentation.Battle
             Refresh();
         }
 
+        /// <summary>Корень экрана: слой цифр боя строится внутри него и прячется вместе с ним.</summary>
+        public VisualElement Root => _root;
+
         /// <summary>Показывает или прячет экран.</summary>
         public void SetVisible(bool visible) => _root.EnableInClassList(HiddenClass, !visible);
 

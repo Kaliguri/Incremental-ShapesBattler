@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using MessagePipe;
 using ShapesBattler.Content;
 using ShapesBattler.Core.Timing;
 using ShapesBattler.Presentation.Crowd;
+using ShapesBattler.Presentation.Vfx;
 using ShapesBattler.Sim.Battle;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using VContainer.Unity;
 
 namespace ShapesBattler.Presentation.Battle
@@ -22,8 +25,9 @@ namespace ShapesBattler.Presentation.Battle
     /// <see cref="HeroLoadout"/>. Исход попытки уходит наружу событием <see cref="AttemptEnded"/> один раз; после
     /// него арена замирает на последнем кадре, пока не начнётся следующая попытка.
     ///
-    /// HUD питается снимком состояния прямо отсюда: показ и HUD — один слой. Шов MessagePipe для VFX и звука
-    /// (пачка событий боя за кадр) появится вместе с первым подписчиком, в фазе 5 роадмапа.
+    /// HUD питается снимком состояния прямо отсюда: показ и HUD — один слой. События боя уходят пачкой за кадр через
+    /// MessagePipe (<see cref="BattleEventsBatch"/>): VFX, цифры и камера подписаны на неё, звук подпишется так же.
+    /// Время показа — время боя: на паузе VFX стоят, на ×3 бегут втрое быстрее.
     /// </remarks>
     public sealed class BattleLoop : ITickable, IDisposable
     {
@@ -31,6 +35,13 @@ namespace ShapesBattler.Presentation.Battle
 
         private readonly BattleConfig _config;
         private readonly BattleHud _hud;
+        private readonly VfxConfig _vfxConfig;
+        private readonly BattleVfx _vfx;
+        private readonly FloatingNumbers _numbers;
+        private readonly BattleCameraRig _camera;
+        private readonly IPublisher<BattleEventsBatch> _events;
+        private readonly InputAction[] _speedKeys = new InputAction[3];
+        private InputAction _pauseKey;
         private readonly List<Material> _ownedMaterials = new List<Material>();
 
         private BattleSim _sim;
@@ -47,10 +58,22 @@ namespace ShapesBattler.Presentation.Battle
         private double _statsElapsed;
         private int _statsFrames;
 
-        public BattleLoop(BattleConfig config, BattleHud hud)
+        public BattleLoop(
+            BattleConfig config,
+            BattleHud hud,
+            VfxConfig vfxConfig,
+            BattleVfx vfx,
+            FloatingNumbers numbers,
+            BattleCameraRig camera,
+            IPublisher<BattleEventsBatch> events)
         {
             _config = config;
             _hud = hud;
+            _vfxConfig = vfxConfig;
+            _vfx = vfx;
+            _numbers = numbers;
+            _camera = camera;
+            _events = events;
         }
 
         /// <summary>Попытка кончилась победой или смертью; аргументы — исход и золото за убийства.</summary>
@@ -84,16 +107,42 @@ namespace ShapesBattler.Presentation.Battle
             var bounds = new Bounds(Vector3.zero, new Vector3(boundsSide, 20f, boundsSide));
             _crowdRenderer = new CrowdRenderer(BuildEnemyShapes(), _config.Capacity, _config.TintVariation, _config.Seed, bounds);
             _projectileRenderer = new ProjectileRenderer(
-                OwnedMaterial("Fireball", _config.FireballColor),
+                _vfxConfig,
+                GlowMaterial("Fireball", _vfxConfig.FireGlow),
                 OwnedMaterial("Spike", _config.SpikeColor),
+                GlowMaterial("Arrow", _vfxConfig.ArrowGlow),
                 _config.ToRules().FireballRadius * 2f,
                 bounds);
+
+            var enemySizes = new float[_config.Enemies.Count];
+            for (int i = 0; i < enemySizes.Length; i++) enemySizes[i] = _config.Enemies[i].Size.y;
+            _vfx.Initialize(_config.ShapeMaterial, enemySizes, _config.ToRules().SpikeRadius, bounds);
             _heroView = new HeroView(_config.ShapeMaterial, _config.HeroColor, _config.FireballColor, _config.BaseLoadout.BodyRadius);
             _clock = new FixedTickClock(SimTime.TickRate, _config.MaxTicksPerFrameAtX1);
 
             _hud.SpeedRequested += OnSpeedRequested;
             _hud.PauseToggled += OnPauseToggled;
             _hud.ShowTempo(_speed, _paused);
+
+            // Горячие клавиши темпа: 1/2/3 — скорость, пробел — пауза; действуют, пока идёт попытка.
+            var speeds = (GameSpeed[])Enum.GetValues(typeof(GameSpeed));
+            for (int i = 0; i < _speedKeys.Length && i < speeds.Length; i++)
+            {
+                GameSpeed speed = speeds[i];
+                _speedKeys[i] = new InputAction($"Speed{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
+                _speedKeys[i].performed += _ =>
+                {
+                    if (_running) OnSpeedRequested(speed);
+                };
+                _speedKeys[i].Enable();
+            }
+
+            _pauseKey = new InputAction("Pause", InputActionType.Button, "<Keyboard>/space");
+            _pauseKey.performed += _ =>
+            {
+                if (_running) OnPauseToggled();
+            };
+            _pauseKey.Enable();
         }
 
         /// <summary>Начинает попытку на уровне с готовым снимком силы мага.</summary>
@@ -110,6 +159,9 @@ namespace ShapesBattler.Presentation.Battle
             _paused = false;
             _running = true;
             _hud.ShowTempo(_speed, _paused);
+            _vfx.Clear();
+            _numbers.Clear();
+            _camera.ShowLevel(level.Number);
         }
 
         /// <summary>Переигрывает текущий уровень с тем же снимком (dev-панель).</summary>
@@ -127,12 +179,21 @@ namespace ShapesBattler.Presentation.Battle
             if (_sim == null || _level == null) return;
 
             double delta = Time.unscaledDeltaTime;
-            if (_running && !_paused) _sim.Step(_clock.Advance(delta, _speed));
+            if (_running && !_paused)
+            {
+                _sim.Step(_clock.Advance(delta, _speed));
+                _events.Publish(new BattleEventsBatch(_sim.Events, _sim.Loadout.ConeAngle));
+            }
+
             float alpha = _clock.Alpha;
+            float battleDt = _paused ? 0f : (float)delta * _speed.TickMultiplier();
 
             _crowdRenderer.Render(_sim.Crowd.Previous, _sim.Crowd.Current, _sim.Crowd.Count, alpha);
             _projectileRenderer.Render(_sim.Projectiles, alpha);
             _heroView.Show(_sim.Heroes[0], alpha, Time.unscaledDeltaTime);
+            _vfx.Draw(_sim.Projectiles, _projectileRenderer, alpha, battleDt);
+            _numbers.Tick(battleDt);
+            _camera.Tick((float)delta, battleDt);
 
             HeroState hero = _sim.Heroes[0];
             _hud.ShowState(new BattleHudState
@@ -170,6 +231,8 @@ namespace ShapesBattler.Presentation.Battle
                 _hud.PauseToggled -= OnPauseToggled;
             }
 
+            foreach (InputAction key in _speedKeys) key?.Dispose();
+            _pauseKey?.Dispose();
             _heroView?.Dispose();
             _crowdRenderer?.Dispose();
             _sim?.Dispose();
@@ -194,6 +257,14 @@ namespace ShapesBattler.Presentation.Battle
         private Material OwnedMaterial(string name, Color color)
         {
             var material = new Material(_config.ShapeMaterial) { name = name };
+            material.SetColor("_BaseColor", color);
+            _ownedMaterials.Add(material);
+            return material;
+        }
+
+        private Material GlowMaterial(string name, Color color)
+        {
+            var material = new Material(_vfxConfig.GlowMaterial) { name = name };
             material.SetColor("_BaseColor", color);
             _ownedMaterials.Add(material);
             return material;

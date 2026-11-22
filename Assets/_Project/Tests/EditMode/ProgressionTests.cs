@@ -51,6 +51,14 @@ namespace ShapesBattler.Tests.Meta
         }
 
         [Test]
+        public void VfxConfigAssetIsValid()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<ShapesBattler.Presentation.Vfx.VfxConfig>("Assets/_Project/Config/VfxConfig.asset");
+            Assert.IsNotNull(config, "no VFX config asset");
+            config.Validate();
+        }
+
+        [Test]
         public void EveryStatHasADisplayRule()
         {
             foreach (UpgradeStat stat in (UpgradeStat[])Enum.GetValues(typeof(UpgradeStat)))

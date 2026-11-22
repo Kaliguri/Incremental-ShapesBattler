@@ -4,6 +4,7 @@ using ShapesBattler.Content;
 using ShapesBattler.Meta;
 using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Battle;
+using ShapesBattler.Presentation.Vfx;
 using ShapesBattler.Sim.Battle;
 using UnityEngine;
 using UnityEngine.Localization;
@@ -47,6 +48,8 @@ namespace ShapesBattler.Presentation.Game
         private readonly TreeScreen _tree;
         private readonly ResultsScreen _results;
         private readonly DevPanel _dev;
+        private readonly FloatingNumbers _numbers;
+        private readonly Camera _camera;
         private readonly List<LevelDefinition> _devLevels = new List<LevelDefinition>();
 
         private GameMode _mode;
@@ -64,7 +67,9 @@ namespace ShapesBattler.Presentation.Game
             SettingsScreen settings,
             TreeScreen tree,
             ResultsScreen results,
-            DevPanel dev)
+            DevPanel dev,
+            FloatingNumbers numbers,
+            Camera camera)
         {
             _document = document;
             _styleSheets = styleSheets;
@@ -79,6 +84,8 @@ namespace ShapesBattler.Presentation.Game
             _tree = tree;
             _results = results;
             _dev = dev;
+            _numbers = numbers;
+            _camera = camera;
         }
 
         /// <summary>Текущий режим.</summary>
@@ -96,6 +103,7 @@ namespace ShapesBattler.Presentation.Game
             foreach (StyleSheet sheet in _styleSheets) root.styleSheets.Add(sheet);
 
             _hud.Build(root);
+            _numbers.Build(_hud.Root, _camera);
             _tree.Build(root);
             _results.Build(root);
             _menu.Build(root);

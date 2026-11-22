@@ -95,6 +95,53 @@ namespace ShapesBattler.Presentation.Battle
             return builder.Build(name);
         }
 
+        /// <summary>
+        /// Плоское кольцо на земле: внешний диаметр 1, внутренний — доля <paramref name="innerShare"/> от него. Для
+        /// свечения: круги каста, волны взрыва, метки падения.
+        /// </summary>
+        public static Mesh FlatRing(int segments, float innerShare, string name)
+        {
+            if (segments < 3) throw new ArgumentOutOfRangeException(nameof(segments), segments, "A ring needs at least 3 segments.");
+            if (!(innerShare >= 0f && innerShare < 1f)) throw new ArgumentOutOfRangeException(nameof(innerShare), innerShare, null);
+
+            var builder = new Builder();
+            float step = 2f * Mathf.PI / segments;
+            for (int i = 0; i < segments; i++)
+            {
+                Vector3 a = Polar(step * i, 0.5f);
+                Vector3 b = Polar(step * (i + 1), 0.5f);
+                Vector3 c = Polar(step * (i + 1), 0.5f * innerShare);
+                Vector3 d = Polar(step * i, 0.5f * innerShare);
+                builder.Quad(a, b, c, d);
+            }
+
+            return builder.Build(name);
+        }
+
+        /// <summary>
+        /// Плоский сектор на земле радиусом 1 с вершиной в начале координат, раскрытый на <paramref name="angleDegrees"/>
+        /// вокруг +Z. Для волны конуса: масштаб — дальность.
+        /// </summary>
+        public static Mesh FlatFan(float angleDegrees, int segments, string name)
+        {
+            if (segments < 1) throw new ArgumentOutOfRangeException(nameof(segments), segments, null);
+
+            var builder = new Builder();
+            float half = angleDegrees * Mathf.Deg2Rad * 0.5f;
+            float step = 2f * half / segments;
+            for (int i = 0; i < segments; i++)
+            {
+                // Угол отсчитывается от +Z: в Polar ноль смотрит в +X, поэтому сдвиг на четверть оборота.
+                Vector3 a = Polar(Mathf.PI * 0.5f - half + step * i, 1f);
+                Vector3 b = Polar(Mathf.PI * 0.5f - half + step * (i + 1), 1f);
+                builder.Triangle(Vector3.zero, a, b);
+            }
+
+            return builder.Build(name);
+        }
+
+        private static Vector3 Polar(float angle, float radius) => new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+
         /// <summary>Вершины основания: многоугольник, вписанный в квадрат 1×1, одна сторона смотрит в −Z.</summary>
         private static Vector3[] Ring(int sides)
         {

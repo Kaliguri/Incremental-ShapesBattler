@@ -136,6 +136,27 @@ namespace ShapesBattler.Tests.Battle
         }
 
         [Test]
+        public void EveryKillOfAStepComesOutAsAnEventOfThatStep()
+        {
+            // Кор «толпа — данные»: события наружу пачкой за шаг. Показ и звук верят, что пачка полная.
+            using BattleSim sim = MakeSim();
+            sim.Begin(Level(1f, Wave(melee: 8, ranged: 2)), Hero(), 9u);
+
+            int killEvents = 0;
+            for (int step = 0; step < 60 * 3 && sim.Outcome == BattleOutcome.None; step++)
+            {
+                sim.Step(10);
+                foreach (BattleEvent e in sim.Events)
+                {
+                    if (e.Kind == BattleEventKind.Kill) killEvents++;
+                }
+            }
+
+            Assert.That(sim.Total.Kills, Is.GreaterThan(0));
+            Assert.AreEqual(sim.Total.Kills, killEvents);
+        }
+
+        [Test]
         public void PierceNeedsFewerFireballsForTheSameWave()
         {
             LevelPlan level = Level(1f, Wave(melee: 14));

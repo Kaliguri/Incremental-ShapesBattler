@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using MessagePipe;
 using ShapesBattler.Content;
 using ShapesBattler.Meta;
 using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Battle;
+using ShapesBattler.Presentation.Vfx;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -26,6 +28,15 @@ namespace ShapesBattler.Presentation.Game
         [Tooltip("Дерево прокачки и плата за попытку.")]
         [SerializeField] private ProgressionConfig _progression;
 
+        [Tooltip("Числа вида боя: дуги, VFX, цифры, камера.")]
+        [SerializeField] private VfxConfig _vfx;
+
+        [Tooltip("Камера, которая рисует сцену: через неё цифры боя встают над миром.")]
+        [SerializeField] private Camera _mainCamera;
+
+        [Tooltip("Виртуальная камера боя (Cinemachine): её позицию растягивает отъезд по уровню.")]
+        [SerializeField] private Transform _battleCamera;
+
         [Tooltip("Документ UI Toolkit, на котором строятся все экраны.")]
         [SerializeField] private UIDocument _hudDocument;
 
@@ -36,6 +47,9 @@ namespace ShapesBattler.Presentation.Game
         {
             if (_config == null) throw new InvalidOperationException($"{name}: battle config is not assigned.");
             if (_progression == null) throw new InvalidOperationException($"{name}: progression config is not assigned.");
+            if (_vfx == null) throw new InvalidOperationException($"{name}: VFX config is not assigned.");
+            if (_mainCamera == null) throw new InvalidOperationException($"{name}: main camera is not assigned.");
+            if (_battleCamera == null) throw new InvalidOperationException($"{name}: battle camera is not assigned.");
             if (_hudDocument == null) throw new InvalidOperationException($"{name}: UI document is not assigned.");
             if (_hudStyles == null || _hudStyles.Length == 0) throw new InvalidOperationException($"{name}: UI style sheets are not assigned.");
             foreach (StyleSheet sheet in _hudStyles)
@@ -45,7 +59,15 @@ namespace ShapesBattler.Presentation.Game
 
             builder.RegisterInstance(_config);
             builder.RegisterInstance(_progression);
+            builder.RegisterInstance(_vfx);
+            builder.RegisterInstance(_mainCamera);
             builder.RegisterComponent(_hudDocument);
+
+            MessagePipeOptions pipe = builder.RegisterMessagePipe();
+            builder.RegisterMessageBroker<BattleEventsBatch>(pipe);
+            builder.Register<BattleVfx>(Lifetime.Singleton);
+            builder.Register<FloatingNumbers>(Lifetime.Singleton);
+            builder.Register<BattleCameraRig>(Lifetime.Singleton).WithParameter(_battleCamera);
             builder.RegisterInstance<IReadOnlyList<StyleSheet>>(_hudStyles);
 
             builder.RegisterInstance(new ProfileStore(GameDataPath.Saves, Application.version));
