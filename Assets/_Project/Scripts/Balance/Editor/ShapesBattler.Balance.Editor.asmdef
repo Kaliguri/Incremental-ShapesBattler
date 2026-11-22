@@ -1,0 +1,21 @@
+{
+    "name": "ShapesBattler.Balance.Editor",
+    "rootNamespace": "ShapesBattler.Balance.Editor",
+    "references": [
+        "ShapesBattler.Balance",
+        "ShapesBattler.Content",
+        "ShapesBattler.Meta",
+        "ShapesBattler.Sim"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

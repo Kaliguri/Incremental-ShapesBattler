@@ -1,0 +1,21 @@
+{
+    "name": "ShapesBattler.Balance",
+    "rootNamespace": "ShapesBattler.Balance",
+    "references": [
+        "ShapesBattler.Content",
+        "ShapesBattler.Core",
+        "ShapesBattler.Meta",
+        "ShapesBattler.Sim",
+        "Unity.Collections",
+        "Unity.Mathematics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
