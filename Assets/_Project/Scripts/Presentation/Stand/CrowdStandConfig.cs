@@ -103,21 +103,30 @@ namespace ShapesBattler.Presentation.Stand
         /// <summary>Кольцо спавна вокруг центра арены.</summary>
         public CrowdSpawnRing SpawnRing => new CrowdSpawnRing(float2.zero, _spawnRadius, _spawnSpacing);
 
-        /// <summary>Числа шага толпы для сима.</summary>
+        /// <summary>Общие числа шага толпы для сима.</summary>
         public CrowdParams ToParams(float tickDuration)
         {
             return new CrowdParams
             {
                 TickDuration = tickDuration,
                 Goal = float2.zero,
-                MoveSpeed = _moveSpeed,
-                StopRadius = _stopRadius,
                 SlowDistance = _slowDistance,
-                BodyRadius = _bodyRadius,
                 SeparationStiffness = _separationStiffness,
                 MaxPushPerTick = _maxPushPerTick,
                 MaxNeighbors = _maxNeighbors,
                 TurnRate = math.radians(_turnRateDegrees),
+            };
+        }
+
+        /// <summary>Единственный тип фигуры стенда: идёт к центру и встаёт на радиусе остановки.</summary>
+        public CrowdKind ToKind()
+        {
+            return new CrowdKind
+            {
+                MoveSpeed = _moveSpeed,
+                BodyRadius = _bodyRadius,
+                StopDistance = _stopRadius,
+                RetreatDistance = 0f,
             };
         }
 

@@ -44,19 +44,18 @@ namespace ShapesBattler.Presentation.Stand
             _countSteps = _config.CountSteps;
 
             CrowdParams parameters = _config.ToParams(SimTime.TickDuration);
+            CrowdKind kind = _config.ToKind();
             CrowdSpawnRing ring = _config.SpawnRing;
             int capacity = _config.MaxCount;
 
-            float cellSize = parameters.InteractionDistance;
+            float cellSize = kind.BodyRadius * 2f;
             float arenaRadius = ring.OuterRadius(capacity) + cellSize * 2f;
             var layout = SpatialGridLayout.Centered(float2.zero, arenaRadius, cellSize);
 
-            _sim = new CrowdSim(capacity, parameters, layout);
+            _sim = new CrowdSim(capacity, parameters, new[] { kind }, layout);
             _renderer = new CrowdRenderer(
-                _config.ShapeMesh,
-                _config.ShapeMaterial,
+                new[] { new CrowdShape(_config.ShapeMesh, _config.ShapeMaterial, new float3(_config.ShapeSize)) },
                 capacity,
-                _config.ShapeSize,
                 _config.TintVariation,
                 _config.Seed,
                 new Bounds(Vector3.zero, new Vector3(arenaRadius * 2f, 10f, arenaRadius * 2f)));

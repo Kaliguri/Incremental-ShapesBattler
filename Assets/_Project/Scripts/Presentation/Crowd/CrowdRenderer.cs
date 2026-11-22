@@ -10,7 +10,35 @@ using UnityEngine.Rendering;
 namespace ShapesBattler.Presentation.Crowd
 {
     /// <summary>
-    /// Рисует толпу одного типа фигуры GPU-инстансингом: матрицы экземпляров строит Burst-джоб, а кадр уходит
+    /// Как выглядит один тип фигуры толпы: сетка, материал и размер.
+    /// </summary>
+    public readonly struct CrowdShape
+    {
+        /// <summary>Сетка с центром в начале координат и габаритом 1×1×1.</summary>
+        public readonly Mesh Mesh;
+
+        /// <summary>Материал с включённым GPU-инстансингом.</summary>
+        public readonly Material Material;
+
+        /// <summary>Габарит фигуры в метрах по X, Y, Z; фигура стоит на полу, центр поднят на половину высоты.</summary>
+        public readonly float3 Size;
+
+        public CrowdShape(Mesh mesh, Material material, float3 size)
+        {
+            if (mesh == null) throw new ArgumentNullException(nameof(mesh));
+            if (material == null) throw new ArgumentNullException(nameof(material));
+            if (!material.enableInstancing)
+                throw new ArgumentException($"Material '{material.name}' must have GPU instancing enabled.", nameof(material));
+            if (math.any(size <= 0f)) throw new ArgumentOutOfRangeException(nameof(size), size, "Shape size must be positive.");
+
+            Mesh = mesh;
+            Material = material;
+            Size = size;
+        }
+    }
+
+    /// <summary>
+    /// Рисует толпу GPU-инстансингом по вызову на тип фигуры: матрицы экземпляров строят Burst-джобы, а кадр уходит
     /// в <see cref="Graphics.RenderMeshInstanced{T}(RenderParams, Mesh, int, NativeArray{T}, int, int)"/>.
     /// </summary>
     /// <remarks>
@@ -18,10 +46,13 @@ namespace ShapesBattler.Presentation.Crowd
     /// <see cref="CrowdSim.Current"/>) по доле <c>alpha</c> от часов: сим идёт на 30 Гц, а движение в кадре гладкое
     /// на любой частоте экрана. Сам сим о рендере не знает.
     ///
+    /// Типы в массиве сима перемешаны, а вызову нужен сплошной отрезок матриц, поэтому кадр идёт в два джоба:
+    /// последовательный раскладывает фигуры по отрезкам типов (только индексы, дёшево), параллельный пишет матрицу
+    /// каждой фигуры прямо в её ячейку отрезка. Копий матриц нет.
+    ///
     /// Цвет экземпляра — оттенок поверх цвета материала, который приходит массивом <see cref="MaterialPropertyBlock"/>.
-    /// Массив свойства шейдера не длиннее 1023 элементов, поэтому толпа уходит отрезками по <see cref="ChunkSize"/>:
-    /// это один и тот же вызов API на отрезок, разбивку на GPU-батчи под размер constant buffer Unity делает сама.
-    /// Матрицы при этом не копируются — отрезок задаётся началом и длиной в общем массиве.
+    /// Массив свойства шейдера не длиннее 1023 элементов, поэтому отрезок типа уходит кусками по <see cref="ChunkSize"/>:
+    /// это один и тот же вызов API на кусок, разбивку на GPU-батчи под размер constant buffer Unity делает сама.
     /// </remarks>
     public sealed class CrowdRenderer : IDisposable
     {
@@ -30,47 +61,55 @@ namespace ShapesBattler.Presentation.Crowd
 
         private static readonly int InstanceColorId = Shader.PropertyToID("_InstanceColor");
 
-        private readonly Mesh _mesh;
-        private readonly float _shapeSize;
+        private readonly CrowdShape[] _shapes;
         private readonly float _tintVariation;
         private readonly uint _tintSeed;
-        private readonly MaterialPropertyBlock[] _chunkBlocks;
+        private readonly MaterialPropertyBlock[][] _chunkBlocks;
+        private readonly int[] _tintedCounts;
         private readonly Vector4[] _tintScratch = new Vector4[ChunkSize];
+        private readonly RenderParams[] _renderParams;
 
         private NativeArray<float4x4> _matrices;
-        private RenderParams _renderParams;
-        private int _tintedCount = -1;
+        private NativeArray<int> _slots;
+        private NativeArray<int> _kindStart;
+        private NativeArray<float3> _sizes;
 
-        /// <param name="mesh">Сетка фигуры.</param>
-        /// <param name="material">Материал с включённым инстансингом.</param>
+        /// <param name="shapes">Вид каждого типа; индекс совпадает с <see cref="CrowdAgent.Kind"/>.</param>
         /// <param name="capacity">Сколько экземпляров рендерер вмещает.</param>
-        /// <param name="shapeSize">Сторона фигуры в метрах.</param>
         /// <param name="tintVariation">Разброс яркости экземпляров вокруг цвета материала, 0..1.</param>
-        /// <param name="tintSeed">Сид разброса: тот же сид — те же оттенки у тех же индексов.</param>
-        /// <param name="worldBounds">Границы, в которых толпа может оказаться: по ним Unity отсекает весь вызов целиком.</param>
-        public CrowdRenderer(Mesh mesh, Material material, int capacity, float shapeSize, float tintVariation, uint tintSeed, Bounds worldBounds)
+        /// <param name="tintSeed">Сид разброса: тот же сид — те же оттенки у тех же ячеек отрезка.</param>
+        /// <param name="worldBounds">Границы, в которых толпа может оказаться: по ним Unity отсекает вызов целиком.</param>
+        public CrowdRenderer(CrowdShape[] shapes, int capacity, float tintVariation, uint tintSeed, Bounds worldBounds)
         {
-            if (mesh == null) throw new ArgumentNullException(nameof(mesh));
-            if (material == null) throw new ArgumentNullException(nameof(material));
-            if (!material.enableInstancing)
-                throw new ArgumentException($"Material '{material.name}' must have GPU instancing enabled.", nameof(material));
+            if (shapes == null || shapes.Length == 0) throw new ArgumentException("At least one crowd shape is required.", nameof(shapes));
             if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "Capacity must be positive.");
 
-            _mesh = mesh;
-            _shapeSize = shapeSize;
+            _shapes = (CrowdShape[])shapes.Clone();
             _tintVariation = tintVariation;
             _tintSeed = tintSeed;
             _matrices = new NativeArray<float4x4>(capacity, Allocator.Persistent);
+            _slots = new NativeArray<int>(capacity, Allocator.Persistent);
+            _kindStart = new NativeArray<int>(shapes.Length + 1, Allocator.Persistent);
+            _sizes = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
 
-            _chunkBlocks = new MaterialPropertyBlock[(capacity + ChunkSize - 1) / ChunkSize];
-            for (int i = 0; i < _chunkBlocks.Length; i++) _chunkBlocks[i] = new MaterialPropertyBlock();
-
-            _renderParams = new RenderParams(material)
+            int chunksPerKind = (capacity + ChunkSize - 1) / ChunkSize;
+            _chunkBlocks = new MaterialPropertyBlock[shapes.Length][];
+            _tintedCounts = new int[shapes.Length];
+            _renderParams = new RenderParams[shapes.Length];
+            for (int kind = 0; kind < shapes.Length; kind++)
             {
-                worldBounds = worldBounds,
-                shadowCastingMode = ShadowCastingMode.On,
-                receiveShadows = true,
-            };
+                _sizes[kind] = shapes[kind].Size;
+                _tintedCounts[kind] = -1;
+                _chunkBlocks[kind] = new MaterialPropertyBlock[chunksPerKind];
+                for (int i = 0; i < chunksPerKind; i++) _chunkBlocks[kind][i] = new MaterialPropertyBlock();
+
+                _renderParams[kind] = new RenderParams(shapes[kind].Material)
+                {
+                    worldBounds = worldBounds,
+                    shadowCastingMode = ShadowCastingMode.On,
+                    receiveShadows = true,
+                };
+            }
         }
 
         /// <summary>
@@ -83,35 +122,53 @@ namespace ShapesBattler.Presentation.Crowd
             if (count < 0 || count > _matrices.Length) throw new ArgumentOutOfRangeException(nameof(count), count, null);
             if (count == 0) return;
 
+            JobHandle slots = new KindSlotJob
+            {
+                Agents = current,
+                Count = count,
+                KindStart = _kindStart,
+                Slots = _slots,
+            }.Schedule();
+
             new InstanceMatrixJob
             {
                 Previous = previous,
                 Current = current,
                 Alpha = math.saturate(alpha),
-                HalfSize = _shapeSize * 0.5f,
-                Size = _shapeSize,
+                Sizes = _sizes,
+                Slots = _slots,
                 Matrices = _matrices,
-            }.Schedule(count, 256).Complete();
-
-            if (count != _tintedCount) RefreshTints(count);
+            }.Schedule(count, 256, slots).Complete();
 
             NativeArray<Matrix4x4> instances = _matrices.Reinterpret<Matrix4x4>();
-            for (int chunk = 0, start = 0; start < count; chunk++, start += ChunkSize)
+            for (int kind = 0; kind < _shapes.Length; kind++)
             {
-                _renderParams.matProps = _chunkBlocks[chunk];
-                Graphics.RenderMeshInstanced(_renderParams, _mesh, 0, instances, math.min(ChunkSize, count - start), start);
+                int kindStart = _kindStart[kind];
+                int kindCount = _kindStart[kind + 1] - kindStart;
+                if (kindCount == 0) continue;
+                if (kindCount != _tintedCounts[kind]) RefreshTints(kind, kindCount);
+
+                for (int chunk = 0, offset = 0; offset < kindCount; chunk++, offset += ChunkSize)
+                {
+                    _renderParams[kind].matProps = _chunkBlocks[kind][chunk];
+                    Graphics.RenderMeshInstanced(
+                        _renderParams[kind], _shapes[kind].Mesh, 0, instances, math.min(ChunkSize, kindCount - offset), kindStart + offset);
+                }
             }
         }
 
         public void Dispose()
         {
             if (_matrices.IsCreated) _matrices.Dispose();
+            if (_slots.IsCreated) _slots.Dispose();
+            if (_kindStart.IsCreated) _kindStart.Dispose();
+            if (_sizes.IsCreated) _sizes.Dispose();
         }
 
         /// <summary>
-        /// Оттенки зависят только от индекса и сида, поэтому пересчитываются лишь при смене числа фигур.
+        /// Оттенки зависят только от ячейки отрезка и сида, поэтому пересчитываются лишь при смене числа фигур типа.
         /// </summary>
-        private void RefreshTints(int count)
+        private void RefreshTints(int kind, int count)
         {
             for (int chunk = 0, start = 0; start < count; chunk++, start += ChunkSize)
             {
@@ -121,17 +178,48 @@ namespace ShapesBattler.Presentation.Crowd
                     float shade = 1f;
                     if (i < length)
                     {
-                        uint hash = math.hash(new uint2((uint)(start + i), _tintSeed));
+                        uint hash = math.hash(new uint3((uint)(start + i), (uint)kind, _tintSeed));
                         shade += _tintVariation * ((hash & 0xFFFF) / 65535f * 2f - 1f);
                     }
 
                     _tintScratch[i] = new Vector4(shade, shade, shade, 1f);
                 }
 
-                _chunkBlocks[chunk].SetVectorArray(InstanceColorId, _tintScratch);
+                _chunkBlocks[kind][chunk].SetVectorArray(InstanceColorId, _tintScratch);
             }
 
-            _tintedCount = count;
+            _tintedCounts[kind] = count;
+        }
+
+        /// <summary>
+        /// Раскладывает фигуры по отрезкам типов сортировкой подсчётом: <c>KindStart[k]</c> — начало отрезка типа k,
+        /// <c>Slots[i]</c> — ячейка фигуры i в общем массиве матриц.
+        /// </summary>
+        [BurstCompile(CompileSynchronously = true)]
+        private struct KindSlotJob : IJob
+        {
+            [ReadOnly] public NativeArray<CrowdAgent> Agents;
+            public int Count;
+            public NativeArray<int> KindStart;
+            [WriteOnly] public NativeArray<int> Slots;
+
+            public void Execute()
+            {
+                int kinds = KindStart.Length - 1;
+                for (int k = 0; k <= kinds; k++) KindStart[k] = 0;
+                for (int i = 0; i < Count; i++) KindStart[Agents[i].Kind + 1]++;
+                for (int k = 1; k <= kinds; k++) KindStart[k] += KindStart[k - 1];
+
+                // Курсор каждого типа идёт по его отрезку; после цикла KindStart[k] снова указывает на начало.
+                for (int i = 0; i < Count; i++)
+                {
+                    int kind = Agents[i].Kind;
+                    Slots[i] = KindStart[kind]++;
+                }
+
+                for (int k = kinds; k > 0; k--) KindStart[k] = KindStart[k - 1];
+                KindStart[0] = 0;
+            }
         }
 
         [BurstCompile(CompileSynchronously = true)]
@@ -140,24 +228,27 @@ namespace ShapesBattler.Presentation.Crowd
             [ReadOnly] public NativeArray<CrowdAgent> Previous;
             [ReadOnly] public NativeArray<CrowdAgent> Current;
             public float Alpha;
-            public float HalfSize;
-            public float Size;
+            [ReadOnly] public NativeArray<float3> Sizes;
+            [ReadOnly] public NativeArray<int> Slots;
+
+            [NativeDisableParallelForRestriction]
             [WriteOnly] public NativeArray<float4x4> Matrices;
 
             public void Execute(int index)
             {
                 CrowdAgent from = Previous[index];
                 CrowdAgent to = Current[index];
+                float3 size = Sizes[to.Kind];
 
                 float2 position = math.lerp(from.Position, to.Position, Alpha);
                 float turn = to.Heading - from.Heading;
                 turn = math.atan2(math.sin(turn), math.cos(turn));
                 float heading = from.Heading + turn * Alpha;
 
-                Matrices[index] = float4x4.TRS(
-                    new float3(position.x, HalfSize, position.y),
+                Matrices[Slots[index]] = float4x4.TRS(
+                    new float3(position.x, size.y * 0.5f, position.y),
                     quaternion.RotateY(heading),
-                    new float3(Size));
+                    size);
             }
         }
     }

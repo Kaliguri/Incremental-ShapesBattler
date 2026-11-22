@@ -122,23 +122,110 @@ namespace ShapesBattler.Tests.Crowd
             Assert.That(last.x, Is.EqualTo(10f - 2f * step).Within(1e-4f));
         }
 
-        private static CrowdSim MakeSim(int capacity, float moveSpeed)
+        [Test]
+        public void PairOfDifferentBodiesSettlesAtTheSumOfRadii()
         {
-            var parameters = new CrowdParams
+            var kinds = new[] { Kind(0f, BodyRadius), Kind(0f, 0.5f) };
+            using var sim = new CrowdSim(2, Params(), kinds, SpatialGridLayout.Centered(float2.zero, 40f, 1f));
+            sim.SetAgents(new[]
+            {
+                new CrowdAgent { Position = new float2(-0.1f, 0f), Kind = 0 },
+                new CrowdAgent { Position = new float2(0.1f, 0f), Kind = 1 },
+            });
+
+            sim.Step(60);
+
+            Assert.That(math.distance(sim.Current[0].Position, sim.Current[1].Position), Is.EqualTo(BodyRadius + 0.5f).Within(0.01f));
+        }
+
+        [Test]
+        public void RangedKindHoldsItsBandAroundTheGoal()
+        {
+            var ranged = new CrowdKind { MoveSpeed = 3f, BodyRadius = BodyRadius, StopDistance = 8f, RetreatDistance = 6f };
+            using var sim = new CrowdSim(2, Params(), new[] { ranged }, SpatialGridLayout.Centered(float2.zero, 40f, Contact));
+            sim.SetAgents(new[]
+            {
+                new CrowdAgent { Position = new float2(20f, 0f) },
+                new CrowdAgent { Position = new float2(0f, -2f) },
+            });
+
+            sim.Step(SimTime.TickRate * 10);
+
+            float far = math.length(sim.Current[0].Position);
+            float near = math.length(sim.Current[1].Position);
+            Assert.That(far, Is.InRange(6f, 8.05f), "the far one walks in and stops at the band");
+            Assert.That(near, Is.InRange(5.95f, 8f), "the close one backs off to the band");
+        }
+
+        [Test]
+        public void GoalMovesWithSetGoal()
+        {
+            using var sim = MakeSim(1, moveSpeed: 3f);
+            sim.SetAgents(new[] { new CrowdAgent { Position = new float2(0f, 0f) } });
+
+            sim.SetGoal(new float2(10f, 0f));
+            sim.Step(SimTime.TickRate * 10);
+
+            Assert.That(math.distance(sim.Current[0].Position, new float2(10f, 0f)), Is.LessThanOrEqualTo(1.01f));
+        }
+
+        [Test]
+        public void RemoveSwapBackMovesTheLastAgentIntoTheHoleInBothBuffers()
+        {
+            using var sim = MakeSim(3, moveSpeed: 3f);
+            sim.SetAgents(new[]
+            {
+                new CrowdAgent { Position = new float2(10f, 0f) },
+                new CrowdAgent { Position = new float2(-10f, 0f) },
+                new CrowdAgent { Position = new float2(0f, 10f) },
+            });
+            sim.Step();
+            CrowdAgent lastPrevious = sim.Previous[2];
+            CrowdAgent lastCurrent = sim.Current[2];
+
+            int moved = sim.RemoveSwapBack(0);
+
+            Assert.AreEqual(2, moved);
+            Assert.AreEqual(2, sim.Count);
+            Assert.AreEqual(lastPrevious.Position, sim.Previous[0].Position);
+            Assert.AreEqual(lastCurrent.Position, sim.Current[0].Position);
+        }
+
+        [Test]
+        public void AddedAgentHasNoHistoryToInterpolateFrom()
+        {
+            using var sim = MakeSim(2, moveSpeed: 3f);
+            sim.SetAgents(new[] { new CrowdAgent { Position = new float2(10f, 0f) } });
+            sim.Step();
+
+            int index = sim.Add(new CrowdAgent { Position = new float2(-5f, 5f) });
+
+            Assert.AreEqual(1, index);
+            Assert.AreEqual(sim.Current[index].Position, sim.Previous[index].Position);
+        }
+
+        private static CrowdKind Kind(float moveSpeed, float bodyRadius)
+        {
+            return new CrowdKind { MoveSpeed = moveSpeed, BodyRadius = bodyRadius, StopDistance = 1f, RetreatDistance = 0f };
+        }
+
+        private static CrowdParams Params()
+        {
+            return new CrowdParams
             {
                 TickDuration = SimTime.TickDuration,
                 Goal = float2.zero,
-                MoveSpeed = moveSpeed,
-                StopRadius = 1f,
                 SlowDistance = 2f,
-                BodyRadius = BodyRadius,
                 SeparationStiffness = 0.5f,
                 MaxPushPerTick = 0.25f,
                 MaxNeighbors = 24,
                 TurnRate = math.radians(540f),
             };
+        }
 
-            return new CrowdSim(capacity, parameters, SpatialGridLayout.Centered(float2.zero, 40f, Contact));
+        private static CrowdSim MakeSim(int capacity, float moveSpeed)
+        {
+            return new CrowdSim(capacity, Params(), new[] { Kind(moveSpeed, BodyRadius) }, SpatialGridLayout.Centered(float2.zero, 40f, Contact));
         }
     }
 }
