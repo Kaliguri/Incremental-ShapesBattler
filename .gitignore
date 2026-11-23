@@ -100,3 +100,7 @@ docs/wiki/.trash/
 /Assets/Shapeforms Audio Free Sound Effects.meta
 /Assets/UI SFX Free Pack/
 /Assets/UI SFX Free Pack.meta
+
+# draw.io: автобэкап и черновик открытого файла
+.$*.drawio.bkp
+.$*.drawio.dtmp
