@@ -463,6 +463,30 @@ MonoBehaviour:
     m_Key: level.desc.11
     m_Metadata:
       m_Items: []
+  - m_Id: 313551439851520
+    m_Key: tree.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766080
+    m_Key: tree.read_only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766081
+    m_Key: tree.affordable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766082
+    m_Key: tree.no_image
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766083
+    m_Key: tree.tooltip_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766084
+    m_Key: tree.tooltip_cost
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

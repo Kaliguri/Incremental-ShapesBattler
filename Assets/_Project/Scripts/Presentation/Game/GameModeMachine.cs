@@ -177,7 +177,11 @@ namespace ShapesBattler.Presentation.Game
             _menu.NewGameRequested += () => Enter(GameMode.Slots);
             _slots.SlotChosen += OpenSlot;
             _hub.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
-            _hub.TreeRequested += () => Enter(GameMode.Tree);
+            _hub.TreeRequested += () =>
+            {
+                _tree.SetReadOnly(false);
+                Enter(GameMode.Tree);
+            };
             _hub.SettingsRequested += () => _settings.SetVisible(true);
             _hub.MenuRequested += ToMainMenu;
             _slots.BackRequested += () => Enter(GameMode.Menu);
@@ -186,15 +190,17 @@ namespace ShapesBattler.Presentation.Game
             _settings.BackRequested += () => _settings.SetVisible(false);
             _settings.Navigated += Navigate;
 
-            _tree.MenuRequested += () => Enter(GameMode.Hub);
-            _tree.Navigated += Navigate;
-            _tree.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
+            _tree.BackRequested += () => Enter(GameMode.Hub);
 
             _hud.ExitRequested += Retreat;
             _battle.AttemptEnded += OnAttemptEnded;
             _battle.StatsMeasured += _dev.ShowStats;
 
-            _results.TreeRequested += () => Enter(GameMode.Tree);
+            _results.TreeRequested += () =>
+            {
+                _tree.SetReadOnly(false);
+                Enter(GameMode.Tree);
+            };
             _results.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
 
             // Читы правят прогресс открытого слота; без слота им писать некуда.

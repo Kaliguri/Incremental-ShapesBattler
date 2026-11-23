@@ -470,6 +470,30 @@ MonoBehaviour:
     m_Localized: Level 11. The story of this level will be written later.
     m_Metadata:
       m_Items: []
+  - m_Id: 313551439851520
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766080
+    m_Localized: View only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766081
+    m_Localized: 'Available: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766082
+    m_Localized: No image
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766083
+    m_Localized: Lv. {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313551502766084
+    m_Localized: Cost {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

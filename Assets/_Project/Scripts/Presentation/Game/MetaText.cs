@@ -119,6 +119,12 @@ namespace ShapesBattler.Presentation.Game
         public const string HubLevel = "hub.level";
         public const string HubCleared = "hub.cleared";
         public const string HubLocked = "hub.locked";
+        public const string TreeBack = "tree.back";
+        public const string TreeReadOnly = "tree.read_only";
+        public const string TreeAffordable = "tree.affordable";
+        public const string TreeNoImage = "tree.no_image";
+        public const string TreeTooltipLevel = "tree.tooltip_level";
+        public const string TreeTooltipCost = "tree.tooltip_cost";
         public const string ResultVictory = "results.victory";
         public const string ResultDefeat = "results.defeat";
         public const string ResultRetreat = "results.retreat";
@@ -144,6 +150,7 @@ namespace ShapesBattler.Presentation.Game
             TreeNeedsGold, TreeLevel, TreeHint,
             ResultVictory, ResultDefeat, ResultRetreat, ResultKills, ResultAttempt, ResultFirstClear, ResultTotal, ResultToTree,
 MenuNewGame, MenuContinue, MenuContinueCaption, MenuFeedback, MenuFeedbackCaption, MenuNews, MenuNewsCaption, MenuWishlist, MenuWishlistCaption, MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, HubCleared, HubLocked,
+TreeBack, TreeReadOnly, TreeAffordable, TreeNoImage, TreeTooltipLevel, TreeTooltipCost,
             SlotsTitle, SlotsSlot, SlotsEmpty, SlotsEmptyHint, SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle, DialogDeleteBody, HotkeySelect, HotkeyNavigate,
         };
 
@@ -182,6 +189,13 @@ MenuNewGame, MenuContinue, MenuContinueCaption, MenuFeedback, MenuFeedbackCaptio
         {
             string value = node.MaxLevel == 0 ? string.Empty : UpgradeFormat.Value(node.Stat, node.Levels[levelIndex].Value);
             return LocalizationSettings.StringDatabase.GetLocalizedString(UpgradesTable, node.DescriptionKey, new object[] { value });
+        }
+
+        /// <summary>Описание узла с суммарным вкладом <paramref name="value"/>, подставленным в <c>{0}</c>.</summary>
+        public string NodeDescriptionFor(UpgradeNode node, float value)
+        {
+            string formatted = node.MaxLevel == 0 ? string.Empty : UpgradeFormat.Value(node.Stat, value);
+            return LocalizationSettings.StringDatabase.GetLocalizedString(UpgradesTable, node.DescriptionKey, new object[] { formatted });
         }
 
         /// <summary>Золото для экрана: целое, с разрядами.</summary>

@@ -304,71 +304,60 @@
     --tree-edge-idle: var(--line);
 }
 
-.tree-overlay {
-    position: absolute;
-    left: 72px;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    padding: 28px 40px 22px 40px;
+/* Верх целиком под статистику и валюту (ГД-решение 2026-11-23/29). */
+.tree-safe {
+    flex-direction: column;
 }
 
-.tree-main {
+.tree-stats {
     flex-direction: row;
-    flex-grow: 1;
-    justify-content: space-between;
-    margin-top: 24px;
-    margin-bottom: 18px;
-}
-
-.tree-hint {
-    align-self: flex-end;
-    font-size: 15px;
-    letter-spacing: 3px;
-    color: var(--text-dim);
-}
-
-.tree-panel {
+    align-items: center;
     flex-shrink: 0;
-}
-
-.tree-panel__level {
-    margin-top: 6px;
-    font-size: 16px;
-    letter-spacing: 4px;
-    color: var(--accent);
-    -unity-text-align: middle-center;
-}
-
-.tree-panel__status {
-    margin-top: 14px;
-    padding: 8px 10px;
-    font-size: 15px;
-    white-space: normal;
-    color: var(--text-dim);
+    height: 72px;
+    padding: 0 20px;
+    background-color: var(--glass);
     border-width: 1px;
     border-color: var(--line);
-    -unity-text-align: middle-center;
 }
 
-.tree-panel__buy {
-    margin: 18px 0 0 0;
+.tree-stats__title {
+    align-self: center;
+    margin-right: 28px;
+}
+
+.tree-stats__gold {
+    margin-right: 28px;
+}
+
+.tree-stats__item {
+    margin-right: 28px;
+    font-size: 17px;
+    letter-spacing: 4px;
+    color: var(--text);
+}
+
+.tree-stats__mode {
+    margin-left: auto;
+    font-size: 16px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+}
+
+.tree-spacer {
+    flex-grow: 1;
 }
 
 .tree-foot {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
+    flex-shrink: 0;
 }
 
-.tree-battle {
-    flex-direction: row;
-    align-items: center;
-}
-
-.tree-battle__go {
-    min-width: 300px;
-    margin: 0 10px;
+.tree-back {
+    width: 534px;
+    height: 70px;
+    margin: 0;
 }
 
 .tree-node {
