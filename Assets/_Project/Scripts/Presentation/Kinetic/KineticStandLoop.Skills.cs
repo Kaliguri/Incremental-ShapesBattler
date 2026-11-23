@@ -17,10 +17,10 @@ namespace ShapesBattler.Presentation.Kinetic
 
         private static readonly SkillSlotView[] SkillSlots =
         {
-            new SkillSlotView("Wind Fist", "1 · Q"),
-            new SkillSlotView("Vortex", "2 · W"),
-            new SkillSlotView("Wind Flow", "3 · E"),
-            new SkillSlotView("Telekinesis", "4 · R"),
+            new SkillSlotView("Wind Fist", "1 / Q"),
+            new SkillSlotView("Vortex", "2 / W"),
+            new SkillSlotView("Wind Flow", "3 / E"),
+            new SkillSlotView("Telekinesis", "4 / R"),
         };
 
         private static readonly string[][] SkillKeys =

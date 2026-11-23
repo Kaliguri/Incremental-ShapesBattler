@@ -66,6 +66,12 @@ namespace ShapesBattler.Presentation.Kinetic
     /// </remarks>
     public sealed class KineticDebris
     {
+        /// <summary>Какая доля высоты остаётся у трупа: он лежит плоско.</summary>
+        private const float CorpseFlat = 0.35f;
+
+        /// <summary>Сколько цвета тела остаётся у трупа; остальное — цвет земли.</summary>
+        private const float CorpseKeep = 0.45f;
+
         private readonly KineticDebrisSettings _settings;
         private readonly KineticStandConfig _config;
         private readonly KineticTheme _theme;
@@ -131,7 +137,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 corpse.Age += dt;
                 corpse.Velocity.y -= gravity * dt;
                 corpse.Position += corpse.Velocity * dt;
-                float rest = corpse.Size.z * 0.5f;
+                float rest = corpse.Size.y * CorpseFlat * 0.5f;
                 if (corpse.Position.y <= rest)
                 {
                     corpse.Position.y = rest;
@@ -145,13 +151,12 @@ namespace ShapesBattler.Presentation.Kinetic
                     continue;
                 }
 
-                // Труп лежит на боку и уходит в землю: сжимается по вертикали мира, блёкнет к цвету трупа.
-                Color color = Color.Lerp(corpse.Color, _theme.Corpse, math.saturate(corpse.Age * 1.5f));
-                Vector3 size = corpse.Size;
-                size.z *= 1f - melt;
+                // Труп — плоская широкая фигура, как в мокапе: оседает, блёкнет к земле и тает.
+                Color color = Color.Lerp(corpse.Color, _theme.Ground, (1f - CorpseKeep) * math.saturate(corpse.Age * 2f));
+                var size = new Vector3(corpse.Size.x * 1.15f, corpse.Size.y * CorpseFlat * (1f - melt), corpse.Size.z * 1.15f);
                 Vector3 at = corpse.Position;
-                at.y = math.min(at.y, size.z * 0.5f + math.max(0f, corpse.Position.y - rest));
-                _batches[corpse.Type].Add(Matrix4x4.TRS(at, Quaternion.Euler(90f, corpse.Yaw, 0f), size), color);
+                at.y = size.y * 0.5f + math.max(0f, corpse.Position.y - rest);
+                _batches[corpse.Type].Add(Matrix4x4.TRS(at, Quaternion.Euler(0f, corpse.Yaw, 0f), size), color);
             }
 
             for (int i = 0; i < _shards.Length; i++)
@@ -177,8 +182,10 @@ namespace ShapesBattler.Presentation.Kinetic
                 }
 
                 shard.Rotation = Quaternion.Euler(shard.Spin * dt) * shard.Rotation;
+                // Осколок вылетает белым и остывает в цвет тела, как в мокапе.
                 float fade = 1f - math.saturate((shard.Age - _settings.ShardLife * 0.6f) / (_settings.ShardLife * 0.4f));
-                _batches[shard.Type].Add(Matrix4x4.TRS(shard.Position, shard.Rotation, shard.Scale * fade), shard.Color);
+                Color hot = Color.Lerp(_theme.HeroAccent, shard.Color, math.saturate(shard.Age * 1.6f));
+                _batches[shard.Type].Add(Matrix4x4.TRS(shard.Position, shard.Rotation, shard.Scale * fade), hot);
             }
 
             foreach (InstanceBatch batch in _batches) batch.Draw();
@@ -301,10 +308,7 @@ namespace ShapesBattler.Presentation.Kinetic
             public float Yaw;
             public float Age;
 
-            /// <summary>
-            /// Габарит фигуры стоя. Лёжа (поворот на 90° по X) её высота ложится вдоль земли, а над землёй — глубина,
-            /// локальная Z: её и сжимает таяние.
-            /// </summary>
+            /// <summary>Габарит фигуры стоя; труп рисуется из него плоским.</summary>
             public Vector3 Size;
         }
 

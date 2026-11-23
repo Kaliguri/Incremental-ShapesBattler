@@ -1,29 +1,44 @@
-/* Панель стенда кинетика. Основа — стили стенда массовки; палитра — с мейн-сайта Макса: тёплый янтарь на угольном фоне. */
+/* Панель стенда кинетика в языке U2 «скелет Beam» мокапа gdd/70-gamefeel-art/mockups/look-v1.html
+   (ГД-решения 2026-11-23/4, /10): заголовок на заливке акцентом, строки тонкой линией, капс с разрядкой,
+   хоткей-бар с ключами на заливке. Цвета — переменные тёмной темы мокапа. */
+
+:root {
+    --bg: rgb(31, 30, 28);
+    --panel: rgb(58, 57, 54);
+    --text: rgb(233, 229, 220);
+    --text-dim: rgb(156, 151, 140);
+    --accent: rgb(61, 143, 232);
+    --line: rgb(77, 74, 69);
+}
 
 .stand-panel {
     position: absolute;
-    left: 16px;
-    top: 16px;
-    width: 300px;
-    padding: 12px;
-    background-color: rgba(28, 25, 23, 0.88);
-    border-radius: 10px;
-    border-width: 1px;
-    border-color: rgb(42, 37, 34);
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    padding: 18px 16px;
+    background-color: rgba(31, 30, 28, 0.9);
+    border-right-width: 1px;
+    border-color: var(--line);
 }
 
 .stand-title {
-    color: rgb(245, 165, 36);
+    align-self: flex-start;
+    color: rgb(255, 255, 255);
+    background-color: var(--accent);
     font-size: 15px;
-    -unity-font-style: bold;
-    margin-bottom: 8px;
+    letter-spacing: 4px;
+    padding: 3px 10px;
+    margin-bottom: 18px;
 }
 
 .stand-caption {
-    color: rgb(168, 162, 158);
-    font-size: 11px;
-    margin-top: 6px;
-    margin-bottom: 2px;
+    color: var(--text-dim);
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-top: 12px;
+    margin-bottom: 6px;
 }
 
 .stand-row {
@@ -32,42 +47,36 @@
 
 .stand-button {
     flex-grow: 1;
-    height: 26px;
-    margin: 0 2px 0 0;
+    height: 28px;
+    margin: 0 4px 0 0;
     padding: 0;
     font-size: 12px;
-    color: rgb(245, 244, 242);
-    background-color: rgb(41, 37, 36);
-    border-width: 0;
-    border-radius: 6px;
+    letter-spacing: 1px;
+    color: var(--text);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 0;
 }
 
 .stand-button:hover {
-    background-color: rgb(68, 64, 60);
+    border-color: var(--text-dim);
 }
 
 .stand-button--active {
-    color: rgb(28, 18, 7);
-    background-color: rgb(245, 165, 36);
+    color: var(--accent);
+    border-color: var(--accent);
 }
 
 .stand-button--active:hover {
-    background-color: rgb(251, 191, 36);
-}
-
-.stand-stats {
-    margin-top: 10px;
-    color: rgb(245, 244, 242);
-    font-size: 13px;
-    white-space: normal;
+    border-color: var(--accent);
 }
 
 .kinetic-hp {
-    height: 18px;
-    margin-top: 8px;
-    background-color: rgb(41, 37, 36);
-    border-radius: 5px;
-    overflow: hidden;
+    height: 22px;
+    margin-top: 16px;
+    border-width: 1px;
+    border-color: var(--line);
 }
 
 .kinetic-hp__fill {
@@ -76,88 +85,134 @@
     top: 0;
     bottom: 0;
     width: 100%;
-    background-color: rgb(61, 143, 232);
+    background-color: rgba(61, 143, 232, 0.55);
 }
 
 .kinetic-hp__text {
-    color: rgb(245, 244, 242);
-    font-size: 11px;
-    -unity-text-align: middle-center;
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-left;
+    padding-left: 8px;
     height: 100%;
 }
 
-.kinetic-hint {
-    margin-top: 10px;
-    color: rgb(168, 162, 158);
-    font-size: 11px;
+.stand-stats {
+    margin-top: 16px;
+    color: var(--text-dim);
+    font-size: 12px;
+    letter-spacing: 1px;
     white-space: normal;
+}
+
+.kinetic-hot {
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.kinetic-hotkey {
+    flex-direction: row;
+    align-items: center;
+    margin: 0 10px 6px 0;
+}
+
+.kinetic-hotkey__key {
+    color: rgb(255, 255, 255);
+    background-color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 1px 5px;
+    margin-right: 5px;
+}
+
+.kinetic-hotkey__action {
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 2px;
 }
 
 .kinetic-banner {
     position: absolute;
-    top: 28px;
-    left: 0;
+    top: 36px;
+    left: 260px;
     right: 0;
-    color: rgb(245, 165, 36);
-    font-size: 26px;
-    -unity-font-style: bold;
+    align-items: center;
+}
+
+.kinetic-banner__title {
+    color: var(--text);
+    font-size: 30px;
+    letter-spacing: 8px;
     -unity-text-align: middle-center;
+}
+
+.kinetic-banner__hint {
+    margin-top: 8px;
 }
 
 .kinetic-skills {
     position: absolute;
-    bottom: 20px;
-    left: 0;
+    bottom: 22px;
+    left: 260px;
     right: 0;
     flex-direction: row;
     justify-content: center;
 }
 
 .kinetic-skill {
-    width: 92px;
-    height: 68px;
+    width: 128px;
+    height: 58px;
     margin: 0 4px;
-    background-color: rgba(28, 25, 23, 0.9);
+    padding: 8px 10px 0 10px;
+    background-color: rgba(31, 30, 28, 0.88);
     border-width: 1px;
-    border-color: rgb(68, 64, 60);
-    border-radius: 8px;
-    overflow: hidden;
-    justify-content: flex-end;
-    padding: 6px;
+    border-color: var(--line);
+}
+
+.kinetic-skill--ready {
+    border-color: var(--text-dim);
 }
 
 .kinetic-skill--active {
-    border-color: rgb(61, 143, 232);
-    border-width: 2px;
+    border-color: var(--accent);
 }
 
-.kinetic-skill__cooldown {
+.kinetic-skill__keys {
+    align-self: flex-start;
+    color: rgb(255, 255, 255);
+    background-color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 1px 5px;
+}
+
+.kinetic-skill__name {
+    margin-top: 5px;
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.kinetic-skill__track {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 0;
-    background-color: rgba(245, 165, 36, 0.28);
+    height: 2px;
+    background-color: var(--line);
 }
 
-.kinetic-skill__keys {
-    position: absolute;
-    top: 4px;
-    left: 6px;
-    color: rgb(245, 165, 36);
-    font-size: 11px;
-    -unity-font-style: bold;
-}
-
-.kinetic-skill__name {
-    color: rgb(245, 244, 242);
-    font-size: 12px;
+.kinetic-skill__cooldown {
+    height: 100%;
+    width: 100%;
+    background-color: var(--accent);
 }
 
 .kinetic-skill__time {
     position: absolute;
-    top: 4px;
-    right: 6px;
-    color: rgb(245, 244, 242);
+    top: 8px;
+    right: 10px;
+    color: var(--text-dim);
     font-size: 11px;
+    letter-spacing: 1px;
 }

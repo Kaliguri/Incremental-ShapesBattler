@@ -60,6 +60,7 @@ namespace ShapesBattler.Presentation.Crowd
         public const int ChunkSize = 1023;
 
         private static readonly int InstanceColorId = Shader.PropertyToID("_InstanceColor");
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         private readonly CrowdShape[] _shapes;
         private readonly float _tintVariation;
@@ -74,6 +75,8 @@ namespace ShapesBattler.Presentation.Crowd
         private NativeArray<int> _kindStart;
         private NativeArray<float3> _sizes;
         private NativeArray<float> _noSquash;
+        private NativeArray<float4> _colors;
+        private NativeArray<float3> _toWhite;
 
         /// <param name="shapes">Вид каждого типа; индекс совпадает с <see cref="CrowdAgent.Kind"/>.</param>
         /// <param name="capacity">Сколько экземпляров рендерер вмещает.</param>
@@ -93,6 +96,8 @@ namespace ShapesBattler.Presentation.Crowd
             _kindStart = new NativeArray<int>(shapes.Length + 1, Allocator.Persistent);
             _sizes = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
             _noSquash = new NativeArray<float>(1, Allocator.Persistent);
+            _colors = new NativeArray<float4>(capacity, Allocator.Persistent);
+            _toWhite = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
 
             int chunksPerKind = (capacity + ChunkSize - 1) / ChunkSize;
             _chunkBlocks = new MaterialPropertyBlock[shapes.Length][];
@@ -101,6 +106,10 @@ namespace ShapesBattler.Presentation.Crowd
             for (int kind = 0; kind < shapes.Length; kind++)
             {
                 _sizes[kind] = shapes[kind].Size;
+
+                // Оттенок экземпляра умножается на цвет материала; белому соответствует обратный цвет.
+                Color baseColor = shapes[kind].Material.HasProperty(BaseColorId) ? shapes[kind].Material.GetColor(BaseColorId) : Color.white;
+                _toWhite[kind] = 1f / math.max(new float3(baseColor.r, baseColor.g, baseColor.b), 0.05f);
                 _tintedCounts[kind] = -1;
                 _chunkBlocks[kind] = new MaterialPropertyBlock[chunksPerKind];
                 for (int i = 0; i < chunksPerKind; i++) _chunkBlocks[kind][i] = new MaterialPropertyBlock();
@@ -129,8 +138,20 @@ namespace ShapesBattler.Presentation.Crowd
         public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha, NativeArray<float> squash) =>
             Render(previous, current, count, alpha, squash, true);
 
+        /// <summary>
+        /// То же, плюс вспышка попадания каждой фигуры, 0..1, по тем же индексам: фигура белеет. Цвета экземпляров
+        /// в этом режиме считаются каждый кадр.
+        /// </summary>
+        public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha, NativeArray<float> squash,
+            NativeArray<float> flash) =>
+            Render(previous, current, count, alpha, squash, true, flash, true);
+
         private void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha,
-            NativeArray<float> squash, bool hasSquash)
+            NativeArray<float> squash, bool hasSquash) =>
+            Render(previous, current, count, alpha, squash, hasSquash, _noSquash, false);
+
+        private void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha,
+            NativeArray<float> squash, bool hasSquash, NativeArray<float> flash, bool hasFlash)
         {
             if (count < 0 || count > _matrices.Length) throw new ArgumentOutOfRangeException(nameof(count), count, null);
             if (count == 0) return;
@@ -155,16 +176,39 @@ namespace ShapesBattler.Presentation.Crowd
                 Matrices = _matrices,
             }.Schedule(count, 256, slots).Complete();
 
+            if (hasFlash)
+            {
+                new FlashColorJob
+                {
+                    Agents = current,
+                    Flash = flash,
+                    Slots = _slots,
+                    KindStart = _kindStart,
+                    ToWhite = _toWhite,
+                    TintVariation = _tintVariation,
+                    TintSeed = _tintSeed,
+                    Colors = _colors,
+                }.Schedule(count, 256).Complete();
+            }
+
             NativeArray<Matrix4x4> instances = _matrices.Reinterpret<Matrix4x4>();
             for (int kind = 0; kind < _shapes.Length; kind++)
             {
                 int kindStart = _kindStart[kind];
                 int kindCount = _kindStart[kind + 1] - kindStart;
                 if (kindCount == 0) continue;
-                if (kindCount != _tintedCounts[kind]) RefreshTints(kind, kindCount);
+                if (hasFlash) _tintedCounts[kind] = -1;
+                else if (kindCount != _tintedCounts[kind]) RefreshTints(kind, kindCount);
 
                 for (int chunk = 0, offset = 0; offset < kindCount; chunk++, offset += ChunkSize)
                 {
+                    if (hasFlash)
+                    {
+                        int length = math.min(ChunkSize, kindCount - offset);
+                        NativeArray<float4>.Copy(_colors, kindStart + offset, _colorScratch, 0, length);
+                        _chunkBlocks[kind][chunk].SetVectorArray(InstanceColorId, CopyColorScratch(length));
+                    }
+
                     _renderParams[kind].matProps = _chunkBlocks[kind][chunk];
                     Graphics.RenderMeshInstanced(
                         _renderParams[kind], _shapes[kind].Mesh, 0, instances, math.min(ChunkSize, kindCount - offset), kindStart + offset);
@@ -179,6 +223,8 @@ namespace ShapesBattler.Presentation.Crowd
             if (_kindStart.IsCreated) _kindStart.Dispose();
             if (_sizes.IsCreated) _sizes.Dispose();
             if (_noSquash.IsCreated) _noSquash.Dispose();
+            if (_colors.IsCreated) _colors.Dispose();
+            if (_toWhite.IsCreated) _toWhite.Dispose();
         }
 
         /// <summary>
@@ -235,6 +281,45 @@ namespace ShapesBattler.Presentation.Crowd
 
                 for (int k = kinds; k > 0; k--) KindStart[k] = KindStart[k - 1];
                 KindStart[0] = 0;
+            }
+        }
+
+        private readonly float4[] _colorScratch = new float4[ChunkSize];
+
+        /// <summary>Копия куска цветов в массив, который принимает <see cref="MaterialPropertyBlock"/>.</summary>
+        private Vector4[] CopyColorScratch(int length)
+        {
+            for (int i = 0; i < length; i++) _tintScratch[i] = _colorScratch[i];
+            for (int i = length; i < ChunkSize; i++) _tintScratch[i] = Vector4.one;
+            return _tintScratch;
+        }
+
+        /// <summary>
+        /// Цвет экземпляра на кадр: тот же разброс яркости, что и у статичных оттенков, плюс вспышка попадания —
+        /// сдвиг к белому.
+        /// </summary>
+        [BurstCompile(CompileSynchronously = true)]
+        private struct FlashColorJob : IJobParallelFor
+        {
+            [ReadOnly] public NativeArray<CrowdAgent> Agents;
+            [ReadOnly] public NativeArray<float> Flash;
+            [ReadOnly] public NativeArray<int> Slots;
+            [ReadOnly] public NativeArray<int> KindStart;
+            [ReadOnly] public NativeArray<float3> ToWhite;
+            public float TintVariation;
+            public uint TintSeed;
+
+            [NativeDisableParallelForRestriction]
+            [WriteOnly] public NativeArray<float4> Colors;
+
+            public void Execute(int index)
+            {
+                int kind = Agents[index].Kind;
+                int slot = Slots[index];
+                uint hash = math.hash(new uint3((uint)(slot - KindStart[kind]), (uint)kind, TintSeed));
+                float shade = 1f + TintVariation * ((hash & 0xFFFF) / 65535f * 2f - 1f);
+                float3 color = math.lerp(new float3(shade), ToWhite[kind], math.saturate(Flash[index]) * 0.85f);
+                Colors[slot] = new float4(color, 1f);
             }
         }
 

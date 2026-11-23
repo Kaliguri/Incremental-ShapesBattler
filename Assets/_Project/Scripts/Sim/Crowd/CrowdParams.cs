@@ -35,6 +35,12 @@ namespace ShapesBattler.Sim.Crowd
         public float TurnRate;
 
         /// <summary>
+        /// Фигуры не поворачиваются: держат курс, с которым встали. Так строй читается чище, а плотная толпа не
+        /// дрожит от доворотов по мелким сдвигам расталкивания (мокап <c>look-v1</c>, реф We March as One).
+        /// </summary>
+        public bool FixedHeading;
+
+        /// <summary>
         /// Бросает, если из чисел нельзя собрать рабочий сим. Отказ здесь — ошибка конфига, а не повод для фолбэка.
         /// </summary>
         public void Validate()

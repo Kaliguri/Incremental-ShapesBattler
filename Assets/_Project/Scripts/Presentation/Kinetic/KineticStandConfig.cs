@@ -136,8 +136,8 @@ namespace ShapesBattler.Presentation.Kinetic
         [Tooltip("Материал полупрозрачных эффектов: ShapesBattler/FlatFx с GPU-инстансингом.")]
         [SerializeField] private Material _fxMaterial;
 
-        [Tooltip("Габарит героя-шашки: ширина и высота, м.")]
-        [SerializeField] private Vector2 _heroSize = new Vector2(0.9f, 0.42f);
+        [Tooltip("Габарит героя-шашки: ширина и высота, м. Крупнее толпы втрое, как герой мокапа look-v1.")]
+        [SerializeField] private Vector2 _heroSize = new Vector2(1.5f, 0.8f);
 
         [Tooltip("Разброс яркости фигур толпы вокруг цвета ступени, доля.")]
         [Range(0f, 0.5f)]
@@ -161,7 +161,7 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _formationSpacing = 0.9f;
 
         [Tooltip("От героя до первой шеренги, м.")]
-        [SerializeField] private float _frontDistance = 14f;
+        [SerializeField] private float _frontDistance = 28f;
 
         [Tooltip("Разрыв между полками, м.")]
         [SerializeField] private float _regimentGap = 2.5f;
@@ -178,6 +178,9 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _maxPushPerTick = 0.12f;
         [SerializeField] private int _maxNeighbors = 16;
         [SerializeField] private float _turnRateDegrees = 540f;
+
+        [Tooltip("Фигуры не поворачиваются, держат курс строя: так толпа не дрожит и читается как в рефе.")]
+        [SerializeField] private bool _fixedHeading = true;
 
         [Header("Crowd physics")]
         [Tooltip("Гравитация, м/с². Больше земной: полёт короче и читается на 30 Гц.")]
@@ -217,27 +220,30 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _restSpeed = 0.5f;
 
         [Header("Hero")]
-        [SerializeField] private float _heroRadius = 0.45f;
-        [SerializeField] private float _heroSpeed = 5f;
+        [Tooltip("Стенд стартует с бессмертным героем: проверяем ощущение боя, а не то, как быстро герой падает.")]
+        [SerializeField] private bool _startImmortal = true;
+
+        [SerializeField] private float _heroRadius = 0.75f;
+        [SerializeField] private float _heroSpeed = 2.5f;
         [SerializeField] private float _heroMaxHp = 300f;
         [Range(0f, 1f)] [SerializeField] private float _dodgeChance = 0.15f;
 
         [Tooltip("Секунд между ударами.")]
-        [SerializeField] private float _punchInterval = 0.3f;
+        [SerializeField] private float _punchInterval = 0.25f;
 
         [Tooltip("С какой дистанции до цели бьёт и перестаёт подходить, м.")]
-        [SerializeField] private float _punchReach = 1.2f;
+        [SerializeField] private float _punchReach = 5f;
 
-        [SerializeField] private float _punchSpeed = 24f;
-        [SerializeField] private float _punchRange = 2.2f;
-        [SerializeField] private float _punchRadius = 0.28f;
+        [SerializeField] private float _punchSpeed = 12f;
+        [SerializeField] private float _punchRange = 6f;
+        [SerializeField] private float _punchRadius = 0.3f;
         [SerializeField] private float _punchDamage = 12f;
 
-        [Tooltip("Толчок удара по плоскости, Н·с.")]
-        [SerializeField] private float _punchImpulse = 6f;
+        [Tooltip("Толчок удара по плоскости, Н·с. Ниже порога домино: рядовой удар отталкивает, но не валит соседей.")]
+        [SerializeField] private float _punchImpulse = 3.5f;
 
-        [Tooltip("Толчок удара вверх, Н·с.")]
-        [SerializeField] private float _punchLift = 2f;
+        [Tooltip("Толчок удара вверх, Н·с. Ноль: от рядового удара толпа не подпрыгивает.")]
+        [SerializeField] private float _punchLift;
 
         [Header("Kinetic damage")]
         [Tooltip("Сила удара, м/с, ниже которой кинетика не ранит.")]
@@ -250,7 +256,7 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _kineticDamageCap = 15f;
 
         [Header("Enemy shots")]
-        [SerializeField] private float _shotRadius = 0.15f;
+        [SerializeField] private float _shotRadius = 0.2f;
         [SerializeField] private float _shotHeight = 0.35f;
         [SerializeField] private float _lobRadius = 0.6f;
         [SerializeField] private float _lobApex = 4f;
@@ -311,11 +317,17 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private KineticDebrisSettings _debris = new KineticDebrisSettings();
 
         [Header("Camera")]
-        [Tooltip("Смещение камеры от якоря при зуме 1: вверх и назад.")]
-        [SerializeField] private Vector3 _cameraOffset = new Vector3(0f, 26f, -22f);
+        [Tooltip("Наклон камеры от горизонта, градусы: как в рефе — почти сверху.")]
+        [Range(30f, 89f)] [SerializeField] private float _cameraPitch = 72f;
+
+        [Tooltip("Поле зрения по вертикали, градусы: узкое — меньше перспективы, толпа читается ровным ковром.")]
+        [Range(10f, 60f)] [SerializeField] private float _cameraFov = 30f;
+
+        [Tooltip("Расстояние камеры до якоря при зуме 1, м. Стартовый зум стенд подбирает по ширине армии.")]
+        [SerializeField] private float _cameraDistance = 60f;
 
         [Tooltip("Границы зума колесом мыши.")]
-        [SerializeField] private Vector2 _zoomRange = new Vector2(0.4f, 5f);
+        [SerializeField] private Vector2 _zoomRange = new Vector2(0.3f, 12f);
 
         [Header("Clock")]
         [SerializeField] private int _maxTicksPerFrameAtX1 = 4;
@@ -333,9 +345,14 @@ namespace ShapesBattler.Presentation.Kinetic
         public int MaxCount => math.cmax(new int2(_countSteps[_countSteps.Length - 1], 1));
         public uint Seed => _seed;
         public KineticDebrisSettings Debris => _debris;
-        public Vector3 CameraOffset => _cameraOffset;
+        public float CameraFov => _cameraFov;
+
+        /// <summary>Смещение камеры от якоря при зуме 1: вверх и назад под наклоном <see cref="_cameraPitch"/>.</summary>
+        public Vector3 CameraOffset =>
+            Quaternion.Euler(_cameraPitch, 0f, 0f) * Vector3.back * _cameraDistance;
         public Vector2 ZoomRange => _zoomRange;
         public int MaxTicksPerFrameAtX1 => _maxTicksPerFrameAtX1;
+        public bool StartImmortal => _startImmortal;
 
         public KineticEnemyType TypeOf(int kind) => _types[kind / _tiers.Length];
         public int TierOf(int kind) => kind % _tiers.Length;
@@ -348,6 +365,7 @@ namespace ShapesBattler.Presentation.Kinetic
             MaxPushPerTick = _maxPushPerTick,
             MaxNeighbors = _maxNeighbors,
             TurnRate = math.radians(_turnRateDegrees),
+            FixedHeading = _fixedHeading,
         };
 
         public CrowdPhysics ToPhysics() => new CrowdPhysics

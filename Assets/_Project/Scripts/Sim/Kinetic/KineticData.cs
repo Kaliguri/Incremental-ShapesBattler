@@ -109,6 +109,9 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Id волны Кулака ветра, уже задевшей врага: одна волна бьёт врага один раз.</summary>
         public uint WaveStamp;
+
+        /// <summary>Секунд до конца вспышки попадания: показ белит фигуру, пока она идёт.</summary>
+        public float HitFlash;
     }
 
     /// <summary>Герой кинетика на арене.</summary>

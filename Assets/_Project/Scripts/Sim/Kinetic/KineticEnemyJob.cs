@@ -15,11 +15,14 @@ namespace ShapesBattler.Sim.Kinetic
     /// Сбитый, летящий или лежащий враг не стреляет и теряет начатый замах: «отбросить стрелка до выстрела» — одна
     /// из защит героя (карточка <c>gdd/20-combat/combat.md</c>). Телеграф — секунды сплющивания перед выстрелом;
     /// снаряд вылетает в тот тик, когда телеграф кончается.
+    ///
+    /// Поворот стрелка джоб не трогает: разворот лицом к герою каждый тик спорил с доворотом шага толпы, и пояс
+    /// стрелков вокруг боя дрожал (первый прогон стенда, ГД-решение 2026-11-23/14).
     /// </remarks>
     [BurstCompile(CompileSynchronously = true)]
     public struct KineticEnemyJob : IJob
     {
-        public NativeArray<CrowdAgent> Agents;
+        [ReadOnly] public NativeArray<CrowdAgent> Agents;
         [ReadOnly] public NativeArray<KineticEnemyStats> Stats;
         public NativeArray<KineticEnemy> Enemies;
         public int Count;
@@ -29,6 +32,9 @@ namespace ShapesBattler.Sim.Kinetic
         public float KineticMinSpeed;
         public float KineticDamagePerSpeed;
         public float KineticDamageCap;
+
+        /// <summary>Сколько секунд длится вспышка попадания.</summary>
+        public const float HitFlashSeconds = 0.12f;
 
         /// <summary>Индексы врагов, выстреливших на этом тике.</summary>
         public NativeList<int> Shooters;
@@ -47,10 +53,12 @@ namespace ShapesBattler.Sim.Kinetic
                 {
                     enemy.Hp -= math.min(KineticDamageCap, (agent.Impact - KineticMinSpeed) * KineticDamagePerSpeed);
                     if (enemy.LastHit != KineticHit.Vortex) enemy.LastHit = KineticHit.Kinetic;
+                    enemy.HitFlash = HitFlashSeconds;
                     enemy.LastImpulse = agent.Velocity;
                 }
 
                 enemy.AttackCooldown = math.max(0f, enemy.AttackCooldown - TickDuration);
+                enemy.HitFlash = math.max(0f, enemy.HitFlash - TickDuration);
                 if (enemy.Hp <= 0f || agent.Pose != CrowdPose.Standing || !HeroAlive)
                 {
                     enemy.Telegraph = 0f;
@@ -74,13 +82,6 @@ namespace ShapesBattler.Sim.Kinetic
                 {
                     // Половина тика вместо нуля: замах без телеграфа всё равно доходит до выстрела на следующем тике.
                     enemy.Telegraph = math.max(stats.TelegraphSeconds, TickDuration * 0.5f);
-                }
-
-                if (distance > 1e-5f && distance <= stats.AttackRange)
-                {
-                    // Стоящий на дистанции стрелок шагом толпы не доворачивается: смотрит в героя сам.
-                    agent.Heading = math.atan2(toHero.x, toHero.y);
-                    Agents[i] = agent;
                 }
 
                 Enemies[i] = enemy;

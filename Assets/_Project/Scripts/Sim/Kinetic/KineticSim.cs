@@ -448,6 +448,7 @@ namespace ShapesBattler.Sim.Kinetic
 
             enemy.Hp -= damage;
             enemy.LastHit = hit;
+            enemy.HitFlash = KineticEnemyJob.HitFlashSeconds;
             float inverseMass = 1f / _crowd.MassOf(_crowd.Current[index].Kind);
             enemy.LastImpulse = impulse * inverseMass;
             _enemies[index] = enemy;

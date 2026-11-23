@@ -93,16 +93,18 @@ namespace ShapesBattler.Presentation.Editor
             {
                 SerializedProperty types = so.FindProperty("_types");
                 types.arraySize = 3;
-                Type(types.GetArrayElementAtIndex(0), "Melee", EnemyShape.Cube, new Vector2(0.55f, 0.55f), 0.32f, 3.2f, 0.8f, 0f, 1f, 10f,
-                    KineticAttack.ShortShot, 1.6f, 1.3f, 0.35f, 3f, 12f, 2.2f, 1.1f, 0.6f, false, 1);
-                Type(types.GetArrayElementAtIndex(1), "Brute", EnemyShape.HexPrism, new Vector2(0.85f, 0.75f), 0.45f, 2.2f, 0.95f, 0f, 3f, 50f,
-                    KineticAttack.ShortShot, 1.9f, 1.8f, 0.5f, 6f, 10f, 2.4f, 1.1f, 0.15f, false, 0);
-                Type(types.GetArrayElementAtIndex(2), "Ranged", EnemyShape.Pyramid, new Vector2(0.6f, 0.6f), 0.32f, 2.8f, 8f, 6f, 0.8f, 8f,
-                    KineticAttack.Lob, 9f, 3f, 0.5f, 5f, 12f, 2.2f, 1.1f, 0.25f, true, 2);
+                // Шаг — половина первого прогона, атаки — видимые снаряды с дистанции (ГД-решение 2026-11-23/14).
+                Type(types.GetArrayElementAtIndex(0), "Melee", EnemyShape.Cube, new Vector2(0.55f, 0.55f), 0.32f, 1.6f, 2.4f, 0f, 1f, 10f,
+                    KineticAttack.ShortShot, 3f, 1.4f, 0.35f, 3f, 6f, 3.5f, 1.1f, 0.6f, false, 1);
+                Type(types.GetArrayElementAtIndex(1), "Brute", EnemyShape.HexPrism, new Vector2(0.85f, 0.75f), 0.45f, 1.1f, 2.6f, 0f, 3f, 50f,
+                    KineticAttack.ShortShot, 3.2f, 1.9f, 0.5f, 6f, 5f, 3.8f, 1.1f, 0.15f, false, 0);
+                Type(types.GetArrayElementAtIndex(2), "Ranged", EnemyShape.Pyramid, new Vector2(0.6f, 0.6f), 0.32f, 1.4f, 11f, 9f, 0.8f, 8f,
+                    KineticAttack.Lob, 12f, 3f, 0.5f, 5f, 6f, 3.5f, 1.4f, 0.25f, true, 2);
 
                 SerializedProperty tiers = so.FindProperty("_tiers");
-                float[] multipliers = { 1f, 3f, 8f, 20f };
-                float[] shares = { 0.55f, 0.25f, 0.14f, 0.06f };
+                // Пока одна ступень и один цвет у всех (ГД-решение 2026-11-23/14).
+                float[] multipliers = { 1f };
+                float[] shares = { 1f };
                 tiers.arraySize = multipliers.Length;
                 for (int i = 0; i < multipliers.Length; i++)
                 {

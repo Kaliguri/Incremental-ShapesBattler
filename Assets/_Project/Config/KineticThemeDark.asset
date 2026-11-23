@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d969ee8c5be74331a5a1901a5a88f552, type: 3}
   m_Name: KineticThemeDark
   m_EditorClassIdentifier: ShapesBattler.Presentation::ShapesBattler.Presentation.Kinetic.KineticTheme
-  _background: {r: 0.122, g: 0.118, b: 0.11, a: 1}
-  _ground: {r: 0.188, g: 0.184, b: 0.173, a: 1}
+  _background: {r: 0.169, g: 0.165, b: 0.157, a: 1}
+  _ground: {r: 0.169, g: 0.165, b: 0.157, a: 1}
   _shadowTint: {r: 0.32, g: 0.3, b: 0.38, a: 1}
   _ambient: {r: 0.36, g: 0.35, b: 0.4, a: 1}
   _hero: {r: 0.239, g: 0.561, b: 0.91, a: 1}

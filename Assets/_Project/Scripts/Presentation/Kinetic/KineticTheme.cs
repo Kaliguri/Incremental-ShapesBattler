@@ -18,10 +18,10 @@ namespace ShapesBattler.Presentation.Kinetic
     {
         [Header("World")]
         [Tooltip("Цвет фона камеры за краем арены.")]
-        [SerializeField] private Color _background = new Color(0.122f, 0.118f, 0.11f);
+        [SerializeField] private Color _background = new Color(0.169f, 0.165f, 0.157f);
 
         [Tooltip("Цвет земли арены.")]
-        [SerializeField] private Color _ground = new Color(0.188f, 0.184f, 0.173f);
+        [SerializeField] private Color _ground = new Color(0.169f, 0.165f, 0.157f);
 
         [Tooltip("Цвет теней на фигурах: тонирует, а не гасит в чёрный.")]
         [SerializeField] private Color _shadowTint = new Color(0.32f, 0.3f, 0.38f);

@@ -18,7 +18,10 @@ namespace ShapesBattler.Presentation.Kinetic
     /// </remarks>
     public sealed class KineticView : IDisposable
     {
-        private const float ShotSize = 0.22f;
+        private const float ShotSize = 0.45f;
+
+        /// <summary>Шаг сетки на земле, м: как разметка поля в рефе и мокапе.</summary>
+        private const float GridStep = 4f;
 
         private readonly KineticTheme _theme;
         private readonly Vector2 _heroSize;
@@ -30,9 +33,11 @@ namespace ShapesBattler.Presentation.Kinetic
         private readonly InstanceBatch _pyramids;
         private readonly InstanceBatch _discs;
         private readonly InstanceBatch _rings;
+        private readonly InstanceBatch _lines;
+        private readonly Matrix4x4[] _grid;
         private float _spin;
 
-        public KineticView(KineticTheme theme, Material shapeMaterial, Material fxMaterial, Vector2 heroSize, Bounds bounds)
+        public KineticView(KineticTheme theme, Material shapeMaterial, Material fxMaterial, Vector2 heroSize, float arenaRadius, Bounds bounds)
         {
             _theme = theme != null ? theme : throw new ArgumentNullException(nameof(theme));
             _heroSize = heroSize;
@@ -44,6 +49,17 @@ namespace ShapesBattler.Presentation.Kinetic
             _pyramids = new InstanceBatch(_pyramid, shapeMaterial, true, bounds);
             _discs = new InstanceBatch(_disc, fxMaterial, false, bounds);
             _rings = new InstanceBatch(_ring, fxMaterial, false, bounds);
+            _lines = new InstanceBatch(_cube, fxMaterial, false, bounds);
+
+            int lines = (int)(arenaRadius * 1.2f / GridStep);
+            float length = lines * GridStep * 2f;
+            _grid = new Matrix4x4[(lines * 2 + 1) * 2];
+            for (int i = -lines, n = 0; i <= lines; i++)
+            {
+                float at = i * GridStep;
+                _grid[n++] = Matrix4x4.TRS(new Vector3(at, 0.005f, 0f), Quaternion.identity, new Vector3(0.06f, 0.001f, length));
+                _grid[n++] = Matrix4x4.TRS(new Vector3(0f, 0.005f, at), Quaternion.identity, new Vector3(length, 0.001f, 0.06f));
+            }
         }
 
         /// <summary>Пачка полупрозрачных кругов: навыки добавляют сюда свои волны до <see cref="Draw"/>.</summary>
@@ -67,10 +83,12 @@ namespace ShapesBattler.Presentation.Kinetic
             _solids.Add(Matrix4x4.TRS(heroGround + Vector3.up * (_heroSize.y * 0.5f), Quaternion.Euler(0f, yaw, 0f),
                 new Vector3(_heroSize.x, _heroSize.y, _heroSize.x)), heroColor);
 
-            // Кольцо на земле: силуэт героя читается в гуще без свечения.
-            float ringRadius = heroRadius + 0.35f;
+            // Белое кольцо под ногами, как в мокапе: герой не тонет в гуще и без свечения.
+            float ringRadius = _heroSize.x * 0.5f + 0.85f;
             _rings.Add(Matrix4x4.TRS(heroGround + Vector3.up * 0.02f, Quaternion.identity, new Vector3(ringRadius * 2f, 1f, ringRadius * 2f)),
-                WithAlpha(_theme.Hero, 0.75f));
+                WithAlpha(_theme.HeroAccent, 0.55f));
+
+            foreach (Matrix4x4 line in _grid) _lines.Add(line, new Color(1f, 1f, 1f, 0.02f));
 
             for (int i = 0; i < shots.Length; i++)
             {
@@ -78,12 +96,21 @@ namespace ShapesBattler.Presentation.Kinetic
                 float2 ground = math.lerp(shot.PreviousPosition, shot.Position, alpha);
                 float height = math.lerp(shot.PreviousHeight, shot.Height, alpha);
                 Vector3 at = new Vector3(ground.x, height, ground.y);
-                Color color = shot.Hostile ? _theme.EnemyShot : _theme.HeroAccent;
+                Color color = shot.Hostile ? _theme.EnemyShot : Color.Lerp(_theme.Hero, _theme.HeroAccent, 0.35f);
                 Quaternion spin = Quaternion.Euler(_spin * 40f, _spin * 57f, 0f);
 
-                if (shot.Kind == ShotKind.Lob)
+                // Тень каждого снаряда на земле: по ней видно, куда и как высоко он летит.
+                float shadow = ShotSize * (shot.Kind == ShotKind.Lob ? 1.6f : 1.1f) / (1f + height * 0.25f);
+                _discs.Add(Matrix4x4.TRS(new Vector3(ground.x + 0.1f + height * 0.12f, 0.012f, ground.y + 0.08f + height * 0.08f),
+                    Quaternion.identity, new Vector3(shadow, 1f, shadow)), new Color(0f, 0f, 0f, 0.42f));
+
+                if (shot.Hostile)
                 {
-                    _pyramids.Add(Matrix4x4.TRS(at, spin, Vector3.one * (ShotSize * 1.4f)), color);
+                    // Вражеский снаряд — ромбик, как в мокапе: навес крупнее плевка мили.
+                    float size = shot.Kind == ShotKind.Lob ? ShotSize * 1.5f : ShotSize;
+                    Quaternion facing = Quaternion.LookRotation(new Vector3(shot.Velocity.x, 0f, shot.Velocity.y) + Vector3.forward * 1e-4f);
+                    _solids.Add(Matrix4x4.TRS(at, facing * Quaternion.Euler(0f, 0f, 45f), new Vector3(size * 0.75f, size * 0.75f, size * 1.3f)), color);
+                    if (shot.Kind != ShotKind.Lob) continue;
 
                     // Тень навеса читает точку падения (карточка стиля, «Пространство»).
                     float landing = shot.Radius * 2f;
@@ -92,9 +119,9 @@ namespace ShapesBattler.Presentation.Kinetic
                 }
                 else
                 {
-                    float size = shot.Kind == ShotKind.Punch ? ShotSize * 1.3f : ShotSize;
+                    // Снаряд героя — крутящийся кубик его цвета; отражённый и возвращённый — светлее.
                     if (shot.Kind == ShotKind.Punch) color = _theme.Hero;
-                    _solids.Add(Matrix4x4.TRS(at, spin, Vector3.one * size), color);
+                    _solids.Add(Matrix4x4.TRS(at, spin, Vector3.one * ShotSize), color);
                 }
             }
         }
@@ -102,6 +129,7 @@ namespace ShapesBattler.Presentation.Kinetic
         /// <summary>Рисует всё накопленное за кадр.</summary>
         public void Draw()
         {
+            _lines.Draw();
             _discs.Draw();
             _rings.Draw();
             _solids.Draw();

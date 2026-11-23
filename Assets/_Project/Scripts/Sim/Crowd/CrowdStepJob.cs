@@ -73,7 +73,7 @@ namespace ShapesBattler.Sim.Crowd
             Next[index] = new CrowdAgent
             {
                 Position = position + displacement,
-                Heading = TurnTowards(self.Heading, displacement, kind.MoveSpeed),
+                Heading = Params.FixedHeading ? self.Heading : TurnTowards(self.Heading, displacement, kind.MoveSpeed),
                 Kind = self.Kind,
             };
         }
@@ -196,7 +196,7 @@ namespace ShapesBattler.Sim.Crowd
             Next[index] = new CrowdAgent
             {
                 Position = position + displacement,
-                Heading = pose == CrowdPose.Standing ? TurnTowards(self.Heading, drive + push, kind.MoveSpeed) : self.Heading,
+                Heading = pose == CrowdPose.Standing && !Params.FixedHeading ? TurnTowards(self.Heading, drive + push, kind.MoveSpeed) : self.Heading,
                 Kind = self.Kind,
                 Velocity = velocity,
                 Height = height,
