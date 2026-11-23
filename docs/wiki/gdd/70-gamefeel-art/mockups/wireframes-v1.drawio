@@ -1,4 +1,4 @@
-<mxfile host="Electron">
+<mxfile host="Electron" pages="8">
   <diagram name="Страница-1" id="xgDI-FqHVuJwJT1CqHrr">
     <mxGraphModel dx="2241" dy="2010" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
@@ -94,137 +94,387 @@
       </root>
     </mxGraphModel>
   </diagram>
-<diagram name="1a Меню — есть что продолжать" id="sb-wf-1">
-<mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
-<root><mxCell id="0" /><mxCell id="1" parent="0" />
-<mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Главное меню (ГД 2026-11-23/27, /29): раскладка Макса в сейф-зоне 64×40, инфа слота на «Продолжить», хоткей-бар, «Обратная связь»." vertex="1"><mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" /></mxCell>
-<mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1"><mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" /></mxCell>
-<mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1"><mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" /></mxCell>
-<mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Название игры, лого или чет такое" vertex="1"><mxGeometry x="77" y="40" width="1111" height="119" as="geometry" /></mxCell>
-<mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Обратная связь&lt;br&gt;&lt;i&gt;Discord / форма багов&lt;/i&gt;" vertex="1"><mxGeometry x="1322" y="40" width="534" height="119" as="geometry" /></mxCell>
-<mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1"><mxGeometry x="654" y="226" width="534" height="415" as="geometry" /></mxCell>
-<mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Выйти из игры" vertex="1"><mxGeometry x="654" y="684" width="534" height="254" as="geometry" /></mxCell>
-<mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Новости" vertex="1"><mxGeometry x="1322" y="226" width="534" height="237" as="geometry" /></mxCell>
-<mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Добавить в желаемое стим, бла-бла-бла" vertex="1"><mxGeometry x="1322" y="523" width="534" height="237" as="geometry" /></mxCell>
-<mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Соц-сети" vertex="1"><mxGeometry x="1322" y="786" width="534" height="153" as="geometry" /></mxCell>
-<mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ENTER] ПРОДОЛЖИТЬ    [ESC] ВЫХОД    [← ↑ ↓ →] НАВИГАЦИЯ  (хоткей-бар)" vertex="1"><mxGeometry x="64" y="989" width="1122" height="51" as="geometry" /></mxCell>
-<mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Продолжить&lt;br&gt;&lt;i&gt;(картинка-заглушка)&lt;/i&gt;&lt;br&gt;&lt;br&gt;Слот 2 · Ур. 7 · 3 ч 12 мин" vertex="1"><mxGeometry x="64" y="226" width="534" height="508" as="geometry" /></mxCell>
-<mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Новая игра" vertex="1"><mxGeometry x="64" y="769" width="534" height="169" as="geometry" /></mxCell>
-<mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1"><mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" /></mxCell>
-</root></mxGraphModel></diagram>
-<diagram name="1b Меню — сейвов нет" id="sb-wf-2">
-<mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
-<root><mxCell id="0" /><mxCell id="1" parent="0" />
-<mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Сейвов нет: «Продолжить» и «Новая игра» меняются высотами; «Продолжить» видна, но disabled (ГД 2026-11-23/27)." vertex="1"><mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" /></mxCell>
-<mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1"><mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" /></mxCell>
-<mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1"><mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" /></mxCell>
-<mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Название игры, лого или чет такое" vertex="1"><mxGeometry x="77" y="40" width="1111" height="119" as="geometry" /></mxCell>
-<mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Обратная связь&lt;br&gt;&lt;i&gt;Discord / форма багов&lt;/i&gt;" vertex="1"><mxGeometry x="1322" y="40" width="534" height="119" as="geometry" /></mxCell>
-<mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1"><mxGeometry x="654" y="226" width="534" height="415" as="geometry" /></mxCell>
-<mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Выйти из игры" vertex="1"><mxGeometry x="654" y="684" width="534" height="254" as="geometry" /></mxCell>
-<mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Новости" vertex="1"><mxGeometry x="1322" y="226" width="534" height="237" as="geometry" /></mxCell>
-<mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Добавить в желаемое стим, бла-бла-бла" vertex="1"><mxGeometry x="1322" y="523" width="534" height="237" as="geometry" /></mxCell>
-<mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Соц-сети" vertex="1"><mxGeometry x="1322" y="786" width="534" height="153" as="geometry" /></mxCell>
-<mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ENTER] ПРОДОЛЖИТЬ    [ESC] ВЫХОД    [← ↑ ↓ →] НАВИГАЦИЯ  (хоткей-бар)" vertex="1"><mxGeometry x="64" y="989" width="1122" height="51" as="geometry" /></mxCell>
-<mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="Продолжить&lt;br&gt;&lt;i&gt;(disabled)&lt;/i&gt;" vertex="1"><mxGeometry x="64" y="226" width="534" height="169" as="geometry" /></mxCell>
-<mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Новая игра&lt;br&gt;&lt;i&gt;(картинка-заглушка)&lt;/i&gt;" vertex="1"><mxGeometry x="64" y="430" width="534" height="508" as="geometry" /></mxCell>
-<mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1"><mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" /></mxCell>
-</root></mxGraphModel></diagram>
-<diagram name="2 Хаб после сейва" id="sb-wf-3">
-<mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
-<root><mxCell id="0" /><mxCell id="1" parent="0" />
-<mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Хаб после выбора сохранения — раскладка Макса (ГД 2026-11-23/27, /29): уровни здесь, на «Прокачке» золото и доступные покупки." vertex="1"><mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" /></mxCell>
-<mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1"><mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" /></mxCell>
-<mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1"><mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" /></mxCell>
-<mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Начать уровень" vertex="1"><mxGeometry x="64" y="40" width="861" height="397" as="geometry" /></mxCell>
-<mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Прокачка&lt;br&gt;&lt;br&gt;Золото 1 234 · доступно 3 покупки" vertex="1"><mxGeometry x="64" y="471" width="861" height="216" as="geometry" /></mxCell>
-<mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1"><mxGeometry x="64" y="712" width="573" height="155" as="geometry" /></mxCell>
-<mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Главное меню" vertex="1"><mxGeometry x="655" y="712" width="271" height="155" as="geometry" /></mxCell>
-<mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Уровни менюшка" vertex="1"><mxGeometry x="995" y="40" width="861" height="539" as="geometry" /></mxCell>
-<mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Описание выбранного уровня нарративное" vertex="1"><mxGeometry x="995" y="609" width="861" height="259" as="geometry" /></mxCell>
-<mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ENTER] НАЧАТЬ    [ESC] ГЛАВНОЕ МЕНЮ    [↑ ↓] УРОВЕНЬ  (хоткей-бар)" vertex="1"><mxGeometry x="64" y="988" width="1101" height="52" as="geometry" /></mxCell>
-<mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1"><mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" /></mxCell>
-</root></mxGraphModel></diagram>
-<diagram name="3 Дерево" id="sb-wf-4">
-<mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
-<root><mxCell id="0" /><mxCell id="1" parent="0" />
-<mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Дерево (ГД 2026-11-23/28, /29): верх целиком под стату, валюту и прочее; покупка сразу, «Вернуться»; инфа узла — тултип Макса." vertex="1"><mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" /></mxCell>
-<mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1"><mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" /></mxCell>
-<mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1"><mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" /></mxCell>
-<mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Валюты, какая-то статистика (процент открытия?)" vertex="1"><mxGeometry x="64" y="40" width="1792" height="71" as="geometry" /></mxCell>
-<mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Менюшка прокачки (то что зумится, передвигается и тд), то самое древо прокачки" vertex="1"><mxGeometry x="64" y="141" width="1792" height="805" as="geometry" /></mxCell>
-<mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Управление (хоткей-бар)" vertex="1"><mxGeometry x="64" y="969" width="534" height="71" as="geometry" /></mxCell>
-<mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Вернуться" vertex="1"><mxGeometry x="1322" y="969" width="534" height="71" as="geometry" /></mxCell>
-<mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1"><mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" /></mxCell>
-</root></mxGraphModel></diagram>
-<diagram name="4 Настройки" id="sb-wf-5">
-<mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
-<root><mxCell id="0" /><mxCell id="1" parent="0" />
-<mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Настройки без рейла, назад — Esc; вкладка «Управление» с режимами каста из ГД /19 (ГД 2026-11-23/29)." vertex="1"><mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" /></mxCell>
-<mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1"><mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" /></mxCell>
-<mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1"><mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" /></mxCell>
-<mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="НАСТРОЙКИ (заголовок на заливке)" vertex="1"><mxGeometry x="64" y="40" width="300" height="56" as="geometry" /></mxCell>
-<mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="ОБЩИЕ  /  УПРАВЛЕНИЕ  /  ЭКРАН  /  ЗВУК  (вкладки, Q / E)" vertex="1"><mxGeometry x="64" y="122" width="1792" height="50" as="geometry" /></mxCell>
-<mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1"><mxGeometry x="64" y="202" width="1160" height="768" as="geometry" /></mxCell>
-<mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="ЯЗЫК — заголовок секции" vertex="1"><mxGeometry x="88" y="226" width="1112" height="56" as="geometry" /></mxCell>
-<mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Язык   ‹ РУССКИЙ ›" vertex="1"><mxGeometry x="88" y="302" width="1112" height="56" as="geometry" /></mxCell>
-<mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="ИНТЕРФЕЙС — заголовок секции" vertex="1"><mxGeometry x="88" y="378" width="1112" height="56" as="geometry" /></mxCell>
-<mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Тема   ‹ ТЁМНАЯ ›" vertex="1"><mxGeometry x="88" y="454" width="1112" height="56" as="geometry" /></mxCell>
-<mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="вкладка УПРАВЛЕНИЕ: Режим каста ‹ ПО ОТПУСКАНИЮ › (по нажатию, клавиша + ЛКМ)" vertex="1"><mxGeometry x="88" y="546" width="1112" height="56" as="geometry" /></mxCell>
-<mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="вкладка ЭКРАН: Полный экран [ВЫКЛ | ВКЛ], Разрешение ‹ 1920 × 1080 ›" vertex="1"><mxGeometry x="88" y="622" width="1112" height="56" as="geometry" /></mxCell>
-<mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="вкладка ЗВУК: Общая / Музыка / Эффекты — ползунок и %" vertex="1"><mxGeometry x="88" y="698" width="1112" height="56" as="geometry" /></mxCell>
-<mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1"><mxGeometry x="1248" y="202" width="608" height="768" as="geometry" /></mxCell>
-<mxCell id="c15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="превью: фигура или картинка" vertex="1"><mxGeometry x="1272" y="226" width="560" height="300" as="geometry" /></mxCell>
-<mxCell id="c16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="ИМЯ СТРОКИ ПОД КУРСОРОМ" vertex="1"><mxGeometry x="1272" y="550" width="560" height="60" as="geometry" /></mxCell>
-<mxCell id="c17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Описание строки под курсором" vertex="1"><mxGeometry x="1272" y="626" width="560" height="140" as="geometry" /></mxCell>
-<mxCell id="c18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ESC] НАЗАД     [Q][E] КАТЕГОРИИ  (хоткей-бар)" vertex="1"><mxGeometry x="64" y="992" width="760" height="48" as="geometry" /></mxCell>
-<mxCell id="c19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1"><mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" /></mxCell>
-</root></mxGraphModel></diagram>
-<diagram name="5 Слоты сохранений" id="sb-wf-6">
-<mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
-<root><mxCell id="0" /><mxCell id="1" parent="0" />
-<mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="«Новая игра» → три слота с инфой (ГД 2026-11-23/27). Картинка слота — общая заглушка (ГД /29)." vertex="1"><mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" /></mxCell>
-<mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1"><mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" /></mxCell>
-<mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1"><mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" /></mxCell>
-<mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="ВЫБОР СОХРАНЕНИЯ (заголовок)" vertex="1"><mxGeometry x="64" y="40" width="520" height="56" as="geometry" /></mxCell>
-<mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1"><mxGeometry x="64" y="130" width="565" height="790" as="geometry" /></mxCell>
-<mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Слот 1&lt;br&gt;&lt;i&gt;картинка-заглушка&lt;/i&gt;" vertex="1"><mxGeometry x="88" y="154" width="517" height="320" as="geometry" /></mxCell>
-<mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Уровень 7 из 30&lt;br&gt;Золото 12 340&lt;br&gt;Дерево открыто 42%&lt;br&gt;В игре 3 ч 12 мин&lt;br&gt;Последний вход 23.11.2026" vertex="1"><mxGeometry x="88" y="498" width="517" height="300" as="geometry" /></mxCell>
-<mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="Играть" vertex="1"><mxGeometry x="88" y="822" width="296" height="64" as="geometry" /></mxCell>
-<mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Удалить" vertex="1"><mxGeometry x="408" y="822" width="197" height="64" as="geometry" /></mxCell>
-<mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1"><mxGeometry x="677" y="130" width="565" height="790" as="geometry" /></mxCell>
-<mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Слот 2&lt;br&gt;&lt;i&gt;картинка-заглушка&lt;/i&gt;" vertex="1"><mxGeometry x="701" y="154" width="517" height="320" as="geometry" /></mxCell>
-<mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Уровень 7 из 30&lt;br&gt;Золото 12 340&lt;br&gt;Дерево открыто 42%&lt;br&gt;В игре 3 ч 12 мин&lt;br&gt;Последний вход 23.11.2026" vertex="1"><mxGeometry x="701" y="498" width="517" height="300" as="geometry" /></mxCell>
-<mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="Играть" vertex="1"><mxGeometry x="701" y="822" width="296" height="64" as="geometry" /></mxCell>
-<mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Удалить" vertex="1"><mxGeometry x="1021" y="822" width="197" height="64" as="geometry" /></mxCell>
-<mxCell id="c15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1"><mxGeometry x="1291" y="130" width="565" height="790" as="geometry" /></mxCell>
-<mxCell id="c16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="Слот 3&lt;br&gt;&lt;i&gt;пусто&lt;/i&gt;" vertex="1"><mxGeometry x="1315" y="154" width="517" height="320" as="geometry" /></mxCell>
-<mxCell id="c17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="Здесь начнётся новая игра" vertex="1"><mxGeometry x="1315" y="498" width="517" height="300" as="geometry" /></mxCell>
-<mxCell id="c18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="Новая игра" vertex="1"><mxGeometry x="1315" y="822" width="517" height="64" as="geometry" /></mxCell>
-<mxCell id="c19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ESC] НАЗАД     [ENTER] ВЫБРАТЬ     [DEL] УДАЛИТЬ  (хоткей-бар)" vertex="1"><mxGeometry x="64" y="992" width="900" height="48" as="geometry" /></mxCell>
-<mxCell id="c20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1"><mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" /></mxCell>
-</root></mxGraphModel></diagram>
-<diagram name="6 GUI боя" id="sb-wf-7">
-<mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
-<root><mxCell id="0" /><mxCell id="1" parent="0" />
-<mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="HUD боя кинетика: счётчик армии крупно по центру (ГД /29); полосы щита, HP и маны левее навыков 1–4, Q E R F — будущие (ГД /19)." vertex="1"><mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" /></mxCell>
-<mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1"><mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" /></mxCell>
-<mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1"><mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" /></mxCell>
-<mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Уровень 7" vertex="1"><mxGeometry x="64" y="40" width="360" height="64" as="geometry" /></mxCell>
-<mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="&lt;font style=&quot;font-size:40px&quot;&gt;1 против 2 340&lt;/font&gt;&lt;br&gt;золото попытки +1 234" vertex="1"><mxGeometry x="660" y="40" width="600" height="110" as="geometry" /></mxCell>
-<mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Скорость ×1 ×2 ×3 · Пауза · Меню [ESC]" vertex="1"><mxGeometry x="1296" y="40" width="560" height="64" as="geometry" /></mxCell>
-<mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="арена: герой против армии" vertex="1"><mxGeometry x="560" y="300" width="800" height="420" as="geometry" /></mxCell>
-<mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Щит (основное HP)" vertex="1"><mxGeometry x="400" y="932" width="380" height="32" as="geometry" /></mxCell>
-<mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="HP (крайний ресурс)" vertex="1"><mxGeometry x="400" y="970" width="380" height="32" as="geometry" /></mxCell>
-<mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Мана" vertex="1"><mxGeometry x="400" y="1008" width="380" height="32" as="geometry" /></mxCell>
-<mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="1&lt;br&gt;навык&lt;br&gt;&lt;i&gt;КД&lt;/i&gt;" vertex="1"><mxGeometry x="804" y="932" width="108" height="108" as="geometry" /></mxCell>
-<mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="2&lt;br&gt;навык&lt;br&gt;&lt;i&gt;КД&lt;/i&gt;" vertex="1"><mxGeometry x="924" y="932" width="108" height="108" as="geometry" /></mxCell>
-<mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="3&lt;br&gt;навык&lt;br&gt;&lt;i&gt;КД&lt;/i&gt;" vertex="1"><mxGeometry x="1044" y="932" width="108" height="108" as="geometry" /></mxCell>
-<mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="4&lt;br&gt;навык&lt;br&gt;&lt;i&gt;КД&lt;/i&gt;" vertex="1"><mxGeometry x="1164" y="932" width="108" height="108" as="geometry" /></mxCell>
-<mxCell id="c15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="Q&lt;br&gt;&lt;i&gt;позже&lt;/i&gt;" vertex="1"><mxGeometry x="1308" y="968" width="80" height="72" as="geometry" /></mxCell>
-<mxCell id="c16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="E&lt;br&gt;&lt;i&gt;позже&lt;/i&gt;" vertex="1"><mxGeometry x="1400" y="968" width="80" height="72" as="geometry" /></mxCell>
-<mxCell id="c17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="R&lt;br&gt;&lt;i&gt;позже&lt;/i&gt;" vertex="1"><mxGeometry x="1492" y="968" width="80" height="72" as="geometry" /></mxCell>
-<mxCell id="c18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="F&lt;br&gt;&lt;i&gt;позже&lt;/i&gt;" vertex="1"><mxGeometry x="1584" y="968" width="80" height="72" as="geometry" /></mxCell>
-<mxCell id="c19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1"><mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" /></mxCell>
-</root></mxGraphModel></diagram>
+  <diagram name="1a Меню — есть что продолжать" id="sb-wf-1">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Главное меню (ГД 2026-11-23/27, /29): раскладка Макса в сейф-зоне 64×40, инфа слота на «Продолжить», хоткей-бар, «Обратная связь»." vertex="1">
+          <mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1">
+          <mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Название игры, лого или чет такое" vertex="1">
+          <mxGeometry x="77" y="40" width="1111" height="119" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Обратная связь&lt;br&gt;&lt;i&gt;Discord / форма багов&lt;/i&gt;" vertex="1">
+          <mxGeometry x="1322" y="40" width="534" height="119" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1">
+          <mxGeometry x="654" y="226" width="534" height="415" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Выйти из игры" vertex="1">
+          <mxGeometry x="654" y="684" width="534" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Новости" vertex="1">
+          <mxGeometry x="1322" y="226" width="534" height="237" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Добавить в желаемое стим, бла-бла-бла" vertex="1">
+          <mxGeometry x="1322" y="523" width="534" height="237" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Соц-сети" vertex="1">
+          <mxGeometry x="1322" y="786" width="534" height="153" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ENTER] ПРОДОЛЖИТЬ    [ESC] ВЫХОД    [← ↑ ↓ →] НАВИГАЦИЯ  (хоткей-бар)" vertex="1">
+          <mxGeometry x="64" y="989" width="1122" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Продолжить&lt;br&gt;&lt;i&gt;(картинка-заглушка)&lt;/i&gt;&lt;br&gt;&lt;br&gt;Слот 2 · Ур. 7 · 3 ч 12 мин" vertex="1">
+          <mxGeometry x="64" y="226" width="534" height="508" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Новая игра" vertex="1">
+          <mxGeometry x="64" y="769" width="534" height="169" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1">
+          <mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="1b Меню — сейвов нет" id="sb-wf-2">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Сейвов нет: «Продолжить» и «Новая игра» меняются высотами; «Продолжить» видна, но disabled (ГД 2026-11-23/27)." vertex="1">
+          <mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1">
+          <mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Название игры, лого или чет такое" vertex="1">
+          <mxGeometry x="77" y="40" width="1111" height="119" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Обратная связь&lt;br&gt;&lt;i&gt;Discord / форма багов&lt;/i&gt;" vertex="1">
+          <mxGeometry x="1322" y="40" width="534" height="119" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1">
+          <mxGeometry x="654" y="226" width="534" height="415" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Выйти из игры" vertex="1">
+          <mxGeometry x="654" y="684" width="534" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Новости" vertex="1">
+          <mxGeometry x="1322" y="226" width="534" height="237" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Добавить в желаемое стим, бла-бла-бла" vertex="1">
+          <mxGeometry x="1322" y="523" width="534" height="237" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Соц-сети" vertex="1">
+          <mxGeometry x="1322" y="786" width="534" height="153" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ENTER] ПРОДОЛЖИТЬ    [ESC] ВЫХОД    [← ↑ ↓ →] НАВИГАЦИЯ  (хоткей-бар)" vertex="1">
+          <mxGeometry x="64" y="989" width="1122" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="Продолжить&lt;br&gt;&lt;i&gt;(disabled)&lt;/i&gt;" vertex="1">
+          <mxGeometry x="64" y="226" width="534" height="169" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Новая игра&lt;br&gt;&lt;i&gt;(картинка-заглушка)&lt;/i&gt;" vertex="1">
+          <mxGeometry x="64" y="430" width="534" height="508" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1">
+          <mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="2 Хаб после сейва" id="sb-wf-3">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Хаб после выбора сохранения — раскладка Макса (ГД 2026-11-23/27, /29): уровни здесь, на «Прокачке» золото и доступные покупки." vertex="1">
+          <mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1">
+          <mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Начать уровень" vertex="1">
+          <mxGeometry x="64" y="40" width="861" height="397" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Прокачка&lt;br&gt;&lt;br&gt;Золото 1 234 · доступно 3 покупки" vertex="1">
+          <mxGeometry x="64" y="471" width="861" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1">
+          <mxGeometry x="64" y="712" width="573" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Главное меню" vertex="1">
+          <mxGeometry x="655" y="712" width="271" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Уровни менюшка" vertex="1">
+          <mxGeometry x="995" y="40" width="861" height="539" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Описание выбранного уровня нарративное" vertex="1">
+          <mxGeometry x="995" y="609" width="861" height="259" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ENTER] НАЧАТЬ    [ESC] ГЛАВНОЕ МЕНЮ    [↑ ↓] УРОВЕНЬ  (хоткей-бар)" vertex="1">
+          <mxGeometry x="64" y="988" width="1101" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1">
+          <mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="3 Дерево" id="sb-wf-4">
+    <mxGraphModel dx="2946" dy="2152" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Дерево (ГД 2026-11-23/28, /29): верх целиком под стату, валюту и прочее; покупка сразу, «Вернуться»; инфа узла — тултип Макса." vertex="1">
+          <mxGeometry height="60" width="1920" y="-70" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1">
+          <mxGeometry height="1080" width="1920" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="1000" width="1792" x="64" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Валюты, какая-то статистика (процент открытия?)" vertex="1">
+          <mxGeometry height="71" width="1792" x="64" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Менюшка прокачки (то что зумится, передвигается и тд), то самое древо прокачки" vertex="1">
+          <mxGeometry height="805" width="1792" x="64" y="141" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Управление (хоткей-бар)" vertex="1">
+          <mxGeometry height="71" width="534" x="64" y="969" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Вернуться" vertex="1">
+          <mxGeometry height="71" width="534" x="1322" y="969" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1">
+          <mxGeometry height="24" width="220" x="1684" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="ELtIPkaZjEkec1ViEz_z-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1">
+          <mxGeometry height="592" width="503.01" x="1150" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ELtIPkaZjEkec1ViEz_z-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="видео (или картинка) (или описание что &quot;нет изображения&quot;)" vertex="1">
+          <mxGeometry height="299" width="460" x="1170" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ELtIPkaZjEkec1ViEz_z-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Название" vertex="1">
+          <mxGeometry height="60" width="460" x="1170" y="389" as="geometry" />
+        </mxCell>
+        <mxCell id="ELtIPkaZjEkec1ViEz_z-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Описание" vertex="1">
+          <mxGeometry height="170" width="460" x="1170" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="ELtIPkaZjEkec1ViEz_z-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="курсор" vertex="1">
+          <mxGeometry height="100" width="100" x="1100" y="580" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="4 Настройки" id="sb-wf-5">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Настройки без рейла, назад — Esc; вкладка «Управление» с режимами каста из ГД /19 (ГД 2026-11-23/29)." vertex="1">
+          <mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1">
+          <mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="НАСТРОЙКИ (заголовок на заливке)" vertex="1">
+          <mxGeometry x="64" y="40" width="300" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="ОБЩИЕ  /  УПРАВЛЕНИЕ  /  ЭКРАН  /  ЗВУК  (вкладки, Q / E)" vertex="1">
+          <mxGeometry x="64" y="122" width="1792" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1">
+          <mxGeometry x="64" y="202" width="1160" height="768" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="ЯЗЫК — заголовок секции" vertex="1">
+          <mxGeometry x="88" y="226" width="1112" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Язык   ‹ РУССКИЙ ›" vertex="1">
+          <mxGeometry x="88" y="302" width="1112" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="ИНТЕРФЕЙС — заголовок секции" vertex="1">
+          <mxGeometry x="88" y="378" width="1112" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Тема   ‹ ТЁМНАЯ ›" vertex="1">
+          <mxGeometry x="88" y="454" width="1112" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="вкладка УПРАВЛЕНИЕ: Режим каста ‹ ПО ОТПУСКАНИЮ › (по нажатию, клавиша + ЛКМ)" vertex="1">
+          <mxGeometry x="88" y="546" width="1112" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="вкладка ЭКРАН: Полный экран [ВЫКЛ | ВКЛ], Разрешение ‹ 1920 × 1080 ›" vertex="1">
+          <mxGeometry x="88" y="622" width="1112" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="вкладка ЗВУК: Общая / Музыка / Эффекты — ползунок и %" vertex="1">
+          <mxGeometry x="88" y="698" width="1112" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1">
+          <mxGeometry x="1248" y="202" width="608" height="768" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="превью: фигура или картинка" vertex="1">
+          <mxGeometry x="1272" y="226" width="560" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="ИМЯ СТРОКИ ПОД КУРСОРОМ" vertex="1">
+          <mxGeometry x="1272" y="550" width="560" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Описание строки под курсором" vertex="1">
+          <mxGeometry x="1272" y="626" width="560" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ESC] НАЗАД     [Q][E] КАТЕГОРИИ  (хоткей-бар)" vertex="1">
+          <mxGeometry x="64" y="992" width="760" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1">
+          <mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="5 Слоты сохранений" id="sb-wf-6">
+    <mxGraphModel dx="2049" dy="1619" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="«Новая игра» → три слота с инфой (ГД 2026-11-23/27). Картинка слота — общая заглушка (ГД /29)." vertex="1">
+          <mxGeometry height="60" width="1920" y="-70" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1">
+          <mxGeometry height="1080" width="1920" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="1000" width="1792" x="64" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="ВЫБОР СОХРАНЕНИЯ (заголовок)" vertex="1">
+          <mxGeometry height="56" width="520" x="64" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1">
+          <mxGeometry height="700" width="565" x="64" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Слот 1&lt;br&gt;&lt;i&gt;картинка-заглушка&lt;/i&gt;" vertex="1">
+          <mxGeometry height="320" width="517" x="88" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Уровень 7 из 30&lt;br&gt;Золото 12 340&lt;br&gt;Дерево открыто 42%&lt;br&gt;В игре 3 ч 12 мин&lt;br&gt;Последний вход 23.11.2026" vertex="1">
+          <mxGeometry height="300" width="517" x="88" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Удалить" vertex="1">
+          <mxGeometry height="64" width="565" x="64" y="856" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1">
+          <mxGeometry height="790" width="565" x="677" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Слот 2&lt;br&gt;&lt;i&gt;картинка-заглушка&lt;/i&gt;" vertex="1">
+          <mxGeometry height="320" width="517" x="701" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Уровень 7 из 30&lt;br&gt;Золото 12 340&lt;br&gt;Дерево открыто 42%&lt;br&gt;В игре 3 ч 12 мин&lt;br&gt;Последний вход 23.11.2026" vertex="1">
+          <mxGeometry height="300" width="517" x="701" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="Играть" vertex="1">
+          <mxGeometry height="64" width="296" x="701" y="822" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Удалить" vertex="1">
+          <mxGeometry height="64" width="197" x="1021" y="822" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1">
+          <mxGeometry height="790" width="565" x="1291" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="Слот 3&lt;br&gt;&lt;i&gt;пусто&lt;/i&gt;" vertex="1">
+          <mxGeometry height="320" width="517" x="1315" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="Здесь начнётся новая игра" vertex="1">
+          <mxGeometry height="300" width="517" x="1315" y="498" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="Новая игра" vertex="1">
+          <mxGeometry height="64" width="517" x="1315" y="822" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ESC] НАЗАД     [ENTER] ВЫБРАТЬ     [DEL] УДАЛИТЬ  (хоткей-бар)" vertex="1">
+          <mxGeometry height="48" width="900" x="64" y="992" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1">
+          <mxGeometry height="24" width="220" x="1684" y="1040" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="6 GUI боя" id="sb-wf-7">
+    <mxGraphModel grid="1" page="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="HUD боя кинетика: счётчик армии крупно по центру (ГД /29); полосы щита, HP и маны левее навыков 1–4, Q E R F — будущие (ГД /19)." vertex="1">
+          <mxGeometry height="60" width="1920" y="-70" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1">
+          <mxGeometry height="1080" width="1920" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="1000" width="1792" x="64" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Уровень 7" vertex="1">
+          <mxGeometry height="64" width="360" x="64" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="&lt;font style=&quot;font-size:40px&quot;&gt;1 против 2 340&lt;/font&gt;&lt;br&gt;золото попытки +1 234" vertex="1">
+          <mxGeometry height="110" width="600" x="660" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Скорость ×1 ×2 ×3 · Пауза · Меню [ESC]" vertex="1">
+          <mxGeometry height="64" width="560" x="1296" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="арена: герой против армии" vertex="1">
+          <mxGeometry height="420" width="800" x="560" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Щит (основное HP)" vertex="1">
+          <mxGeometry height="42" width="380" x="64" y="926" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="HP (крайний ресурс)" vertex="1">
+          <mxGeometry height="24" width="380" x="64" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Мана" vertex="1">
+          <mxGeometry height="30" width="380" x="64" y="1010" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="q" vertex="1">
+          <mxGeometry height="52" width="52" x="470" y="988" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1">
+          <mxGeometry height="24" width="220" x="1684" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="Sys5ozkejP9oqdOq5cqm-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="1" vertex="1">
+          <mxGeometry height="52" width="52" x="470" y="926" as="geometry" />
+        </mxCell>
+        <mxCell id="Sys5ozkejP9oqdOq5cqm-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="e" vertex="1">
+          <mxGeometry height="52" width="52" x="530" y="988" as="geometry" />
+        </mxCell>
+        <mxCell id="Sys5ozkejP9oqdOq5cqm-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="2" vertex="1">
+          <mxGeometry height="52" width="52" x="530" y="926" as="geometry" />
+        </mxCell>
+        <mxCell id="Sys5ozkejP9oqdOq5cqm-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="r" vertex="1">
+          <mxGeometry height="52" width="52" x="590" y="988" as="geometry" />
+        </mxCell>
+        <mxCell id="Sys5ozkejP9oqdOq5cqm-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="3" vertex="1">
+          <mxGeometry height="52" width="52" x="590" y="926" as="geometry" />
+        </mxCell>
+        <mxCell id="Sys5ozkejP9oqdOq5cqm-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="f" vertex="1">
+          <mxGeometry height="52" width="52" x="650" y="988" as="geometry" />
+        </mxCell>
+        <mxCell id="Sys5ozkejP9oqdOq5cqm-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="4" vertex="1">
+          <mxGeometry height="52" width="52" x="650" y="926" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 </mxfile>
