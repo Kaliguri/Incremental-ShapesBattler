@@ -4,6 +4,7 @@ using ShapesBattler.Content;
 using ShapesBattler.Meta;
 using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Battle;
+using ShapesBattler.Presentation.Beam;
 using ShapesBattler.Presentation.Vfx;
 using ShapesBattler.Sim.Battle;
 using UnityEngine;
@@ -47,6 +48,8 @@ namespace ShapesBattler.Presentation.Game
         private readonly SettingsScreen _settings;
         private readonly TreeScreen _tree;
         private readonly ResultsScreen _results;
+        private readonly ConfirmDialog _dialog;
+        private readonly UiKit _kit;
         private readonly DevPanel _dev;
         private readonly FloatingNumbers _numbers;
         private readonly Camera _camera;
@@ -67,6 +70,8 @@ namespace ShapesBattler.Presentation.Game
             SettingsScreen settings,
             TreeScreen tree,
             ResultsScreen results,
+            ConfirmDialog dialog,
+            UiKit kit,
             DevPanel dev,
             FloatingNumbers numbers,
             Camera camera)
@@ -83,6 +88,8 @@ namespace ShapesBattler.Presentation.Game
             _settings = settings;
             _tree = tree;
             _results = results;
+            _dialog = dialog;
+            _kit = kit;
             _dev = dev;
             _numbers = numbers;
             _camera = camera;
@@ -101,13 +108,24 @@ namespace ShapesBattler.Presentation.Game
             VisualElement root = _document.rootVisualElement;
             if (root == null) throw new InvalidOperationException("UIDocument has no root yet: build the screens after OnEnable.");
             foreach (StyleSheet sheet in _styleSheets) root.styleSheets.Add(sheet);
+            root.styleSheets.Add(_kit.Theme);
+            root.styleSheets.Add(_kit.Components);
+            root.styleSheets.Add(_kit.Screens);
+            ApplyTheme();
 
             _hud.Build(root);
             _numbers.Build(_hud.Root, _camera);
-            _tree.Build(root);
-            _results.Build(root);
-            _menu.Build(root);
-            _settings.Build(root);
+
+            // Экраны меты — свой слой над HUD боя: шрифт Beam наследуется только ими, HUD боя не трогается.
+            var meta = new VisualElement { name = "meta-layer", pickingMode = PickingMode.Ignore };
+            meta.AddToClassList("meta-layer");
+            BeamStyle.ApplyFont(meta);
+            root.Add(meta);
+            _tree.Build(meta);
+            _results.Build(meta);
+            _menu.Build(meta);
+            _settings.Build(meta);
+            _dialog.Build(meta);
             _battle.Initialize();
 
             _devLevels.AddRange(_battleConfig.Levels);
@@ -124,6 +142,7 @@ namespace ShapesBattler.Presentation.Game
         public void Dispose()
         {
             LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+            _settingsApplier.Applied -= ApplyTheme;
             _battle.AttemptEnded -= OnAttemptEnded;
             _battle.StatsMeasured -= _dev.ShowStats;
         }
@@ -131,6 +150,7 @@ namespace ShapesBattler.Presentation.Game
         private void Subscribe()
         {
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            _settingsApplier.Applied += ApplyTheme;
 
             _menu.PlayRequested += () => Enter(GameMode.Tree);
             _menu.LevelChosen += number =>
@@ -139,8 +159,9 @@ namespace ShapesBattler.Presentation.Game
                 Enter(GameMode.Tree);
             };
             _menu.SettingsRequested += () => _settings.SetVisible(true);
-            _menu.QuitRequested += Quit;
+            _menu.QuitRequested += AskQuit;
             _settings.BackRequested += () => _settings.SetVisible(false);
+            _settings.Navigated += Navigate;
 
             _tree.MenuRequested += () => Enter(GameMode.Menu);
             _tree.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
@@ -165,8 +186,8 @@ namespace ShapesBattler.Presentation.Game
         private void Enter(GameMode mode)
         {
             _mode = mode;
+            _settings.SetVisible(false);
             _menu.SetVisible(mode == GameMode.Menu);
-            if (mode != GameMode.Menu) _settings.SetVisible(false);
             _tree.SetVisible(mode == GameMode.Tree);
             _hud.SetVisible(mode == GameMode.Battle || mode == GameMode.Results);
             _results.SetVisible(mode == GameMode.Results);
@@ -203,6 +224,32 @@ namespace ShapesBattler.Presentation.Game
             Enter(GameMode.Results);
         }
 
+        /// <summary>Пункт рейла: раздел меты или выход.</summary>
+        private void Navigate(RailDestination destination)
+        {
+            switch (destination)
+            {
+                case RailDestination.Home:
+                    Enter(GameMode.Menu);
+                    break;
+                case RailDestination.Tree:
+                    Enter(GameMode.Tree);
+                    break;
+                case RailDestination.Settings:
+                    _settings.SetVisible(true);
+                    break;
+                case RailDestination.Quit:
+                    AskQuit();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(destination), destination, "Unknown rail destination.");
+            }
+        }
+
+        private void AskQuit() => _dialog.Show(MetaText.DialogQuitTitle, MetaText.DialogQuitBody, Quit);
+
+        private void ApplyTheme() => BeamStyle.ApplyTheme(_document.rootVisualElement, _settingsApplier.Current.Theme);
+
         private void OnLocaleChanged(Locale _)
         {
             _hud.Refresh();
@@ -210,6 +257,7 @@ namespace ShapesBattler.Presentation.Game
             _settings.Refresh();
             _tree.Refresh();
             _results.Refresh();
+            _dialog.Refresh();
         }
 
         private static void Quit()

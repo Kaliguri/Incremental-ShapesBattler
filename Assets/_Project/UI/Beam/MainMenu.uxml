@@ -1,0 +1,26 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
+    <!-- Главное меню: раскладка Reach, список слева, справа карточка уровней (ГД-решения 2026-11-23/4, /25). -->
+    <ui:VisualElement name="menu-screen" class="beam-screen">
+        <ui:VisualElement name="menu-backdrop" class="beam-fill menu-backdrop" picking-mode="Ignore">
+            <beam:ShapeIcon shape="Hexagon" thickness="3" class="menu-figure--a" />
+            <beam:ShapeIcon shape="Diamond" thickness="3" class="menu-figure--b" />
+            <beam:ShapeIcon shape="Triangle" thickness="3" class="menu-figure--c" />
+            <beam:ShapeIcon shape="Square" thickness="3" class="menu-figure--d" />
+        </ui:VisualElement>
+        <ui:Label name="menu-logo" class="menu-logo" />
+        <ui:Label name="menu-notice" class="menu-notice" />
+        <ui:VisualElement name="menu-list" class="menu-list">
+            <ui:Button name="menu-play" class="menu-item" />
+            <ui:Button name="menu-settings" class="menu-item" />
+            <ui:Button name="menu-quit" class="menu-item" />
+        </ui:VisualElement>
+        <ui:VisualElement class="menu-side">
+            <ui:VisualElement class="beam-card">
+                <ui:Label name="menu-levels-caption" class="beam-title menu-card__title" />
+                <ui:VisualElement name="menu-levels" class="menu-levels" />
+                <ui:Label name="menu-gold" class="menu-card__line" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="menu-hotkeys" class="beam-hotkeys menu-hotkeys" />
+    </ui:VisualElement>
+</ui:UXML>

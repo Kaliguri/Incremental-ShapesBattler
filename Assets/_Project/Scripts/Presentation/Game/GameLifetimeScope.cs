@@ -5,6 +5,7 @@ using ShapesBattler.Content;
 using ShapesBattler.Meta;
 using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Battle;
+using ShapesBattler.Presentation.Beam;
 using ShapesBattler.Presentation.Vfx;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -43,6 +44,9 @@ namespace ShapesBattler.Presentation.Game
         [Tooltip("Стили экранов: бой, общие кнопки dev-панели (CrowdStandHud.uss), мета.")]
         [SerializeField] private StyleSheet[] _hudStyles = Array.Empty<StyleSheet>();
 
+        [Tooltip("Набор UI на языке Beam: темы, компоненты и раскладки экранов меты.")]
+        [SerializeField] private UiKit _uiKit;
+
         protected override void Configure(IContainerBuilder builder)
         {
             if (_config == null) throw new InvalidOperationException($"{name}: battle config is not assigned.");
@@ -51,6 +55,8 @@ namespace ShapesBattler.Presentation.Game
             if (_mainCamera == null) throw new InvalidOperationException($"{name}: main camera is not assigned.");
             if (_battleCamera == null) throw new InvalidOperationException($"{name}: battle camera is not assigned.");
             if (_hudDocument == null) throw new InvalidOperationException($"{name}: UI document is not assigned.");
+            if (_uiKit == null) throw new InvalidOperationException($"{name}: UI kit is not assigned.");
+            _uiKit.ValidateStyles();
             if (_hudStyles == null || _hudStyles.Length == 0) throw new InvalidOperationException($"{name}: UI style sheets are not assigned.");
             foreach (StyleSheet sheet in _hudStyles)
             {
@@ -61,6 +67,7 @@ namespace ShapesBattler.Presentation.Game
             builder.RegisterInstance(_progression);
             builder.RegisterInstance(_vfx);
             builder.RegisterInstance(_mainCamera);
+            builder.RegisterInstance(_uiKit);
             builder.RegisterComponent(_hudDocument);
 
             MessagePipeOptions pipe = builder.RegisterMessagePipe();
@@ -83,6 +90,8 @@ namespace ShapesBattler.Presentation.Game
             builder.Register<SettingsScreen>(Lifetime.Singleton);
             builder.Register<TreeScreen>(Lifetime.Singleton);
             builder.Register<ResultsScreen>(Lifetime.Singleton);
+            builder.Register<HotkeyRouter>(Lifetime.Singleton);
+            builder.Register<ConfirmDialog>(Lifetime.Singleton);
             builder.Register<DevPanel>(Lifetime.Singleton);
             builder.RegisterEntryPoint<BattleLoop>().AsSelf();
             builder.RegisterEntryPoint<GameModeMachine>();

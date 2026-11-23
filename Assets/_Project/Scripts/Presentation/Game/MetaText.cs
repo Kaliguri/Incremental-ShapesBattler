@@ -34,12 +34,35 @@ namespace ShapesBattler.Presentation.Game
         public const string SettingsLanguage = "settings.language";
         public const string SettingsWindow = "settings.window";
         public const string SettingsFullscreen = "settings.fullscreen";
-        public const string SettingsWindowed = "settings.windowed";
         public const string SettingsResolution = "settings.resolution";
         public const string SettingsMaster = "settings.master";
         public const string SettingsMusic = "settings.music";
         public const string SettingsEffects = "settings.effects";
+        public const string SettingsTheme = "settings.theme";
+        public const string SettingsThemeDark = "settings.theme_dark";
+        public const string SettingsThemeLight = "settings.theme_light";
+        public const string SettingsTabGeneral = "settings.tab_general";
+        public const string SettingsTabScreen = "settings.tab_screen";
+        public const string SettingsTabAudio = "settings.tab_audio";
+        public const string SettingsSectionInterface = "settings.section_interface";
+        public const string SettingsSectionVolume = "settings.section_volume";
+        public const string SettingsDescription = "settings.desc";
+        public const string SettingsLanguageDescription = "settings.language_desc";
+        public const string SettingsThemeDescription = "settings.theme_desc";
+        public const string SettingsFullscreenDescription = "settings.fullscreen_desc";
+        public const string SettingsResolutionDescription = "settings.resolution_desc";
+        public const string SettingsMasterDescription = "settings.master_desc";
+        public const string SettingsMusicDescription = "settings.music_desc";
+        public const string SettingsEffectsDescription = "settings.effects_desc";
         public const string Back = "meta.back";
+        public const string Off = "meta.off";
+        public const string On = "meta.on";
+        public const string HotkeyTabs = "hotkey.tabs";
+
+        public const string DialogQuitTitle = "dialog.quit_title";
+        public const string DialogQuitBody = "dialog.quit_body";
+        public const string DialogCancel = "dialog.cancel";
+        public const string DialogConfirm = "dialog.confirm";
 
         public const string TreeMenu = "tree.menu";
         public const string TreeBattle = "tree.battle";
@@ -67,8 +90,13 @@ namespace ShapesBattler.Presentation.Game
         public static readonly string[] AllKeys =
         {
             MenuTitle, MenuPlay, MenuLevels, MenuSettings, MenuQuit, SaveRestored, SaveCorrupted, SaveTooNew,
-            SettingsTitle, SettingsLanguage, SettingsWindow, SettingsFullscreen, SettingsWindowed, SettingsResolution,
-            SettingsMaster, SettingsMusic, SettingsEffects, Back,
+            SettingsTitle, SettingsLanguage, SettingsWindow, SettingsFullscreen, SettingsResolution,
+            SettingsMaster, SettingsMusic, SettingsEffects, SettingsTheme, SettingsThemeDark, SettingsThemeLight,
+            SettingsTabGeneral, SettingsTabScreen, SettingsTabAudio, SettingsSectionInterface, SettingsSectionVolume,
+            SettingsDescription, SettingsLanguageDescription, SettingsThemeDescription, SettingsFullscreenDescription,
+            SettingsResolutionDescription, SettingsMasterDescription, SettingsMusicDescription, SettingsEffectsDescription,
+            Back, Off, On, HotkeyTabs,
+            DialogQuitTitle, DialogQuitBody, DialogCancel, DialogConfirm,
             TreeMenu, TreeBattle, Gold, TreeBuy, TreeMaxed, TreeComingSoon, TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear,
             TreeNeedsGold, TreeLevel, TreeHint,
             ResultVictory, ResultDefeat, ResultRetreat, ResultKills, ResultAttempt, ResultFirstClear, ResultTotal, ResultToTree,

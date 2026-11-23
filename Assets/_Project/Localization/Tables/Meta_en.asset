@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812707841
-    m_Localized: Level
+    m_Localized: Levels
     m_Metadata:
       m_Items: []
   - m_Id: 812707842
@@ -66,10 +66,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 812707850
     m_Localized: Fullscreen
-    m_Metadata:
-      m_Items: []
-  - m_Id: 812707851
-    m_Localized: Windowed
     m_Metadata:
       m_Items: []
   - m_Id: 812707852
@@ -170,6 +166,99 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 816902167
     m_Localized: Upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970356166656
+    m_Localized: Theme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469824
+    m_Localized: Dark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469825
+    m_Localized: Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469826
+    m_Localized: General
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469827
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469828
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469829
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469830
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469831
+    m_Localized: Tune the game to your liking. Every change applies at once. Switch
+      categories with the tabs above or with Q and E.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469832
+    m_Localized: Language of the whole game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469833
+    m_Localized: Dark is the main theme, light is the second one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469834
+    m_Localized: Play on the whole screen or in a window.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469835
+    m_Localized: Screen resolution.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469836
+    m_Localized: Volume of the whole game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469837
+    m_Localized: Music volume.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469838
+    m_Localized: Volume of the battle sounds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469839
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469840
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469841
+    m_Localized: Categories
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970435858432
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970435858433
+    m_Localized: Quit the game? Progress is saved after every attempt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970435858434
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970435858435
+    m_Localized: Confirm
     m_Metadata:
       m_Items: []
   references:

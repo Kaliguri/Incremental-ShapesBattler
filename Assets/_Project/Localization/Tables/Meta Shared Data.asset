@@ -63,10 +63,6 @@ MonoBehaviour:
     m_Key: settings.fullscreen
     m_Metadata:
       m_Items: []
-  - m_Id: 812707851
-    m_Key: settings.windowed
-    m_Metadata:
-      m_Items: []
   - m_Id: 812707852
     m_Key: settings.resolution
     m_Metadata:
@@ -165,6 +161,98 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 816902167
     m_Key: results.to_tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970356166656
+    m_Key: settings.theme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469824
+    m_Key: settings.theme_dark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469825
+    m_Key: settings.theme_light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469826
+    m_Key: settings.tab_general
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469827
+    m_Key: settings.tab_screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469828
+    m_Key: settings.tab_audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469829
+    m_Key: settings.section_interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469830
+    m_Key: settings.section_volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469831
+    m_Key: settings.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469832
+    m_Key: settings.language_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469833
+    m_Key: settings.theme_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469834
+    m_Key: settings.fullscreen_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469835
+    m_Key: settings.resolution_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469836
+    m_Key: settings.master_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469837
+    m_Key: settings.music_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469838
+    m_Key: settings.effects_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469839
+    m_Key: meta.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469840
+    m_Key: meta.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970427469841
+    m_Key: hotkey.tabs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970435858432
+    m_Key: dialog.quit_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970435858433
+    m_Key: dialog.quit_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970435858434
+    m_Key: dialog.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238970435858435
+    m_Key: dialog.confirm
     m_Metadata:
       m_Items: []
   m_Metadata:

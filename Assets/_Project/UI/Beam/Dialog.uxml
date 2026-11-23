@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
+    <!-- Диалог подтверждения поверх всего, как beam-13-exit-dialog: заголовок с фигурой, текст на плашке,
+         «отмена» и «подтвердить» справа, под ними хоткеи. -->
+    <ui:VisualElement name="dialog-screen" class="beam-screen beam-scrim beam-dialog">
+        <ui:VisualElement class="beam-dialog__box">
+            <ui:VisualElement class="beam-dialog__head">
+                <beam:ShapeIcon shape="Cross" thickness="2" class="beam-dialog__icon" />
+                <ui:Label name="dialog-title" class="beam-dialog__title" />
+            </ui:VisualElement>
+            <ui:Label name="dialog-body" class="beam-dialog__body" />
+            <ui:VisualElement class="beam-dialog__buttons">
+                <ui:Button name="dialog-cancel" class="beam-button beam-button--danger" />
+                <ui:Button name="dialog-confirm" class="beam-button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="dialog-hotkeys" class="beam-hotkeys dialog-hotkeys" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

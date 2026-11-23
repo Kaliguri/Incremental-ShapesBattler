@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be7b6ade42b54c00b8612cc9011868c6, type: 3}
+  m_Name: UiKit
+  m_EditorClassIdentifier: ShapesBattler.Presentation::ShapesBattler.Presentation.Beam.UiKit
+  _theme: {fileID: 7433441132597879392, guid: 6adb2edf0b18a5649825702e41e1c891, type: 3}
+  _components: {fileID: 7433441132597879392, guid: 176e5cba3a53daa40b05b56f2b3e0fd3, type: 3}
+  _screens: {fileID: 7433441132597879392, guid: d6e8d3a3b8d023f4081ec12754678cbe, type: 3}
+  _menu: {fileID: 9197481963319205126, guid: 6e9169d234f40b743b0dc82d52cfa45e, type: 3}
+  _settings: {fileID: 9197481963319205126, guid: 59f8f5d499353b546b01b594d467d55d, type: 3}
+  _tree: {fileID: 0}
+  _results: {fileID: 0}
+  _dialog: {fileID: 9197481963319205126, guid: ce5e97a8915bce144b5a708bde1e5b87, type: 3}

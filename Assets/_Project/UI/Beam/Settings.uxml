@@ -1,0 +1,73 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
+    <!-- Настройки на языке Beam: рейл, вкладки через слэш, строки с селектором, тумблером и ползунком,
+         правая превью-панель с описанием строки, хоткей-бар (ГД-решения 2026-11-23/4, 2026-11-22/16). -->
+    <ui:VisualElement name="settings-screen" class="beam-screen">
+        <ui:VisualElement class="beam-fill beam-page" />
+        <ui:VisualElement name="settings-rail" class="beam-rail" />
+        <ui:VisualElement class="beam-body">
+            <ui:VisualElement class="beam-head">
+                <ui:Label name="settings-title" class="beam-title" />
+            </ui:VisualElement>
+            <ui:VisualElement name="settings-tabs" class="beam-tabs" />
+            <ui:VisualElement class="settings-content">
+                <ui:VisualElement class="beam-panel settings-rows">
+                    <ui:VisualElement name="settings-page-general">
+                        <ui:Label name="section-language" class="beam-section beam-section--first" />
+                        <ui:VisualElement name="row-language" class="beam-row">
+                            <ui:Label name="row-language-label" class="beam-row__label" />
+                            <beam:BeamSelector name="language" />
+                        </ui:VisualElement>
+                        <ui:Label name="section-interface" class="beam-section" />
+                        <ui:VisualElement name="row-theme" class="beam-row">
+                            <ui:Label name="row-theme-label" class="beam-row__label" />
+                            <beam:BeamSelector name="theme" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="settings-page-screen">
+                        <ui:Label name="section-window" class="beam-section beam-section--first" />
+                        <ui:VisualElement name="row-fullscreen" class="beam-row">
+                            <ui:Label name="row-fullscreen-label" class="beam-row__label" />
+                            <beam:BeamToggle name="fullscreen" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="row-resolution" class="beam-row">
+                            <ui:Label name="row-resolution-label" class="beam-row__label" />
+                            <beam:BeamSelector name="resolution" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="settings-page-audio">
+                        <ui:Label name="section-volume" class="beam-section beam-section--first" />
+                        <ui:VisualElement name="row-master" class="beam-row">
+                            <ui:Label name="row-master-label" class="beam-row__label" />
+                            <ui:VisualElement class="beam-slider">
+                                <ui:Slider name="master" low-value="0" high-value="1" />
+                                <ui:Label name="master-value" class="beam-slider__value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="row-music" class="beam-row">
+                            <ui:Label name="row-music-label" class="beam-row__label" />
+                            <ui:VisualElement class="beam-slider">
+                                <ui:Slider name="music" low-value="0" high-value="1" />
+                                <ui:Label name="music-value" class="beam-slider__value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="row-effects" class="beam-row">
+                            <ui:Label name="row-effects-label" class="beam-row__label" />
+                            <ui:VisualElement class="beam-slider">
+                                <ui:Slider name="effects" low-value="0" high-value="1" />
+                                <ui:Label name="effects-value" class="beam-slider__value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="beam-preview settings-preview">
+                    <ui:VisualElement class="beam-preview__frame">
+                        <beam:ShapeIcon name="settings-preview-icon" shape="Hexagon" thickness="6" class="beam-preview__icon" />
+                    </ui:VisualElement>
+                    <ui:Label name="settings-preview-name" class="beam-preview__name" />
+                    <ui:Label name="settings-preview-desc" class="beam-preview__desc" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="settings-hotkeys" class="beam-hotkeys settings-hotkeys" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
