@@ -1159,13 +1159,13 @@
 /* ---------- Плитка уровня (BeamLevelTile), ГД 2026-11-23/37 ---------- */
 
 .beam-level {
-    width: 96px;
-    height: 96px;
-    margin: 0 14px 14px 0;
+    width: 52px;
+    height: 52px;
+    margin: 0 10px 10px 0;
     align-items: center;
     justify-content: center;
     background-color: var(--panel);
-    border-width: 3px;
+    border-width: 2px;
     border-color: var(--frame-idle);
 }
 
@@ -1176,7 +1176,7 @@
 
 .beam-level__number {
     -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
-    font-size: 36px;
+    font-size: 22px;
     color: var(--text);
 }
 
