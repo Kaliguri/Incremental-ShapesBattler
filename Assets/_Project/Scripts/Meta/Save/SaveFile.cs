@@ -103,6 +103,17 @@ namespace ShapesBattler.Meta.Save
                 : new SaveLoad<T>(SaveLoadStatus.Corrupted, null);
         }
 
+        /// <summary>Есть ли на диске что читать: основной файл или резервная копия.</summary>
+        public bool Exists => File.Exists(Path) || File.Exists(BackupPath);
+
+        /// <summary>Удаляет основной файл, резервную копию и недописанный временный; отложенный <c>.corrupt</c> не трогает.</summary>
+        public void Delete()
+        {
+            if (File.Exists(Path)) File.Delete(Path);
+            if (File.Exists(BackupPath)) File.Delete(BackupPath);
+            if (File.Exists(TempPath)) File.Delete(TempPath);
+        }
+
         /// <summary>Пишет файл атомарно; прежняя версия уезжает в <c>.bak</c>.</summary>
         public void Write<T>(T payload) where T : class
         {

@@ -105,7 +105,7 @@ namespace ShapesBattler.Meta
         private readonly BattleConfig _battle;
         private readonly ProgressionConfig _tree;
         private readonly ProfileState _profile;
-        private readonly ProfileStore _store;
+        private ProfileStore _store;
 
         public Progression(BattleConfig battle, ProgressionConfig tree, ProfileState profile, ProfileStore store)
         {
@@ -129,6 +129,59 @@ namespace ShapesBattler.Meta
 
         /// <summary>Уровень следующей попытки.</summary>
         public LevelDefinition SelectedLevel => LevelByNumber(_profile.SelectedLevel);
+
+        /// <summary>
+        /// Переключает прогресс на другой слот сохранения и читает его (ГД-решение 2026-11-23/27). Пустой слот — новая
+        /// игра; вход в слот отмечается временем и сразу пишется, так слот появляется на диске и в «Продолжить».
+        /// </summary>
+        public void OpenSlot(ProfileStore store, DateTime utcNow)
+        {
+            _store = store ?? throw new ArgumentNullException(nameof(store));
+            Load();
+            _profile.MarkPlayed(utcNow);
+            _store.Save(_profile);
+        }
+
+        /// <summary>Пишет прогресс сейчас: время в игре копится без записи и сохраняется на выходе из слота.</summary>
+        public void SaveNow() => _store.Save(_profile);
+
+        /// <summary>Доля дерева, купленная в профиле: уровни узлов к сумме максимальных; узлы «скоро» не в счёт.</summary>
+        public float TreeShare() => TreeShare(_profile.LevelOf);
+
+        /// <summary>Доля дерева по сейву слота — для карточки слота.</summary>
+        public float TreeShare(ProfileData data)
+        {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            return TreeShare(id => data.Nodes != null && data.Nodes.TryGetValue(id, out int level) ? level : 0);
+        }
+
+        /// <summary>Сколько узлов можно купить прямо сейчас — для плитки «Прокачка» в хабе (ГД-решение 2026-11-23/29).</summary>
+        public int AffordableCount()
+        {
+            int count = 0;
+            foreach (UpgradeNode node in _tree.Nodes)
+            {
+                if (Inspect(node).Status == NodeStatus.Affordable) count++;
+            }
+
+            return count;
+        }
+
+        /// <summary>Самый дальний открытый уровень по сейву слота: «Уровень 7 из 11» на карточке.</summary>
+        public int FarthestLevel(ProfileData data)
+        {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+
+            int farthest = _battle.Levels[0].Number;
+            foreach (LevelDefinition level in _battle.Levels)
+            {
+                bool cleared = data.ClearedLevels != null && data.ClearedLevels.Contains(level.Number);
+                if (cleared && HasLevel(level.Number + 1)) farthest = Math.Max(farthest, level.Number + 1);
+                else if (cleared) farthest = Math.Max(farthest, level.Number);
+            }
+
+            return farthest;
+        }
 
         /// <summary>Читает сейв; выбранный уровень, который больше не открыт или не существует, сбрасывается на первый.</summary>
         public void Load()
@@ -238,6 +291,21 @@ namespace ShapesBattler.Meta
         {
             _profile.Reset();
             _store.Save(_profile);
+        }
+
+        private float TreeShare(Func<string, int> levelOf)
+        {
+            int owned = 0;
+            int total = 0;
+            foreach (UpgradeNode node in _tree.Nodes)
+            {
+                if (node.IsRoot || node.ComingSoon) continue;
+
+                total += node.MaxLevel;
+                owned += Math.Min(levelOf(node.Id), node.MaxLevel);
+            }
+
+            return total == 0 ? 0f : (float)owned / total;
         }
 
         private bool ParentSatisfied(UpgradeNode node)

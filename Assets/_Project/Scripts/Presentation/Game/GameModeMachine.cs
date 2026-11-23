@@ -22,6 +22,7 @@ namespace ShapesBattler.Presentation.Game
         Tree = 1,
         Battle = 2,
         Results = 3,
+        Slots = 4,
     }
 
     /// <summary>
@@ -34,12 +35,14 @@ namespace ShapesBattler.Presentation.Game
     /// выход игрока — и каждый сразу зачисляет золото попытки и пишет сейв (<see cref="Progression.Settle"/>).
     /// Настройки — оверлей меню, а не режим: из них возвращаются туда же.
     /// </remarks>
-    public sealed class GameModeMachine : IStartable, IDisposable
+    public sealed class GameModeMachine : IStartable, ITickable, IDisposable
     {
         private readonly UIDocument _document;
         private readonly IReadOnlyList<StyleSheet> _styleSheets;
         private readonly BattleConfig _battleConfig;
         private readonly Progression _progression;
+        private readonly SaveSlots _saveSlots;
+        private readonly SlotsScreen _slots;
         private readonly SettingsStore _settingsStore;
         private readonly SettingsApplier _settingsApplier;
         private readonly BattleLoop _battle;
@@ -56,12 +59,15 @@ namespace ShapesBattler.Presentation.Game
         private readonly List<LevelDefinition> _devLevels = new List<LevelDefinition>();
 
         private GameMode _mode;
+        private bool _slotOpen;
 
         public GameModeMachine(
             UIDocument document,
             IReadOnlyList<StyleSheet> styleSheets,
             BattleConfig battleConfig,
             Progression progression,
+            SaveSlots saveSlots,
+            SlotsScreen slots,
             SettingsStore settingsStore,
             SettingsApplier settingsApplier,
             BattleLoop battle,
@@ -80,6 +86,8 @@ namespace ShapesBattler.Presentation.Game
             _styleSheets = styleSheets;
             _battleConfig = battleConfig;
             _progression = progression;
+            _saveSlots = saveSlots;
+            _slots = slots;
             _settingsStore = settingsStore;
             _settingsApplier = settingsApplier;
             _battle = battle;
@@ -103,7 +111,7 @@ namespace ShapesBattler.Presentation.Game
             _progression.Tree.Validate();
             _settingsStore.Load();
             _settingsApplier.ApplyCurrent();
-            _progression.Load();
+            _saveSlots.MigrateLegacyProfile();
 
             VisualElement root = _document.rootVisualElement;
             if (root == null) throw new InvalidOperationException("UIDocument has no root yet: build the screens after OnEnable.");
@@ -125,6 +133,7 @@ namespace ShapesBattler.Presentation.Game
             _results.Build(meta);
             _menu.Build(meta);
             _settings.Build(meta);
+            _slots.Build(meta);
             _dialog.Build(meta);
             _battle.Initialize();
 
@@ -134,13 +143,20 @@ namespace ShapesBattler.Presentation.Game
             foreach (LevelDefinition level in _devLevels) labels.Add(level.DevOnly ? "Proving" : level.Number.ToString());
             _dev.Build(root, labels);
 
-            _menu.ShowSaveStatus(_progression.ProfileStatus, _settingsStore.Status);
+            _menu.ShowSaveStatus(SaveLoadStatus.Ok, _settingsStore.Status);
             Subscribe();
             Enter(GameMode.Menu);
         }
 
+        /// <summary>Время в игре идёт, пока слот открыт: в хабе, дереве, бою и итогах.</summary>
+        public void Tick()
+        {
+            if (_slotOpen) _progression.Profile.AddPlayTime(Time.unscaledDeltaTime);
+        }
+
         public void Dispose()
         {
+            if (_slotOpen) _progression.SaveNow();
             LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
             _settingsApplier.Applied -= ApplyTheme;
             _battle.AttemptEnded -= OnAttemptEnded;
@@ -152,18 +168,16 @@ namespace ShapesBattler.Presentation.Game
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             _settingsApplier.Applied += ApplyTheme;
 
-            _menu.PlayRequested += () => Enter(GameMode.Tree);
-            _menu.LevelChosen += number =>
-            {
-                _progression.SelectLevel(number);
-                Enter(GameMode.Tree);
-            };
+            _menu.PlayRequested += () => Enter(GameMode.Slots);
+            _menu.LevelChosen += _ => Enter(GameMode.Slots);
+            _slots.SlotChosen += OpenSlot;
+            _slots.BackRequested += () => Enter(GameMode.Menu);
             _menu.SettingsRequested += () => _settings.SetVisible(true);
             _menu.QuitRequested += AskQuit;
             _settings.BackRequested += () => _settings.SetVisible(false);
             _settings.Navigated += Navigate;
 
-            _tree.MenuRequested += () => Enter(GameMode.Menu);
+            _tree.MenuRequested += ToMainMenu;
             _tree.Navigated += Navigate;
             _tree.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
 
@@ -174,14 +188,27 @@ namespace ShapesBattler.Presentation.Game
             _results.TreeRequested += () => Enter(GameMode.Tree);
             _results.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
 
-            _dev.LevelRequested += index => StartAttempt(_devLevels[index]);
+            // Читы правят прогресс открытого слота; без слота им писать некуда.
+            _dev.LevelRequested += index =>
+            {
+                if (_slotOpen) StartAttempt(_devLevels[index]);
+            };
             _dev.RestartRequested += () =>
             {
-                if (_battle.Level != null) StartAttempt(_battle.Level);
+                if (_slotOpen && _battle.Level != null) StartAttempt(_battle.Level);
             };
-            _dev.GoldRequested += () => _progression.GrantGold(_dev.GoldPerCheat);
-            _dev.BuyAllRequested += _progression.BuyAll;
-            _dev.ResetRequested += _progression.ResetProfile;
+            _dev.GoldRequested += () =>
+            {
+                if (_slotOpen) _progression.GrantGold(_dev.GoldPerCheat);
+            };
+            _dev.BuyAllRequested += () =>
+            {
+                if (_slotOpen) _progression.BuyAll();
+            };
+            _dev.ResetRequested += () =>
+            {
+                if (_slotOpen) _progression.ResetProfile();
+            };
         }
 
         private void Enter(GameMode mode)
@@ -192,6 +219,24 @@ namespace ShapesBattler.Presentation.Game
             _tree.SetVisible(mode == GameMode.Tree);
             _hud.SetVisible(mode == GameMode.Battle || mode == GameMode.Results);
             _results.SetVisible(mode == GameMode.Results);
+            _slots.SetVisible(mode == GameMode.Slots);
+        }
+
+        /// <summary>Вход в слот сохранения: пустой — новая игра в нём (ГД-решения 2026-11-23/27, /30).</summary>
+        private void OpenSlot(int index)
+        {
+            if (_slotOpen) _progression.SaveNow();
+            _progression.OpenSlot(_saveSlots.Store(index), DateTime.UtcNow);
+            _slotOpen = true;
+            _menu.ShowSaveStatus(_progression.ProfileStatus, _settingsStore.Status);
+            Enter(GameMode.Tree);
+        }
+
+        /// <summary>В главное меню: накопленное время в игре пишется в слот.</summary>
+        private void ToMainMenu()
+        {
+            if (_slotOpen) _progression.SaveNow();
+            Enter(GameMode.Menu);
         }
 
         /// <summary>Попытка на уровне: дерево собирает снимок силы, бой получает его готовым.</summary>
@@ -231,7 +276,7 @@ namespace ShapesBattler.Presentation.Game
             switch (destination)
             {
                 case RailDestination.Home:
-                    Enter(GameMode.Menu);
+                    ToMainMenu();
                     break;
                 case RailDestination.Tree:
                     Enter(GameMode.Tree);
@@ -258,6 +303,7 @@ namespace ShapesBattler.Presentation.Game
             _settings.Refresh();
             _tree.Refresh();
             _results.Refresh();
+            _slots.Refresh();
             _dialog.Refresh();
         }
 

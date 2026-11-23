@@ -87,6 +87,21 @@ namespace ShapesBattler.Presentation.Game
         public const string TreeLevel = "tree.level";
         public const string TreeHint = "tree.hint";
 
+        public const string SlotsTitle = "slots.title";
+        public const string SlotsSlot = "slots.slot";
+        public const string SlotsEmpty = "slots.empty";
+        public const string SlotsEmptyHint = "slots.empty_hint";
+        public const string SlotsLevel = "slots.level";
+        public const string SlotsTree = "slots.tree";
+        public const string SlotsPlayed = "slots.played";
+        public const string SlotsLastPlayed = "slots.last_played";
+        public const string SlotsDelete = "slots.delete";
+        public const string Duration = "meta.duration";
+        public const string DialogDeleteTitle = "dialog.delete_title";
+        public const string DialogDeleteBody = "dialog.delete_body";
+        public const string HotkeySelect = "hotkey.select";
+        public const string HotkeyNavigate = "hotkey.navigate";
+
         public const string ResultVictory = "results.victory";
         public const string ResultDefeat = "results.defeat";
         public const string ResultRetreat = "results.retreat";
@@ -111,6 +126,7 @@ namespace ShapesBattler.Presentation.Game
             TreeMenu, TreeBattle, Gold, TreeBuy, TreeMaxed, TreeComingSoon, TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear,
             TreeNeedsGold, TreeLevel, TreeHint,
             ResultVictory, ResultDefeat, ResultRetreat, ResultKills, ResultAttempt, ResultFirstClear, ResultTotal, ResultToTree,
+            SlotsTitle, SlotsSlot, SlotsEmpty, SlotsEmptyHint, SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, Duration, DialogDeleteTitle, DialogDeleteBody, HotkeySelect, HotkeyNavigate,
         };
 
         /// <summary>Строка экрана по ключу на текущем языке.</summary>

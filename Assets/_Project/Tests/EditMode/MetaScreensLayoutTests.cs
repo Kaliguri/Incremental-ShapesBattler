@@ -73,6 +73,14 @@ namespace ShapesBattler.Tests
         }
 
         [Test]
+        public void SlotsBuildFromTheirLayout()
+        {
+            var dialog = new ConfirmDialog(new MetaText(), Kit(), _hotkeys);
+            var screen = new SlotsScreen(new MetaText(), new SaveSlots(_directory, "test"), NewProgression(), dialog, Kit(), _hotkeys);
+            Assert.DoesNotThrow(() => screen.Build(new VisualElement()));
+        }
+
+        [Test]
         public void DialogBuildsFromItsLayout()
         {
             var dialog = new ConfirmDialog(new MetaText(), Kit(), _hotkeys);

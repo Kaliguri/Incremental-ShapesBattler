@@ -379,3 +379,17 @@
 .tree-node--selected .tree-node-name {
     color: var(--accent);
 }
+
+/* ---------- Выбор сохранения (страница «5 Слоты») ---------- */
+
+.slots-row {
+    flex-direction: row;
+    flex-grow: 1;
+    margin: 34px 0 22px 0;
+}
+
+/* USS не знает :last-child: отступ ставится двум первым слотам по имени. */
+#slot-0,
+#slot-1 {
+    margin-right: 48px;
+}

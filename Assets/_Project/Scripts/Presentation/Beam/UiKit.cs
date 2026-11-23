@@ -39,6 +39,9 @@ namespace ShapesBattler.Presentation.Beam
         [Tooltip("Диалог подтверждения.")]
         [SerializeField] private VisualTreeAsset _dialog;
 
+        [Tooltip("Выбор сохранения: три слота-карточки.")]
+        [SerializeField] private VisualTreeAsset _slots;
+
         public StyleSheet Theme => _theme;
         public StyleSheet Components => _components;
         public StyleSheet Screens => _screens;
@@ -47,6 +50,7 @@ namespace ShapesBattler.Presentation.Beam
         public VisualTreeAsset Tree => _tree;
         public VisualTreeAsset Results => _results;
         public VisualTreeAsset Dialog => _dialog;
+        public VisualTreeAsset Slots => _slots;
 
         /// <summary>Падает на первом пустом слоте стилей; раскладку проверяет экран, который её клонирует.</summary>
         public void ValidateStyles()

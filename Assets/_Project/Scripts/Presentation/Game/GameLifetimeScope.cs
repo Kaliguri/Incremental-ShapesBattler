@@ -77,10 +77,17 @@ namespace ShapesBattler.Presentation.Game
             builder.Register<BattleCameraRig>(Lifetime.Singleton).WithParameter(_battleCamera);
             builder.RegisterInstance<IReadOnlyList<StyleSheet>>(_hudStyles);
 
-            builder.RegisterInstance(new ProfileStore(GameDataPath.Saves, Application.version));
+            var saveSlots = new SaveSlots(GameDataPath.Saves, Application.version);
+            builder.RegisterInstance(saveSlots);
             builder.RegisterInstance(new SettingsStore(GameDataPath.Local, Application.version));
             builder.Register<ProfileState>(Lifetime.Singleton);
-            builder.Register<Progression>(Lifetime.Singleton);
+            // До выбора слота прогресс смотрит в слот 1, но не читает и не пишет его: машина режимов открывает слот
+            // (Progression.OpenSlot) раньше любого шага, который пишет сейв.
+            builder.Register(resolver => new Progression(
+                resolver.Resolve<BattleConfig>(),
+                resolver.Resolve<ProgressionConfig>(),
+                resolver.Resolve<ProfileState>(),
+                saveSlots.Store(0)), Lifetime.Singleton);
             builder.Register<SettingsApplier>(Lifetime.Singleton);
 
             builder.Register<BattleText>(Lifetime.Singleton);
@@ -90,6 +97,7 @@ namespace ShapesBattler.Presentation.Game
             builder.Register<SettingsScreen>(Lifetime.Singleton);
             builder.Register<TreeScreen>(Lifetime.Singleton);
             builder.Register<ResultsScreen>(Lifetime.Singleton);
+            builder.Register<SlotsScreen>(Lifetime.Singleton);
             builder.Register<HotkeyRouter>(Lifetime.Singleton);
             builder.Register<ConfirmDialog>(Lifetime.Singleton);
             builder.Register<DevPanel>(Lifetime.Singleton);

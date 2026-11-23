@@ -8,8 +8,8 @@ namespace ShapesBattler.Presentation.Game
     /// Диалог подтверждения на языке Beam поверх всех экранов: заголовок, текст, «отмена» и «подтвердить».
     /// </summary>
     /// <remarks>
-    /// Вид — реф <c>beam-13-exit-dialog</c>, раскладка — <c>UI/Beam/Dialog.uxml</c>. Пока его зовёт только выход из
-    /// игры: необратимое действие одним нажатием Esc в меню не делается.
+    /// Вид — реф <c>beam-13-exit-dialog</c>, раскладка — <c>UI/Beam/Dialog.uxml</c>. Его зовёт всё необратимое: выход из
+    /// игры, удаление слота, конец попытки из паузы (ГД-решения 2026-11-23/31, /32).
     /// </remarks>
     public sealed class ConfirmDialog
     {
@@ -26,6 +26,7 @@ namespace ShapesBattler.Presentation.Game
         private Action _onConfirm;
         private string _titleKey;
         private string _bodyKey;
+        private object[] _bodyArguments;
 
         public ConfirmDialog(MetaText text, UiKit kit, HotkeyRouter hotkeys)
         {
@@ -49,11 +50,15 @@ namespace ShapesBattler.Presentation.Game
                 .Add(HotkeyKey.Enter, Confirm);
         }
 
-        /// <summary>Показывает вопрос; <paramref name="onConfirm"/> вызывается после закрытия по «подтвердить».</summary>
-        public void Show(string titleKey, string bodyKey, Action onConfirm)
+        /// <summary>
+        /// Показывает вопрос; <paramref name="onConfirm"/> вызывается после закрытия по «подтвердить». Аргументы
+        /// подставляются в текст вопроса.
+        /// </summary>
+        public void Show(string titleKey, string bodyKey, Action onConfirm, params object[] bodyArguments)
         {
             _titleKey = titleKey;
             _bodyKey = bodyKey;
+            _bodyArguments = bodyArguments;
             _onConfirm = onConfirm ?? throw new ArgumentNullException(nameof(onConfirm));
             Refresh();
             Ui.SetVisible(_root, true);
@@ -69,7 +74,7 @@ namespace ShapesBattler.Presentation.Game
             if (_titleKey == null) return;
 
             _title.text = BeamStyle.Caps(_text.Get(_titleKey));
-            _body.text = _text.Get(_bodyKey);
+            _body.text = _bodyArguments == null || _bodyArguments.Length == 0 ? _text.Get(_bodyKey) : _text.Format(_bodyKey, _bodyArguments);
         }
 
         private void Close()

@@ -28,6 +28,12 @@ namespace ShapesBattler.Meta
         /// <summary>Номера уровней, на которых уже была победа.</summary>
         public IReadOnlyCollection<int> ClearedLevels => _clearedLevels;
 
+        /// <summary>Время в игре, секунды.</summary>
+        public double PlayedSeconds { get; private set; }
+
+        /// <summary>Последний вход в слот, UTC; <see cref="DateTime.MinValue"/> — не входили.</summary>
+        public DateTime LastPlayedUtc { get; private set; } = DateTime.MinValue;
+
         /// <summary>Что-то в прогрессе поменялось.</summary>
         public event Action Changed;
 
@@ -85,9 +91,25 @@ namespace ShapesBattler.Meta
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// Прибавляет время в игре. <see cref="Changed"/> не поднимает: время идёт каждый кадр, а экранам оно нужно
+        /// только при открытии.
+        /// </summary>
+        public void AddPlayTime(double seconds)
+        {
+            if (!(seconds >= 0d)) throw new ArgumentOutOfRangeException(nameof(seconds), seconds, null);
+
+            PlayedSeconds += seconds;
+        }
+
+        /// <summary>Отмечает вход в слот.</summary>
+        public void MarkPlayed(DateTime utcNow) => LastPlayedUtc = utcNow;
+
         /// <summary>Чистый профиль новой игры.</summary>
         public void Reset()
         {
+            PlayedSeconds = 0d;
+            LastPlayedUtc = DateTime.MinValue;
             Gold = 0d;
             SelectedLevel = 1;
             _nodeLevels.Clear();
@@ -102,6 +124,8 @@ namespace ShapesBattler.Meta
 
             Gold = data.Gold >= 0d ? data.Gold : throw new ArgumentException($"Saved gold is negative: {data.Gold}.", nameof(data));
             SelectedLevel = Math.Max(1, data.SelectedLevel);
+            PlayedSeconds = Math.Max(0d, data.PlayedSeconds);
+            LastPlayedUtc = data.LastPlayedUtc;
             _nodeLevels.Clear();
             if (data.Nodes != null)
             {
@@ -131,6 +155,8 @@ namespace ShapesBattler.Meta
                 SelectedLevel = SelectedLevel,
                 Nodes = new Dictionary<string, int>(_nodeLevels),
                 ClearedLevels = cleared,
+                PlayedSeconds = PlayedSeconds,
+                LastPlayedUtc = LastPlayedUtc,
             };
         }
     }

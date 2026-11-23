@@ -302,6 +302,62 @@ MonoBehaviour:
     m_Localized: Amethyst
     m_Metadata:
       m_Items: []
+  - m_Id: 311582193152000
+    m_Localized: Choose a save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677952
+    m_Localized: Slot {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677953
+    m_Localized: Empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677954
+    m_Localized: Click the slot to start a new game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677955
+    m_Localized: Level {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677956
+    m_Localized: Tree unlocked {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677957
+    m_Localized: Played {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677958
+    m_Localized: Last played {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677959
+    m_Localized: Delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677960
+    m_Localized: '{0} h {1} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677961
+    m_Localized: Delete the save?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677962
+    m_Localized: The progress in slot {0} will be erased for good.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677963
+    m_Localized: Select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677964
+    m_Localized: Navigate
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

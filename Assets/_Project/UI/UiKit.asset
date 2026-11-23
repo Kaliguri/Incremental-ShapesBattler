@@ -20,3 +20,4 @@ MonoBehaviour:
   _tree: {fileID: 9197481963319205126, guid: e423396e83158394b81b4054e62ca6ec, type: 3}
   _results: {fileID: 9197481963319205126, guid: eeb238a774e0a614187e8fbdbb892b77, type: 3}
   _dialog: {fileID: 9197481963319205126, guid: ce5e97a8915bce144b5a708bde1e5b87, type: 3}
+  _slots: {fileID: 9197481963319205126, guid: 3153cf4fa95ca2042af63c40c83cdd36, type: 3}

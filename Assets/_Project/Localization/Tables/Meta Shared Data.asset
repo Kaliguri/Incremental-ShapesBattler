@@ -295,6 +295,62 @@ MonoBehaviour:
     m_Key: settings.accent_amethyst
     m_Metadata:
       m_Items: []
+  - m_Id: 311582193152000
+    m_Key: slots.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677952
+    m_Key: slots.slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677953
+    m_Key: slots.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677954
+    m_Key: slots.empty_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677955
+    m_Key: slots.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677956
+    m_Key: slots.tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677957
+    m_Key: slots.played
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677958
+    m_Key: slots.last_played
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677959
+    m_Key: slots.delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677960
+    m_Key: meta.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677961
+    m_Key: dialog.delete_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677962
+    m_Key: dialog.delete_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677963
+    m_Key: hotkey.select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311582247677964
+    m_Key: hotkey.navigate
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
