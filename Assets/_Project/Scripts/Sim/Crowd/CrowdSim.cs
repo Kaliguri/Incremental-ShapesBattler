@@ -19,6 +19,10 @@ namespace ShapesBattler.Sim.Crowd
     /// Фигуры плотно лежат в первых <see cref="Count"/> ячейках: удаление ставит на место ушедшей последнюю
     /// (<see cref="RemoveSwapBack"/>), поэтому индекс фигуры не стабилен между удалениями. Кто держит параллельные
     /// массивы по тем же индексам (бой — HP и откаты атак), обязан повторять ту же перестановку.
+    ///
+    /// Физика (<see cref="CrowdPhysics"/>) живёт в самих состояниях фигур, поэтому едет через тройной буфер и
+    /// перестановки бесплатно. Толчки снаружи копятся в ящике <see cref="AddVelocity"/> и забираются первым тиком
+    /// следующего <see cref="Step"/>: бой пишет в ящик между тиками и не трогает буферы шага.
     /// </remarks>
     public sealed class CrowdSim : IDisposable
     {
@@ -26,8 +30,13 @@ namespace ShapesBattler.Sim.Crowd
 
         private readonly SpatialGrid _grid;
 
+        private readonly CrowdPhysics _physics;
+
         private CrowdParams _params;
         private NativeArray<CrowdKind> _kinds;
+        private NativeArray<float> _kindMass;
+        private NativeArray<float3> _impulses;
+        private bool _hasImpulses;
         private NativeArray<CrowdAgent> _previous;
         private NativeArray<CrowdAgent> _current;
         private NativeArray<CrowdAgent> _next;
@@ -37,10 +46,33 @@ namespace ShapesBattler.Sim.Crowd
         /// <param name="kinds">Таблица типов фигур: <see cref="CrowdAgent.Kind"/> — индекс в ней.</param>
         /// <param name="layout">Геометрия сетки; сторона ячейки не меньше наибольшей дистанции взаимодействия.</param>
         public CrowdSim(int capacity, CrowdParams parameters, CrowdKind[] kinds, SpatialGridLayout layout)
+            : this(capacity, parameters, kinds, layout, CrowdPhysics.None, null)
+        {
+        }
+
+        /// <param name="capacity">Сколько фигур сим вмещает; память выделяется сразу на всех.</param>
+        /// <param name="parameters">Общие числа шага толпы.</param>
+        /// <param name="kinds">Таблица типов фигур: <see cref="CrowdAgent.Kind"/> — индекс в ней.</param>
+        /// <param name="layout">Геометрия сетки; сторона ячейки не меньше наибольшей дистанции взаимодействия.</param>
+        /// <param name="physics">Числа физики толпы; <see cref="CrowdPhysics.None"/> — без физики.</param>
+        /// <param name="kindMasses">Масса каждого типа; обязательна при включённой физике, длина — как у <paramref name="kinds"/>.</param>
+        public CrowdSim(int capacity, CrowdParams parameters, CrowdKind[] kinds, SpatialGridLayout layout, CrowdPhysics physics,
+            float[] kindMasses)
         {
             if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "Capacity must be positive.");
             if (kinds == null || kinds.Length == 0) throw new ArgumentException("At least one crowd kind is required.", nameof(kinds));
             parameters.Validate();
+            physics.Validate();
+            if (physics.Enabled)
+            {
+                if (kindMasses == null || kindMasses.Length != kinds.Length)
+                    throw new ArgumentException("Crowd physics needs a mass for every kind.", nameof(kindMasses));
+                for (int i = 0; i < kindMasses.Length; i++)
+                {
+                    if (!(kindMasses[i] > 0f))
+                        throw new ArgumentException($"Kind {i}: mass must be positive, got {kindMasses[i]}.", nameof(kindMasses));
+                }
+            }
 
             float maxRadius = 0f;
             for (int i = 0; i < kinds.Length; i++)
@@ -59,8 +91,12 @@ namespace ShapesBattler.Sim.Crowd
 
             Capacity = capacity;
             _params = parameters;
+            _physics = physics;
             _grid = new SpatialGrid(layout, capacity);
             _kinds = new NativeArray<CrowdKind>(kinds, Allocator.Persistent);
+            _kindMass = new NativeArray<float>(kinds.Length, Allocator.Persistent);
+            for (int i = 0; i < kinds.Length; i++) _kindMass[i] = physics.Enabled ? kindMasses[i] : 1f;
+            _impulses = new NativeArray<float3>(capacity, Allocator.Persistent);
             _previous = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
             _current = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
             _next = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
@@ -80,6 +116,12 @@ namespace ShapesBattler.Sim.Crowd
 
         /// <summary>Общие числа шага толпы.</summary>
         public CrowdParams Params => _params;
+
+        /// <summary>Числа физики толпы; выключенная — <see cref="CrowdPhysics.Enabled"/> ложно.</summary>
+        public CrowdPhysics Physics => _physics;
+
+        /// <summary>Масса типа фигуры для физики.</summary>
+        public float MassOf(int kind) => _kindMass[kind];
 
         /// <summary>Таблица типов фигур.</summary>
         public NativeArray<CrowdKind> Kinds => _kinds;
@@ -115,6 +157,31 @@ namespace ShapesBattler.Sim.Crowd
             ResetHistory(agents.Length);
         }
 
+        /// <summary>
+        /// Добавляет фигуре скорость: (x, y) — по плоскости арены, <paramref name="vertical"/> — вверх, м/с.
+        /// Толчки копятся до первого тика следующего <see cref="Step"/>. Положительный вертикальный толчок
+        /// отрывает фигуру от земли.
+        /// </summary>
+        public void AddVelocity(int index, float2 horizontal, float vertical)
+        {
+            if (!_physics.Enabled) throw new InvalidOperationException("Crowd physics is off: nothing would read the impulse.");
+            if (index < 0 || index >= Count) throw new ArgumentOutOfRangeException(nameof(index), index, $"Count is {Count}.");
+
+            _impulses[index] += new float3(horizontal, vertical);
+            _hasImpulses = true;
+        }
+
+        /// <summary>
+        /// Толкает фигуру импульсом, Н·с: скорость — импульс, делённый на массу её типа. Тяжёлый тип летит ближе.
+        /// </summary>
+        public void Push(int index, float2 horizontal, float vertical)
+        {
+            if (index < 0 || index >= Count) throw new ArgumentOutOfRangeException(nameof(index), index, $"Count is {Count}.");
+
+            float inverseMass = 1f / _kindMass[_current[index].Kind];
+            AddVelocity(index, horizontal * inverseMass, vertical * inverseMass);
+        }
+
         /// <summary>Убирает всех и обнуляет счёт тиков.</summary>
         public void Clear() => ResetHistory(0);
 
@@ -131,6 +198,7 @@ namespace ShapesBattler.Sim.Crowd
             int index = Count++;
             _current[index] = agent;
             _previous[index] = agent;
+            _impulses[index] = float3.zero;
             return index;
         }
 
@@ -147,7 +215,10 @@ namespace ShapesBattler.Sim.Crowd
             {
                 _current[index] = _current[last];
                 _previous[index] = _previous[last];
+                _impulses[index] = _impulses[last];
             }
+
+            _impulses[last] = float3.zero;
 
             return last;
         }
@@ -161,20 +232,27 @@ namespace ShapesBattler.Sim.Crowd
             if (ticks < 0) throw new ArgumentOutOfRangeException(nameof(ticks), ticks, null);
 
             JobHandle handle = default;
-            for (int i = 0; i < ticks; i++) handle = ScheduleTick(handle);
+            for (int i = 0; i < ticks; i++) handle = ScheduleTick(handle, applyImpulses: i == 0 && _hasImpulses);
             handle.Complete();
+
+            if (ticks > 0 && _hasImpulses)
+            {
+                ClearImpulses();
+            }
         }
 
         public void Dispose()
         {
             _grid.Dispose();
             if (_kinds.IsCreated) _kinds.Dispose();
+            if (_kindMass.IsCreated) _kindMass.Dispose();
+            if (_impulses.IsCreated) _impulses.Dispose();
             if (_previous.IsCreated) _previous.Dispose();
             if (_current.IsCreated) _current.Dispose();
             if (_next.IsCreated) _next.Dispose();
         }
 
-        private JobHandle ScheduleTick(JobHandle dependency)
+        private JobHandle ScheduleTick(JobHandle dependency, bool applyImpulses)
         {
             JobHandle grid = _grid.ScheduleBuild(_current, Count, dependency);
 
@@ -186,6 +264,10 @@ namespace ShapesBattler.Sim.Crowd
                 Current = _current,
                 CellStart = _grid.CellStart,
                 SortedAgents = _grid.SortedAgents,
+                Physics = _physics,
+                KindMass = _kindMass,
+                Impulses = _impulses,
+                ApplyImpulses = applyImpulses,
                 Next = _next,
             }.Schedule(Count, StepBatchSize, grid);
 
@@ -204,6 +286,13 @@ namespace ShapesBattler.Sim.Crowd
             Count = count;
             Tick = 0;
             NativeArray<CrowdAgent>.Copy(_current, _previous, count);
+            ClearImpulses();
+        }
+
+        private void ClearImpulses()
+        {
+            for (int i = 0; i < _impulses.Length; i++) _impulses[i] = float3.zero;
+            _hasImpulses = false;
         }
     }
 }

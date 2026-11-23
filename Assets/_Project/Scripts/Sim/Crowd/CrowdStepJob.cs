@@ -16,6 +16,9 @@ namespace ShapesBattler.Sim.Crowd
     /// фигуру. Силы с интегрированием скорости дают на плотной толпе дрожь и разлёт; сдвиг позиций с потолком
     /// <see cref="CrowdParams.MaxPushPerTick"/> устойчив при любой плотности. Дистанция контакта пары — сумма
     /// радиусов тел её типов.
+    ///
+    /// С включённой <see cref="CrowdPhysics"/> шаг идёт своей веткой (<see cref="ExecutePhysics"/>): импульсы,
+    /// полёт, падение, домино. Выключенная физика не трогает ни одного числа прежней ветки.
     /// </remarks>
     [BurstCompile(CompileSynchronously = true, FloatMode = FloatMode.Default, FloatPrecision = FloatPrecision.Standard)]
     public struct CrowdStepJob : IJobParallelFor
@@ -27,6 +30,17 @@ namespace ShapesBattler.Sim.Crowd
         [ReadOnly] public NativeArray<CrowdAgent> Current;
         [ReadOnly] public NativeArray<int> CellStart;
         [ReadOnly] public NativeArray<int> SortedAgents;
+
+        public CrowdPhysics Physics;
+
+        /// <summary>Масса каждого типа: домино передаёт скорость в отношении масс.</summary>
+        [ReadOnly] public NativeArray<float> KindMass;
+
+        /// <summary>Входящие толчки по индексам фигур: (x, y) — скорость по плоскости, z — вверх.</summary>
+        [ReadOnly] public NativeArray<float3> Impulses;
+
+        /// <summary>Применить <see cref="Impulses"/> на этом тике; в цепочке тиков — только на первом.</summary>
+        public bool ApplyImpulses;
 
         [WriteOnly] public NativeArray<CrowdAgent> Next;
 
@@ -41,6 +55,12 @@ namespace ShapesBattler.Sim.Crowd
 
         public void Execute(int index)
         {
+            if (Physics.Enabled)
+            {
+                ExecutePhysics(index);
+                return;
+            }
+
             CrowdAgent self = Current[index];
             CrowdKind kind = Kinds[self.Kind];
             float2 position = self.Position;
@@ -56,6 +76,220 @@ namespace ShapesBattler.Sim.Crowd
                 Heading = TurnTowards(self.Heading, displacement, kind.MoveSpeed),
                 Kind = self.Kind,
             };
+        }
+
+        /// <summary>
+        /// Тик фигуры с физикой: толчки из ящика → контакты с соседями (расталкивание, домино) → полёт или скольжение
+        /// → свой ход, если стоит на ногах.
+        /// </summary>
+        private void ExecutePhysics(int index)
+        {
+            CrowdAgent self = Current[index];
+            CrowdKind kind = Kinds[self.Kind];
+            float dt = Params.TickDuration;
+
+            float2 position = self.Position;
+            float2 velocity = self.Velocity;
+            float verticalSpeed = self.VerticalSpeed;
+            float height = self.Height;
+            CrowdPose pose = self.Pose;
+            float poseTimer = self.PoseTimer;
+            bool spent = self.KineticSpent;
+            float impact = 0f;
+
+            if (ApplyImpulses)
+            {
+                float3 kick = Impulses[index];
+                velocity += kick.xy;
+                verticalSpeed += kick.z;
+                if (kick.z > 0f) pose = CrowdPose.Airborne;
+            }
+
+            float speedFactor = 0f;
+            float2 moveDirection = pose == CrowdPose.Standing ? MoveDirection(position, kind, out speedFactor) : float2.zero;
+
+            float2 push = float2.zero;
+            float freeAhead = 1f;
+            if (height <= Physics.HitHeight)
+            {
+                push = Contacts(index, position, velocity, kind.BodyRadius, KindMass[self.Kind], moveDirection,
+                    out freeAhead, out float2 dominoKick, out float dominoClosing, out int hits);
+
+                if (dominoClosing > 0f)
+                {
+                    velocity += dominoKick;
+                    float lift = math.length(dominoKick) * Physics.DominoLift;
+                    if (lift > 0f)
+                    {
+                        verticalSpeed += lift;
+                        pose = CrowdPose.Airborne;
+                    }
+
+                    if (!spent)
+                    {
+                        impact = dominoClosing;
+                        spent = true;
+                    }
+                }
+
+                if (hits > 0) velocity *= math.pow(1f - Physics.DominoLoss, hits);
+            }
+
+            if (pose == CrowdPose.Airborne)
+            {
+                verticalSpeed -= Physics.Gravity * dt;
+                height += verticalSpeed * dt;
+                if (height <= 0f)
+                {
+                    float landing = -verticalSpeed;
+                    height = 0f;
+                    verticalSpeed = 0f;
+                    if (!spent && landing > 0f)
+                    {
+                        impact = math.max(impact, landing);
+                        spent = true;
+                    }
+
+                    if (landing >= Physics.KnockdownSpeed)
+                    {
+                        pose = CrowdPose.Downed;
+                        poseTimer = Physics.DownedSeconds;
+                    }
+                    else
+                    {
+                        pose = CrowdPose.Standing;
+                    }
+                }
+            }
+            else
+            {
+                float speed = math.length(velocity);
+                if (speed > 0f) velocity *= math.max(0f, speed - Physics.GroundFriction * dt) / speed;
+            }
+
+            if (pose == CrowdPose.Downed)
+            {
+                poseTimer -= dt;
+                if (poseTimer <= 0f)
+                {
+                    pose = CrowdPose.Standing;
+                    poseTimer = 0f;
+                }
+            }
+
+            velocity = ClampLength(velocity, Physics.MaxSpeed);
+            verticalSpeed = math.clamp(verticalSpeed, -Physics.MaxSpeed, Physics.MaxSpeed);
+
+            float2 drive = float2.zero;
+            if (pose == CrowdPose.Standing)
+            {
+                float stagger = 1f - math.saturate(math.length(velocity) / Physics.StaggerSpeed);
+                drive = moveDirection * (kind.MoveSpeed * speedFactor * freeAhead * stagger * dt);
+            }
+
+            float2 displacement = drive + push + velocity * dt;
+            if (pose == CrowdPose.Standing && math.lengthsq(velocity) < Physics.RestSpeed * Physics.RestSpeed) spent = false;
+
+            Next[index] = new CrowdAgent
+            {
+                Position = position + displacement,
+                Heading = pose == CrowdPose.Standing ? TurnTowards(self.Heading, drive + push, kind.MoveSpeed) : self.Heading,
+                Kind = self.Kind,
+                Velocity = velocity,
+                Height = height,
+                VerticalSpeed = verticalSpeed,
+                Pose = pose,
+                PoseTimer = poseTimer,
+                Impact = impact,
+                KineticSpent = spent,
+            };
+        }
+
+        /// <summary>
+        /// Обход соседей с физикой: расталкивание и свободный ход (как в прежней ветке), толчок от сильнейшего
+        /// налетающего соседа и число тел, в которые налетает сама фигура.
+        /// </summary>
+        /// <remarks>
+        /// Домино считается по скорости сближения пары вдоль линии центров, а не по скорости соседа: когда сбитый
+        /// уже летит вровень с налетевшим, сближения нет, и цепочка не разгоняет его на каждом тике заново. Соседи
+        /// выше <see cref="CrowdPhysics.HitHeight"/> пролетают над толпой и не задевают никого.
+        /// </remarks>
+        private float2 Contacts(int index, float2 position, float2 velocity, float bodyRadius, float mass, float2 moveDirection,
+            out float freeAhead, out float2 dominoKick, out float dominoClosing, out int hits)
+        {
+            int2 center = Layout.CellCoord(position);
+            float2 push = float2.zero;
+            int neighbors = 0;
+            freeAhead = 1f;
+            dominoKick = float2.zero;
+            dominoClosing = 0f;
+            hits = 0;
+
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int2 coord = center + new int2(dx, dy);
+                    if (math.any(coord < 0) || math.any(coord >= Layout.Dimensions)) continue;
+
+                    int cell = Layout.CellIndex(coord);
+                    int end = CellStart[cell + 1];
+                    for (int k = CellStart[cell]; k < end; k++)
+                    {
+                        int other = SortedAgents[k];
+                        if (other == index) continue;
+
+                        CrowdAgent neighbour = Current[other];
+                        if (neighbour.Height > Physics.HitHeight) continue;
+
+                        float reach = bodyRadius + Kinds[neighbour.Kind].BodyRadius;
+                        float2 away = position - neighbour.Position;
+                        float distanceSq = math.lengthsq(away);
+                        if (distanceSq >= reach * reach) continue;
+
+                        float distance = math.sqrt(distanceSq);
+                        float2 direction = distance > 1e-5f ? away / distance : CoincidentDirection(index, other);
+                        push += direction * ((reach - distance) * 0.5f);
+
+                        if (math.dot(-direction, moveDirection) > FrontConeCos)
+                        {
+                            float blockStart = reach * BlockedAtContactShare;
+                            freeAhead = math.min(freeAhead, math.saturate((distance - blockStart) / (reach - blockStart)));
+                        }
+
+                        // Сближение пары одинаково для обеих сторон, поэтому налетевшим считается тот, чья собственная
+                        // скорость вдоль линии центров больше; при равенстве — меньший индекс. Так обе стороны
+                        // приходят к одному ответу, не видя решения друг друга.
+                        float theirs = math.dot(neighbour.Velocity, direction);
+                        float mine = math.dot(velocity, -direction);
+                        float closing = theirs + mine;
+                        if (closing >= Physics.DominoMinSpeed)
+                        {
+                            bool theyHit = theirs > mine || (theirs == mine && other < index);
+                            if (!theyHit)
+                            {
+                                hits++;
+                            }
+                            else if (closing > dominoClosing)
+                            {
+                                float massRatio = math.clamp(KindMass[neighbour.Kind] / mass, 0.25f, 2f);
+                                dominoClosing = closing;
+                                dominoKick = direction * (closing * Physics.DominoTransfer * massRatio);
+                            }
+                        }
+
+                        if (++neighbors >= Params.MaxNeighbors) return Clamp(push * Params.SeparationStiffness);
+                    }
+                }
+            }
+
+            return Clamp(push * Params.SeparationStiffness);
+        }
+
+        private static float2 ClampLength(float2 value, float max)
+        {
+            float lengthSq = math.lengthsq(value);
+            return lengthSq > max * max ? value * (max / math.sqrt(lengthSq)) : value;
         }
 
         /// <summary>

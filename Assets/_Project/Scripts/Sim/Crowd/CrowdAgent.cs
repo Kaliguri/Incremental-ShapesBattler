@@ -6,6 +6,10 @@ namespace ShapesBattler.Sim.Crowd
     /// Состояние одной фигуры толпы на тике: где стоит, куда смотрит и какого она типа. Плоскость сима — XZ мира,
     /// здесь (x, y).
     /// </summary>
+    /// <remarks>
+    /// Поля после <see cref="Kind"/> — физика толпы (<see cref="CrowdPhysics"/>). Без физики они остаются нулями:
+    /// фигура стоит на земле и ходит только шагом к цели.
+    /// </remarks>
     public struct CrowdAgent
     {
         /// <summary>Позиция на арене в метрах; <c>y</c> сима — это ось Z мира.</summary>
@@ -16,5 +20,45 @@ namespace ShapesBattler.Sim.Crowd
 
         /// <summary>Индекс типа в таблице <see cref="CrowdKind"/> сима: от него скорость, тело и дистанция до цели.</summary>
         public int Kind;
+
+        /// <summary>Скорость по плоскости арены от ударов, м/с: отброс, скольжение, полёт. Свой шаг к цели сюда не входит.</summary>
+        public float2 Velocity;
+
+        /// <summary>Высота над землёй в метрах; ноль — на земле.</summary>
+        public float Height;
+
+        /// <summary>Вертикальная скорость, м/с, вверх — плюс.</summary>
+        public float VerticalSpeed;
+
+        /// <summary>Стоит, летит или лежит.</summary>
+        public CrowdPose Pose;
+
+        /// <summary>Лежит: сколько секунд осталось до подъёма.</summary>
+        public float PoseTimer;
+
+        /// <summary>
+        /// Сила кинетического удара на ЭТОМ тике, м/с: приземление или удар летящим соседом. Ноль — удара не было.
+        /// Действительна только для последнего тика, поэтому читающий урон шагает толпу по одному тику.
+        /// </summary>
+        public float Impact;
+
+        /// <summary>
+        /// Кинетический удар в этом эпизоде уже был: следующий придёт только после того, как фигура снова
+        /// встанет и остановится. Так урон от падения и домино бьёт не чаще раза за полёт.
+        /// </summary>
+        public bool KineticSpent;
+    }
+
+    /// <summary>Поза фигуры в физике толпы.</summary>
+    public enum CrowdPose : byte
+    {
+        /// <summary>На ногах: ходит к цели, расталкивается.</summary>
+        Standing = 0,
+
+        /// <summary>В воздухе: летит по баллистике, своего хода нет.</summary>
+        Airborne = 1,
+
+        /// <summary>Лежит после жёсткого приземления: не ходит, пока не выйдет <see cref="CrowdAgent.PoseTimer"/>.</summary>
+        Downed = 2,
     }
 }
