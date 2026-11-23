@@ -73,6 +73,7 @@ namespace ShapesBattler.Presentation.Crowd
         private NativeArray<int> _slots;
         private NativeArray<int> _kindStart;
         private NativeArray<float3> _sizes;
+        private NativeArray<float> _noSquash;
 
         /// <param name="shapes">Вид каждого типа; индекс совпадает с <see cref="CrowdAgent.Kind"/>.</param>
         /// <param name="capacity">Сколько экземпляров рендерер вмещает.</param>
@@ -91,6 +92,7 @@ namespace ShapesBattler.Presentation.Crowd
             _slots = new NativeArray<int>(capacity, Allocator.Persistent);
             _kindStart = new NativeArray<int>(shapes.Length + 1, Allocator.Persistent);
             _sizes = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
+            _noSquash = new NativeArray<float>(1, Allocator.Persistent);
 
             int chunksPerKind = (capacity + ChunkSize - 1) / ChunkSize;
             _chunkBlocks = new MaterialPropertyBlock[shapes.Length][];
@@ -117,7 +119,18 @@ namespace ShapesBattler.Presentation.Crowd
         /// в этом кадре.
         /// </summary>
         /// <param name="alpha">Доля пути от <paramref name="previous"/> к <paramref name="current"/>, 0..1.</param>
-        public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha)
+        public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha) =>
+            Render(previous, current, count, alpha, _noSquash, false);
+
+        /// <summary>
+        /// То же, что <see cref="Render(NativeArray{CrowdAgent}, NativeArray{CrowdAgent}, int, float)"/>, плюс
+        /// сплющивание каждой фигуры, 0..1, по тем же индексам: телеграф выстрела в бою кинетика.
+        /// </summary>
+        public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha, NativeArray<float> squash) =>
+            Render(previous, current, count, alpha, squash, true);
+
+        private void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha,
+            NativeArray<float> squash, bool hasSquash)
         {
             if (count < 0 || count > _matrices.Length) throw new ArgumentOutOfRangeException(nameof(count), count, null);
             if (count == 0) return;
@@ -136,6 +149,8 @@ namespace ShapesBattler.Presentation.Crowd
                 Current = current,
                 Alpha = math.saturate(alpha),
                 Sizes = _sizes,
+                Squash = squash,
+                HasSquash = hasSquash,
                 Slots = _slots,
                 Matrices = _matrices,
             }.Schedule(count, 256, slots).Complete();
@@ -163,6 +178,7 @@ namespace ShapesBattler.Presentation.Crowd
             if (_slots.IsCreated) _slots.Dispose();
             if (_kindStart.IsCreated) _kindStart.Dispose();
             if (_sizes.IsCreated) _sizes.Dispose();
+            if (_noSquash.IsCreated) _noSquash.Dispose();
         }
 
         /// <summary>
@@ -229,6 +245,8 @@ namespace ShapesBattler.Presentation.Crowd
             [ReadOnly] public NativeArray<CrowdAgent> Current;
             public float Alpha;
             [ReadOnly] public NativeArray<float3> Sizes;
+            [ReadOnly] public NativeArray<float> Squash;
+            public bool HasSquash;
             [ReadOnly] public NativeArray<int> Slots;
 
             [NativeDisableParallelForRestriction]
@@ -245,10 +263,30 @@ namespace ShapesBattler.Presentation.Crowd
                 turn = math.atan2(math.sin(turn), math.cos(turn));
                 float heading = from.Heading + turn * Alpha;
 
-                Matrices[Slots[index]] = float4x4.TRS(
-                    new float3(position.x, size.y * 0.5f, position.y),
-                    quaternion.RotateY(heading),
-                    size);
+                // Физика толпы: высота полёта, кувырок в воздухе и лежачая поза. Без физики всё это нули, и матрица
+                // та же, что была до неё.
+                float height = math.lerp(from.Height, to.Height, Alpha);
+                float tilt = math.lerp(Tilt(from), Tilt(to), Alpha);
+                float squash = HasSquash ? math.saturate(Squash[index]) : 0f;
+                size *= new float3(1f + 0.25f * squash, 1f - 0.45f * squash, 1f + 0.25f * squash);
+
+                // Лёжа фигура опирается на бок: центр опускается с половины высоты к половине глубины.
+                float lying = math.saturate(math.abs(math.sin(tilt)));
+                float lift = math.lerp(size.y, size.z, lying) * 0.5f;
+                quaternion rotation = math.mul(quaternion.RotateY(heading), quaternion.RotateX(tilt));
+
+                Matrices[Slots[index]] = float4x4.TRS(new float3(position.x, height + lift, position.y), rotation, size);
+            }
+
+            /// <summary>Наклон вперёд, рад: лёжа — на бок, в полёте — кувырок по высоте.</summary>
+            private static float Tilt(CrowdAgent agent)
+            {
+                switch (agent.Pose)
+                {
+                    case CrowdPose.Downed: return math.PI * 0.5f;
+                    case CrowdPose.Airborne: return agent.Height * 1.4f;
+                    default: return 0f;
+                }
             }
         }
     }

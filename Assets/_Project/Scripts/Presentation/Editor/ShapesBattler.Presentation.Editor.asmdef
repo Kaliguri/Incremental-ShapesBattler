@@ -1,0 +1,23 @@
+{
+    "name": "ShapesBattler.Presentation.Editor",
+    "rootNamespace": "ShapesBattler.Presentation.Editor",
+    "references": [
+        "ShapesBattler.Content",
+        "ShapesBattler.Presentation",
+        "ShapesBattler.Sim",
+        "Unity.Cinemachine",
+        "Unity.Mathematics",
+        "VContainer"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53013237cc6b437d960968a29a9687bd, type: 3}
+  m_Name: KineticStandConfig
+  m_EditorClassIdentifier: ShapesBattler.Presentation::ShapesBattler.Presentation.Kinetic.KineticStandConfig
+  _theme: {fileID: 11400000, guid: dba0c13307ff1524b85f08f5f5abd8f7, type: 2}
+  _shapeMaterial: {fileID: 2100000, guid: a318638a30f374742a364a1d3ed08db8, type: 2}
+  _fxMaterial: {fileID: 2100000, guid: 7c1b54f27e465d04388ced10decb3ff3, type: 2}
+  _heroSize: {x: 0.9, y: 0.42}
+  _tintVariation: 0.05
+  _types:
+  - _name: Melee
+    _shape: 0
+    _size: {x: 0.55, y: 0.55}
+    _bodyRadius: 0.32
+    _moveSpeed: 3.2
+    _stopDistance: 0.8
+    _retreatDistance: 0
+    _mass: 1
+    _hp: 10
+    _attack: 0
+    _attackRange: 1.6
+    _attackInterval: 1.3
+    _telegraph: 0.35
+    _shotDamage: 3
+    _shotSpeed: 12
+    _shotRange: 2.2
+    _lobFlightTime: 1.1
+    _share: 0.6
+    _backLine: 0
+    _frontOrder: 1
+  - _name: Brute
+    _shape: 1
+    _size: {x: 0.85, y: 0.75}
+    _bodyRadius: 0.45
+    _moveSpeed: 2.2
+    _stopDistance: 0.95
+    _retreatDistance: 0
+    _mass: 3
+    _hp: 50
+    _attack: 0
+    _attackRange: 1.9
+    _attackInterval: 1.8
+    _telegraph: 0.5
+    _shotDamage: 6
+    _shotSpeed: 10
+    _shotRange: 2.4
+    _lobFlightTime: 1.1
+    _share: 0.15
+    _backLine: 0
+    _frontOrder: 0
+  - _name: Ranged
+    _shape: 2
+    _size: {x: 0.6, y: 0.6}
+    _bodyRadius: 0.32
+    _moveSpeed: 2.8
+    _stopDistance: 8
+    _retreatDistance: 6
+    _mass: 0.8
+    _hp: 8
+    _attack: 1
+    _attackRange: 9
+    _attackInterval: 3
+    _telegraph: 0.5
+    _shotDamage: 5
+    _shotSpeed: 12
+    _shotRange: 2.2
+    _lobFlightTime: 1.1
+    _share: 0.25
+    _backLine: 1
+    _frontOrder: 2
+  _tiers:
+  - _hpMultiplier: 1
+    _share: 0.55
+  - _hpMultiplier: 3
+    _share: 0.25
+  - _hpMultiplier: 8
+    _share: 0.14
+  - _hpMultiplier: 20
+    _share: 0.06
+  _countSteps: 64000000e8030000b80b000010270000
+  _startCountStep: 1
+  _seed: 20261123
+  _formationSpacing: 0.9
+  _frontDistance: 14
+  _regimentGap: 2.5
+  _backLineGap: 3
+  _formationAspect: 3
+  _slowDistance: 1.5
+  _separationStiffness: 0.5
+  _maxPushPerTick: 0.12
+  _maxNeighbors: 16
+  _turnRateDegrees: 540
+  _gravity: 30
+  _groundFriction: 16
+  _knockdownSpeed: 4
+  _downedSeconds: 1.2
+  _staggerSpeed: 2
+  _dominoMinSpeed: 4
+  _dominoTransfer: 0.55
+  _dominoLift: 0.35
+  _dominoLoss: 0.3
+  _hitHeight: 0.6
+  _maxSpeed: 30
+  _restSpeed: 0.5
+  _heroRadius: 0.45
+  _heroSpeed: 5
+  _heroMaxHp: 300
+  _dodgeChance: 0.15
+  _punchInterval: 0.3
+  _punchReach: 1.2
+  _punchSpeed: 24
+  _punchRange: 2.2
+  _punchRadius: 0.28
+  _punchDamage: 12
+  _punchImpulse: 6
+  _punchLift: 2
+  _kineticMinSpeed: 3
+  _kineticDamagePerSpeed: 2
+  _kineticDamageCap: 15
+  _shotRadius: 0.15
+  _shotHeight: 0.35
+  _lobRadius: 0.6
+  _lobApex: 4
+  _fistCooldown: 4
+  _fistRange: 12
+  _fistSpeed: 22
+  _fistStartRadius: 1.2
+  _fistEndRadius: 3.2
+  _fistDamage: 8
+  _fistImpulse: 14
+  _fistLift: 4
+  _vortexCooldown: 9
+  _vortexDuration: 4
+  _vortexMaxRange: 18
+  _vortexRadius: 5
+  _vortexCoreRadius: 2
+  _vortexSwirlSpeed: 7
+  _vortexPullSpeed: 2.5
+  _vortexLiftSpeed: 10
+  _flowCooldown: 10
+  _flowDuration: 4
+  _flowRadius: 2.6
+  _telekinesisCooldown: 12
+  _returnSpeed: 18
+  _returnRange: 40
+  _returnDamageMultiplier: 3
+  _returnImpulse: 5
+  _cameraOffset: {x: 0, y: 26, z: -22}
+  _zoomRange: {x: 0.4, y: 5}
+  _maxTicksPerFrameAtX1: 4

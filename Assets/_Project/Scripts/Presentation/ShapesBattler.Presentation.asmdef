@@ -10,6 +10,7 @@
         "ShapesBattler.Sim",
         "UniTask",
         "Unity.Burst",
+        "Unity.Cinemachine",
         "Unity.Collections",
         "Unity.InputSystem",
         "Unity.Localization",

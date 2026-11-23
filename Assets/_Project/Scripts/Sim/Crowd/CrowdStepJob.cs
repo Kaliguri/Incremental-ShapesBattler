@@ -172,8 +172,11 @@ namespace ShapesBattler.Sim.Crowd
                 poseTimer -= dt;
                 if (poseTimer <= 0f)
                 {
+                    // Встал с земли — эпизод удара закрыт, даже если его ещё тащит: иначе тело, которое без
+                    // остановки крутит вихрь, получило бы урон от падения один раз за весь вихрь.
                     pose = CrowdPose.Standing;
                     poseTimer = 0f;
+                    spent = false;
                 }
             }
 

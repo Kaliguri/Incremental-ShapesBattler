@@ -1,0 +1,502 @@
+using System;
+using ShapesBattler.Content;
+using ShapesBattler.Sim.Crowd;
+using ShapesBattler.Sim.Kinetic;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace ShapesBattler.Presentation.Kinetic
+{
+    /// <summary>Один тип врага стенда кинетика: форма, походка, тело и выстрел.</summary>
+    [Serializable]
+    public sealed class KineticEnemyType
+    {
+        [Tooltip("Имя для HUD и логов.")]
+        [SerializeField] private string _name = "Melee";
+
+        [Tooltip("Фигура: форма — тип (ГД-решение 2026-11-22/19).")]
+        [SerializeField] private EnemyShape _shape = EnemyShape.Cube;
+
+        [Tooltip("Габарит фигуры в метрах: ширина и высота.")]
+        [SerializeField] private Vector2 _size = new Vector2(0.55f, 0.55f);
+
+        [Tooltip("Радиус тела для расталкивания, м.")]
+        [SerializeField] private float _bodyRadius = 0.32f;
+
+        [Tooltip("Скорость ходьбы, м/с.")]
+        [SerializeField] private float _moveSpeed = 3.2f;
+
+        [Tooltip("Дальше этой дистанции до героя идёт к нему, м. Мили — касание тел.")]
+        [SerializeField] private float _stopDistance = 0.8f;
+
+        [Tooltip("Ближе этой дистанции до героя пятится, м; ноль — не пятится.")]
+        [SerializeField] private float _retreatDistance;
+
+        [Tooltip("Масса для физики толпы: вдвое тяжелее — вдвое ближе летит.")]
+        [SerializeField] private float _mass = 1f;
+
+        [Tooltip("HP младшей ступени; старшие умножают его.")]
+        [SerializeField] private float _hp = 10f;
+
+        [Tooltip("Чем стреляет: мили — коротким снарядом, дальник — навесом.")]
+        [SerializeField] private KineticAttack _attack = KineticAttack.ShortShot;
+
+        [Tooltip("С какой дистанции до центра героя начинает замах, м.")]
+        [SerializeField] private float _attackRange = 1.6f;
+
+        [Tooltip("Секунд между выстрелами.")]
+        [SerializeField] private float _attackInterval = 1.3f;
+
+        [Tooltip("Секунд сплющивания перед выстрелом — телеграф.")]
+        [SerializeField] private float _telegraph = 0.35f;
+
+        [Tooltip("Урон снаряда.")]
+        [SerializeField] private float _shotDamage = 3f;
+
+        [Tooltip("Короткий снаряд: скорость, м/с.")]
+        [SerializeField] private float _shotSpeed = 12f;
+
+        [Tooltip("Короткий снаряд: сколько метров летит.")]
+        [SerializeField] private float _shotRange = 2.2f;
+
+        [Tooltip("Навес: секунд до падения.")]
+        [SerializeField] private float _lobFlightTime = 1.1f;
+
+        [Tooltip("Доля типа в армии; доли нормируются.")]
+        [SerializeField] private float _share = 1f;
+
+        [Tooltip("Встаёт шеренгой стрелков позади полков.")]
+        [SerializeField] private bool _backLine;
+
+        [Tooltip("Порядок в полку: меньший — ближе к фронту.")]
+        [SerializeField] private int _frontOrder = 1;
+
+        public string Name => _name;
+        public EnemyShape Shape => _shape;
+        public Vector2 Size => _size;
+        public float Share => _share;
+        public bool BackLine => _backLine;
+        public int FrontOrder => _frontOrder;
+
+        public CrowdKind ToKind() => new CrowdKind
+        {
+            MoveSpeed = _moveSpeed,
+            BodyRadius = _bodyRadius,
+            StopDistance = _stopDistance,
+            RetreatDistance = _retreatDistance,
+        };
+
+        public KineticEnemyStats ToStats(float hpMultiplier) => new KineticEnemyStats
+        {
+            MaxHp = _hp * hpMultiplier,
+            Mass = _mass,
+            Attack = _attack,
+            AttackRange = _attackRange,
+            AttackInterval = _attackInterval,
+            TelegraphSeconds = _telegraph,
+            ShotDamage = _shotDamage,
+            ShotSpeed = _shotSpeed,
+            ShotRange = _shotRange,
+            LobFlightTime = _lobFlightTime,
+        };
+    }
+
+    /// <summary>Ступень HP: цвет — ступень (ГД-решение 2026-11-22/19), цвет берётся из темы по индексу.</summary>
+    [Serializable]
+    public sealed class KineticTier
+    {
+        [Tooltip("Во сколько раз HP ступени больше младшей.")]
+        [SerializeField] private float _hpMultiplier = 1f;
+
+        [Tooltip("Доля ступени в армии; доли нормируются.")]
+        [SerializeField] private float _share = 1f;
+
+        public float HpMultiplier => _hpMultiplier;
+        public float Share => _share;
+    }
+
+    /// <summary>
+    /// Числа и ссылки стенда кинетика: армия, физика толпы, герой, камера. Стенд — проверка ощущения фазы 7
+    /// роадмапа, а не игровой уровень.
+    /// </summary>
+    /// <remarks>
+    /// Замысел — карточка <c>gdd/20-combat/combat.md</c>, раздел «Кинетик и снаряды». Вид толпы — тип × ступень:
+    /// индекс вида = тип × число ступеней + ступень.
+    /// </remarks>
+    [CreateAssetMenu(fileName = "KineticStandConfig", menuName = "ShapesBattler/Dev/Kinetic Stand Config")]
+    public sealed class KineticStandConfig : ScriptableObject
+    {
+        [Header("Look")]
+        [Tooltip("Тема цветов мира.")]
+        [SerializeField] private KineticTheme _theme;
+
+        [Tooltip("Материал фигур: ShapesBattler/FlatShape с GPU-инстансингом. Цвет задаёт тема.")]
+        [SerializeField] private Material _shapeMaterial;
+
+        [Tooltip("Материал полупрозрачных эффектов: ShapesBattler/FlatFx с GPU-инстансингом.")]
+        [SerializeField] private Material _fxMaterial;
+
+        [Tooltip("Габарит героя-шашки: ширина и высота, м.")]
+        [SerializeField] private Vector2 _heroSize = new Vector2(0.9f, 0.42f);
+
+        [Tooltip("Разброс яркости фигур толпы вокруг цвета ступени, доля.")]
+        [Range(0f, 0.5f)]
+        [SerializeField] private float _tintVariation = 0.05f;
+
+        [Header("Army")]
+        [SerializeField] private KineticEnemyType[] _types = Array.Empty<KineticEnemyType>();
+        [SerializeField] private KineticTier[] _tiers = Array.Empty<KineticTier>();
+
+        [Tooltip("Ступени размера армии, которые переключает стенд.")]
+        [SerializeField] private int[] _countSteps = { 100, 1000, 3000, 10000 };
+
+        [Tooltip("Индекс ступени, с которой стенд стартует.")]
+        [SerializeField] private int _startCountStep = 1;
+
+        [Tooltip("Сид боя. Ненулевой.")]
+        [SerializeField] private uint _seed = 20261123;
+
+        [Header("Formation")]
+        [Tooltip("Шаг между фигурами в строю, м.")]
+        [SerializeField] private float _formationSpacing = 0.9f;
+
+        [Tooltip("От героя до первой шеренги, м.")]
+        [SerializeField] private float _frontDistance = 14f;
+
+        [Tooltip("Разрыв между полками, м.")]
+        [SerializeField] private float _regimentGap = 2.5f;
+
+        [Tooltip("Разрыв между полками и шеренгой стрелков, м.")]
+        [SerializeField] private float _backLineGap = 3f;
+
+        [Tooltip("Во сколько раз фронт армии шире её глубины.")]
+        [SerializeField] private float _formationAspect = 3f;
+
+        [Header("Crowd step")]
+        [SerializeField] private float _slowDistance = 1.5f;
+        [Range(0.05f, 1f)] [SerializeField] private float _separationStiffness = 0.5f;
+        [SerializeField] private float _maxPushPerTick = 0.12f;
+        [SerializeField] private int _maxNeighbors = 16;
+        [SerializeField] private float _turnRateDegrees = 540f;
+
+        [Header("Crowd physics")]
+        [Tooltip("Гравитация, м/с². Больше земной: полёт короче и читается на 30 Гц.")]
+        [SerializeField] private float _gravity = 30f;
+
+        [Tooltip("Торможение скольжения по земле, м/с².")]
+        [SerializeField] private float _groundFriction = 16f;
+
+        [Tooltip("Скорость приземления, м/с, с которой тело падает и лежит.")]
+        [SerializeField] private float _knockdownSpeed = 4f;
+
+        [Tooltip("Сколько секунд лежит сбитое тело.")]
+        [SerializeField] private float _downedSeconds = 1.2f;
+
+        [Tooltip("Скорость отброса, м/с, при которой свой ход гаснет полностью.")]
+        [SerializeField] private float _staggerSpeed = 2f;
+
+        [Tooltip("Скорость, м/с, с которой летящий сбивает тех, в кого врезается.")]
+        [SerializeField] private float _dominoMinSpeed = 4f;
+
+        [Tooltip("Доля скорости, которую летящий передаёт сбитому.")]
+        [Range(0f, 1f)] [SerializeField] private float _dominoTransfer = 0.55f;
+
+        [Tooltip("Доля переданной скорости, уходящая сбитому вверх.")]
+        [Range(0f, 1f)] [SerializeField] private float _dominoLift = 0.35f;
+
+        [Tooltip("Доля скорости, которую летящий теряет за каждое сбитое тело.")]
+        [Range(0f, 1f)] [SerializeField] private float _dominoLoss = 0.3f;
+
+        [Tooltip("Выше этой высоты летящий проходит над головами, м.")]
+        [SerializeField] private float _hitHeight = 0.6f;
+
+        [Tooltip("Потолок скорости тел, м/с.")]
+        [SerializeField] private float _maxSpeed = 30f;
+
+        [Tooltip("Скорость, м/с, ниже которой тело остановилось и эпизод удара закрыт.")]
+        [SerializeField] private float _restSpeed = 0.5f;
+
+        [Header("Hero")]
+        [SerializeField] private float _heroRadius = 0.45f;
+        [SerializeField] private float _heroSpeed = 5f;
+        [SerializeField] private float _heroMaxHp = 300f;
+        [Range(0f, 1f)] [SerializeField] private float _dodgeChance = 0.15f;
+
+        [Tooltip("Секунд между ударами.")]
+        [SerializeField] private float _punchInterval = 0.3f;
+
+        [Tooltip("С какой дистанции до цели бьёт и перестаёт подходить, м.")]
+        [SerializeField] private float _punchReach = 1.2f;
+
+        [SerializeField] private float _punchSpeed = 24f;
+        [SerializeField] private float _punchRange = 2.2f;
+        [SerializeField] private float _punchRadius = 0.28f;
+        [SerializeField] private float _punchDamage = 12f;
+
+        [Tooltip("Толчок удара по плоскости, Н·с.")]
+        [SerializeField] private float _punchImpulse = 6f;
+
+        [Tooltip("Толчок удара вверх, Н·с.")]
+        [SerializeField] private float _punchLift = 2f;
+
+        [Header("Kinetic damage")]
+        [Tooltip("Сила удара, м/с, ниже которой кинетика не ранит.")]
+        [SerializeField] private float _kineticMinSpeed = 3f;
+
+        [Tooltip("Урон за каждый м/с сверх порога.")]
+        [SerializeField] private float _kineticDamagePerSpeed = 2f;
+
+        [Tooltip("Потолок кинетического урона за удар.")]
+        [SerializeField] private float _kineticDamageCap = 15f;
+
+        [Header("Enemy shots")]
+        [SerializeField] private float _shotRadius = 0.15f;
+        [SerializeField] private float _shotHeight = 0.35f;
+        [SerializeField] private float _lobRadius = 0.6f;
+        [SerializeField] private float _lobApex = 4f;
+
+        [Header("Skill: Wind Fist (1 / Q)")]
+        [SerializeField] private float _fistCooldown = 4f;
+        [Tooltip("Сколько метров проходит волна.")]
+        [SerializeField] private float _fistRange = 12f;
+        [Tooltip("Скорость волны, м/с.")]
+        [SerializeField] private float _fistSpeed = 22f;
+        [Tooltip("Радиус круга волны у героя, м.")]
+        [SerializeField] private float _fistStartRadius = 1.2f;
+        [Tooltip("Радиус круга волны в конце пути, м.")]
+        [SerializeField] private float _fistEndRadius = 3.2f;
+        [SerializeField] private float _fistDamage = 8f;
+        [Tooltip("Толчок вдоль волны, Н·с.")]
+        [SerializeField] private float _fistImpulse = 14f;
+        [Tooltip("Толчок вверх, Н·с.")]
+        [SerializeField] private float _fistLift = 4f;
+
+        [Header("Skill: Vortex (2 / W)")]
+        [SerializeField] private float _vortexCooldown = 9f;
+        [SerializeField] private float _vortexDuration = 4f;
+        [Tooltip("Как далеко от героя можно поставить вихрь, м.")]
+        [SerializeField] private float _vortexMaxRange = 18f;
+        [Tooltip("Радиус, в котором вихрь тянет, м.")]
+        [SerializeField] private float _vortexRadius = 5f;
+        [Tooltip("Радиус ядра, в котором подбрасывает, м.")]
+        [SerializeField] private float _vortexCoreRadius = 2f;
+        [Tooltip("Скорость кружения, м/с.")]
+        [SerializeField] private float _vortexSwirlSpeed = 7f;
+        [Tooltip("Скорость затягивания к центру, м/с.")]
+        [SerializeField] private float _vortexPullSpeed = 2.5f;
+        [Tooltip("Скорость подброса в ядре, м/с: от неё высота и урон падения.")]
+        [SerializeField] private float _vortexLiftSpeed = 10f;
+
+        [Header("Skill: Wind Flow (3 / E)")]
+        [SerializeField] private float _flowCooldown = 10f;
+        [SerializeField] private float _flowDuration = 4f;
+        [Tooltip("Радиус вокруг героя, на котором снаряды отражаются, м.")]
+        [SerializeField] private float _flowRadius = 2.6f;
+
+        [Header("Skill: Telekinesis (4 / R)")]
+        [SerializeField] private float _telekinesisCooldown = 12f;
+
+        [Header("Returned and reflected shots")]
+        [Tooltip("Скорость отражённого и возвращённого снаряда, м/с.")]
+        [SerializeField] private float _returnSpeed = 18f;
+        [Tooltip("Сколько метров летит, если цель потеряна.")]
+        [SerializeField] private float _returnRange = 40f;
+        [Tooltip("Множитель урона вражеского снаряда, когда он летит обратно.")]
+        [SerializeField] private float _returnDamageMultiplier = 3f;
+        [Tooltip("Толчок по врагу, Н·с.")]
+        [SerializeField] private float _returnImpulse = 5f;
+
+        [Header("Camera")]
+        [Tooltip("Смещение камеры от якоря при зуме 1: вверх и назад.")]
+        [SerializeField] private Vector3 _cameraOffset = new Vector3(0f, 26f, -22f);
+
+        [Tooltip("Границы зума колесом мыши.")]
+        [SerializeField] private Vector2 _zoomRange = new Vector2(0.4f, 5f);
+
+        [Header("Clock")]
+        [SerializeField] private int _maxTicksPerFrameAtX1 = 4;
+
+        public KineticTheme Theme => _theme;
+        public Material ShapeMaterial => _shapeMaterial;
+        public Material FxMaterial => _fxMaterial;
+        public Vector2 HeroSize => _heroSize;
+        public float TintVariation => _tintVariation;
+        public int TypeCount => _types.Length;
+        public int TierCount => _tiers.Length;
+        public int KindCount => _types.Length * _tiers.Length;
+        public int[] CountSteps => (int[])_countSteps.Clone();
+        public int StartCountStep => _startCountStep;
+        public int MaxCount => math.cmax(new int2(_countSteps[_countSteps.Length - 1], 1));
+        public uint Seed => _seed;
+        public Vector3 CameraOffset => _cameraOffset;
+        public Vector2 ZoomRange => _zoomRange;
+        public int MaxTicksPerFrameAtX1 => _maxTicksPerFrameAtX1;
+
+        public KineticEnemyType TypeOf(int kind) => _types[kind / _tiers.Length];
+        public int TierOf(int kind) => kind % _tiers.Length;
+
+        public CrowdParams ToCrowdParams(float tickDuration) => new CrowdParams
+        {
+            TickDuration = tickDuration,
+            SlowDistance = _slowDistance,
+            SeparationStiffness = _separationStiffness,
+            MaxPushPerTick = _maxPushPerTick,
+            MaxNeighbors = _maxNeighbors,
+            TurnRate = math.radians(_turnRateDegrees),
+        };
+
+        public CrowdPhysics ToPhysics() => new CrowdPhysics
+        {
+            Enabled = true,
+            Gravity = _gravity,
+            GroundFriction = _groundFriction,
+            KnockdownSpeed = _knockdownSpeed,
+            DownedSeconds = _downedSeconds,
+            StaggerSpeed = _staggerSpeed,
+            DominoMinSpeed = _dominoMinSpeed,
+            DominoTransfer = _dominoTransfer,
+            DominoLift = _dominoLift,
+            DominoLoss = _dominoLoss,
+            HitHeight = _hitHeight,
+            MaxSpeed = _maxSpeed,
+            RestSpeed = _restSpeed,
+        };
+
+        /// <param name="arenaRadius">Радиус арены: его считает стенд по размеру самой большой армии.</param>
+        public KineticRules ToRules(float arenaRadius) => new KineticRules
+        {
+            ArenaRadius = arenaRadius,
+            HeroRadius = _heroRadius,
+            HeroSpeed = _heroSpeed,
+            HeroMaxHp = _heroMaxHp,
+            DodgeChance = _dodgeChance,
+            PunchInterval = _punchInterval,
+            PunchReach = _punchReach,
+            PunchSpeed = _punchSpeed,
+            PunchRange = _punchRange,
+            PunchRadius = _punchRadius,
+            PunchDamage = _punchDamage,
+            PunchImpulse = _punchImpulse,
+            PunchLift = _punchLift,
+            KineticMinSpeed = _kineticMinSpeed,
+            KineticDamagePerSpeed = _kineticDamagePerSpeed,
+            KineticDamageCap = _kineticDamageCap,
+            ShotRadius = _shotRadius,
+            ShotHeight = _shotHeight,
+            LobRadius = _lobRadius,
+            LobApex = _lobApex,
+            Skills = new KineticSkillRules
+            {
+                FistCooldown = _fistCooldown,
+                FistRange = _fistRange,
+                FistSpeed = _fistSpeed,
+                FistStartRadius = _fistStartRadius,
+                FistEndRadius = _fistEndRadius,
+                FistDamage = _fistDamage,
+                FistImpulse = _fistImpulse,
+                FistLift = _fistLift,
+                VortexCooldown = _vortexCooldown,
+                VortexDuration = _vortexDuration,
+                VortexMaxRange = _vortexMaxRange,
+                VortexRadius = _vortexRadius,
+                VortexCoreRadius = _vortexCoreRadius,
+                VortexSwirlSpeed = _vortexSwirlSpeed,
+                VortexPullSpeed = _vortexPullSpeed,
+                VortexLiftSpeed = _vortexLiftSpeed,
+                FlowCooldown = _flowCooldown,
+                FlowDuration = _flowDuration,
+                FlowRadius = _flowRadius,
+                ReturnSpeed = _returnSpeed,
+                ReturnRange = _returnRange,
+                ReturnDamageMultiplier = _returnDamageMultiplier,
+                ReturnImpulse = _returnImpulse,
+                TelekinesisCooldown = _telekinesisCooldown,
+            },
+        };
+
+        public ArmyFormation ToFormation() => new ArmyFormation
+        {
+            Spacing = _formationSpacing,
+            FrontDistance = _frontDistance,
+            RegimentGap = _regimentGap,
+            BackLineGap = _backLineGap,
+            Aspect = _formationAspect,
+        };
+
+        /// <summary>Как ходит каждый вид толпы: ступень не меняет походку.</summary>
+        public CrowdKind[] ToKinds()
+        {
+            var kinds = new CrowdKind[KindCount];
+            for (int i = 0; i < kinds.Length; i++) kinds[i] = TypeOf(i).ToKind();
+            return kinds;
+        }
+
+        /// <summary>Как бьёт каждый вид толпы: ступень умножает HP типа.</summary>
+        public KineticEnemyStats[] ToStats()
+        {
+            var stats = new KineticEnemyStats[KindCount];
+            for (int i = 0; i < stats.Length; i++) stats[i] = TypeOf(i).ToStats(_tiers[TierOf(i)].HpMultiplier);
+            return stats;
+        }
+
+        /// <summary>Состав армии из <paramref name="total"/> фигур: доли типов × доли ступеней, остаток — первому виду.</summary>
+        public ArmyRank[] ToRanks(int total)
+        {
+            float typeSum = 0f, tierSum = 0f;
+            foreach (KineticEnemyType type in _types) typeSum += type.Share;
+            foreach (KineticTier tier in _tiers) tierSum += tier.Share;
+
+            var ranks = new ArmyRank[KindCount];
+            int placed = 0;
+            for (int kind = 0; kind < ranks.Length; kind++)
+            {
+                KineticEnemyType type = TypeOf(kind);
+                float share = type.Share / typeSum * (_tiers[TierOf(kind)].Share / tierSum);
+                int count = (int)math.floor(total * share);
+                ranks[kind] = new ArmyRank { Kind = kind, Count = count, BackLine = type.BackLine, FrontOrder = type.FrontOrder };
+                placed += count;
+            }
+
+            ranks[0].Count += total - placed;
+            return ranks;
+        }
+
+        /// <summary>Бросает, если конфиг собран неверно. Пустая ссылка или битое число — баг авторинга, фолбэка нет.</summary>
+        public void Validate()
+        {
+            if (_theme == null) throw new InvalidOperationException($"{name}: theme is not assigned.");
+            if (_shapeMaterial == null || !_shapeMaterial.enableInstancing)
+                throw new InvalidOperationException($"{name}: shape material is missing or has no GPU instancing.");
+            if (_fxMaterial == null || !_fxMaterial.enableInstancing)
+                throw new InvalidOperationException($"{name}: fx material is missing or has no GPU instancing.");
+            if (_types == null || _types.Length == 0) throw new InvalidOperationException($"{name}: no enemy types.");
+            if (_tiers == null || _tiers.Length == 0) throw new InvalidOperationException($"{name}: no tiers.");
+            for (int i = 0; i < _types.Length; i++)
+            {
+                if (_types[i] == null) throw new InvalidOperationException($"{name}: enemy type {i} is empty.");
+                if (!(_types[i].Share > 0f)) throw new InvalidOperationException($"{name}: enemy type {i} needs a positive share.");
+            }
+
+            foreach (KineticTier tier in _tiers)
+            {
+                if (tier == null || !(tier.Share >= 0f) || !(tier.HpMultiplier > 0f))
+                    throw new InvalidOperationException($"{name}: a tier has a broken share or HP multiplier.");
+            }
+
+            _theme.Validate(_tiers.Length);
+            if (_countSteps == null || _countSteps.Length == 0) throw new InvalidOperationException($"{name}: no count steps.");
+            if (_startCountStep < 0 || _startCountStep >= _countSteps.Length)
+                throw new InvalidOperationException($"{name}: start count step {_startCountStep} is out of {_countSteps.Length}.");
+            if (_seed == 0) throw new InvalidOperationException($"{name}: seed must be non-zero.");
+            if (!(_zoomRange.x > 0f && _zoomRange.y >= _zoomRange.x)) throw new InvalidOperationException($"{name}: broken zoom range.");
+            if (_maxTicksPerFrameAtX1 <= 0) throw new InvalidOperationException($"{name}: max ticks per frame must be positive.");
+
+            ToFormation().Validate();
+            ToPhysics().Validate();
+            ToRules(100f).Validate();
+            foreach (CrowdKind kind in ToKinds()) kind.Validate(0);
+            KineticEnemyStats[] stats = ToStats();
+            for (int i = 0; i < stats.Length; i++) stats[i].Validate(i);
+        }
+    }
+}

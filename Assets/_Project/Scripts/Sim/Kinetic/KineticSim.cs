@@ -1,0 +1,577 @@
+using System;
+using ShapesBattler.Sim.Battle;
+using ShapesBattler.Sim.Crowd;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
+using Random = Unity.Mathematics.Random;
+
+namespace ShapesBattler.Sim.Kinetic
+{
+    /// <summary>
+    /// Бой кинетика как данные: герой, армия на физике толпы, снаряды у всех. Шагается тиками; показ только читает.
+    /// </summary>
+    /// <remarks>
+    /// Замысел — карточка <c>gdd/20-combat/combat.md</c>, раздел «Кинетик и снаряды» (ГД-решения 2026-11-23/1–/3,
+    /// /6, /12, /13). Стоит рядом с <see cref="BattleSim"/> мага и делит с ним толпу, но не код боя: маг остаётся
+    /// нетронутым, пока кинетик не принят на стенде.
+    ///
+    /// Порядок тика фиксирован: чувство героя → ход и удар героя → толчки навыков → шаг толпы (физика) →
+    /// кинетический урон, откаты и выстрелы врагов → снаряды → уборка убитых. Толпа шагается по одному тику:
+    /// <see cref="CrowdAgent.Impact"/> действителен только для последнего. Убитые уходят из массивов в конце
+    /// тика: до этого индексы стабильны, и сетка, собранная шагом толпы, верна для поиска попаданий.
+    ///
+    /// Все атаки — снаряды: у героя короткий удар с отбросом, у мили — короткий быстрый снаряд, у дальника —
+    /// навес, точка падения которого ведёт героя до удара (ГД-решение 2026-11-22/13). Уклонение бросается на
+    /// любой снаряд, летящий в героя, один раз; удача — промах, снаряд летит дальше.
+    /// </remarks>
+    public sealed partial class KineticSim : IDisposable
+    {
+        private readonly CrowdSim _crowd;
+        private readonly KineticRules _rules;
+
+        private NativeArray<KineticEnemyStats> _stats;
+        private NativeArray<KineticEnemy> _enemies;
+        private NativeArray<HeroSense> _sense;
+        private NativeList<int> _shooters;
+        private NativeList<KineticShot> _shots;
+        private NativeList<int> _query;
+        private NativeList<KineticEvent> _events;
+        private NativeParallelHashMap<uint, int> _indexById;
+
+        private KineticHero _hero;
+        private Random _random;
+        private uint _nextEnemyId;
+
+        /// <param name="capacity">Сколько врагов вмещает арена.</param>
+        /// <param name="crowdParams">Общие числа шага толпы.</param>
+        /// <param name="kinds">Как ходит каждый вид толпы.</param>
+        /// <param name="enemies">Боевые числа каждого вида; длина совпадает с <paramref name="kinds"/>.</param>
+        /// <param name="physics">Физика толпы; должна быть включена — бой кинетика на ней стоит.</param>
+        /// <param name="rules">Неизменяемые числа боя.</param>
+        public KineticSim(int capacity, CrowdParams crowdParams, CrowdKind[] kinds, KineticEnemyStats[] enemies, CrowdPhysics physics,
+            KineticRules rules)
+        {
+            if (kinds == null) throw new ArgumentNullException(nameof(kinds));
+            if (enemies == null || enemies.Length != kinds.Length)
+                throw new ArgumentException("Enemy stats must be given for every crowd kind.", nameof(enemies));
+            if (!physics.Enabled) throw new ArgumentException("The kinetic battle needs crowd physics.", nameof(physics));
+            rules.Validate();
+
+            var masses = new float[enemies.Length];
+            float maxRadius = 0f;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                enemies[i].Validate(i);
+                masses[i] = enemies[i].Mass;
+                maxRadius = math.max(maxRadius, kinds[i].BodyRadius);
+            }
+
+            // Отброшенные тела вылетают за край арены; за краем сетки они прижимаются к крайним ячейкам, так что запас
+            // нужен, чтобы крайние ячейки не густели.
+            var layout = SpatialGridLayout.Centered(float2.zero, rules.ArenaRadius * 1.25f, maxRadius * 2f);
+
+            _rules = rules;
+            _crowd = new CrowdSim(capacity, crowdParams, kinds, layout, physics, masses);
+            _stats = new NativeArray<KineticEnemyStats>(enemies, Allocator.Persistent);
+            _enemies = new NativeArray<KineticEnemy>(capacity, Allocator.Persistent);
+            _sense = new NativeArray<HeroSense>(1, Allocator.Persistent);
+            _shooters = new NativeList<int>(256, Allocator.Persistent);
+            _shots = new NativeList<KineticShot>(1024, Allocator.Persistent);
+            _query = new NativeList<int>(256, Allocator.Persistent);
+            _events = new NativeList<KineticEvent>(1024, Allocator.Persistent);
+            _indexById = new NativeParallelHashMap<uint, int>(capacity, Allocator.Persistent);
+            InitSkills();
+        }
+
+        /// <summary>Толпа врагов: позиции и физика для показа и проверок.</summary>
+        public CrowdSim Crowd => _crowd;
+
+        /// <summary>Боевое состояние врагов по индексам толпы; действительны первые <see cref="CrowdSim.Count"/>.</summary>
+        public NativeArray<KineticEnemy> Enemies => _enemies;
+
+        /// <summary>Боевые числа видов толпы.</summary>
+        public NativeArray<KineticEnemyStats> Stats => _stats;
+
+        /// <summary>Снаряды в полёте.</summary>
+        public NativeArray<KineticShot> Shots => _shots.AsArray();
+
+        /// <summary>Герой.</summary>
+        public KineticHero Hero => _hero;
+
+        /// <summary>Неизменяемые числа боя.</summary>
+        public KineticRules Rules => _rules;
+
+        /// <summary>События последнего <see cref="Step"/>, пачкой.</summary>
+        public NativeArray<KineticEvent> Events => _events.AsArray();
+
+        /// <summary>Сколько секунд игрового времени идёт бой.</summary>
+        public float Elapsed { get; private set; }
+
+        /// <summary>Сколько врагов убито с расстановки.</summary>
+        public int Kills { get; private set; }
+
+        /// <summary>Бессмертный герой получает урон, но HP не опускается ниже единицы. Для стенда.</summary>
+        public bool Immortal { get; set; }
+
+        /// <summary>
+        /// Ставит армию и героя заново: прежние враги, снаряды и откаты уходят.
+        /// </summary>
+        /// <param name="army">Враги в строю; число не больше вместимости.</param>
+        /// <param name="heroPosition">Где встаёт герой.</param>
+        /// <param name="heroFacing">Куда герой смотрит: на армию.</param>
+        /// <param name="seed">Сид боя: один сид — один и тот же бой.</param>
+        public void Deploy(CrowdAgent[] army, float2 heroPosition, float2 heroFacing, uint seed)
+        {
+            if (army == null) throw new ArgumentNullException(nameof(army));
+            if (seed == 0) throw new ArgumentOutOfRangeException(nameof(seed), "Seed must be non-zero.");
+
+            _random = new Random(seed);
+            _crowd.SetAgents(army);
+            _nextEnemyId = 0;
+            for (int i = 0; i < army.Length; i++)
+            {
+                KineticEnemyStats stats = _stats[army[i].Kind];
+
+                // Разброс первого отката: армия не стреляет залпом в один тик.
+                _enemies[i] = new KineticEnemy
+                {
+                    Id = ++_nextEnemyId,
+                    Hp = stats.MaxHp,
+                    AttackCooldown = stats.AttackInterval * _random.NextFloat(0.2f, 1f),
+                };
+            }
+
+            _hero = new KineticHero
+            {
+                Position = heroPosition,
+                PreviousPosition = heroPosition,
+                Facing = math.normalizesafe(heroFacing, new float2(0f, 1f)),
+                Hp = _rules.HeroMaxHp,
+            };
+
+            _shots.Clear();
+            _events.Clear();
+            ResetSkills();
+            Elapsed = 0f;
+            Kills = 0;
+        }
+
+        /// <summary>Делает <paramref name="ticks"/> тиков; события копятся за все.</summary>
+        public void Step(int ticks = 1)
+        {
+            if (ticks < 0) throw new ArgumentOutOfRangeException(nameof(ticks), ticks, null);
+
+            _events.Clear();
+            for (int i = 0; i < ticks; i++) TickOnce();
+        }
+
+        public void Dispose()
+        {
+            _crowd.Dispose();
+            if (_stats.IsCreated) _stats.Dispose();
+            if (_enemies.IsCreated) _enemies.Dispose();
+            if (_sense.IsCreated) _sense.Dispose();
+            if (_shooters.IsCreated) _shooters.Dispose();
+            if (_shots.IsCreated) _shots.Dispose();
+            if (_query.IsCreated) _query.Dispose();
+            if (_events.IsCreated) _events.Dispose();
+            if (_indexById.IsCreated) _indexById.Dispose();
+            DisposeSkills();
+        }
+
+        private float TickDuration => _crowd.Params.TickDuration;
+
+        private void TickOnce()
+        {
+            float dt = TickDuration;
+            Elapsed += dt;
+            _hero.PreviousPosition = _hero.Position;
+            for (int i = 0; i < _shots.Length; i++)
+            {
+                KineticShot shot = _shots[i];
+                shot.PreviousPosition = shot.Position;
+                shot.PreviousHeight = shot.Height;
+                _shots[i] = shot;
+            }
+
+            new HeroSenseJob
+            {
+                Agents = _crowd.Current,
+                Kinds = _crowd.Kinds,
+                Count = _crowd.Count,
+                HeroPosition = _hero.Position,
+                HeroRadius = _rules.HeroRadius,
+                ThreatRadius = _rules.HeroRadius,
+                Result = _sense,
+            }.Run();
+            HeroSense sense = _sense[0];
+
+            if (_hero.Alive)
+            {
+                MoveHero(sense, dt);
+                Punch(sense, dt);
+            }
+
+            ApplySkillForces(dt);
+            _crowd.SetGoal(_hero.Position);
+            _crowd.Step();
+
+            _shooters.Clear();
+            new KineticEnemyJob
+            {
+                Agents = _crowd.Current,
+                Stats = _stats,
+                Enemies = _enemies,
+                Count = _crowd.Count,
+                HeroPosition = _hero.Position,
+                HeroAlive = _hero.Alive,
+                TickDuration = dt,
+                KineticMinSpeed = _rules.KineticMinSpeed,
+                KineticDamagePerSpeed = _rules.KineticDamagePerSpeed,
+                KineticDamageCap = _rules.KineticDamageCap,
+                Shooters = _shooters,
+            }.Run();
+
+            for (int i = 0; i < _shooters.Length; i++) Shoot(_shooters[i]);
+
+            TickSkills(dt);
+            UpdateShots(dt);
+            RemoveDead();
+        }
+
+        /// <summary>Герой идёт на ближайшего врага, пока не встанет на дистанцию удара, и не влезает в тела.</summary>
+        private void MoveHero(HeroSense sense, float dt)
+        {
+            float2 step = float2.zero;
+            if (sense.NearestIndex >= 0)
+            {
+                float2 toNearest = _crowd.Current[sense.NearestIndex].Position - _hero.Position;
+                float distance = math.length(toNearest);
+                if (distance > 1e-5f) _hero.Facing = toNearest / distance;
+                if (distance > _rules.PunchReach)
+                    step = _hero.Facing * math.min(_rules.HeroSpeed * dt, distance - _rules.PunchReach);
+            }
+
+            float2 position = _hero.Position + step + sense.Overlap;
+            float radius = math.length(position);
+            float limit = _rules.ArenaRadius - _rules.HeroRadius;
+            if (radius > limit) position *= limit / radius;
+            _hero.Position = position;
+        }
+
+        /// <summary>Удар: короткий быстрый снаряд в ближайшего, как только готов и цель на дистанции удара.</summary>
+        private void Punch(HeroSense sense, float dt)
+        {
+            _hero.PunchCooldown = math.max(0f, _hero.PunchCooldown - dt);
+            if (_hero.PunchCooldown > 0f || sense.NearestIndex < 0 || sense.NearestDistance > _rules.PunchReach + 0.5f) return;
+
+            _hero.PunchCooldown = _rules.PunchInterval;
+            float2 direction = _hero.Facing;
+            _shots.Add(new KineticShot
+            {
+                Kind = ShotKind.Punch,
+                Position = _hero.Position + direction * _rules.HeroRadius,
+                PreviousPosition = _hero.Position,
+                Height = _rules.ShotHeight,
+                PreviousHeight = _rules.ShotHeight,
+                Velocity = direction * _rules.PunchSpeed,
+                RangeLeft = _rules.PunchRange,
+                Radius = _rules.PunchRadius,
+                Damage = _rules.PunchDamage,
+                Impulse = _rules.PunchImpulse,
+                Lift = _rules.PunchLift,
+            });
+            Emit(KineticEventKind.Punch, _hero.Position, direction, 0f);
+        }
+
+        private void Shoot(int index)
+        {
+            CrowdAgent agent = _crowd.Current[index];
+            KineticEnemyStats stats = _stats[agent.Kind];
+            KineticEnemy enemy = _enemies[index];
+            float2 toHero = _hero.Position - agent.Position;
+            float2 direction = math.normalizesafe(toHero, new float2(0f, -1f));
+            float bodyRadius = _crowd.Kinds[agent.Kind].BodyRadius;
+
+            var shot = new KineticShot
+            {
+                Hostile = true,
+                Position = agent.Position + direction * bodyRadius,
+                PreviousPosition = agent.Position,
+                Damage = stats.ShotDamage,
+                SenderId = enemy.Id,
+                SenderOrigin = agent.Position,
+            };
+
+            if (stats.Attack == KineticAttack.ShortShot)
+            {
+                shot.Kind = ShotKind.Short;
+                shot.Height = shot.PreviousHeight = _rules.ShotHeight;
+                shot.Velocity = direction * stats.ShotSpeed;
+                shot.RangeLeft = stats.ShotRange;
+                shot.Radius = _rules.ShotRadius;
+            }
+            else
+            {
+                shot.Kind = ShotKind.Lob;
+                shot.Origin = shot.Position;
+                shot.Target = _hero.Position;
+                shot.Duration = stats.LobFlightTime;
+                shot.Radius = _rules.LobRadius;
+                shot.Velocity = (shot.Target - shot.Origin) / stats.LobFlightTime;
+            }
+
+            _shots.Add(shot);
+            Emit(KineticEventKind.EnemyShot, agent.Position, direction, (float)stats.Attack);
+        }
+
+        /// <summary>Двигает снаряды и разбирает попадания; отработавшие уходят из списка.</summary>
+        private void UpdateShots(float dt)
+        {
+            bool needsIds = false;
+            for (int i = 0; i < _shots.Length; i++)
+            {
+                if (_shots[i].TargetId != 0)
+                {
+                    needsIds = true;
+                    break;
+                }
+            }
+
+            if (needsIds) RebuildIndexById();
+
+            for (int i = _shots.Length - 1; i >= 0; i--)
+            {
+                KineticShot shot = _shots[i];
+                bool done = shot.Kind == ShotKind.Lob ? UpdateLob(ref shot, dt) : UpdateStraight(ref shot, dt);
+                if (done) _shots.RemoveAtSwapBack(i);
+                else _shots[i] = shot;
+            }
+        }
+
+        /// <summary>Прямой снаряд. Возвращает, отработал ли.</summary>
+        private bool UpdateStraight(ref KineticShot shot, float dt)
+        {
+            if (shot.TargetId != 0 && _indexById.TryGetValue(shot.TargetId, out int target))
+            {
+                // Возвращённый снаряд ведёт отправителя: тот мог сдвинуться, пока снаряд летел.
+                float speed = math.length(shot.Velocity);
+                shot.Velocity = math.normalizesafe(_crowd.Current[target].Position - shot.Position, shot.Velocity / speed) * speed;
+            }
+
+            float2 from = shot.Position;
+            float2 move = shot.Velocity * dt;
+            shot.Position += move;
+            shot.RangeLeft -= math.length(move);
+
+            if (shot.Hostile)
+            {
+                if (TryReflect(ref shot)) return false;
+                if (_hero.Alive && SegmentHitsCircle(from, shot.Position, _hero.Position, _rules.HeroRadius + shot.Radius))
+                {
+                    if (!RollDodge(ref shot, from))
+                    {
+                        DamageHero(shot.Damage);
+                        return true;
+                    }
+                }
+
+                return shot.RangeLeft <= 0f;
+            }
+
+            int hit = shot.TargetId != 0 ? TargetHit(shot) : FindEnemyAt(shot.Position, shot.Radius);
+            if (hit >= 0)
+            {
+                float2 direction = math.normalizesafe(shot.Velocity);
+                Strike(hit, shot.Damage, direction * shot.Impulse, shot.Lift,
+                    shot.Kind == ShotKind.Punch ? KineticHit.Punch : KineticHit.Shot);
+                Emit(KineticEventKind.ShotHit, shot.Position, direction, shot.Damage);
+                return true;
+            }
+
+            if (shot.TargetId != 0 && !_indexById.ContainsKey(shot.TargetId)) shot.TargetId = 0;
+            return shot.RangeLeft <= 0f;
+        }
+
+        /// <summary>Навесной снаряд. Точка падения ведёт героя до удара. Возвращает, упал ли.</summary>
+        private bool UpdateLob(ref KineticShot shot, float dt)
+        {
+            if (shot.Hostile && _hero.Alive) shot.Target = _hero.Position;
+            if (TryReflect(ref shot)) return false;
+
+            shot.Elapsed += dt;
+            float progress = math.saturate(shot.Elapsed / shot.Duration);
+            float2 previous = shot.Position;
+            shot.Position = math.lerp(shot.Origin, shot.Target, progress);
+            shot.Velocity = (shot.Position - previous) / dt;
+            shot.Height = 4f * _rules.LobApex * progress * (1f - progress);
+            if (progress < 1f) return false;
+
+            Emit(KineticEventKind.LobImpact, shot.Position, float2.zero, shot.Radius);
+            if (_hero.Alive && math.distance(shot.Position, _hero.Position) <= _rules.HeroRadius + shot.Radius && !RollDodge(ref shot, shot.Origin))
+                DamageHero(shot.Damage);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Бросок уклонения по снаряду, один раз на снаряд. Возвращает, ушёл ли герой: снаряд при этом летит мимо.
+        /// </summary>
+        private bool RollDodge(ref KineticShot shot, float2 from)
+        {
+            if (shot.DodgeRolled) return true;
+
+            shot.DodgeRolled = true;
+            if (_random.NextFloat() >= _rules.DodgeChance)
+            {
+                // Неудача запоминается так же, как удача: снаряд, пролетающий сквозь героя, не бьёт дважды.
+                return false;
+            }
+
+            Emit(KineticEventKind.Dodge, _hero.Position, math.normalizesafe(_hero.Position - from), 0f);
+            return true;
+        }
+
+        private void DamageHero(float damage)
+        {
+            _hero.Hp -= damage;
+            if (Immortal) _hero.Hp = math.max(1f, _hero.Hp);
+            Emit(KineticEventKind.HeroHit, _hero.Position, float2.zero, damage);
+        }
+
+        /// <summary>Урон и толчок врагу; запоминает тип удара для разрушения тела.</summary>
+        private void Strike(int index, float damage, float2 impulse, float lift, KineticHit hit)
+        {
+            KineticEnemy enemy = _enemies[index];
+            if (enemy.Hp <= 0f) return;
+
+            enemy.Hp -= damage;
+            enemy.LastHit = hit;
+            float inverseMass = 1f / _crowd.MassOf(_crowd.Current[index].Kind);
+            enemy.LastImpulse = impulse * inverseMass;
+            _enemies[index] = enemy;
+            if (math.lengthsq(impulse) > 0f || lift > 0f) _crowd.Push(index, impulse, lift);
+        }
+
+        private int TargetHit(in KineticShot shot)
+        {
+            if (!_indexById.TryGetValue(shot.TargetId, out int index)) return -1;
+
+            CrowdAgent agent = _crowd.Current[index];
+            float reach = shot.Radius + _crowd.Kinds[agent.Kind].BodyRadius;
+            return math.distancesq(agent.Position, shot.Position) <= reach * reach ? index : -1;
+        }
+
+        private void RebuildIndexById()
+        {
+            _indexById.Clear();
+            for (int i = 0; i < _crowd.Count; i++)
+            {
+                if (_enemies[i].Hp > 0f) _indexById.TryAdd(_enemies[i].Id, i);
+            }
+        }
+
+        private static bool SegmentHitsCircle(float2 a, float2 b, float2 center, float radius)
+        {
+            float2 ab = b - a;
+            float lengthSq = math.lengthsq(ab);
+            float t = lengthSq > 1e-8f ? math.saturate(math.dot(center - a, ab) / lengthSq) : 0f;
+            return math.distancesq(a + ab * t, center) <= radius * radius;
+        }
+
+        /// <summary>
+        /// Ближайший живой враг, чьё тело касается круга вокруг точки; −1, если нет. Сетка собрана в начале шага толпы,
+        /// поэтому окно расширено на дистанцию взаимодействия: за тик фигура сдвигается меньше. Летящие выше
+        /// головы не задеваются.
+        /// </summary>
+        private int FindEnemyAt(float2 point, float radius)
+        {
+            QueryRadius(point, radius, includeAirborne: false);
+            int best = -1;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < _query.Length; i++)
+            {
+                int index = _query[i];
+                float distance = math.distance(_crowd.Current[index].Position, point);
+                if (distance < bestDistance)
+                {
+                    best = index;
+                    bestDistance = distance;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>
+        /// Кладёт в <see cref="_query"/> живых врагов, чьё тело касается круга вокруг точки. Без
+        /// <paramref name="includeAirborne"/> летящие выше головы пропускаются: удар по земле их не достаёт.
+        /// </summary>
+        private void QueryRadius(float2 point, float radius, bool includeAirborne)
+        {
+            _query.Clear();
+            SpatialGrid grid = _crowd.Grid;
+            SpatialGridLayout layout = grid.Layout;
+            float window = radius + _crowd.MaxInteractionDistance * 1.5f;
+            int2 min = math.clamp(layout.CellCoord(point - window), 0, layout.Dimensions - 1);
+            int2 max = math.clamp(layout.CellCoord(point + window), 0, layout.Dimensions - 1);
+            NativeArray<CrowdAgent> agents = _crowd.Current;
+            NativeArray<CrowdKind> kinds = _crowd.Kinds;
+            float hitHeight = _crowd.Physics.HitHeight * 2f;
+
+            for (int y = min.y; y <= max.y; y++)
+            {
+                for (int x = min.x; x <= max.x; x++)
+                {
+                    int cell = layout.CellIndex(new int2(x, y));
+                    int end = grid.CellStart[cell + 1];
+                    for (int k = grid.CellStart[cell]; k < end; k++)
+                    {
+                        int index = grid.SortedAgents[k];
+                        if (index >= _crowd.Count || _enemies[index].Hp <= 0f) continue;
+
+                        CrowdAgent agent = agents[index];
+                        if (!includeAirborne && agent.Height > hitHeight) continue;
+                        if (math.distance(agent.Position, point) <= radius + kinds[agent.Kind].BodyRadius) _query.Add(index);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Убирает убитых с конца к началу и отдаёт по событию на каждого: импульс, перебор урона и тип удара — из
+        /// них показ решает, упасть ли телу трупом или разлететься осколками (ГД-решение 2026-11-23/5).
+        /// </summary>
+        private void RemoveDead()
+        {
+            for (int i = _crowd.Count - 1; i >= 0; i--)
+            {
+                KineticEnemy enemy = _enemies[i];
+                if (enemy.Hp > 0f) continue;
+
+                CrowdAgent agent = _crowd.Current[i];
+                float maxHp = _stats[agent.Kind].MaxHp;
+                Kills++;
+                _events.Add(new KineticEvent
+                {
+                    Kind = KineticEventKind.Kill,
+                    Position = agent.Position,
+                    Height = agent.Height,
+                    Direction = math.lengthsq(enemy.LastImpulse) > 0f ? enemy.LastImpulse : agent.Velocity,
+                    Value = -enemy.Hp / maxHp,
+                    EnemyKind = agent.Kind,
+                    Hit = enemy.LastHit,
+                });
+
+                int moved = _crowd.RemoveSwapBack(i);
+                _enemies[i] = _enemies[moved];
+            }
+        }
+
+        private void Emit(KineticEventKind kind, float2 position, float2 direction, float value)
+        {
+            _events.Add(new KineticEvent { Kind = kind, Position = position, Direction = direction, Value = value, EnemyKind = -1 });
+        }
+    }
+}

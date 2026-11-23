@@ -1,0 +1,263 @@
+using System;
+using Unity.Mathematics;
+
+namespace ShapesBattler.Sim.Kinetic
+{
+    /// <summary>Чем враг стреляет. Все атаки — снаряды (ГД-решение 2026-11-23/2).</summary>
+    public enum KineticAttack
+    {
+        /// <summary>Мили: короткий быстрый снаряд в упор.</summary>
+        ShortShot = 0,
+
+        /// <summary>Дальник: навесной снаряд, точка падения ведёт героя до удара.</summary>
+        Lob = 1,
+    }
+
+    /// <summary>Каким ударом враг получил последний урон: от него показ выбирает, как тело разрушается.</summary>
+    public enum KineticHit : byte
+    {
+        /// <summary>Удар героя в ближнем бою. Кулак разносит.</summary>
+        Punch = 0,
+
+        /// <summary>Снаряд, отбитый или возвращённый героем.</summary>
+        Shot = 1,
+
+        /// <summary>Кулак ветра. Ветер режет.</summary>
+        WindFist = 2,
+
+        /// <summary>Вихрь, включая падение из него. Вихрь крошит.</summary>
+        Vortex = 3,
+
+        /// <summary>Кинетика: приземление или домино.</summary>
+        Kinetic = 4,
+    }
+
+    /// <summary>
+    /// Боевые числа одного вида толпы (тип × ступень). Индекс совпадает с <see cref="Crowd.CrowdAgent.Kind"/>.
+    /// Блиттабельная структура: таблица уезжает в Burst-джоб атак.
+    /// </summary>
+    /// <remarks>Замысел — карточка <c>gdd/20-combat/combat.md</c>, раздел «Кинетик и снаряды».</remarks>
+    public struct KineticEnemyStats
+    {
+        /// <summary>HP вида с учётом ступени.</summary>
+        public float MaxHp;
+
+        /// <summary>Масса тела для физики толпы: тяжёлый летит ближе.</summary>
+        public float Mass;
+
+        /// <summary>Чем стреляет.</summary>
+        public KineticAttack Attack;
+
+        /// <summary>С какой дистанции до центра героя начинает замах, м.</summary>
+        public float AttackRange;
+
+        /// <summary>Секунд между выстрелами.</summary>
+        public float AttackInterval;
+
+        /// <summary>Сколько секунд длится телеграф — сплющивание перед выстрелом.</summary>
+        public float TelegraphSeconds;
+
+        /// <summary>Урон снаряда.</summary>
+        public float ShotDamage;
+
+        /// <summary>Короткий снаряд: скорость, м/с.</summary>
+        public float ShotSpeed;
+
+        /// <summary>Короткий снаряд: сколько метров летит.</summary>
+        public float ShotRange;
+
+        /// <summary>Навесной снаряд: секунд до падения.</summary>
+        public float LobFlightTime;
+
+        /// <summary>Бросает, если из чисел не собирается рабочий враг.</summary>
+        public void Validate(int index)
+        {
+            if (!(MaxHp > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(MaxHp)} must be positive, got {MaxHp}.");
+            if (!(Mass > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(Mass)} must be positive, got {Mass}.");
+            if (!(AttackRange > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(AttackRange)} must be positive, got {AttackRange}.");
+            if (!(AttackInterval > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(AttackInterval)} must be positive, got {AttackInterval}.");
+            if (!(TelegraphSeconds >= 0f && TelegraphSeconds < AttackInterval))
+                throw new ArgumentException($"Enemy kind {index}: {nameof(TelegraphSeconds)} must be in [0, {nameof(AttackInterval)}), got {TelegraphSeconds}.");
+            if (!(ShotDamage >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShotDamage)} must be non-negative, got {ShotDamage}.");
+            if (Attack == KineticAttack.ShortShot && !(ShotSpeed > 0f && ShotRange > 0f))
+                throw new ArgumentException($"Enemy kind {index}: a short shot needs positive {nameof(ShotSpeed)} and {nameof(ShotRange)}.");
+            if (Attack == KineticAttack.Lob && !(LobFlightTime > 0f))
+                throw new ArgumentException($"Enemy kind {index}: a lob needs a positive {nameof(LobFlightTime)}.");
+        }
+    }
+
+    /// <summary>Боевое состояние одного врага; лежит по тем же индексам, что и толпа.</summary>
+    public struct KineticEnemy
+    {
+        /// <summary>Стабильный id на бой, с единицы: по нему Телекинез находит отправителя снаряда.</summary>
+        public uint Id;
+
+        /// <summary>Сколько HP осталось; ноль и ниже — убит, уйдёт в конце тика.</summary>
+        public float Hp;
+
+        /// <summary>Секунд до готовности следующего выстрела.</summary>
+        public float AttackCooldown;
+
+        /// <summary>Секунд до выстрела в идущем телеграфе; ноль — замаха нет.</summary>
+        public float Telegraph;
+
+        /// <summary>Каким ударом получен последний урон.</summary>
+        public KineticHit LastHit;
+
+        /// <summary>Скорость, которую дал последний удар, м/с: с ней тело разлетается в показе.</summary>
+        public float2 LastImpulse;
+
+        /// <summary>Id волны Кулака ветра, уже задевшей врага: одна волна бьёт врага один раз.</summary>
+        public uint WaveStamp;
+    }
+
+    /// <summary>Герой кинетика на арене.</summary>
+    public struct KineticHero
+    {
+        public float2 Position;
+        public float2 PreviousPosition;
+
+        /// <summary>Куда смотрит: единичный вектор на плоскости.</summary>
+        public float2 Facing;
+
+        public float Hp;
+
+        /// <summary>Секунд до следующего удара.</summary>
+        public float PunchCooldown;
+
+        /// <summary>Жив ли. Бессмертный не умирает: HP не опускается ниже единицы.</summary>
+        public bool Alive => Hp > 0f;
+    }
+
+    /// <summary>Чей снаряд и как летит.</summary>
+    public enum ShotKind : byte
+    {
+        /// <summary>Удар героя: короткий прямой снаряд.</summary>
+        Punch = 0,
+
+        /// <summary>Короткий прямой снаряд мили-врага.</summary>
+        Short = 1,
+
+        /// <summary>Навесной снаряд дальника.</summary>
+        Lob = 2,
+
+        /// <summary>Снаряд, возвращённый Телекинезом отправителю: летит только в него.</summary>
+        Returned = 3,
+
+        /// <summary>Снаряд, отражённый Потоком ветра: бьёт первого врага на пути.</summary>
+        Reflected = 4,
+    }
+
+    /// <summary>Один снаряд в полёте. Высоту сим ведёт сам: показ только рисует.</summary>
+    public struct KineticShot
+    {
+        public ShotKind Kind;
+
+        /// <summary>Летит в героя; иначе — во врагов.</summary>
+        public bool Hostile;
+
+        public float2 Position;
+        public float2 PreviousPosition;
+        public float Height;
+        public float PreviousHeight;
+
+        /// <summary>Прямой полёт: скорость по плоскости, м/с.</summary>
+        public float2 Velocity;
+
+        /// <summary>Прямой полёт: сколько метров осталось.</summary>
+        public float RangeLeft;
+
+        /// <summary>Навес: откуда и куда.</summary>
+        public float2 Origin, Target;
+
+        /// <summary>Навес: секунд в полёте и всего.</summary>
+        public float Elapsed, Duration;
+
+        /// <summary>Радиус попадания, м.</summary>
+        public float Radius;
+
+        public float Damage;
+
+        /// <summary>Толчок по попаданию во врага, Н·с, по направлению полёта; и вверх.</summary>
+        public float Impulse, Lift;
+
+        /// <summary>Id врага-отправителя; ноль — снаряд героя.</summary>
+        public uint SenderId;
+
+        /// <summary>Откуда выпущен: сюда возвращается снаряд, если отправителя уже нет.</summary>
+        public float2 SenderOrigin;
+
+        /// <summary>Возвращённый снаряд ведёт этого врага и бьёт только его; ноль — не ведёт никого.</summary>
+        public uint TargetId;
+
+        /// <summary>Бросок уклонения по этому снаряду уже был.</summary>
+        public bool DodgeRolled;
+    }
+
+    /// <summary>Что случилось на тике — для показа, звука и HUD.</summary>
+    public enum KineticEventKind : byte
+    {
+        /// <summary>Враг убит: <see cref="KineticEvent.Direction"/> — скорость удара, <see cref="KineticEvent.Value"/> — перебор урона в долях HP.</summary>
+        Kill = 0,
+
+        /// <summary>Герой получил урон: <see cref="KineticEvent.Value"/> — сколько.</summary>
+        HeroHit = 1,
+
+        /// <summary>Герой уклонился от снаряда: <see cref="KineticEvent.Direction"/> — откуда летел.</summary>
+        Dodge = 2,
+
+        /// <summary>Герой ударил: <see cref="KineticEvent.Direction"/> — куда.</summary>
+        Punch = 3,
+
+        /// <summary>Снаряд попал во врага.</summary>
+        ShotHit = 4,
+
+        /// <summary>Навесной снаряд упал.</summary>
+        LobImpact = 5,
+
+        /// <summary>Враг выстрелил.</summary>
+        EnemyShot = 6,
+
+        /// <summary>Кулак ветра: <see cref="KineticEvent.Direction"/> — куда, <see cref="KineticEvent.Value"/> — дальность.</summary>
+        WindFist = 7,
+
+        /// <summary>Вихрь встал: <see cref="KineticEvent.Value"/> — радиус.</summary>
+        Vortex = 8,
+
+        /// <summary>Поток ветра включён: <see cref="KineticEvent.Value"/> — радиус.</summary>
+        WindFlow = 9,
+
+        /// <summary>Снаряд отражён Потоком ветра.</summary>
+        Reflect = 10,
+
+        /// <summary>Телекинез: <see cref="KineticEvent.Value"/> — сколько снарядов схвачено.</summary>
+        Telekinesis = 11,
+    }
+
+    /// <summary>
+    /// Одно событие боя кинетика. Сим копит их за тик и отдаёт пачкой: кор «толпа — данные» запрещает поштучную
+    /// рассылку на сотнях убийств в секунду.
+    /// </summary>
+    public struct KineticEvent
+    {
+        public KineticEventKind Kind;
+
+        /// <summary>Точка на плоскости арены.</summary>
+        public float2 Position;
+
+        /// <summary>Высота над землёй, м.</summary>
+        public float Height;
+
+        /// <summary>Направление или скорость; смысл — по <see cref="Kind"/>.</summary>
+        public float2 Direction;
+
+        /// <summary>Число события; смысл — по <see cref="Kind"/>.</summary>
+        public float Value;
+
+        /// <summary>Вид толпы для убийства; иначе −1.</summary>
+        public int EnemyKind;
+
+        /// <summary>Тип удара для убийства.</summary>
+        public KineticHit Hit;
+    }
+}

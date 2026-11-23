@@ -1,0 +1,163 @@
+/* Панель стенда кинетика. Основа — стили стенда массовки; палитра — с мейн-сайта Макса: тёплый янтарь на угольном фоне. */
+
+.stand-panel {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 300px;
+    padding: 12px;
+    background-color: rgba(28, 25, 23, 0.88);
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: rgb(42, 37, 34);
+}
+
+.stand-title {
+    color: rgb(245, 165, 36);
+    font-size: 15px;
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+}
+
+.stand-caption {
+    color: rgb(168, 162, 158);
+    font-size: 11px;
+    margin-top: 6px;
+    margin-bottom: 2px;
+}
+
+.stand-row {
+    flex-direction: row;
+}
+
+.stand-button {
+    flex-grow: 1;
+    height: 26px;
+    margin: 0 2px 0 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(245, 244, 242);
+    background-color: rgb(41, 37, 36);
+    border-width: 0;
+    border-radius: 6px;
+}
+
+.stand-button:hover {
+    background-color: rgb(68, 64, 60);
+}
+
+.stand-button--active {
+    color: rgb(28, 18, 7);
+    background-color: rgb(245, 165, 36);
+}
+
+.stand-button--active:hover {
+    background-color: rgb(251, 191, 36);
+}
+
+.stand-stats {
+    margin-top: 10px;
+    color: rgb(245, 244, 242);
+    font-size: 13px;
+    white-space: normal;
+}
+
+.kinetic-hp {
+    height: 18px;
+    margin-top: 8px;
+    background-color: rgb(41, 37, 36);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.kinetic-hp__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    background-color: rgb(61, 143, 232);
+}
+
+.kinetic-hp__text {
+    color: rgb(245, 244, 242);
+    font-size: 11px;
+    -unity-text-align: middle-center;
+    height: 100%;
+}
+
+.kinetic-hint {
+    margin-top: 10px;
+    color: rgb(168, 162, 158);
+    font-size: 11px;
+    white-space: normal;
+}
+
+.kinetic-banner {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    right: 0;
+    color: rgb(245, 165, 36);
+    font-size: 26px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.kinetic-skills {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.kinetic-skill {
+    width: 92px;
+    height: 68px;
+    margin: 0 4px;
+    background-color: rgba(28, 25, 23, 0.9);
+    border-width: 1px;
+    border-color: rgb(68, 64, 60);
+    border-radius: 8px;
+    overflow: hidden;
+    justify-content: flex-end;
+    padding: 6px;
+}
+
+.kinetic-skill--active {
+    border-color: rgb(61, 143, 232);
+    border-width: 2px;
+}
+
+.kinetic-skill__cooldown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    background-color: rgba(245, 165, 36, 0.28);
+}
+
+.kinetic-skill__keys {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    color: rgb(245, 165, 36);
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.kinetic-skill__name {
+    color: rgb(245, 244, 242);
+    font-size: 12px;
+}
+
+.kinetic-skill__time {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    color: rgb(245, 244, 242);
+    font-size: 11px;
+}

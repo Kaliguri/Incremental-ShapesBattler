@@ -1,0 +1,382 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using ShapesBattler.Core.Timing;
+using ShapesBattler.Sim.Crowd;
+using ShapesBattler.Sim.Kinetic;
+using Unity.Mathematics;
+
+namespace ShapesBattler.Tests.Kinetic
+{
+    public sealed class KineticSimTests
+    {
+        private const int Melee = 0;
+        private const int Ranged = 1;
+
+        [Test]
+        public void ArmyStandsInFormationOnOneSideOfTheHero()
+        {
+            ArmyFormation formation = Formation();
+            var ranks = new[]
+            {
+                new ArmyRank { Kind = Melee, Count = 700 },
+                new ArmyRank { Kind = Ranged, Count = 300, BackLine = true },
+            };
+
+            CrowdAgent[] army = formation.Deploy(ranks, float2.zero, new float2(0f, 1f));
+
+            Assert.AreEqual(1000, army.Length);
+            float meleeFarthest = 0f, rangedNearest = float.MaxValue;
+            var cells = new HashSet<int2>();
+            foreach (CrowdAgent agent in army)
+            {
+                Assert.That(agent.Position.y, Is.GreaterThanOrEqualTo(formation.FrontDistance - 1e-3f),
+                    "the whole army stands in front of the hero, not around him");
+                Assert.IsTrue(cells.Add((int2)math.round(agent.Position * 100f)), "two soldiers on one spot");
+                if (agent.Kind == Melee) meleeFarthest = math.max(meleeFarthest, agent.Position.y);
+                else rangedNearest = math.min(rangedNearest, agent.Position.y);
+            }
+
+            Assert.That(rangedNearest, Is.GreaterThan(meleeFarthest), "the ranged line stands behind the regiments");
+        }
+
+        [Test]
+        public void HeroWalksIntoTheArmyAndPunchesItDown()
+        {
+            using KineticSim sim = MakeSim(64);
+            sim.Deploy(Line(Melee, 20, 6f), float2.zero, new float2(0f, 1f), 3u);
+            sim.Immortal = true;
+
+            sim.Step(SimTime.TickRate * 20);
+
+            Assert.That(sim.Kills, Is.GreaterThan(10), "the hero goes to the nearest and kills with punches");
+        }
+
+        [Test]
+        public void PunchThrowsTheBodyBack()
+        {
+            KineticRules rules = Rules();
+            rules.PunchDamage = 0.01f;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 1.1f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+
+            float farthest = 0f;
+            for (int i = 0; i < 10; i++)
+            {
+                sim.Step();
+                farthest = math.max(farthest, sim.Crowd.Current[0].Position.y);
+            }
+
+            Assert.That(farthest, Is.GreaterThan(1.5f), "a punch is a projectile with knockback");
+        }
+
+        [Test]
+        public void MeleeShootsAShortShotAfterTheTelegraph()
+        {
+            // Удар героя сбивает замах (это отдельный тест), поэтому здесь герой не бьёт.
+            KineticRules rules = Rules();
+            rules.PunchDamage = 0f;
+            rules.PunchImpulse = 0f;
+            rules.PunchLift = 0f;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 1f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+            sim.Immortal = true;
+
+            bool telegraphed = false;
+            bool shot = false;
+            for (int i = 0; i < SimTime.TickRate * 3 && !shot; i++)
+            {
+                sim.Step();
+                if (sim.Enemies[0].Telegraph > 0f) telegraphed = true;
+                foreach (KineticEvent e in sim.Events)
+                {
+                    if (e.Kind != KineticEventKind.EnemyShot) continue;
+                    Assert.IsTrue(telegraphed, "the shot comes only after the squash");
+                    shot = true;
+                }
+            }
+
+            Assert.IsTrue(shot, "the melee enemy attacks with a projectile, not with its body");
+        }
+
+        [Test]
+        public void CertainDodgeLetsEveryShotMiss()
+        {
+            KineticRules rules = Rules();
+            rules.DodgeChance = 1f;
+            rules.PunchDamage = 0f;
+            rules.PunchImpulse = 0f;
+            rules.PunchLift = 0f;
+            using KineticSim sim = MakeSim(16, rules);
+            sim.Deploy(new[]
+            {
+                new CrowdAgent { Position = new float2(0f, 1f), Kind = Melee },
+                new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged },
+            }, float2.zero, new float2(0f, 1f), 3u);
+
+            int dodges = 0;
+            for (int i = 0; i < SimTime.TickRate * 6; i++)
+            {
+                sim.Step();
+                foreach (KineticEvent e in sim.Events)
+                {
+                    if (e.Kind == KineticEventKind.Dodge) dodges++;
+                }
+            }
+
+            Assert.That(dodges, Is.GreaterThan(2), "dodge is rolled on every shot, short and lobbed");
+            Assert.AreEqual(rules.HeroMaxHp, sim.Hero.Hp, "a dodged shot deals nothing");
+        }
+
+        [Test]
+        public void KnockedEnemyLosesItsWindUp()
+        {
+            KineticRules rules = Rules();
+            rules.PunchDamage = 0f;
+            rules.PunchImpulse = 0f;
+            rules.PunchLift = 0f;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 1f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+
+            for (int i = 0; i < SimTime.TickRate * 3 && sim.Enemies[0].Telegraph <= 0f; i++) sim.Step();
+            Assert.That(sim.Enemies[0].Telegraph, Is.GreaterThan(0f), "the enemy started its wind-up");
+
+            sim.Crowd.AddVelocity(0, float2.zero, 8f);
+            sim.Step();
+
+            Assert.AreEqual(CrowdPose.Airborne, sim.Crowd.Current[0].Pose);
+            Assert.AreEqual(0f, sim.Enemies[0].Telegraph, "knocking the shooter off its feet before the shot cancels it");
+        }
+
+        [Test]
+        public void FallFromHeightDealsCappedKineticDamageOnce()
+        {
+            KineticRules rules = Rules();
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(4f, 0f), Kind = Melee } }, new float2(-50f, 0f), new float2(1f, 0f), 3u);
+
+            float before = sim.Enemies[0].Hp;
+            sim.Crowd.AddVelocity(0, float2.zero, 30f);
+            sim.Step(SimTime.TickRate * 4);
+
+            Assert.That(before - sim.Enemies[0].Hp, Is.EqualTo(rules.KineticDamageCap).Within(1e-3f),
+                "a high fall hits for the cap, and only once");
+        }
+
+        [Test]
+        public void SameSeedGivesTheSameBattle()
+        {
+            (int, float) Run()
+            {
+                using KineticSim sim = MakeSim(256);
+                var ranks = new[]
+                {
+                    new ArmyRank { Kind = Melee, Count = 150 },
+                    new ArmyRank { Kind = Ranged, Count = 50, BackLine = true },
+                };
+                sim.Deploy(Formation().Deploy(ranks, float2.zero, new float2(0f, 1f)), float2.zero, new float2(0f, 1f), 9u);
+                sim.Step(SimTime.TickRate * 10);
+                return (sim.Kills, sim.Hero.Hp);
+            }
+
+            Assert.AreEqual(Run(), Run());
+        }
+
+        [Test]
+        public void WindFistPushesEveryoneOnItsPathOnce()
+        {
+            KineticRules rules = Rules();
+            using KineticSim sim = MakeSim(16, rules);
+            var line = new CrowdAgent[5];
+            for (int i = 0; i < line.Length; i++) line[i] = new CrowdAgent { Position = new float2(-4f, 2f + i * 1.5f), Kind = Melee };
+            sim.Deploy(line, new float2(-4f, 0f), new float2(0f, 1f), 3u);
+            sim.Immortal = true;
+
+            Assert.IsTrue(sim.TryCast(KineticSkill.WindFist, new float2(-4f, 20f)));
+            Assert.IsFalse(sim.TryCast(KineticSkill.WindFist, new float2(-4f, 20f)), "one cast per press");
+            sim.Step(SimTime.TickRate);
+
+            int pushed = 0;
+            for (int i = 0; i < sim.Crowd.Count; i++)
+            {
+                if (sim.Crowd.Current[i].Position.y > 2f + 4 * 1.5f + 0.5f || sim.Enemies[i].Hp < 30f) pushed++;
+            }
+
+            Assert.That(pushed, Is.GreaterThanOrEqualTo(4), "the wave hits everyone on its path");
+            Assert.That(sim.CooldownLeft(KineticSkill.WindFist), Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void VortexThrowsBodiesUpAndTheFallHurts()
+        {
+            using KineticSim sim = MakeSim(64);
+            var crowd = new CrowdAgent[30];
+            for (int i = 0; i < crowd.Length; i++)
+                crowd[i] = new CrowdAgent { Position = new float2(10f + (i % 6) * 0.7f, 10f + (i / 6) * 0.7f), Kind = Melee };
+            sim.Deploy(crowd, float2.zero, new float2(1f, 1f), 3u);
+            sim.Immortal = true;
+
+            Assert.IsTrue(sim.TryCast(KineticSkill.Vortex, new float2(11.7f, 11.4f)));
+            float peak = 0f;
+            for (int t = 0; t < SimTime.TickRate * 3; t++)
+            {
+                sim.Step();
+                for (int i = 0; i < sim.Crowd.Count; i++) peak = math.max(peak, sim.Crowd.Current[i].Height);
+            }
+
+            int hurt = 0;
+            for (int i = 0; i < sim.Crowd.Count; i++)
+            {
+                if (sim.Enemies[i].Hp < 30f) hurt++;
+            }
+
+            Assert.That(peak, Is.GreaterThan(1f), "the vortex lifts bodies");
+            Assert.That(hurt + sim.Kills, Is.GreaterThan(5), "damage of the vortex is the fall, through kinetics");
+        }
+
+        [Test]
+        public void WindFlowMirrorsIncomingShots()
+        {
+            using KineticSim sim = MakeSim(4);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
+
+            Assert.IsTrue(sim.TryCast(KineticSkill.WindFlow, float2.zero));
+            int reflected = 0;
+            for (int t = 0; t < SimTime.TickRate * 4; t++)
+            {
+                sim.Step();
+                foreach (KineticEvent e in sim.Events)
+                {
+                    if (e.Kind == KineticEventKind.Reflect) reflected++;
+                }
+            }
+
+            Assert.That(reflected, Is.GreaterThan(0));
+            Assert.AreEqual(Rules().HeroMaxHp, sim.Hero.Hp, "a mirrored shot does not reach the hero");
+        }
+
+        [Test]
+        public void TelekinesisSendsEveryShotBackToItsSender()
+        {
+            KineticRules rules = Rules();
+            rules.HeroSpeed = 0.01f;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
+            sim.Immortal = true;
+
+            // Хватаем навес на середине пути, а не в момент вылета у самого отправителя.
+            for (int t = 0; t < SimTime.TickRate * 4 && (sim.Shots.Length == 0 || sim.Shots[0].Elapsed < 0.45f); t++) sim.Step();
+            Assert.That(sim.Shots.Length, Is.GreaterThan(0), "the ranged enemy has a lob in the air");
+
+            float before = sim.Enemies[0].Hp;
+            Assert.IsTrue(sim.TryCast(KineticSkill.Telekinesis, float2.zero));
+            sim.Step();
+            Assert.IsFalse(sim.Shots[0].Hostile, "the grabbed shot is the hero's now");
+
+            for (int t = 0; t < SimTime.TickRate * 2; t++) sim.Step();
+
+            Assert.That(before - (sim.Crowd.Count > 0 ? sim.Enemies[0].Hp : 0f), Is.GreaterThan(5f),
+                "the shot came back to the one who threw it, harder");
+        }
+
+        private static CrowdAgent[] Line(int kind, int count, float distance)
+        {
+            var agents = new CrowdAgent[count];
+            for (int i = 0; i < count; i++)
+                agents[i] = new CrowdAgent { Position = new float2((i - count * 0.5f) * 0.9f, distance), Kind = kind };
+            return agents;
+        }
+
+        private static ArmyFormation Formation() => new ArmyFormation
+        {
+            Spacing = 0.9f,
+            FrontDistance = 10f,
+            RegimentGap = 2f,
+            BackLineGap = 3f,
+            Aspect = 3f,
+        };
+
+        private static KineticRules Rules() => new KineticRules
+        {
+            ArenaRadius = 80f,
+            HeroRadius = 0.45f,
+            HeroSpeed = 5f,
+            HeroMaxHp = 300f,
+            DodgeChance = 0f,
+            PunchInterval = 0.3f,
+            PunchReach = 1.2f,
+            PunchSpeed = 24f,
+            PunchRange = 2.2f,
+            PunchRadius = 0.28f,
+            PunchDamage = 12f,
+            PunchImpulse = 6f,
+            PunchLift = 2f,
+            KineticMinSpeed = 3f,
+            KineticDamagePerSpeed = 2f,
+            KineticDamageCap = 15f,
+            ShotRadius = 0.15f,
+            ShotHeight = 0.35f,
+            LobRadius = 0.6f,
+            LobApex = 4f,
+            Skills = new KineticSkillRules
+            {
+                FistCooldown = 4f, FistRange = 12f, FistSpeed = 22f, FistStartRadius = 1.2f, FistEndRadius = 3.2f,
+                FistDamage = 8f, FistImpulse = 14f, FistLift = 4f,
+                VortexCooldown = 9f, VortexDuration = 4f, VortexMaxRange = 18f, VortexRadius = 5f, VortexCoreRadius = 2f,
+                VortexSwirlSpeed = 7f, VortexPullSpeed = 2.5f, VortexLiftSpeed = 10f,
+                FlowCooldown = 10f, FlowDuration = 4f, FlowRadius = 2.6f,
+                ReturnSpeed = 18f, ReturnRange = 40f, ReturnDamageMultiplier = 3f, ReturnImpulse = 5f,
+                TelekinesisCooldown = 12f,
+            },
+        };
+
+        private static KineticSim MakeSim(int capacity) => MakeSim(capacity, Rules());
+
+        private static KineticSim MakeSim(int capacity, KineticRules rules)
+        {
+            var kinds = new[]
+            {
+                new CrowdKind { MoveSpeed = 3f, BodyRadius = 0.32f, StopDistance = 0.8f },
+                new CrowdKind { MoveSpeed = 2.8f, BodyRadius = 0.32f, StopDistance = 8f, RetreatDistance = 6f },
+            };
+            var stats = new[]
+            {
+                new KineticEnemyStats
+                {
+                    MaxHp = 30f, Mass = 1f, Attack = KineticAttack.ShortShot, AttackRange = 1.6f, AttackInterval = 1.2f,
+                    TelegraphSeconds = 0.3f, ShotDamage = 3f, ShotSpeed = 12f, ShotRange = 2.2f,
+                },
+                new KineticEnemyStats
+                {
+                    MaxHp = 30f, Mass = 1f, Attack = KineticAttack.Lob, AttackRange = 9f, AttackInterval = 1.5f,
+                    TelegraphSeconds = 0.3f, ShotDamage = 5f, LobFlightTime = 1f,
+                },
+            };
+            var crowd = new CrowdParams
+            {
+                TickDuration = SimTime.TickDuration,
+                SlowDistance = 1.5f,
+                SeparationStiffness = 0.5f,
+                MaxPushPerTick = 0.12f,
+                MaxNeighbors = 16,
+                TurnRate = math.radians(540f),
+            };
+            var physics = new CrowdPhysics
+            {
+                Enabled = true,
+                Gravity = 30f,
+                GroundFriction = 16f,
+                KnockdownSpeed = 4f,
+                DownedSeconds = 1.2f,
+                StaggerSpeed = 2f,
+                DominoMinSpeed = 4f,
+                DominoTransfer = 0.55f,
+                DominoLift = 0.35f,
+                DominoLoss = 0.3f,
+                HitHeight = 0.6f,
+                MaxSpeed = 30f,
+                RestSpeed = 0.5f,
+            };
+            return new KineticSim(capacity, crowd, kinds, stats, physics, rules);
+        }
+    }
+}
