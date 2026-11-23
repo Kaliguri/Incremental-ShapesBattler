@@ -263,10 +263,6 @@ MonoBehaviour:
     m_Key: slots.slot
     m_Metadata:
       m_Items: []
-  - m_Id: 311582247677953
-    m_Key: slots.empty
-    m_Metadata:
-      m_Items: []
   - m_Id: 311582247677954
     m_Key: slots.empty_hint
     m_Metadata:
@@ -325,10 +321,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 312802983079938
     m_Key: menu.feedback
-    m_Metadata:
-      m_Items: []
-  - m_Id: 312802983079939
-    m_Key: menu.feedback_caption
     m_Metadata:
       m_Items: []
   - m_Id: 312802987274241
@@ -471,10 +463,6 @@ MonoBehaviour:
     m_Key: pause.surrender
     m_Metadata:
       m_Items: []
-  - m_Id: 314798288990216
-    m_Key: pause.surrender_caption
-    m_Metadata:
-      m_Items: []
   - m_Id: 314798288990217
     m_Key: pause.tree
     m_Metadata:
@@ -511,10 +499,6 @@ MonoBehaviour:
     m_Key: dialog.quit_battle_body
     m_Metadata:
       m_Items: []
-  - m_Id: 319724230602752
-    m_Key: menu.news_details
-    m_Metadata:
-      m_Items: []
   - m_Id: 319724276740096
     m_Key: news.1.title
     m_Metadata:
@@ -537,6 +521,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 319724276740101
     m_Key: news.3.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 399643442737152
+    m_Key: menu.tagline
     m_Metadata:
       m_Items: []
   m_Metadata:

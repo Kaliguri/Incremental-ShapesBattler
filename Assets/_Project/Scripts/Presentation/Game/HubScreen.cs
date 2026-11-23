@@ -35,9 +35,7 @@ namespace ShapesBattler.Presentation.Game
         private ScrollView _levelList;
         private Label _descriptionTitle;
         private Label _descriptionText;
-        private BeamProfileChip _profile;
         private HotkeyBar _bar;
-        private int _slot = -1;
         private SaveLoadStatus _profileStatus;
 
         public HubScreen(MetaText text, Progression progression, UiKit kit, HotkeyRouter hotkeys)
@@ -73,7 +71,6 @@ namespace ShapesBattler.Presentation.Game
             _levelList = UiKit.Find<ScrollView>(_root, "hub-level-list");
             _descriptionTitle = UiKit.Find<Label>(_root, "hub-description-title");
             _descriptionText = UiKit.Find<Label>(_root, "hub-description-text");
-            _profile = UiKit.Find<BeamProfileChip>(_root, "hub-profile");
 
             foreach (LevelDefinition level in _progression.Levels)
             {
@@ -100,13 +97,6 @@ namespace ShapesBattler.Presentation.Game
             if (visible) RefreshProgress();
         }
 
-        /// <summary>Слот, в котором играет игрок: его номер на чипе слева снизу.</summary>
-        public void SetSlot(int index)
-        {
-            _slot = index;
-            RefreshSlot();
-        }
-
         /// <summary>Запоминает, чем кончилось чтение слота: беда с диском видна игроку.</summary>
         public void ShowSaveStatus(SaveLoadStatus profile)
         {
@@ -125,10 +115,7 @@ namespace ShapesBattler.Presentation.Game
             _bar.SetLabels(_text.Get(MetaText.HubStart), _text.Get(MetaText.HubMenu), _text.Get(MetaText.HotkeyLevel));
             RefreshProgress();
             RefreshNotice();
-            RefreshSlot();
         }
-
-        private void RefreshSlot() => _profile.SetText(_slot < 0 ? string.Empty : _text.Format(MetaText.SlotsSlot, _slot + 1));
 
         private void RefreshProgress()
         {

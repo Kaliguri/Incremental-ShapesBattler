@@ -264,7 +264,6 @@ namespace ShapesBattler.Presentation.Game
             if (_slotOpen) _progression.SaveNow();
             _progression.OpenSlot(_saveSlots.Store(index), DateTime.UtcNow);
             _slotOpen = true;
-            _hub.SetSlot(index);
             _hub.ShowSaveStatus(_progression.ProfileStatus);
             Enter(GameMode.Hub);
         }

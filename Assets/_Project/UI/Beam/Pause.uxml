@@ -7,7 +7,7 @@
         <ui:VisualElement class="beam-safe pause-safe">
             <ui:VisualElement class="pause-column">
                 <beam:BeamTile name="pause-resume" has-image="false" glyph="Play" class="pause-item beam-tile--compact" />
-                <beam:BeamTile name="pause-surrender" has-image="false" glyph="Flag" class="pause-item pause-item--tall beam-tile--compact" />
+                <beam:BeamTile name="pause-surrender" has-image="false" glyph="Flag" class="pause-item beam-tile--compact" />
                 <ui:VisualElement class="pause-gap" />
                 <beam:BeamTile name="pause-tree" has-image="false" glyph="Tree" class="pause-item beam-tile--compact" />
                 <beam:BeamTile name="pause-settings" has-image="false" glyph="Gear" class="pause-item beam-tile--compact" />

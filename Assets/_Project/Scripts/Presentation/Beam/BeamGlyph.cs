@@ -19,15 +19,10 @@ namespace ShapesBattler.Presentation.Beam
         Heart = 10,
         Chat = 11,
         Profile = 12,
-        YouTube = 13,
-        X = 14,
-        Discord = 15,
-        Telegram = 16,
-        External = 17,
     }
 
     /// <summary>
-    /// Пиктограмма Beam: иконка плитки или кнопки и знаки соцсетей, нарисованные линиями и простыми фигурами.
+    /// Пиктограмма Beam: иконка плитки или кнопки, нарисованная линиями и простыми фигурами.
     /// </summary>
     /// <remarks>
     /// Иконки плиток в духе Heat (ГД-решение 2026-11-23/35) рисуются кодом, а не лежат набором картинок: так они
@@ -142,29 +137,6 @@ namespace ShapesBattler.Presentation.Beam
                     p.Circle(0.5f, 0.36f, 0.18f);
                     p.Arc(0.5f, 0.98f, 0.36f, 180f, 360f);
                     break;
-                case Glyph.YouTube:
-                    p.FillRoundRect(0.06f, 0.2f, 0.88f, 0.6f, 0.16f);
-                    p.Cut(0.42f, 0.36f, 0.66f, 0.5f, 0.42f, 0.64f);
-                    break;
-                case Glyph.X:
-                    p.Line(0.18f, 0.16f, 0.82f, 0.84f, 0.11f);
-                    p.Line(0.82f, 0.16f, 0.18f, 0.84f, 0.06f);
-                    break;
-                case Glyph.Discord:
-                    p.FillRoundRect(0.08f, 0.22f, 0.84f, 0.56f, 0.26f);
-                    p.CutCircle(0.36f, 0.5f, 0.08f);
-                    p.CutCircle(0.64f, 0.5f, 0.08f);
-                    break;
-                case Glyph.Telegram:
-                    p.Fill(0.08f, 0.46f, 0.92f, 0.14f, 0.74f, 0.86f);
-                    p.Cut(0.4f, 0.6f, 0.74f, 0.3f, 0.46f, 0.66f);
-                    break;
-                case Glyph.External:
-                    p.Poly(0.16f, 0.3f, 0.16f, 0.84f, 0.7f, 0.84f, 0.7f, 0.56f);
-                    p.Line(0.44f, 0.56f, 0.86f, 0.14f);
-                    p.Line(0.56f, 0.14f, 0.86f, 0.14f);
-                    p.Line(0.86f, 0.14f, 0.86f, 0.44f);
-                    break;
             }
         }
 
@@ -232,40 +204,6 @@ namespace ShapesBattler.Presentation.Beam
             {
                 Begin();
                 Path(xy);
-                _painter.ClosePath();
-                _painter.Fill();
-            }
-
-            /// <summary>Вырез внутри залитой фигуры — цветом «прозрачно» поверх нельзя, поэтому фоном плашки.</summary>
-            public void Cut(params float[] xy)
-            {
-                _painter.fillColor = new Color(0f, 0f, 0f, 0.55f);
-                _painter.BeginPath();
-                Path(xy);
-                _painter.ClosePath();
-                _painter.Fill();
-            }
-
-            public void CutCircle(float x, float y, float r)
-            {
-                _painter.fillColor = new Color(0f, 0f, 0f, 0.55f);
-                _painter.BeginPath();
-                _painter.Arc(P(x, y), r * _size, 0f, 360f);
-                _painter.Fill();
-            }
-
-            public void FillRoundRect(float x, float y, float w, float h, float r)
-            {
-                Begin();
-                _painter.MoveTo(P(x + r, y));
-                _painter.LineTo(P(x + w - r, y));
-                _painter.ArcTo(P(x + w, y), P(x + w, y + r), r * _size);
-                _painter.LineTo(P(x + w, y + h - r));
-                _painter.ArcTo(P(x + w, y + h), P(x + w - r, y + h), r * _size);
-                _painter.LineTo(P(x + r, y + h));
-                _painter.ArcTo(P(x, y + h), P(x, y + h - r), r * _size);
-                _painter.LineTo(P(x, y + r));
-                _painter.ArcTo(P(x, y), P(x + r, y), r * _size);
                 _painter.ClosePath();
                 _painter.Fill();
             }

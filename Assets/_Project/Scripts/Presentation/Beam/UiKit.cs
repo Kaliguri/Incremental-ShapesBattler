@@ -96,7 +96,7 @@ namespace ShapesBattler.Presentation.Beam
     }
 
     /// <summary>
-    /// Ссылки главного меню: обратная связь, новости, вишлист и соцсети (ГД-решения 2026-11-23/33 — ссылки в конфиге,
+    /// Ссылки главного меню: обратная связь, вишлист и соцсети (ГД-решения 2026-11-23/33 — ссылки в конфиге,
     /// пустая прячет плитку; /35 — пока все ведут на профиль Макса).
     /// </summary>
     [Serializable]
@@ -104,9 +104,6 @@ namespace ShapesBattler.Presentation.Beam
     {
         [Tooltip("Обратная связь: Discord или форма багов.")]
         [SerializeField] private string _feedback = string.Empty;
-
-        [Tooltip("«More details» на карточке новостей.")]
-        [SerializeField] private string _news = string.Empty;
 
         [Tooltip("Страница игры в Steam для «Add to wishlist».")]
         [SerializeField] private string _wishlist = string.Empty;
@@ -124,19 +121,18 @@ namespace ShapesBattler.Presentation.Beam
         [SerializeField] private string _telegram = string.Empty;
 
         public string Feedback => _feedback;
-        public string News => _news;
         public string Wishlist => _wishlist;
 
-        /// <summary>Ссылка соцсети по её знаку.</summary>
-        public string For(Glyph network)
+        /// <summary>Ссылка соцсети.</summary>
+        public string For(SocialNetwork network)
         {
             switch (network)
             {
-                case Glyph.YouTube: return _youTube;
-                case Glyph.X: return _x;
-                case Glyph.Discord: return _discord;
-                case Glyph.Telegram: return _telegram;
-                default: throw new ArgumentOutOfRangeException(nameof(network), network, "Not a social network glyph.");
+                case SocialNetwork.YouTube: return _youTube;
+                case SocialNetwork.X: return _x;
+                case SocialNetwork.Discord: return _discord;
+                case SocialNetwork.Telegram: return _telegram;
+                default: throw new ArgumentOutOfRangeException(nameof(network), network, "No link field for this network.");
             }
         }
     }

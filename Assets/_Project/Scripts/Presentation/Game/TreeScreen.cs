@@ -51,7 +51,7 @@ namespace ShapesBattler.Presentation.Game
         private Label _share;
         private Label _affordable;
         private Label _modeLabel;
-        private BeamButton _back;
+        private BeamBackButton _back;
         private BeamTooltip _tooltip;
         private HotkeyBar _bar;
         private VisualElement _viewport;
@@ -93,7 +93,7 @@ namespace ShapesBattler.Presentation.Game
             _share = UiKit.Find<Label>(_root, "tree-share");
             _affordable = UiKit.Find<Label>(_root, "tree-affordable");
             _modeLabel = UiKit.Find<Label>(_root, "tree-mode");
-            _back = UiKit.Find<BeamButton>(_root, "tree-back");
+            _back = UiKit.Find<BeamBackButton>(_root, "tree-back");
             _back.Clicked += () => BackRequested?.Invoke();
             _tooltip = UiKit.Find<BeamTooltip>(_root, "tree-tooltip");
 

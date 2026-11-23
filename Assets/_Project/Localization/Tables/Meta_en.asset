@@ -270,8 +270,8 @@ MonoBehaviour:
     m_Localized: Slot {0}
     m_Metadata:
       m_Items: []
-  - m_Id: 311582247677953
-    m_Localized: Empty
+  - m_Id: 399643442737152
+    m_Localized: 1 vs 10 000
     m_Metadata:
       m_Items: []
   - m_Id: 311582247677954
@@ -334,17 +334,15 @@ MonoBehaviour:
     m_Localized: Feedback
     m_Metadata:
       m_Items: []
-  - m_Id: 312802983079939
-    m_Localized: Discord / bug report
-    m_Metadata:
-      m_Items: []
   - m_Id: 319724276740097
-    m_Localized: This is a test build of a one-versus-thousands autobattler. Everything
-      here is work in progress, so expect rough edges.
+    m_Localized: "\u2022 Main menu rebuilt with tiles, news and socials\n\u2022 Three
+      save slots; your old profile moved into slot 1\n\u2022 A hub with the level
+      list and what each level is about\n\u2022 Pause menu on Esc; ending an attempt
+      always asks first"
     m_Metadata:
       m_Items: []
   - m_Id: 319724276740096
-    m_Localized: Welcome to Shapes Battler
+    m_Localized: "Patch 0.1.0 \xB7 Menus"
     m_Metadata:
       m_Items: []
   - m_Id: 312802987274241
@@ -443,10 +441,6 @@ MonoBehaviour:
     m_Localized: 'Available: {0}'
     m_Metadata:
       m_Items: []
-  - m_Id: 319724230602752
-    m_Localized: More details
-    m_Metadata:
-      m_Items: []
   - m_Id: 313551502766083
     m_Localized: Lv. {0} / {1}
     m_Metadata:
@@ -492,12 +486,8 @@ MonoBehaviour:
     m_Localized: Surrender
     m_Metadata:
       m_Items: []
-  - m_Id: 314798288990216
-    m_Localized: Gold for kills is kept
-    m_Metadata:
-      m_Items: []
   - m_Id: 314798288990217
-    m_Localized: Skill tree (view only)
+    m_Localized: Skill tree
     m_Metadata:
       m_Items: []
   - m_Id: 314798288990218
@@ -535,21 +525,22 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 319724276740098
-    m_Localized: The kinetic hero is coming
+    m_Localized: "Patch 0.1.0 \xB7 Upgrades"
     m_Metadata:
       m_Items: []
   - m_Id: 319724276740099
-    m_Localized: The next update swaps the mage for a ki master who throws, lifts
-      and turns back whole armies of shapes.
+    m_Localized: "\u2022 Hover a node to see its level, cost and what the next level
+      adds\n\u2022 A click buys at once \u2014 no apply button, no undo\n\u2022 The
+      stats strip on top shows gold, tree progress and what you can afford"
     m_Metadata:
       m_Items: []
   - m_Id: 319724276740100
-    m_Localized: Placeholder art ahead
+    m_Localized: "Patch 0.1.0 \xB7 Looks"
     m_Metadata:
       m_Items: []
   - m_Id: 319724276740101
-    m_Localized: Every picture you see in the menus is a stand-in that marks a spot
-      still waiting for real art.
+    m_Localized: "\u2022 Four accent colours, each in dark and light mode\n\u2022
+      New font and icons\n\u2022 Every picture is a placeholder until real art arrives"
     m_Metadata:
       m_Items: []
   references:

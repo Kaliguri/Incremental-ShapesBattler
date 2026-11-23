@@ -394,18 +394,64 @@
     color: var(--accent-text);
 }
 
+/* Опасная кнопка спокойна до наведения: тонкая рамка и приглушённый текст; красной она становится под курсором или
+   выбором — так «Delete» не кричит с каждой карточки слота (ГД 2026-11-23/36). */
 .beam-button--danger {
-    border-color: var(--danger);
+    border-width: 2px;
+    border-color: var(--frame-idle);
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .beam-button--danger .beam-button__label {
-    color: var(--danger);
+    color: var(--text-dim);
 }
 
 .beam-button--danger:hover,
 .beam-button--danger.beam-pressable--selected {
     border-color: var(--danger);
     background-color: var(--danger-soft);
+}
+
+.beam-button--danger:hover .beam-button__label,
+.beam-button--danger.beam-pressable--selected .beam-button__label {
+    color: var(--danger);
+}
+
+/* ---------- Кнопка «Back» (BeamBackButton), ГД 2026-11-23/36 ---------- */
+
+.beam-back {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+    padding: 0 28px 0 18px;
+    background-color: var(--glass);
+    border-width: 3px;
+    border-color: var(--frame-idle);
+}
+
+.beam-back:hover,
+.beam-back.beam-pressable--selected {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+}
+
+.beam-back__glyph {
+    width: 26px;
+    height: 26px;
+    margin-right: 12px;
+    --glyph-color: var(--text);
+}
+
+.beam-back:hover .beam-back__glyph,
+.beam-back.beam-pressable--selected .beam-back__glyph {
+    --glyph-color: var(--accent);
+}
+
+.beam-back__label {
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--text);
 }
 
 /* ---------- Плитка (BeamTile) по рефу Heat ---------- */
@@ -621,10 +667,11 @@
     height: 44px;
 }
 
+/* Хоткей-бар — слева снизу (ГД 2026-11-23/29, /36): отступ справа от каждого чипа. */
 .beam-hotkey {
     flex-direction: row;
     align-items: center;
-    margin-left: 34px;
+    margin-right: 34px;
 }
 
 .beam-hotkey__key {
@@ -690,100 +737,34 @@
     height: 48px;
 }
 
-/* ---------- Чип профиля (BeamProfileChip) ---------- */
-
-.beam-profile {
-    flex-direction: row;
-    height: 48px;
-}
-
-.beam-profile__badge {
-    width: 48px;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--accent);
-}
-
-.beam-profile__icon {
-    width: 26px;
-    height: 26px;
-    --glyph-color: var(--accent-text);
-}
-
-.beam-profile__label {
-    padding: 0 18px;
-    font-size: 21px;
-    color: var(--bg);
-    background-color: var(--frame);
-    -unity-text-align: middle-left;
-}
-
-/* ---------- Новости (BeamNewsCard) ---------- */
+/* ---------- Новости-патчноут (BeamNewsCard), ГД 2026-11-23/36 ---------- */
 
 .beam-news {
-    overflow: hidden;
-    background-color: var(--panel);
-}
-
-.beam-news:hover,
-.beam-news.beam-pressable--selected {
-    border-width: 6px;
-    border-color: var(--accent);
-}
-
-.beam-news__shade {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: var(--image-shade);
-}
-
-.beam-news__top {
-    padding: 26px 30px 0 30px;
+    padding: 24px 28px;
+    background-color: var(--glass);
+    border-width: 4px;
+    border-color: var(--frame-idle);
 }
 
 .beam-news__title {
     -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
-    font-size: 30px;
+    font-size: 28px;
     letter-spacing: 3px;
-    color: var(--on-image);
+    color: var(--text);
     white-space: normal;
 }
 
 .beam-news__body {
-    margin-top: 8px;
+    flex-grow: 1;
+    margin-top: 12px;
     font-size: 19px;
-    color: var(--on-image);
+    color: var(--text);
     white-space: normal;
-}
-
-.beam-news__bottom {
-    position: absolute;
-    left: 30px;
-    right: 30px;
-    bottom: 26px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.beam-news__details {
-    height: 46px;
-    margin: 0;
-    background-color: var(--on-image);
-    border-color: var(--on-image);
-}
-
-.beam-news__details .beam-button__label {
-    font-size: 17px;
-    color: var(--on-image-ink);
 }
 
 .beam-news__dots {
     flex-direction: row;
-    align-items: center;
+    align-self: flex-end;
 }
 
 .beam-news__dot {
@@ -791,53 +772,84 @@
     height: 12px;
     margin-left: 10px;
     border-width: 2px;
-    border-color: var(--on-image);
+    border-color: var(--text-dim);
     border-radius: 6px;
 }
 
 .beam-news__dot--on {
-    background-color: var(--on-image);
-}
-
-/* ---------- Соцсети (BeamSocialCard) ---------- */
-
-.beam-social {
-    align-items: center;
-    justify-content: center;
+    border-color: var(--accent);
     background-color: var(--accent);
 }
 
+/* ---------- Соцсети (BeamSocialCard): стекло в рамке, вариант S1 (ГД 2026-11-23/36) ---------- */
+
+.beam-social {
+    padding: 16px 22px;
+    background-color: var(--glass);
+    border-width: 4px;
+    border-color: var(--frame-idle);
+}
+
 .beam-social__title {
+    align-self: flex-start;
+    padding: 3px 12px;
     -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
-    font-size: 26px;
-    letter-spacing: 5px;
+    font-size: 18px;
+    letter-spacing: 3px;
     color: var(--accent-text);
+    background-color: var(--accent);
 }
 
 .beam-social__row {
     flex-direction: row;
-    margin-top: 14px;
+    flex-grow: 1;
+    align-items: center;
+    margin-top: 12px;
 }
 
 .beam-social__button {
-    width: 58px;
-    height: 58px;
-    margin: 0 8px;
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 56px;
+    margin-right: 14px;
     align-items: center;
     justify-content: center;
     border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
+    border-color: var(--frame-idle);
 }
 
 .beam-social__button:hover,
 .beam-social__button.beam-pressable--selected {
-    border-color: var(--accent-text);
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
 }
 
 .beam-social__icon {
-    width: 40px;
-    height: 40px;
-    --glyph-color: var(--accent-text);
+    width: 30px;
+    height: 30px;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--text);
+}
+
+.beam-social__button:hover .beam-social__icon,
+.beam-social__button.beam-pressable--selected .beam-social__icon {
+    -unity-background-image-tint-color: var(--accent);
+}
+
+.beam-social__icon--youtube {
+    background-image: url("../../Art/UI/Social/youtube.png");
+}
+
+.beam-social__icon--x {
+    background-image: url("../../Art/UI/Social/x.png");
+}
+
+.beam-social__icon--discord {
+    background-image: url("../../Art/UI/Social/discord.png");
+}
+
+.beam-social__icon--telegram {
+    background-image: url("../../Art/UI/Social/telegram.png");
 }
 
 /* ---------- Тултип (BeamTooltip) ---------- */
@@ -1033,72 +1045,85 @@
     color: var(--accent);
 }
 
-/* ---------- Слот сохранения (SaveSlotCard), ГД 2026-11-23/30 ---------- */
+/* ---------- Слот сохранения (SaveSlotCard), страница «9 Слоты v2» (ГД 2026-11-23/30, /36) ---------- */
 
 .save-slot {
-    flex-grow: 1;
-    flex-basis: 0;
-}
-
-.save-slot__card {
-    flex-grow: 1;
+    width: 420px;
+    height: 560px;
+    padding: 14px;
     background-color: var(--glass);
 }
 
-.save-slot__card:hover,
-.save-slot__card.beam-pressable--selected {
+.save-slot:hover,
+.save-slot.beam-pressable--selected {
+    padding: 12px;
     border-width: 6px;
     border-color: var(--accent);
 }
 
 .save-slot__media {
-    height: 360px;
+    height: 230px;
+    flex-shrink: 0;
     justify-content: flex-end;
     overflow: hidden;
+    background-color: var(--panel-edge);
 }
 
 .save-slot__title {
-    margin: 0 0 18px 24px;
+    margin: 0 0 14px 18px;
     -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
-    font-size: 44px;
+    font-size: 40px;
     letter-spacing: 1px;
     color: var(--on-image);
 }
 
 .save-slot__lines {
     flex-grow: 1;
-    padding: 22px 26px;
-    justify-content: center;
+    padding: 18px 12px;
 }
 
 .save-slot__line {
-    margin-bottom: 6px;
-    font-size: 21px;
+    margin-bottom: 4px;
+    font-size: 20px;
     white-space: normal;
 }
 
-.save-slot--empty .save-slot__card {
-    background-color: rgba(0, 0, 0, 0);
+.save-slot__action {
+    height: 56px;
+    flex-shrink: 0;
 }
 
-.save-slot--empty .save-slot__media {
-    background-color: var(--panel-edge);
+.save-slot__delete {
+    height: 56px;
+    margin: 0;
 }
 
-.save-slot--empty .save-slot__title {
+.save-slot__new-game {
+    height: 56px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 19px;
+    letter-spacing: 3px;
     color: var(--text-dim);
+    -unity-text-align: middle-center;
+    border-width: 2px;
+    border-color: var(--frame-idle);
 }
 
+.save-slot--empty {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: var(--line);
+}
+
+.save-slot--empty .save-slot__title,
 .save-slot--empty .save-slot__line {
     color: var(--text-dim);
 }
 
-.save-slot__delete {
-    height: 60px;
-    margin: 22px 0 0 0;
+.save-slot--empty:hover .save-slot__new-game,
+.save-slot--empty.beam-pressable--selected .save-slot__new-game {
+    color: var(--accent);
+    border-color: var(--accent);
 }
-
-/* ---------- Строка списка (BeamListItem) ---------- */
 
 /* ---------- Прокрутка: тонкая полоса без кнопок-стрелок ---------- */
 

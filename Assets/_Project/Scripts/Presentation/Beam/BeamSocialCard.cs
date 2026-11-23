@@ -4,15 +4,31 @@ using UnityEngine.UIElements;
 
 namespace ShapesBattler.Presentation.Beam
 {
+    /// <summary>Соцсеть на плашке «Follow us».</summary>
+    public enum SocialNetwork
+    {
+        YouTube = 0,
+        X = 1,
+        Discord = 2,
+        Telegram = 3,
+    }
+
     /// <summary>
-    /// Плашка соцсетей по рефу Heat: заголовок на заливке акцентом и ряд кнопок-знаков YouTube, X, Discord, Telegram.
+    /// Плашка соцсетей: стекло в рамке, заголовок-тег акцентом и ряд квадратных кнопок с иконками YouTube, X, Discord,
+    /// Telegram.
     /// </summary>
-    /// <remarks>Вид — реф <c>heat-01-home</c>, правая нижняя плашка; состав — ГД-решение 2026-11-23/35.</remarks>
+    /// <remarks>
+    /// Вид — вариант S1 со страницы «8 Меню v2» вайрфреймов (ГД-решение 2026-11-23/36). Иконки — официальные силуэты
+    /// Simple Icons (CC0, <c>Art/UI/Social</c>), белые PNG; цвет даёт USS тинтом, поэтому они перекрашиваются палитрой.
+    /// </remarks>
     [UxmlElement]
     public partial class BeamSocialCard : VisualElement
     {
-        /// <summary>Знаки по порядку слева направо.</summary>
-        public static readonly Glyph[] Networks = { Glyph.YouTube, Glyph.X, Glyph.Discord, Glyph.Telegram };
+        /// <summary>Соцсети по порядку слева направо.</summary>
+        public static readonly SocialNetwork[] Networks =
+        {
+            SocialNetwork.YouTube, SocialNetwork.X, SocialNetwork.Discord, SocialNetwork.Telegram,
+        };
 
         private readonly Label _title;
         private readonly List<IconButton> _buttons = new List<IconButton>();
@@ -25,9 +41,9 @@ namespace ShapesBattler.Presentation.Beam
             Add(_title);
             var row = new VisualElement { name = "row" };
             row.AddToClassList("beam-social__row");
-            foreach (Glyph network in Networks)
+            foreach (SocialNetwork network in Networks)
             {
-                Glyph captured = network;
+                SocialNetwork captured = network;
                 var button = new IconButton(network) { name = network.ToString().ToLowerInvariant() };
                 button.Clicked += () => NetworkRequested?.Invoke(captured);
                 row.Add(button);
@@ -37,10 +53,10 @@ namespace ShapesBattler.Presentation.Beam
             Add(row);
         }
 
-        /// <summary>Игрок нажал знак соцсети.</summary>
-        public event Action<Glyph> NetworkRequested;
+        /// <summary>Игрок нажал иконку соцсети.</summary>
+        public event Action<SocialNetwork> NetworkRequested;
 
-        /// <summary>Кнопки-знаки: экран кладёт их в навигацию стрелками.</summary>
+        /// <summary>Кнопки-иконки: экран кладёт их в навигацию стрелками.</summary>
         public IReadOnlyList<BeamPressable> Buttons => _buttons;
 
         /// <summary>Заголовок плашки (уже в нужном регистре).</summary>
@@ -48,11 +64,12 @@ namespace ShapesBattler.Presentation.Beam
 
         private sealed class IconButton : BeamPressable
         {
-            public IconButton(Glyph glyph)
+            public IconButton(SocialNetwork network)
             {
                 AddToClassList("beam-social__button");
-                var icon = new BeamGlyph { Glyph = glyph };
+                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
                 icon.AddToClassList("beam-social__icon");
+                icon.AddToClassList("beam-social__icon--" + network.ToString().ToLowerInvariant());
                 Add(icon);
             }
         }

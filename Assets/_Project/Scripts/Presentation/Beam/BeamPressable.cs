@@ -25,7 +25,12 @@ namespace ShapesBattler.Presentation.Beam
         protected BeamPressable()
         {
             AddToClassList("beam-pressable");
-            RegisterCallback<ClickEvent>(_ => Press());
+            // Клик гасится здесь: нажимаемый внутри нажимаемого («Delete» в карточке слота) не нажимает и внешний.
+            RegisterCallback<ClickEvent>(evt =>
+            {
+                evt.StopPropagation();
+                Press();
+            });
             RegisterCallback<PointerEnterEvent>(_ => Hovered?.Invoke(this));
         }
 

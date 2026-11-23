@@ -92,7 +92,6 @@ namespace ShapesBattler.Presentation.Game
         {
             _resume.Title = Caps(MetaText.PauseResume);
             _surrender.Title = Caps(MetaText.PauseSurrender);
-            _surrender.Caption = _text.Get(MetaText.PauseSurrenderCaption);
             _tree.Title = Caps(MetaText.PauseTree);
             _settings.Title = Caps(MetaText.MenuSettings);
             _mainMenu.Title = Caps(MetaText.HubMenu);

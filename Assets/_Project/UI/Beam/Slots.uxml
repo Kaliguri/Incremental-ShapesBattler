@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
-    <!-- Выбор сохранения, страница «5 Слоты» вайрфреймов (ГД-решения 2026-11-23/27, /30): три карточки-кнопки,
-         «Удалить» под каждой непустой, хоткей-бар, версия у края. -->
+    <!-- Выбор сохранения, страница «9 Слоты v2» вайрфреймов (ГД-решения 2026-11-23/27, /30, /36): три карточки 420×560 по
+         центру экрана, «Delete» внутри карточки, у пустой на том же месте «New game»; хоткеи слева снизу, «Back» справа. -->
     <ui:VisualElement name="slots-screen" class="beam-screen">
         <beam:BeamImage class="beam-fill" />
         <ui:VisualElement class="beam-fill beam-dim" picking-mode="Ignore" />
@@ -12,8 +12,8 @@
                 <beam:SaveSlotCard name="slot-2" />
             </ui:VisualElement>
             <ui:VisualElement class="beam-foot">
-                <ui:VisualElement />
                 <ui:VisualElement name="slots-hotkeys" class="beam-hotkeys" />
+                <beam:BeamBackButton name="slots-back" />
             </ui:VisualElement>
         </ui:VisualElement>
         <beam:VersionTag />

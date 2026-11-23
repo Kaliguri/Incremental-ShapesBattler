@@ -1,15 +1,25 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
     <!-- Главное меню: раскладка Макса со страниц «1a» и «1b» вайрфреймов в виде рефа Heat (ГД-решения 2026-11-23/27,
          /29, /35): фон-картинка под затемнением, плитки с картинкой, иконкой и крупным заголовком, новости и соцсети
-         справа, чип слота и хоткеи внизу. «Продолжить» и «Новая игра» меняются высотами классом на корне, а не
-         местами. -->
+         справа, хоткеи внизу. «Продолжить» и «Новая игра» меняются высотами классом на корне, а не
+         местами. Правки /36: логотип — ромб-эмблема и название, новости — патчноут, «Follow us» — стекло в рамке,
+         хоткеи слева снизу. -->
     <ui:VisualElement name="menu-screen" class="beam-screen">
         <beam:BeamImage class="beam-fill" />
         <ui:VisualElement class="beam-fill beam-dim" picking-mode="Ignore" />
         <ui:VisualElement class="beam-safe menu-safe">
             <ui:VisualElement class="menu-top">
                 <ui:VisualElement class="menu-logo-cell">
-                    <ui:Label name="menu-logo" class="menu-logo" />
+                    <ui:VisualElement class="menu-emblem">
+                        <beam:ShapeIcon shape="Diamond" filled="true" class="menu-emblem__icon" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="menu-logo-text">
+                        <ui:Label name="menu-logo" class="menu-logo" />
+                        <ui:VisualElement class="menu-logo-under">
+                            <ui:VisualElement class="menu-logo-line" />
+                            <ui:Label name="menu-tagline" class="menu-tagline" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <beam:BeamTile name="menu-feedback" glyph="Chat" class="menu-feedback beam-tile--compact" />
             </ui:VisualElement>
@@ -30,7 +40,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="beam-foot">
-                <beam:BeamProfileChip name="menu-profile" />
                 <ui:VisualElement name="menu-hotkeys" class="beam-hotkeys" />
             </ui:VisualElement>
         </ui:VisualElement>

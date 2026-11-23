@@ -21,7 +21,7 @@
             <ui:VisualElement class="tree-spacer" picking-mode="Ignore" />
             <ui:VisualElement class="tree-foot" picking-mode="Ignore">
                 <ui:VisualElement name="tree-hotkeys" class="beam-hotkeys tree-hotkeys" />
-                <beam:BeamButton name="tree-back" variant="Primary" class="tree-back" />
+                <beam:BeamBackButton name="tree-back" />
             </ui:VisualElement>
         </ui:VisualElement>
         <beam:BeamTooltip name="tree-tooltip" />

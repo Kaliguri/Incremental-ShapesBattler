@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
     <!-- Хаб после выбора сохранения, страница «2 Хаб» вайрфреймов — раскладка Макса (ГД-решения 2026-11-23/27, /29):
          слева «Начать уровень», «Прокачка» с золотом и доступными покупками, «Настройки» и «Главное меню»; справа
-         список уровней и описание выбранного. Вид — реф Heat (/35): фон-картинка, плитки с иконками, чип слота. -->
+         список уровней и описание выбранного. Вид — реф Heat (/35): фон-картинка, плитки с иконками; хоткеи слева снизу (/36). -->
     <ui:VisualElement name="hub-screen" class="beam-screen">
         <beam:BeamImage class="beam-fill" />
         <ui:VisualElement class="beam-fill beam-dim" picking-mode="Ignore" />
@@ -28,7 +28,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="beam-foot">
-                <beam:BeamProfileChip name="hub-profile" />
                 <ui:VisualElement name="hub-hotkeys" class="beam-hotkeys" />
             </ui:VisualElement>
         </ui:VisualElement>

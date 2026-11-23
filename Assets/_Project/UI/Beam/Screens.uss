@@ -20,26 +20,58 @@
    левую и среднюю (с их зазором), «Обратная связь» — правую. */
 .menu-top {
     flex-direction: row;
-    height: 120px;
+    height: 96px;
     flex-shrink: 0;
 }
 
+/* Логотип L1 (ГД 2026-11-23/36): ромб-эмблема на заливке акцентом и название крупно без плашки, под ним акцентная
+   черта и подпись. */
 .menu-logo-cell {
     flex-grow: 2;
     flex-basis: 55px;
     margin-right: 133px;
-    justify-content: center;
+    flex-direction: row;
+    align-items: center;
 }
 
-/* Логотип плашкой, как у Heat. */
+.menu-emblem {
+    width: 84px;
+    height: 84px;
+    margin-right: 22px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--accent);
+}
+
+.menu-emblem__icon {
+    width: 40px;
+    height: 48px;
+    --icon-color: var(--accent-text);
+}
+
 .menu-logo {
-    align-self: flex-start;
-    padding: 6px 24px;
     -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Bold.ttf");
-    font-size: 58px;
+    font-size: 62px;
     letter-spacing: 4px;
-    color: var(--bg);
-    background-color: var(--frame);
+    color: var(--text);
+}
+
+.menu-logo-under {
+    flex-direction: row;
+    align-items: center;
+}
+
+.menu-logo-line {
+    width: 300px;
+    height: 4px;
+    margin-right: 14px;
+    background-color: var(--accent);
+}
+
+.menu-tagline {
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
 }
 
 .menu-feedback {
@@ -110,7 +142,7 @@
 }
 
 .menu-news {
-    flex-grow: 330;
+    flex-grow: 360;
     flex-basis: 0;
     margin-bottom: 26px;
 }
@@ -122,7 +154,7 @@
 }
 
 .menu-social {
-    flex-grow: 152;
+    flex-grow: 170;
     flex-basis: 0;
 }
 
@@ -347,15 +379,9 @@
 
 .tree-foot {
     flex-direction: row;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
-}
-
-.tree-back {
-    width: 534px;
-    height: 70px;
-    margin: 0;
 }
 
 .tree-node {
@@ -439,6 +465,11 @@
     margin-right: 48px;
 }
 
+.slots-row {
+    justify-content: center;
+    align-items: center;
+}
+
 /* ---------- Настройки без рейла (страница «4 Настройки») ---------- */
 
 .settings-safe {
@@ -468,16 +499,8 @@
     background-color: var(--glass);
 }
 
-.pause-item--tall {
-    height: 92px;
-}
-
 .pause-gap {
     height: 40px;
 }
 
-.pause-hotkeys .beam-hotkey,
-.tree-hotkeys .beam-hotkey {
-    margin-left: 0;
-    margin-right: 34px;
-}
+

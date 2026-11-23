@@ -60,7 +60,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="beam-foot">
-                <ui:VisualElement />
                 <ui:VisualElement name="settings-hotkeys" class="beam-hotkeys" />
             </ui:VisualElement>
         </ui:VisualElement>

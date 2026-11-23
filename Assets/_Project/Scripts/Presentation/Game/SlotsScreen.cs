@@ -29,6 +29,7 @@ namespace ShapesBattler.Presentation.Game
 
         private VisualElement _root;
         private BeamTitle _title;
+        private BeamBackButton _back;
         private HotkeyBar _bar;
 
         public SlotsScreen(MetaText text, SaveSlots slots, Progression progression, ConfirmDialog dialog, UiKit kit, HotkeyRouter hotkeys)
@@ -52,6 +53,8 @@ namespace ShapesBattler.Presentation.Game
             _root = UiKit.Clone(_kit.Slots, parent, "slots-screen");
             _root.AddToClassList(Ui.Hidden);
             _title = UiKit.Find<BeamTitle>(_root, "slots-title");
+            _back = UiKit.Find<BeamBackButton>(_root, "slots-back");
+            _back.Clicked += () => BackRequested?.Invoke();
 
             for (int i = 0; i < _cards.Length; i++)
             {
@@ -85,6 +88,7 @@ namespace ShapesBattler.Presentation.Game
         public void Refresh()
         {
             _title.text = Caps(MetaText.SlotsTitle);
+            _back.Text = Caps(MetaText.Back);
             for (int i = 0; i < _cards.Length; i++) RefreshCard(i);
             _bar.SetLabels(_text.Get(MetaText.Back), _text.Get(MetaText.HotkeySelect), _text.Get(MetaText.SlotsDelete), _text.Get(MetaText.HotkeyNavigate));
         }
@@ -93,7 +97,7 @@ namespace ShapesBattler.Presentation.Game
         {
             SaveSlotCard card = _cards[index];
             card.SetTitle(BeamStyle.Caps(_text.Format(MetaText.SlotsSlot, index + 1)));
-            card.Delete.Text = Caps(MetaText.SlotsDelete);
+            card.SetActionLabels(Caps(MetaText.SlotsDelete), Caps(MetaText.MenuNewGame));
 
             SaveLoad<ProfileData> peek = _slots.Store(index).Peek();
             if (peek.Status == SaveLoadStatus.TooNew)
@@ -110,7 +114,7 @@ namespace ShapesBattler.Presentation.Game
             card.SetEmpty(data == null);
             if (data == null)
             {
-                card.SetLines(new[] { BeamStyle.Caps(_text.Get(MetaText.SlotsEmpty)), _text.Get(MetaText.SlotsEmptyHint) });
+                card.SetLines(new[] { _text.Get(MetaText.SlotsEmptyHint) });
                 return;
             }
 

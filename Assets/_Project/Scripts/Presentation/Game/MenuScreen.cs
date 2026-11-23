@@ -10,11 +10,11 @@ namespace ShapesBattler.Presentation.Game
 {
     /// <summary>
     /// Главное меню плитками: «Продолжить» с инфой последнего слота, «Новая игра», настройки, выход, обратная связь,
-    /// новости, вишлист и соцсети, чип слота, строка о беде с сейвом и хоткей-бар.
+    /// новости-патчноут, вишлист и соцсети, строка о беде с сейвом и хоткей-бар слева снизу.
     /// </summary>
     /// <remarks>
     /// Раскладка — страницы «1a» и «1b» вайрфреймов, правила — ГД-решения 2026-11-23/27, /29, /33, вид — реф Heat
-    /// (/35). Когда продолжать нечего, «Продолжить» и «Новая игра» меняются высотами (класс <c>menu-screen--no-save</c>),
+    /// (/35), правки — /36. Когда продолжать нечего, «Продолжить» и «Новая игра» меняются высотами (класс <c>menu-screen--no-save</c>),
     /// а не местами, и «Продолжить» остаётся видна выключенной. Ссылки — <see cref="UiKit.Links"/>; пустая прячет
     /// плитку. Сбой чтения настроек или слота пришёл извне игры (диск), поэтому он виден игроку строкой под логотипом.
     /// </remarks>
@@ -39,6 +39,7 @@ namespace ShapesBattler.Presentation.Game
 
         private VisualElement _root;
         private Label _logo;
+        private Label _tagline;
         private Label _notice;
         private BeamTile _continue;
         private BeamTile _newGame;
@@ -48,7 +49,6 @@ namespace ShapesBattler.Presentation.Game
         private BeamNewsCard _news;
         private BeamTile _wishlist;
         private BeamSocialCard _social;
-        private BeamProfileChip _profile;
         private HotkeyBar _bar;
         private int _lastSlot = -1;
         private SaveLoadStatus _profileStatus;
@@ -78,6 +78,7 @@ namespace ShapesBattler.Presentation.Game
             _root.AddToClassList(Ui.Hidden);
 
             _logo = UiKit.Find<Label>(_root, "menu-logo");
+            _tagline = UiKit.Find<Label>(_root, "menu-tagline");
             _notice = UiKit.Find<Label>(_root, "menu-notice");
             _continue = Tile("menu-continue", () =>
             {
@@ -89,14 +90,11 @@ namespace ShapesBattler.Presentation.Game
             _feedback = LinkTile("menu-feedback", _kit.Links.Feedback);
 
             _news = UiKit.Find<BeamNewsCard>(_root, "menu-news");
-            _news.DetailsRequested += _ => Open(_kit.Links.News);
-            _navigation.Add(_news);
             _wishlist = LinkTile("menu-wishlist", _kit.Links.Wishlist);
 
             _social = UiKit.Find<BeamSocialCard>(_root, "menu-social");
             _social.NetworkRequested += network => Open(_kit.Links.For(network));
             foreach (BeamPressable button in _social.Buttons) _navigation.Add(button);
-            _profile = UiKit.Find<BeamProfileChip>(_root, "menu-profile");
 
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "menu-hotkeys"))
                 .AddNavigation(_navigation, false)
@@ -127,11 +125,11 @@ namespace ShapesBattler.Presentation.Game
         public void Refresh()
         {
             _logo.text = BeamStyle.Caps(_text.Get(MetaText.MenuTitle));
+            _tagline.text = _text.Get(MetaText.MenuTagline);
             _newGame.Title = Caps(MetaText.MenuNewGame);
             _settings.Title = Caps(MetaText.MenuSettings);
             _quit.Title = Caps(MetaText.MenuQuit);
             _feedback.Title = Caps(MetaText.MenuFeedback);
-            _feedback.Caption = _text.Get(MetaText.MenuFeedbackCaption);
             _wishlist.Title = Caps(MetaText.MenuWishlist);
             _wishlist.Caption = _text.Get(MetaText.MenuWishlistCaption);
             _social.SetTitle(Caps(MetaText.MenuSocial));
@@ -139,14 +137,13 @@ namespace ShapesBattler.Presentation.Game
             _newsPages.Clear();
             foreach ((string title, string body) in NewsKeys) _newsPages.Add((Caps(title), _text.Get(body)));
             _news.SetPages(_newsPages);
-            _news.SetDetailsLabel(Caps(MetaText.MenuNewsDetails));
 
             _bar.SetLabels(_text.Get(MetaText.HotkeyNavigate), _text.Get(MetaText.HotkeySelect), _text.Get(MetaText.MenuQuit));
             RefreshSlot();
             RefreshNotice();
         }
 
-        /// <summary>Инфа последнего слота на «Продолжить», чип слота и высоты двух левых плиток.</summary>
+        /// <summary>Инфа последнего слота на «Продолжить» и высоты двух левых плиток.</summary>
         private void RefreshSlot()
         {
             _lastSlot = _saveSlots.LastPlayed();
@@ -155,7 +152,6 @@ namespace ShapesBattler.Presentation.Game
             _continue.Available = hasSave;
             _continue.Title = Caps(MetaText.MenuContinue);
             _continue.Caption = string.Empty;
-            _profile.SetText(string.Empty);
             if (!hasSave) return;
 
             ProfileData data = _saveSlots.Store(_lastSlot).Peek().Value;
@@ -163,7 +159,6 @@ namespace ShapesBattler.Presentation.Game
 
             _continue.Caption = _text.Format(MetaText.MenuContinueCaption,
                 _lastSlot + 1, _progression.FarthestLevel(data), _text.Duration(data.PlayedSeconds));
-            _profile.SetText(_text.Format(MetaText.SlotsSlot, _lastSlot + 1));
         }
 
         private BeamTile Tile(string elementName, Action action)
