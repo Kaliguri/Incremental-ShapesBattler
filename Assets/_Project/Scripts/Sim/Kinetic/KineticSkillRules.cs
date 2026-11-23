@@ -104,6 +104,22 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Телекинез: скорость, с которой расходится сфера, м/с.</summary>
         public float TelekinesisSpeed;
 
+        /// <summary>Стоимость каждого навыка в мане (ГД-решение 2026-11-23/19): кулак, вихрь, поток, телекинез.</summary>
+        public float FistMana, VortexMana, FlowMana, TelekinesisMana;
+
+        /// <summary>Стоимость навыка в мане.</summary>
+        public float ManaOf(KineticSkill skill)
+        {
+            switch (skill)
+            {
+                case KineticSkill.WindFist: return FistMana;
+                case KineticSkill.Vortex: return VortexMana;
+                case KineticSkill.WindFlow: return FlowMana;
+                case KineticSkill.Telekinesis: return TelekinesisMana;
+                default: throw new ArgumentOutOfRangeException(nameof(skill), skill, null);
+            }
+        }
+
         /// <summary>Откат навыка, с.</summary>
         public float CooldownOf(KineticSkill skill)
         {
@@ -151,6 +167,10 @@ namespace ShapesBattler.Sim.Kinetic
             NonNegative(ReturnDamageMultiplier, nameof(ReturnDamageMultiplier));
             NonNegative(ReturnImpulse, nameof(ReturnImpulse));
             Positive(TelekinesisCooldown, nameof(TelekinesisCooldown));
+            NonNegative(FistMana, nameof(FistMana));
+            NonNegative(VortexMana, nameof(VortexMana));
+            NonNegative(FlowMana, nameof(FlowMana));
+            NonNegative(TelekinesisMana, nameof(TelekinesisMana));
             Positive(TelekinesisRadius, nameof(TelekinesisRadius));
             Positive(TelekinesisSpeed, nameof(TelekinesisSpeed));
         }

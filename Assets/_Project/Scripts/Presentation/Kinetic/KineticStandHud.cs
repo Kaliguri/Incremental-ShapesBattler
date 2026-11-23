@@ -52,8 +52,9 @@ namespace ShapesBattler.Presentation.Kinetic
         private VisualElement _banner;
         private Label _bannerTitle;
         private VisualElement _bannerHint;
-        private VisualElement _hpFill;
-        private Label _hpText;
+        private readonly List<Button> _castModeButtons = new List<Button>();
+        private readonly VisualElement[] _vitalFills = new VisualElement[3];
+        private readonly Label[] _vitalTexts = new Label[3];
 
         public KineticStandHud(UIDocument document, StyleSheet styleSheet)
         {
@@ -76,8 +77,12 @@ namespace ShapesBattler.Presentation.Kinetic
         /// <summary>Попросили расставить армию и героя заново.</summary>
         public event Action RespawnRequested;
 
+        /// <summary>Выбран режим выпуска навыков; аргумент — индекс в списке режимов.</summary>
+        public event Action<int> CastModeRequested;
+
         /// <summary>Строит панель. Зовётся на старте сцены, когда у документа уже есть корень.</summary>
-        public void Build(IReadOnlyList<int> countSteps, IReadOnlyList<SkillSlotView> skills)
+        public void Build(IReadOnlyList<int> countSteps, IReadOnlyList<SkillSlotView> skills, IReadOnlyList<string> castModes,
+            IReadOnlyList<string> futureKeys)
         {
             VisualElement root = _document.rootVisualElement;
             if (root == null) throw new InvalidOperationException("UIDocument has no root yet: build the HUD after OnEnable.");
@@ -122,14 +127,15 @@ namespace ShapesBattler.Presentation.Kinetic
             Button respawn = MakeButton(heroRow, "respawn", "RESPAWN");
             respawn.RegisterCallback<ClickEvent>(_ => RespawnRequested?.Invoke());
 
-            var hpBar = new VisualElement { name = "hp-bar" };
-            hpBar.AddToClassList("kinetic-hp");
-            _hpFill = new VisualElement();
-            _hpFill.AddToClassList("kinetic-hp__fill");
-            hpBar.Add(_hpFill);
-            _hpText = MakeLabel(string.Empty, "kinetic-hp__text");
-            hpBar.Add(_hpText);
-            panel.Add(hpBar);
+            panel.Add(MakeLabel("CAST", "stand-caption"));
+            VisualElement castRow = MakeRow(panel);
+            for (int i = 0; i < castModes.Count; i++)
+            {
+                int mode = i;
+                Button button = MakeButton(castRow, $"cast-{i}", castModes[i]);
+                button.RegisterCallback<ClickEvent>(_ => CastModeRequested?.Invoke(mode));
+                _castModeButtons.Add(button);
+            }
 
             _stats = MakeLabel("measuring...", "stand-stats");
             _stats.name = "stats";
@@ -140,7 +146,9 @@ namespace ShapesBattler.Presentation.Kinetic
             AddHotkey(hot, "SPACE", "FIGHT");
             AddHotkey(hot, "TAB", "SPEED");
             AddHotkey(hot, "1-4", "SKILLS");
-            AddHotkey(hot, "WHEEL", "ZOOM");
+            AddHotkey(hot, "WASD", "CAMERA");
+            AddHotkey(hot, "RMB", "ORBIT");
+            AddHotkey(hot, "WHEEL / MMB", "ZOOM");
 
             _banner = new VisualElement { name = "banner" };
             _banner.AddToClassList("kinetic-banner");
@@ -150,9 +158,32 @@ namespace ShapesBattler.Presentation.Kinetic
             _bannerHint.AddToClassList("kinetic-banner__hint");
             root.Add(_banner);
 
+            var bottom = new VisualElement { name = "bottom-bar" };
+            bottom.AddToClassList("kinetic-bottom");
+            root.Add(bottom);
+
+            // Полосы героя левее навыков (ГД-решение 2026-11-23/19): щит — основное HP, под ним HP — крайний резерв,
+            // ниже мана.
+            var vitals = new VisualElement { name = "vitals" };
+            vitals.AddToClassList("kinetic-vitals");
+            bottom.Add(vitals);
+            string[] vitalClasses = { "kinetic-vital--shield", "kinetic-vital--hp", "kinetic-vital--mana" };
+            for (int i = 0; i < vitalClasses.Length; i++)
+            {
+                var vital = new VisualElement();
+                vital.AddToClassList("kinetic-vital");
+                vital.AddToClassList(vitalClasses[i]);
+                _vitalFills[i] = new VisualElement();
+                _vitalFills[i].AddToClassList("kinetic-vital__fill");
+                vital.Add(_vitalFills[i]);
+                _vitalTexts[i] = MakeLabel(string.Empty, "kinetic-vital__text");
+                vital.Add(_vitalTexts[i]);
+                vitals.Add(vital);
+            }
+
             var bar = new VisualElement { name = "skill-bar" };
             bar.AddToClassList("kinetic-skills");
-            root.Add(bar);
+            bottom.Add(bar);
             foreach (SkillSlotView skill in skills)
             {
                 var slot = new VisualElement();
@@ -172,6 +203,31 @@ namespace ShapesBattler.Presentation.Kinetic
                 _skillFills.Add(fill);
                 _skillTimes.Add(time);
             }
+
+            // Пустые слоты под будущие навыки (ГД-решение 2026-11-23/19).
+            foreach (string key in futureKeys)
+            {
+                var slot = new VisualElement();
+                slot.AddToClassList("kinetic-skill");
+                slot.AddToClassList("kinetic-skill--empty");
+                slot.Add(MakeLabel(key, "kinetic-skill__keys"));
+                slot.Add(MakeLabel("—", "kinetic-skill__name"));
+                bar.Add(slot);
+            }
+        }
+
+        /// <summary>
+        /// Лежит ли точка экрана на панели или баре: клик ЛКМ по кнопке не должен выпускать навык в классическом
+        /// режиме. Координаты — экранные, с нулём внизу, как у Input System.
+        /// </summary>
+        public bool IsPointerOverHud(Vector2 screen)
+        {
+            IPanel panel = _document.rootVisualElement.panel;
+            if (panel == null) return false;
+
+            Vector2 local = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
+            VisualElement picked = panel.Pick(local);
+            return picked != null && picked != _document.rootVisualElement;
         }
 
         /// <summary>Какую долю ширины экрана слева закрывает панель, 0..1: камера держит кадр правее неё.</summary>
@@ -186,8 +242,9 @@ namespace ShapesBattler.Presentation.Kinetic
         }
 
         /// <summary>Подсвечивает выбранные ступени и переключатели.</summary>
-        public void ShowSelection(int countStep, GameSpeed speed, bool paused, bool immortal)
+        public void ShowSelection(int countStep, GameSpeed speed, bool paused, bool immortal, int castMode)
         {
+            for (int i = 0; i < _castModeButtons.Count; i++) _castModeButtons[i].EnableInClassList(ActiveClass, i == castMode);
             for (int i = 0; i < _countButtons.Count; i++) _countButtons[i].EnableInClassList(ActiveClass, i == countStep);
             for (int i = 0; i < _speedButtons.Count; i++) _speedButtons[i].EnableInClassList(ActiveClass, !paused && i == (int)speed);
             _pause.EnableInClassList(ActiveClass, paused);
@@ -205,17 +262,26 @@ namespace ShapesBattler.Presentation.Kinetic
             _banner.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
-        /// <summary>HP героя.</summary>
-        public void ShowHero(float hp, float maxHp)
+        /// <summary>Щит, HP и мана героя.</summary>
+        public void ShowVitals(float shield, float maxShield, float hp, float maxHp, float mana, float maxMana)
         {
-            float share = Mathf.Clamp01(hp / maxHp);
-            _hpFill.style.width = Length.Percent(share * 100f);
-            _hpText.text = $"HP  {Mathf.CeilToInt(Mathf.Max(0f, hp))} / {maxHp:0}";
+            ShowVital(0, "SHIELD", shield, maxShield);
+            ShowVital(1, "HP", hp, maxHp);
+            ShowVital(2, "MANA", mana, maxMana);
+        }
+
+        private void ShowVital(int index, string name, float value, float max)
+        {
+            float share = max > 0f ? Mathf.Clamp01(value / max) : 0f;
+            _vitalFills[index].style.width = Length.Percent(share * 100f);
+            _vitalTexts[index].text = $"{name}   {Mathf.CeilToInt(Mathf.Max(0f, value))} / {max:0}";
         }
 
         /// <summary>Откат навыка: доля оставшегося, 0..1, и секунды; активный навык подсвечен.</summary>
-        public void ShowSkill(int slot, float cooldownShare, float secondsLeft, bool active)
+        public void ShowSkill(int slot, float cooldownShare, float secondsLeft, bool active, bool armed, bool noMana)
         {
+            _skillSlots[slot].EnableInClassList("kinetic-skill--armed", armed);
+            _skillSlots[slot].EnableInClassList("kinetic-skill--nomana", noMana);
             _skillFills[slot].style.width = Length.Percent((1f - Mathf.Clamp01(cooldownShare)) * 100f);
             _skillSlots[slot].EnableInClassList("kinetic-skill--ready", cooldownShare <= 0f);
             _skillTimes[slot].text = secondsLeft > 0.05f ? secondsLeft.ToString("0.0") : string.Empty;

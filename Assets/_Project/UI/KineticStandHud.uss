@@ -72,31 +72,6 @@
     border-color: var(--accent);
 }
 
-.kinetic-hp {
-    height: 22px;
-    margin-top: 16px;
-    border-width: 1px;
-    border-color: var(--line);
-}
-
-.kinetic-hp__fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 100%;
-    background-color: rgba(61, 143, 232, 0.55);
-}
-
-.kinetic-hp__text {
-    color: var(--text);
-    font-size: 12px;
-    letter-spacing: 2px;
-    -unity-text-align: middle-left;
-    padding-left: 8px;
-    height: 100%;
-}
-
 .stand-stats {
     margin-top: 16px;
     color: var(--text-dim);
@@ -150,17 +125,64 @@
     margin-top: 8px;
 }
 
-.kinetic-skills {
+.kinetic-bottom {
     position: absolute;
     bottom: 22px;
     left: 260px;
     right: 0;
     flex-direction: row;
     justify-content: center;
+    align-items: flex-end;
+}
+
+.kinetic-vitals {
+    width: 220px;
+    margin-right: 10px;
+}
+
+.kinetic-vital {
+    height: 17px;
+    margin-top: 3px;
+    border-width: 1px;
+    border-color: var(--line);
+    background-color: rgba(31, 30, 28, 0.88);
+}
+
+.kinetic-vital__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+}
+
+.kinetic-vital--shield .kinetic-vital__fill {
+    background-color: rgba(233, 229, 220, 0.55);
+}
+
+.kinetic-vital--hp .kinetic-vital__fill {
+    background-color: rgba(229, 72, 77, 0.7);
+}
+
+.kinetic-vital--mana .kinetic-vital__fill {
+    background-color: rgba(61, 143, 232, 0.7);
+}
+
+.kinetic-vital__text {
+    color: var(--text);
+    font-size: 11px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-left;
+    padding-left: 6px;
+    height: 100%;
+}
+
+.kinetic-skills {
+    flex-direction: row;
 }
 
 .kinetic-skill {
-    width: 128px;
+    width: 118px;
     height: 58px;
     margin: 0 4px;
     padding: 8px 10px 0 10px;
@@ -175,6 +197,25 @@
 
 .kinetic-skill--active {
     border-color: var(--accent);
+}
+
+.kinetic-skill--armed {
+    border-color: var(--accent);
+    border-width: 2px;
+    background-color: rgba(61, 143, 232, 0.18);
+}
+
+.kinetic-skill--nomana .kinetic-skill__name {
+    color: var(--text-dim);
+}
+
+.kinetic-skill--empty {
+    width: 64px;
+    border-color: rgba(77, 74, 69, 0.5);
+}
+
+.kinetic-skill--empty .kinetic-skill__keys {
+    background-color: var(--line);
 }
 
 .kinetic-skill__keys {

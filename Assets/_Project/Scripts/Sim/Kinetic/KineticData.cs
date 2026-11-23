@@ -125,7 +125,14 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Куда смотрит: единичный вектор на плоскости.</summary>
         public float2 Facing;
 
+        /// <summary>Крайний ресурс: тратится, только когда щит пуст, и сам не восстанавливается.</summary>
         public float Hp;
+
+        /// <summary>Маг-щит — основное HP героя: принимает урон первым и всё время быстро перезаряжается.</summary>
+        public float Shield;
+
+        /// <summary>Мана: навыки тратят её вместе с откатом; копится сама.</summary>
+        public float Mana;
 
         /// <summary>Секунд до следующего удара.</summary>
         public float PunchCooldown;

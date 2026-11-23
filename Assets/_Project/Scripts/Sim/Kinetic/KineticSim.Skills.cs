@@ -85,12 +85,12 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>
         /// Просит применить навык на следующем тике. <paramref name="aim"/> — точка арены под курсором: Кулак ветра бьёт
         /// в её сторону, Вихрь встаёт в неё; остальные навыки работают вокруг героя. Возвращает, принят ли каст: на
-        /// откате, у мёртвого героя или при уже принятом касте того же навыка — нет.
+        /// откате, без маны, у мёртвого героя или при уже принятом касте того же навыка — нет.
         /// </summary>
         public bool TryCast(KineticSkill skill, float2 aim)
         {
             if ((int)skill < 0 || (int)skill >= KineticSkillRules.Count) throw new ArgumentOutOfRangeException(nameof(skill), skill, null);
-            if (!_hero.Alive || _cooldowns[(int)skill] > 0f) return false;
+            if (!_hero.Alive || _cooldowns[(int)skill] > 0f || _hero.Mana < _rules.Skills.ManaOf(skill)) return false;
             for (int i = 0; i < _pending.Length; i++)
             {
                 if (_pending[i].Skill == skill) return false;
@@ -210,6 +210,10 @@ namespace ShapesBattler.Sim.Kinetic
         private void Cast(PendingCast cast)
         {
             KineticSkillRules rules = _rules.Skills;
+            float cost = rules.ManaOf(cast.Skill);
+            if (_hero.Mana < cost) return;
+
+            _hero.Mana -= cost;
             _cooldowns[(int)cast.Skill] = rules.CooldownOf(cast.Skill);
             float2 toAim = cast.Aim - _hero.Position;
             float2 direction = math.normalizesafe(toAim, _hero.Facing);

@@ -14,51 +14,178 @@ namespace ShapesBattler.Presentation.Kinetic
 
         private static readonly SkillSlotView[] SkillSlots =
         {
-            new SkillSlotView("Wind Fist", "1 / Q"),
-            new SkillSlotView("Vortex", "2 / W"),
-            new SkillSlotView("Wind Flow", "3 / E"),
-            new SkillSlotView("Telekinesis", "4 / R"),
+            new SkillSlotView("Wind Fist", "1"),
+            new SkillSlotView("Vortex", "2"),
+            new SkillSlotView("Wind Flow", "3"),
+            new SkillSlotView("Telekinesis", "4"),
         };
 
-        private static readonly string[][] SkillKeys =
-        {
-            new[] { "<Keyboard>/1", "<Keyboard>/q" },
-            new[] { "<Keyboard>/2", "<Keyboard>/w" },
-            new[] { "<Keyboard>/3", "<Keyboard>/e" },
-            new[] { "<Keyboard>/4", "<Keyboard>/r" },
-        };
+        /// <summary>Слоты под будущие навыки: на баре есть, кнопки пока ничего не делают (ГД-решение 2026-11-23/19).</summary>
+        private static readonly string[] FutureKeys = { "Q", "E", "R", "F" };
+
+        /// <summary>Подписи режимов выпуска на панели, по порядку <see cref="CastMode"/>.</summary>
+        private static readonly string[] CastModeNames = { "ON RELEASE", "ON PRESS", "KEY + LMB" };
 
         private readonly InputAction[] _skillKeys = new InputAction[KineticSkillRules.Count];
-        private readonly bool[] _skillPressed = new bool[KineticSkillRules.Count];
+        private readonly bool[] _skillDown = new bool[KineticSkillRules.Count];
+        private readonly bool[] _skillUp = new bool[KineticSkillRules.Count];
+        private InputAction _confirmKey;
+        private InputAction _cancelKey;
+        private bool _confirmPressed;
+        private CastMode _castMode;
+        private int _armed = -1;
         private float _vortexSpin;
+
+        /// <summary>Как клавиша навыка выпускает его (ГД-решение 2026-11-23/19).</summary>
+        private enum CastMode
+        {
+            /// <summary>Зажал — целишься, отпустил — навык вышел. Основной режим.</summary>
+            OnRelease = 0,
+
+            /// <summary>Навык выходит в момент нажатия.</summary>
+            OnPress = 1,
+
+            /// <summary>Классика: клавиша взводит навык, ЛКМ выпускает, Esc или та же клавиша — отмена.</summary>
+            Classic = 2,
+        }
 
         private void StartSkills()
         {
+            _castMode = _config.DefaultCastModeIndex switch
+            {
+                1 => CastMode.OnPress,
+                2 => CastMode.Classic,
+                _ => CastMode.OnRelease,
+            };
+
             for (int i = 0; i < _skillKeys.Length; i++)
             {
                 int slot = i;
-                var action = new InputAction($"Skill{i + 1}", InputActionType.Button);
-                foreach (string key in SkillKeys[i]) action.AddBinding(key);
-                action.performed += _ => _skillPressed[slot] = true;
+                var action = new InputAction($"Skill{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
+                action.started += _ => _skillDown[slot] = true;
+                action.canceled += _ => _skillUp[slot] = true;
                 action.Enable();
                 _skillKeys[i] = action;
             }
+
+            _confirmKey = new InputAction("CastConfirm", InputActionType.Button, "<Mouse>/leftButton");
+            _confirmKey.started += _ => _confirmPressed = true;
+            _confirmKey.Enable();
+            _cancelKey = new InputAction("CastCancel", InputActionType.Button, "<Keyboard>/escape");
+            _cancelKey.started += _ => _armed = -1;
+            _cancelKey.Enable();
         }
 
-        /// <summary>Нажатия хоткеев → касты в точку под курсором. До старта боя и на паузе навыки не работают.</summary>
+        private void OnCastModeRequested(int mode)
+        {
+            _castMode = (CastMode)mode;
+            _armed = -1;
+            ShowSelection();
+        }
+
+        /// <summary>
+        /// Хоткеи 1–4 → касты в точку под курсором по выбранному режиму. До старта боя и на паузе навыки не работают и
+        /// взведённый навык сбрасывается.
+        /// </summary>
         private void ReadSkillInput()
         {
             bool live = _fightStarted && !_paused;
             float2 aim = _sim.Hero.Position + _sim.Hero.Facing * 4f;
             if (live && TryCursorOnGround(out float2 cursor)) aim = cursor;
 
-            for (int i = 0; i < _skillPressed.Length; i++)
+            for (int i = 0; i < _skillKeys.Length; i++)
             {
-                if (!_skillPressed[i]) continue;
+                bool down = _skillDown[i];
+                bool up = _skillUp[i];
+                _skillDown[i] = _skillUp[i] = false;
+                if (!live) continue;
 
-                _skillPressed[i] = false;
-                if (live) _sim.TryCast((KineticSkill)i, aim);
+                switch (_castMode)
+                {
+                    case CastMode.OnPress:
+                        if (down) _sim.TryCast((KineticSkill)i, aim);
+                        break;
+
+                    case CastMode.OnRelease:
+                        if (down) _armed = i;
+                        if (up && _armed == i)
+                        {
+                            _sim.TryCast((KineticSkill)i, aim);
+                            _armed = -1;
+                        }
+
+                        break;
+
+                    case CastMode.Classic:
+                        if (down) _armed = _armed == i ? -1 : i;
+                        break;
+                }
             }
+
+            bool confirm = _confirmPressed;
+            _confirmPressed = false;
+            if (!live)
+            {
+                _armed = -1;
+                return;
+            }
+
+            Mouse mouse = Mouse.current;
+            if (_castMode == CastMode.Classic && confirm && _armed >= 0 && mouse != null && !_hud.IsPointerOverHud(mouse.position.ReadValue()))
+            {
+                _sim.TryCast((KineticSkill)_armed, aim);
+                _armed = -1;
+            }
+        }
+
+        /// <summary>
+        /// Прицел взведённого навыка: куда пойдёт брусок кулака, где встанет торнадо, докуда достанут поток и сфера.
+        /// </summary>
+        private void ShowAim(KineticSkillRules rules, KineticTheme theme, float alpha)
+        {
+            if (_armed < 0 || !TryCursorOnGround(out float2 cursor)) return;
+
+            float2 hero = math.lerp(_sim.Hero.PreviousPosition, _sim.Hero.Position, alpha);
+            Color line = KineticView.WithAlpha(theme.HeroAccent, 0.5f);
+            switch ((KineticSkill)_armed)
+            {
+                case KineticSkill.WindFist:
+                {
+                    float2 direction = math.normalizesafe(cursor - hero, _sim.Hero.Facing);
+                    float length = rules.FistRange + rules.FistLength;
+                    float2 middle = hero + direction * (length * 0.5f);
+                    Quaternion facing = Quaternion.LookRotation(new Vector3(direction.x, 0f, direction.y));
+                    _view.FxBoxes.Add(Matrix4x4.TRS(new Vector3(middle.x, 0.02f, middle.y), facing, new Vector3(rules.FistWidth, 0.02f, length)),
+                        KineticView.WithAlpha(theme.Hero, 0.18f));
+                    float2 front = hero + direction * length;
+                    _view.FxBoxes.Add(Matrix4x4.TRS(new Vector3(front.x, 0.03f, front.y), facing, new Vector3(rules.FistWidth, 0.03f, 0.1f)), line);
+                    break;
+                }
+
+                case KineticSkill.Vortex:
+                {
+                    float2 offset = cursor - hero;
+                    float distance = math.length(offset);
+                    float2 at = distance > rules.VortexMaxRange ? hero + offset / distance * rules.VortexMaxRange : cursor;
+                    AimRing(at, rules.VortexRadius, line);
+                    break;
+                }
+
+                case KineticSkill.WindFlow:
+                    AimRing(hero, rules.FlowRadius, line);
+                    break;
+
+                case KineticSkill.Telekinesis:
+                    AimRing(hero, rules.TelekinesisRadius, line);
+                    break;
+            }
+        }
+
+        private void AimRing(float2 at, float radius, Color color)
+        {
+            var size = new Vector3(radius * 2f, 1f, radius * 2f);
+            _view.Rings.Add(Matrix4x4.TRS(new Vector3(at.x, 0.04f, at.y), Quaternion.identity, size), color);
+            _view.Discs.Add(Matrix4x4.TRS(new Vector3(at.x, 0.035f, at.y), Quaternion.identity, size), KineticView.WithAlpha(color, 0.08f));
         }
 
         /// <summary>
@@ -138,12 +265,14 @@ namespace ShapesBattler.Presentation.Kinetic
                 _view.Rings.Add(Matrix4x4.TRS(at + Vector3.up * 0.01f, Quaternion.identity, size), KineticView.WithAlpha(theme.HeroAccent, 0.9f * (1f - t) + 0.1f));
             }
 
+            ShowAim(rules, theme, alpha);
+
             for (int i = 0; i < KineticSkillRules.Count; i++)
             {
                 var skill = (KineticSkill)i;
                 float left = _sim.CooldownLeft(skill);
                 bool active = (skill == KineticSkill.WindFlow && _sim.FlowLeft > 0f) || (skill == KineticSkill.Vortex && vortices.Length > 0);
-                _hud.ShowSkill(i, left / rules.CooldownOf(skill), left, active);
+                _hud.ShowSkill(i, left / rules.CooldownOf(skill), left, active, _armed == i, _sim.Hero.Mana < rules.ManaOf(skill));
             }
         }
 
@@ -181,12 +310,15 @@ namespace ShapesBattler.Presentation.Kinetic
 
         private void ResetSkillView()
         {
-            for (int i = 0; i < _skillPressed.Length; i++) _skillPressed[i] = false;
+            _armed = -1;
+            for (int i = 0; i < _skillDown.Length; i++) _skillDown[i] = _skillUp[i] = false;
         }
 
         private void DisposeSkills()
         {
             foreach (InputAction action in _skillKeys) action?.Dispose();
+            _confirmKey?.Dispose();
+            _cancelKey?.Dispose();
         }
     }
 }

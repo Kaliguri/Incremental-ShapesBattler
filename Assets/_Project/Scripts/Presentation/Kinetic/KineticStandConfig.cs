@@ -224,6 +224,22 @@ namespace ShapesBattler.Presentation.Kinetic
         [Tooltip("Скорость вращения вокруг вертикали в полёте на каждый м/с удара, рад/с.")]
         [SerializeField] private float _spinRate = 0.6f;
 
+        [Header("Casting")]
+        [Tooltip("Режим выпуска навыков на старте: 0 — по отпусканию (основной), 1 — по нажатию, 2 — клавиша + ЛКМ.")]
+        [Range(0, 2)] [SerializeField] private int _defaultCastMode;
+
+        [Header("Hero vitals")]
+        [Tooltip("Маг-щит — основное HP: около 80 % эффективного HP (вчетверо больше HP), принимает урон первым.")]
+        [SerializeField] private float _heroMaxShield = 1200f;
+        [Tooltip("Перезарядка щита в секунду — всегда, без паузы после удара.")]
+        [SerializeField] private float _shieldRegen = 120f;
+        [Tooltip("Запас маны.")]
+        [SerializeField] private float _heroMaxMana = 100f;
+        [Tooltip("Восстановление маны в секунду.")]
+        [SerializeField] private float _manaRegen = 8f;
+        [Tooltip("Стоимость навыков в мане: кулак, вихрь, поток, телекинез.")]
+        [SerializeField] private Vector4 _skillMana = new Vector4(20f, 40f, 30f, 35f);
+
         [Header("Hero")]
         [Tooltip("Стенд стартует с бессмертным героем: проверяем ощущение боя, а не то, как быстро герой падает.")]
         [SerializeField] private bool _startImmortal = true;
@@ -370,6 +386,9 @@ namespace ShapesBattler.Presentation.Kinetic
         public uint Seed => _seed;
         public KineticDebrisSettings Debris => _debris;
         public float CameraFov => _cameraFov;
+        public int DefaultCastModeIndex => _defaultCastMode;
+        public float CameraPitch => _cameraPitch;
+        public float CameraDistance => _cameraDistance;
 
         /// <summary>Смещение камеры от якоря при зуме 1: вверх и назад под наклоном <see cref="_cameraPitch"/>.</summary>
         public Vector3 CameraOffset =>
@@ -419,6 +438,10 @@ namespace ShapesBattler.Presentation.Kinetic
             HeroRadius = _heroRadius,
             HeroSpeed = _heroSpeed,
             HeroMaxHp = _heroMaxHp,
+            HeroMaxShield = _heroMaxShield,
+            ShieldRegen = _shieldRegen,
+            HeroMaxMana = _heroMaxMana,
+            ManaRegen = _manaRegen,
             DodgeChance = _dodgeChance,
             PunchInterval = _punchInterval,
             PunchReach = _punchReach,
@@ -467,6 +490,10 @@ namespace ShapesBattler.Presentation.Kinetic
                 ReturnDamageMultiplier = _returnDamageMultiplier,
                 ReturnImpulse = _returnImpulse,
                 TelekinesisCooldown = _telekinesisCooldown,
+                FistMana = _skillMana.x,
+                VortexMana = _skillMana.y,
+                FlowMana = _skillMana.z,
+                TelekinesisMana = _skillMana.w,
                 TelekinesisRadius = _telekinesisRadius,
                 TelekinesisSpeed = _telekinesisSpeed,
             },

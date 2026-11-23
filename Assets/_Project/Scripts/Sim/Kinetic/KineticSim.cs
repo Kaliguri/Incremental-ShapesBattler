@@ -151,6 +151,8 @@ namespace ShapesBattler.Sim.Kinetic
                 PreviousPosition = heroPosition,
                 Facing = math.normalizesafe(heroFacing, new float2(0f, 1f)),
                 Hp = _rules.HeroMaxHp,
+                Shield = _rules.HeroMaxShield,
+                Mana = _rules.HeroMaxMana,
             };
 
             _shots.Clear();
@@ -214,6 +216,10 @@ namespace ShapesBattler.Sim.Kinetic
             {
                 MoveHero(sense, dt);
                 Punch(sense, dt);
+
+                // Щит перезаряжается всегда и быстро, HP — нет: оно крайний резерв (ГД-решение 2026-11-23/19).
+                _hero.Shield = math.min(_rules.HeroMaxShield, _hero.Shield + _rules.ShieldRegen * dt);
+                _hero.Mana = math.min(_rules.HeroMaxMana, _hero.Mana + _rules.ManaRegen * dt);
             }
 
             ApplySkillForces(dt);
@@ -458,9 +464,12 @@ namespace ShapesBattler.Sim.Kinetic
             return true;
         }
 
+        /// <summary>Урон герою: сначала по щиту, остаток — по HP.</summary>
         private void DamageHero(float damage)
         {
-            _hero.Hp -= damage;
+            float absorbed = math.min(_hero.Shield, damage);
+            _hero.Shield -= absorbed;
+            _hero.Hp -= damage - absorbed;
             if (Immortal) _hero.Hp = math.max(1f, _hero.Hp);
             Emit(KineticEventKind.HeroHit, _hero.Position, float2.zero, damage);
         }

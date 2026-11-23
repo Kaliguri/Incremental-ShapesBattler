@@ -21,7 +21,23 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Скорость бега героя, м/с.</summary>
         public float HeroSpeed;
 
+        /// <summary>HP героя — крайний ресурс под щитом, не восстанавливается.</summary>
         public float HeroMaxHp;
+
+        /// <summary>
+        /// Маг-щит героя — основное HP (ГД-решение 2026-11-23/19): около 80 % эффективного HP, то есть вчетверо больше
+        /// <see cref="HeroMaxHp"/>. Ноль — щита нет.
+        /// </summary>
+        public float HeroMaxShield;
+
+        /// <summary>Перезарядка щита в секунду — всегда, без паузы после удара.</summary>
+        public float ShieldRegen;
+
+        /// <summary>Запас маны героя.</summary>
+        public float HeroMaxMana;
+
+        /// <summary>Восстановление маны в секунду.</summary>
+        public float ManaRegen;
 
         /// <summary>Шанс уклониться от любого снаряда, летящего в героя, 0..1 (ГД-решение 2026-11-23/3).</summary>
         public float DodgeChance;
@@ -89,6 +105,10 @@ namespace ShapesBattler.Sim.Kinetic
             Positive(HeroRadius, nameof(HeroRadius));
             Positive(HeroSpeed, nameof(HeroSpeed));
             Positive(HeroMaxHp, nameof(HeroMaxHp));
+            NonNegative(HeroMaxShield, nameof(HeroMaxShield));
+            NonNegative(ShieldRegen, nameof(ShieldRegen));
+            NonNegative(HeroMaxMana, nameof(HeroMaxMana));
+            NonNegative(ManaRegen, nameof(ManaRegen));
             if (!(DodgeChance >= 0f && DodgeChance <= 1f)) throw new ArgumentException($"{nameof(DodgeChance)} must be in [0, 1], got {DodgeChance}.");
             Positive(PunchInterval, nameof(PunchInterval));
             Positive(PunchReach, nameof(PunchReach));

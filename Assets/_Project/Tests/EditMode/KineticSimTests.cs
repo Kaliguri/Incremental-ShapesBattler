@@ -293,6 +293,53 @@ namespace ShapesBattler.Tests.Kinetic
         }
 
         [Test]
+        public void ShieldTakesTheHitBeforeHealthAndAlwaysRecharges()
+        {
+            KineticRules rules = Rules();
+            rules.HeroMaxShield = 40f;
+            rules.ShieldRegen = 20f;
+            rules.PunchDamage = 0f;
+            rules.PunchImpulse = 0f;
+            rules.PunchLift = 0f;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 1f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+
+            float lowest = rules.HeroMaxShield;
+            for (int t = 0; t < SimTime.TickRate * 4; t++)
+            {
+                sim.Step();
+                lowest = math.min(lowest, sim.Hero.Shield);
+            }
+
+            Assert.AreEqual(rules.HeroMaxHp, sim.Hero.Hp, "while the shield holds, health is untouched");
+            Assert.That(lowest, Is.LessThan(rules.HeroMaxShield), "the shield took the hits");
+
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(60f, 60f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+            sim.Step();
+            Assert.AreEqual(rules.HeroMaxShield, sim.Hero.Shield, "a fresh deploy starts with a full shield");
+        }
+
+        [Test]
+        public void SkillNeedsManaAndSpendsIt()
+        {
+            KineticRules rules = Rules();
+            rules.HeroMaxMana = 30f;
+            rules.ManaRegen = 0f;
+            KineticSkillRules skills = rules.Skills;
+            skills.FlowMana = 20f;
+            rules.Skills = skills;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(60f, 60f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+
+            Assert.IsTrue(sim.TryCast(KineticSkill.WindFlow, float2.zero));
+            sim.Step();
+            Assert.That(sim.Hero.Mana, Is.EqualTo(10f).Within(1e-3f), "the cast spent its mana");
+
+            sim.Step(SimTime.TickRate * 11);
+            Assert.IsFalse(sim.TryCast(KineticSkill.WindFlow, float2.zero), "off cooldown, but not enough mana");
+        }
+
+        [Test]
         public void WindFlowHoldsForItsWholeDuration()
         {
             KineticRules rules = Rules();

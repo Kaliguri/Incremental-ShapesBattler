@@ -79,6 +79,7 @@ namespace ShapesBattler.Presentation.Kinetic
         private bool _paused = true;
         private bool _fightStarted;
         private float _zoom = 1f;
+        private CinemachineCamera _virtualCamera;
         private bool _snapCamera;
 
         private InputAction _pauseKey;
@@ -123,12 +124,13 @@ namespace ShapesBattler.Presentation.Kinetic
             BindInput();
             StartSkills();
 
-            _hud.Build(_countSteps, SkillSlots);
+            _hud.Build(_countSteps, SkillSlots, CastModeNames, FutureKeys);
             _hud.CountStepRequested += OnCountStepRequested;
             _hud.SpeedRequested += OnSpeedRequested;
             _hud.PauseToggled += TogglePause;
             _hud.ImmortalToggled += ToggleImmortal;
             _hud.RespawnRequested += Respawn;
+            _hud.CastModeRequested += OnCastModeRequested;
 
             _countStep = _config.StartCountStep;
             _sim.Immortal = _config.StartImmortal;
@@ -173,7 +175,8 @@ namespace ShapesBattler.Presentation.Kinetic
             double renderMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
             MoveCamera((float)delta, alpha);
-            _hud.ShowHero(_sim.Hero.Hp, _sim.Rules.HeroMaxHp);
+            KineticHero vitals = _sim.Hero;
+            _hud.ShowVitals(vitals.Shield, _sim.Rules.HeroMaxShield, vitals.Hp, _sim.Rules.HeroMaxHp, vitals.Mana, _sim.Rules.HeroMaxMana);
             if (!_sim.Hero.Alive) _hud.ShowBanner("The hero fell", "RESPAWN", "AGAIN");
             else if (_fightStarted && crowd.Count == 0) _hud.ShowBanner("The army is broken");
 
@@ -190,6 +193,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 _hud.PauseToggled -= TogglePause;
                 _hud.ImmortalToggled -= ToggleImmortal;
                 _hud.RespawnRequested -= Respawn;
+                _hud.CastModeRequested -= OnCastModeRequested;
             }
 
             _pauseKey?.Dispose();
@@ -253,14 +257,14 @@ namespace ShapesBattler.Presentation.Kinetic
         private void ApplyTheme(float arenaRadius)
         {
             // Камера как в рефе: почти сверху и узким объективом, чтобы толпа читалась ровным ковром.
-            var virtualCamera = _scene.Follow.GetComponent<CinemachineCamera>();
-            if (virtualCamera == null) throw new InvalidOperationException("Stand camera has no CinemachineCamera next to its Follow.");
-            Vector3 offset = _config.CameraOffset;
-            virtualCamera.transform.rotation = Quaternion.LookRotation(-offset, Vector3.up);
-            LensSettings lens = virtualCamera.Lens;
+            _virtualCamera = _scene.Follow.GetComponent<CinemachineCamera>();
+            if (_virtualCamera == null) throw new InvalidOperationException("Stand camera has no CinemachineCamera next to its Follow.");
+            _virtualCamera.transform.rotation = Quaternion.LookRotation(-_config.CameraOffset, Vector3.up);
+            LensSettings lens = _virtualCamera.Lens;
             lens.FieldOfView = _config.CameraFov;
             lens.FarClipPlane = 2000f;
-            virtualCamera.Lens = lens;
+            _virtualCamera.Lens = lens;
+            ResetCamera();
 
             KineticTheme theme = _config.Theme;
             _scene.Camera.clearFlags = CameraClearFlags.SolidColor;
@@ -303,31 +307,6 @@ namespace ShapesBattler.Presentation.Kinetic
             Vector3 hit = ray.origin + ray.direction * distance;
             point = new float2(hit.x, hit.z);
             return true;
-        }
-
-        private void MoveCamera(float realDt, float alpha)
-        {
-            Mouse mouse = Mouse.current;
-            if (mouse != null)
-            {
-                float scroll = mouse.scroll.ReadValue().y;
-                if (math.abs(scroll) > 0.01f)
-                    _zoom = math.clamp(_zoom * math.pow(0.9f, math.sign(scroll)), _config.ZoomRange.x, _config.ZoomRange.y);
-            }
-
-            // До боя камера держит в кадре и героя, и армию; в бою — идёт за героем.
-            KineticHero hero = _sim.Hero;
-            float2 heroAt = math.lerp(hero.PreviousPosition, hero.Position, alpha);
-            float2 target = _fightStarted ? heroAt : math.lerp(heroAt, _armyCenter, 0.5f);
-            // Кадр центрируется по свободной от панели части экрана: якорь уходит влево на половину закрытой полосы.
-            float visibleWidth = 2f * _config.CameraOffset.magnitude * _zoom * math.tan(math.radians(_config.CameraFov) * 0.5f) *
-                math.max(1f, _scene.Camera.aspect);
-            target.x -= visibleWidth * _hud.PanelShare * 0.5f;
-            Vector3 current = _snapCamera ? new Vector3(target.x, 0f, target.y) : _scene.Anchor.position;
-            _snapCamera = false;
-            Vector3 wanted = new Vector3(target.x, 0f, target.y);
-            _scene.Anchor.position = Vector3.Lerp(current, wanted, 1f - math.exp(-CameraFollowRate * realDt));
-            _scene.Follow.FollowOffset = _config.CameraOffset * _zoom;
         }
 
         private void OnCountStepRequested(int step)
@@ -381,6 +360,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _zoom = math.clamp(FrameZoom(width * 2f, math.length(_armyCenter) * 2f), _config.ZoomRange.x, _config.ZoomRange.y);
             _scene.Anchor.position = new Vector3(_armyCenter.x * 0.5f, 0f, _armyCenter.y * 0.5f);
             _snapCamera = true;
+            ResetCamera();
 
             _paused = true;
             _fightStarted = false;
@@ -407,7 +387,7 @@ namespace ShapesBattler.Presentation.Kinetic
             return math.max(distanceForWidth, distanceForDepth) / _config.CameraOffset.magnitude;
         }
 
-        private void ShowSelection() => _hud.ShowSelection(_countStep, _speed, _paused, _sim.Immortal);
+        private void ShowSelection() => _hud.ShowSelection(_countStep, _speed, _paused, _sim.Immortal, (int)_castMode);
 
         /// <summary>
         /// Сплющивание врагов в телеграфе, 0..1: растёт к выстрелу и сбрасывается в момент выстрела — снаряд
