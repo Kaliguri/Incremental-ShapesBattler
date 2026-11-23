@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using ShapesBattler.Core.Timing;
+using ShapesBattler.Sim.Battle;
 using ShapesBattler.Sim.Crowd;
 using ShapesBattler.Sim.Kinetic;
 using Unity.Mathematics;
@@ -37,6 +38,76 @@ namespace ShapesBattler.Tests.Kinetic
             }
 
             Assert.That(rangedNearest, Is.GreaterThan(meleeFarthest), "the ranged line stands behind the regiments");
+        }
+
+        [Test]
+        public void ClearingTheArmyWinsAndPaysGoldByLevelAndLoadout()
+        {
+            KineticRules rules = Rules();
+            rules.PunchDamage = 1000f;
+            using KineticSim sim = MakeSim(8, rules);
+            KineticLoadout loadout = KineticLoadout.Open(rules);
+            loadout.GoldMultiplier = 2f;
+            sim.Deploy(Line(Melee, 2, 1.5f), float2.zero, new float2(0f, 1f), loadout, new KineticLevelScale { Hp = 1f, Gold = 3f }, 3u);
+
+            sim.Step(SimTime.TickRate * 10);
+
+            Assert.AreEqual(BattleOutcome.Victory, sim.Outcome, "the whole army is down");
+            Assert.AreEqual(2 * 1d * 3d * 2d, sim.Gold, 1e-6, "kill gold = kind gold x level x loadout");
+            float elapsed = sim.Elapsed;
+            sim.Step(10);
+            Assert.AreEqual(elapsed, sim.Elapsed, "after the outcome the battle stands still");
+        }
+
+        [Test]
+        public void FallenHeroLosesTheAttempt()
+        {
+            KineticRules rules = Rules();
+            rules.HeroMaxHp = 1f;
+            rules.PunchDamage = 0f;
+            rules.PunchImpulse = 0f;
+            rules.PunchLift = 0f;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 1f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+
+            sim.Step(SimTime.TickRate * 4);
+
+            Assert.AreEqual(BattleOutcome.Defeat, sim.Outcome);
+        }
+
+        [Test]
+        public void LockedSkillIsNotCast()
+        {
+            KineticRules rules = Rules();
+            using KineticSim sim = MakeSim(4, rules);
+            KineticLoadout loadout = KineticLoadout.Open(rules);
+            loadout.Skills = KineticSkillSet.WindFist;
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(40f, 40f), Kind = Melee } }, float2.zero, new float2(0f, 1f), loadout,
+                KineticLevelScale.One, 3u);
+
+            Assert.IsFalse(sim.TryCast(KineticSkill.Vortex, new float2(3f, 3f)), "the tree has not opened the vortex yet");
+            Assert.IsTrue(sim.TryCast(KineticSkill.WindFist, new float2(3f, 3f)), "the wind fist is given from the start");
+        }
+
+        [Test]
+        public void LevelScaleRaisesEnemyHp()
+        {
+            using KineticSim sim = MakeSim(4);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(40f, 40f), Kind = Melee } }, float2.zero, new float2(0f, 1f),
+                KineticLoadout.Open(Rules()), new KineticLevelScale { Hp = 2f, Gold = 1f }, 3u);
+
+            Assert.AreEqual(60f, sim.Enemies[0].Hp, 1e-4f);
+        }
+
+        [Test]
+        public void LoadoutForAnotherArenaIsRejected()
+        {
+            using KineticSim sim = MakeSim(4);
+            KineticRules other = Rules();
+            other.ArenaRadius = 40f;
+
+            Assert.Throws<System.ArgumentException>(() => sim.Deploy(new CrowdAgent[0], float2.zero, new float2(0f, 1f),
+                KineticLoadout.Open(other), KineticLevelScale.One, 3u));
         }
 
         [Test]
@@ -573,12 +644,12 @@ namespace ShapesBattler.Tests.Kinetic
                 new KineticEnemyStats
                 {
                     MaxHp = 30f, Mass = 1f, Attack = KineticAttack.ShortShot, AttackRange = 1.6f, AttackInterval = 1.2f,
-                    TelegraphSeconds = 0.3f, ShotDamage = 3f, ShotSpeed = 12f, ShotRange = 2.2f,
+                    TelegraphSeconds = 0.3f, ShotDamage = 3f, ShotSpeed = 12f, ShotRange = 2.2f, Gold = 1f,
                 },
                 new KineticEnemyStats
                 {
                     MaxHp = 30f, Mass = 1f, Attack = KineticAttack.Lob, AttackRange = 9f, AttackInterval = 1.5f,
-                    TelegraphSeconds = 0.3f, ShotDamage = 5f, ShotSpeed = 8f,
+                    TelegraphSeconds = 0.3f, ShotDamage = 5f, ShotSpeed = 8f, Gold = 2f,
                 },
             };
             var crowd = new CrowdParams

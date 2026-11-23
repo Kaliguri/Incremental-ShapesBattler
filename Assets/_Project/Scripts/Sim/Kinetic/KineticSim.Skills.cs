@@ -79,18 +79,21 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Радиус сферы Телекинеза на прошлом тике — для интерполяции в показе.</summary>
         public float PulsePreviousRadius => _pulsePreviousRadius;
 
+        /// <summary>Открыт ли навык в этой попытке.</summary>
+        public bool Has(KineticSkill skill) => (_skills & (KineticSkillSet)(1 << (int)skill)) != 0;
+
         /// <summary>Сколько секунд осталось до готовности навыка.</summary>
         public float CooldownLeft(KineticSkill skill) => _cooldowns[(int)skill];
 
         /// <summary>
         /// Просит применить навык на следующем тике. <paramref name="aim"/> — точка арены под курсором: Кулак ветра бьёт
         /// в её сторону, Вихрь встаёт в неё; остальные навыки работают вокруг героя. Возвращает, принят ли каст: на
-        /// откате, без маны, у мёртвого героя или при уже принятом касте того же навыка — нет.
+        /// откате, без маны, закрытый деревом, у мёртвого героя или при уже принятом касте того же навыка — нет.
         /// </summary>
         public bool TryCast(KineticSkill skill, float2 aim)
         {
             if ((int)skill < 0 || (int)skill >= KineticSkillRules.Count) throw new ArgumentOutOfRangeException(nameof(skill), skill, null);
-            if (!_hero.Alive || _cooldowns[(int)skill] > 0f || _hero.Mana < _rules.Skills.ManaOf(skill)) return false;
+            if (!_hero.Alive || !Has(skill) || _cooldowns[(int)skill] > 0f || _hero.Mana < _rules.Skills.ManaOf(skill)) return false;
             for (int i = 0; i < _pending.Length; i++)
             {
                 if (_pending[i].Skill == skill) return false;

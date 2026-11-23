@@ -44,20 +44,6 @@ namespace ShapesBattler.Sim.Battle
         /// <summary>Идёт ли рывок уклонения.</summary>
         public bool Dashing => DashRemaining > 0f;
     }
-
-    /// <summary>Чем кончилась попытка.</summary>
-    public enum BattleOutcome
-    {
-        /// <summary>Бой идёт.</summary>
-        None = 0,
-
-        /// <summary>Убиты все враги всех волн.</summary>
-        Victory = 1,
-
-        /// <summary>Маг погиб.</summary>
-        Defeat = 2,
-    }
-
     /// <summary>
     /// Счётчики попытки: убийства, золото, урон, броски и уклонения. Наружу уходят пачкой, а не поштучными
     /// событиями: на сотнях убийств в секунду поштучная рассылка топит показ (кор «толпа — данные»).

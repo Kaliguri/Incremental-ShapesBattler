@@ -69,6 +69,9 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Прямой снаряд: сколько метров летит.</summary>
         public float ShotRange;
 
+        /// <summary>Золото за убийство вида с учётом ступени, до множителей уровня и прокачки.</summary>
+        public float Gold;
+
         /// <summary>Бросает, если из чисел не собирается рабочий враг.</summary>
         public void Validate(int index)
         {
@@ -79,6 +82,7 @@ namespace ShapesBattler.Sim.Kinetic
             if (!(TelegraphSeconds >= 0f && TelegraphSeconds < AttackInterval))
                 throw new ArgumentException($"Enemy kind {index}: {nameof(TelegraphSeconds)} must be in [0, {nameof(AttackInterval)}), got {TelegraphSeconds}.");
             if (!(ShotDamage >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShotDamage)} must be non-negative, got {ShotDamage}.");
+            if (!(Gold >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(Gold)} must be non-negative, got {Gold}.");
             if (!(ShotSpeed > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShotSpeed)} must be positive, got {ShotSpeed}.");
             if (Attack == KineticAttack.ShortShot && !(ShotRange > 0f))
                 throw new ArgumentException($"Enemy kind {index}: a short shot needs a positive {nameof(ShotRange)}.");

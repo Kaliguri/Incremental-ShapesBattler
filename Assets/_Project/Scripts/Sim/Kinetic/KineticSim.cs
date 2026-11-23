@@ -28,7 +28,12 @@ namespace ShapesBattler.Sim.Kinetic
     public sealed partial class KineticSim : IDisposable
     {
         private readonly CrowdSim _crowd;
-        private readonly KineticRules _rules;
+        private readonly KineticRules _baseRules;
+        private KineticRules _rules;
+        private KineticSkillSet _skills = KineticSkillSet.All;
+        private float _goldMultiplier = 1f;
+        private KineticLevelScale _scale = KineticLevelScale.One;
+        private int _deployed;
 
         private NativeArray<KineticEnemyStats> _stats;
         private NativeArray<KineticEnemy> _enemies;
@@ -71,6 +76,7 @@ namespace ShapesBattler.Sim.Kinetic
             // нужен, чтобы крайние ячейки не густели.
             var layout = SpatialGridLayout.Centered(float2.zero, rules.ArenaRadius * 1.25f, maxRadius * 2f);
 
+            _baseRules = rules;
             _rules = rules;
             _crowd = new CrowdSim(capacity, crowdParams, kinds, layout, physics, masses);
             _stats = new NativeArray<KineticEnemyStats>(enemies, Allocator.Persistent);
@@ -99,8 +105,17 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Герой.</summary>
         public KineticHero Hero => _hero;
 
-        /// <summary>Неизменяемые числа боя.</summary>
+        /// <summary>Числа боя текущей попытки: арена — с конструктора, герой и навыки — из снимка.</summary>
         public KineticRules Rules => _rules;
+
+        /// <summary>Открытые навыки текущей попытки.</summary>
+        public KineticSkillSet Skills => _skills;
+
+        /// <summary>Чем кончилась попытка; <see cref="BattleOutcome.None"/>, пока бой идёт. После исхода тики не идут.</summary>
+        public BattleOutcome Outcome { get; private set; }
+
+        /// <summary>Золото за убийства с расстановки: вид × уровень × прокачка.</summary>
+        public double Gold { get; private set; }
 
         /// <summary>События последнего <see cref="Step"/>, пачкой.</summary>
         public NativeArray<KineticEvent> Events => _events.AsArray();
@@ -121,11 +136,33 @@ namespace ShapesBattler.Sim.Kinetic
         /// <param name="heroPosition">Где встаёт герой.</param>
         /// <param name="heroFacing">Куда герой смотрит: на армию.</param>
         /// <param name="seed">Сид боя: один сид — один и тот же бой.</param>
-        public void Deploy(CrowdAgent[] army, float2 heroPosition, float2 heroFacing, uint seed)
+        public void Deploy(CrowdAgent[] army, float2 heroPosition, float2 heroFacing, uint seed) =>
+            Deploy(army, heroPosition, heroFacing, KineticLoadout.Open(_baseRules), KineticLevelScale.One, seed);
+
+        /// <summary>
+        /// Ставит армию уровня и героя со снимком силы: прежние враги, снаряды и откаты уходят.
+        /// </summary>
+        /// <param name="army">Враги в строю; число не больше вместимости.</param>
+        /// <param name="heroPosition">Где встаёт герой.</param>
+        /// <param name="heroFacing">Куда герой смотрит: на армию.</param>
+        /// <param name="loadout">Сила героя на попытку; арена обязана совпасть с той, под которую собран сим.</param>
+        /// <param name="scale">Множители уровня: HP врагов и золото за убийство.</param>
+        /// <param name="seed">Сид боя: один сид — один и тот же бой.</param>
+        public void Deploy(CrowdAgent[] army, float2 heroPosition, float2 heroFacing, KineticLoadout loadout, KineticLevelScale scale, uint seed)
         {
             if (army == null) throw new ArgumentNullException(nameof(army));
             if (seed == 0) throw new ArgumentOutOfRangeException(nameof(seed), "Seed must be non-zero.");
+            if (army.Length > _crowd.Capacity) throw new ArgumentException($"The army has {army.Length} bodies, the arena holds {_crowd.Capacity}.", nameof(army));
+            loadout.Validate();
+            scale.Validate();
+            if (loadout.Rules.ArenaRadius != _baseRules.ArenaRadius)
+                throw new ArgumentException($"The loadout's arena ({loadout.Rules.ArenaRadius} m) differs from the sim's grid ({_baseRules.ArenaRadius} m).", nameof(loadout));
 
+            _rules = loadout.Rules;
+            _skills = loadout.Skills;
+            _goldMultiplier = loadout.GoldMultiplier;
+            _scale = scale;
+            _deployed = army.Length;
             _random = new Random(seed);
 
             // Исходная поза — курс строя: к ней тело возвращается на рекавери после кувырка.
@@ -140,7 +177,7 @@ namespace ShapesBattler.Sim.Kinetic
                 _enemies[i] = new KineticEnemy
                 {
                     Id = ++_nextEnemyId,
-                    Hp = stats.MaxHp,
+                    Hp = stats.MaxHp * _scale.Hp,
                     AttackCooldown = stats.AttackInterval * _random.NextFloat(0.2f, 1f),
                 };
             }
@@ -160,6 +197,8 @@ namespace ShapesBattler.Sim.Kinetic
             ResetSkills();
             Elapsed = 0f;
             Kills = 0;
+            Gold = 0d;
+            Outcome = BattleOutcome.None;
         }
 
         /// <summary>Делает <paramref name="ticks"/> тиков; события копятся за все.</summary>
@@ -168,7 +207,7 @@ namespace ShapesBattler.Sim.Kinetic
             if (ticks < 0) throw new ArgumentOutOfRangeException(nameof(ticks), ticks, null);
 
             _events.Clear();
-            for (int i = 0; i < ticks; i++) TickOnce();
+            for (int i = 0; i < ticks && Outcome == BattleOutcome.None; i++) TickOnce();
         }
 
         public void Dispose()
@@ -248,6 +287,9 @@ namespace ShapesBattler.Sim.Kinetic
             TickSkills(dt);
             UpdateShots(dt);
             RemoveDead();
+
+            if (!_hero.Alive) Outcome = BattleOutcome.Defeat;
+            else if (_deployed > 0 && _crowd.Count == 0) Outcome = BattleOutcome.Victory;
         }
 
         /// <summary>Герой идёт на ближайшего врага, пока не встанет на дистанцию удара, и не влезает в тела.</summary>
@@ -586,8 +628,10 @@ namespace ShapesBattler.Sim.Kinetic
                 if (enemy.Hp > 0f) continue;
 
                 CrowdAgent agent = _crowd.Current[i];
-                float maxHp = _stats[agent.Kind].MaxHp;
+                KineticEnemyStats stats = _stats[agent.Kind];
+                float maxHp = stats.MaxHp * _scale.Hp;
                 Kills++;
+                Gold += stats.Gold * (double)_scale.Gold * _goldMultiplier;
                 _events.Add(new KineticEvent
                 {
                     Kind = KineticEventKind.Kill,
