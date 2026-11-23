@@ -324,9 +324,11 @@ namespace ShapesBattler.Sim.Kinetic
                 shot.Shape = ShotShape.Arrow;
                 shot.Origin = shot.Position;
                 shot.Target = _hero.Position;
-                shot.Duration = stats.LobFlightTime;
+                float distance = math.distance(shot.Origin, shot.Target);
+                shot.Duration = math.max(0.3f, distance / stats.ShotSpeed);
+                shot.Apex = distance * _rules.LobArc;
                 shot.Radius = _rules.LobRadius;
-                shot.Velocity = (shot.Target - shot.Origin) / stats.LobFlightTime;
+                shot.Velocity = (shot.Target - shot.Origin) / shot.Duration;
             }
 
             _shots.Add(shot);
@@ -414,7 +416,7 @@ namespace ShapesBattler.Sim.Kinetic
             float2 previous = shot.Position;
             shot.Position = math.lerp(shot.Origin, shot.Target, progress);
             shot.Velocity = (shot.Position - previous) / dt;
-            shot.Height = math.lerp(shot.StartHeight, 0f, progress) + 4f * _rules.LobApex * progress * (1f - progress);
+            shot.Height = math.lerp(shot.StartHeight, 0f, progress) + 4f * shot.Apex * progress * (1f - progress);
             if (progress < 1f) return false;
 
             Emit(KineticEventKind.LobImpact, shot.Position, float2.zero, shot.Radius);

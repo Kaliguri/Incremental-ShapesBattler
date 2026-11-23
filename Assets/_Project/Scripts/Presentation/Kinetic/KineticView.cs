@@ -20,6 +20,9 @@ namespace ShapesBattler.Presentation.Kinetic
     {
         private const float ShotSize = 0.45f;
 
+        /// <summary>Сколько отрезков в следе снаряда.</summary>
+        private const int TrailSegments = 4;
+
         /// <summary>Шаг сетки на земле, м: как разметка поля в рефе и мокапе.</summary>
         private const float GridStep = 4f;
 
@@ -71,6 +74,12 @@ namespace ShapesBattler.Presentation.Kinetic
         /// <summary>Пачка кубиков: эффекты из фигур добавляют сюда свои кубики до <see cref="Draw"/>.</summary>
         internal InstanceBatch Cubes => _solids;
 
+        /// <summary>Пачка полупрозрачных брусков: следы снарядов, брусок Кулака ветра.</summary>
+        internal InstanceBatch FxBoxes => _lines;
+
+        /// <summary>Герой белеет на долю секунды после попадания, 0..1.</summary>
+        public float HeroFlash { get; set; }
+
         /// <summary>Кладёт героя и снаряды в пачки на момент между тиками.</summary>
         public void Show(in KineticHero hero, float heroRadius, NativeArray<KineticShot> shots, float alpha, float realDeltaTime)
         {
@@ -79,7 +88,7 @@ namespace ShapesBattler.Presentation.Kinetic
             float2 position = math.lerp(hero.PreviousPosition, hero.Position, alpha);
             Vector3 heroGround = new Vector3(position.x, 0f, position.y);
             float yaw = math.degrees(math.atan2(hero.Facing.x, hero.Facing.y));
-            Color heroColor = hero.Alive ? _theme.Hero : _theme.Corpse;
+            Color heroColor = hero.Alive ? Color.Lerp(_theme.Hero, _theme.HeroAccent, math.saturate(HeroFlash) * 0.85f) : _theme.Corpse;
             _solids.Add(Matrix4x4.TRS(heroGround + Vector3.up * (_heroSize.y * 0.5f), Quaternion.Euler(0f, yaw, 0f),
                 new Vector3(_heroSize.x, _heroSize.y, _heroSize.x)), heroColor);
 
@@ -114,6 +123,15 @@ namespace ShapesBattler.Presentation.Kinetic
                 // Фигура снаряда — та, с которой он вылетел; сторона меняет только цвет (ГД-решение 2026-11-23/16). Пока
                 // у всех одна — стрела: тонкая игла носом по полёту (ГД-решение 2026-11-23/17).
                 _solids.Add(Matrix4x4.TRS(at, facing, new Vector3(0.07f, 0.07f, 0.55f)), color);
+
+                // След: несколько полупрозрачных отрезков позади, по направлению полёта, гаснут к хвосту.
+                Vector3 back = -(facing * Vector3.forward);
+                for (int t = 1; t <= TrailSegments; t++)
+                {
+                    float fade = 1f - t / (TrailSegments + 1f);
+                    _lines.Add(Matrix4x4.TRS(at + back * (0.45f * t), facing, new Vector3(0.05f * fade + 0.02f, 0.05f * fade + 0.02f, 0.45f)),
+                        WithAlpha(color, 0.45f * fade));
+                }
                 if (shot.Hostile && shot.Kind == ShotKind.Lob)
                 {
                     // Метка падения читает, куда воткнётся навесная стрела (карточка стиля, «Пространство»).

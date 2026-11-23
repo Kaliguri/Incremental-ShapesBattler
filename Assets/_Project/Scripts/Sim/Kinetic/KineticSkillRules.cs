@@ -39,8 +39,11 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Кулак ветра: скорость волны, м/с.</summary>
         public float FistSpeed;
 
-        /// <summary>Кулак ветра: радиус круга волны у героя и в конце пути, м.</summary>
-        public float FistStartRadius, FistEndRadius;
+        /// <summary>
+        /// Кулак ветра — брусок, который едет вперёд (ГД-решение 2026-11-23/18): ширина поперёк пути, длина по ходу и
+        /// высота, м.
+        /// </summary>
+        public float FistWidth, FistLength, FistHeight;
 
         public float FistDamage;
 
@@ -120,8 +123,9 @@ namespace ShapesBattler.Sim.Kinetic
             Positive(FistCooldown, nameof(FistCooldown));
             Positive(FistRange, nameof(FistRange));
             Positive(FistSpeed, nameof(FistSpeed));
-            Positive(FistStartRadius, nameof(FistStartRadius));
-            if (!(FistEndRadius >= FistStartRadius)) throw new ArgumentException($"{nameof(FistEndRadius)} must be at least {nameof(FistStartRadius)}.");
+            Positive(FistWidth, nameof(FistWidth));
+            Positive(FistLength, nameof(FistLength));
+            Positive(FistHeight, nameof(FistHeight));
             NonNegative(FistDamage, nameof(FistDamage));
             NonNegative(FistImpulse, nameof(FistImpulse));
             NonNegative(FistLift, nameof(FistLift));

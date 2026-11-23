@@ -60,14 +60,14 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Урон снаряда.</summary>
         public float ShotDamage;
 
-        /// <summary>Короткий снаряд: скорость, м/с.</summary>
+        /// <summary>
+        /// Скорость снаряда по земле, м/с — одна величина у всех врагов. Навес летит столько, сколько нужно на
+        /// дистанцию с этой скоростью, а не заданное время (ГД-решение 2026-11-23/18).
+        /// </summary>
         public float ShotSpeed;
 
-        /// <summary>Короткий снаряд: сколько метров летит.</summary>
+        /// <summary>Прямой снаряд: сколько метров летит.</summary>
         public float ShotRange;
-
-        /// <summary>Навесной снаряд: секунд до падения.</summary>
-        public float LobFlightTime;
 
         /// <summary>Бросает, если из чисел не собирается рабочий враг.</summary>
         public void Validate(int index)
@@ -79,10 +79,9 @@ namespace ShapesBattler.Sim.Kinetic
             if (!(TelegraphSeconds >= 0f && TelegraphSeconds < AttackInterval))
                 throw new ArgumentException($"Enemy kind {index}: {nameof(TelegraphSeconds)} must be in [0, {nameof(AttackInterval)}), got {TelegraphSeconds}.");
             if (!(ShotDamage >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShotDamage)} must be non-negative, got {ShotDamage}.");
-            if (Attack == KineticAttack.ShortShot && !(ShotSpeed > 0f && ShotRange > 0f))
-                throw new ArgumentException($"Enemy kind {index}: a short shot needs positive {nameof(ShotSpeed)} and {nameof(ShotRange)}.");
-            if (Attack == KineticAttack.Lob && !(LobFlightTime > 0f))
-                throw new ArgumentException($"Enemy kind {index}: a lob needs a positive {nameof(LobFlightTime)}.");
+            if (!(ShotSpeed > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShotSpeed)} must be positive, got {ShotSpeed}.");
+            if (Attack == KineticAttack.ShortShot && !(ShotRange > 0f))
+                throw new ArgumentException($"Enemy kind {index}: a short shot needs a positive {nameof(ShotRange)}.");
         }
     }
 
@@ -227,6 +226,9 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Навес: высота, с которой начинается дуга. Ноль — с земли; выкинутый торнадо — с высоты выброса.</summary>
         public float StartHeight;
+
+        /// <summary>Навес: высота верхушки дуги над прямой от старта к точке падения, м.</summary>
+        public float Apex;
 
         /// <summary>Торнадо, которое крутит снаряд; ноль — не крутит.</summary>
         public uint TornadoId;

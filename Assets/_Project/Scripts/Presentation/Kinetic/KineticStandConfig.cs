@@ -56,11 +56,8 @@ namespace ShapesBattler.Presentation.Kinetic
         [Tooltip("Короткий снаряд: скорость, м/с.")]
         [SerializeField] private float _shotSpeed = 12f;
 
-        [Tooltip("Короткий снаряд: сколько метров летит.")]
+        [Tooltip("Прямой снаряд: сколько метров летит.")]
         [SerializeField] private float _shotRange = 2.2f;
-
-        [Tooltip("Навес: секунд до падения.")]
-        [SerializeField] private float _lobFlightTime = 1.1f;
 
         [Tooltip("Доля типа в армии; доли нормируются.")]
         [SerializeField] private float _share = 1f;
@@ -97,7 +94,6 @@ namespace ShapesBattler.Presentation.Kinetic
             ShotDamage = _shotDamage,
             ShotSpeed = _shotSpeed,
             ShotRange = _shotRange,
-            LobFlightTime = _lobFlightTime,
         };
     }
 
@@ -237,32 +233,33 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _heroMaxHp = 300f;
         [Range(0f, 1f)] [SerializeField] private float _dodgeChance = 0.15f;
 
-        [Tooltip("Секунд между ударами.")]
-        [SerializeField] private float _punchInterval = 0.25f;
+        [Tooltip("Секунд между ударами: автоатака редкая, но быстрая и отталкивает цель (ГД-решение 2026-11-23/18).")]
+        [SerializeField] private float _punchInterval = 1.2f;
 
         [Tooltip("С какой дистанции до цели бьёт и перестаёт подходить, м.")]
         [SerializeField] private float _punchReach = 20f;
 
-        [SerializeField] private float _punchSpeed = 4f;
+        [Tooltip("Скорость снаряда автоатаки, м/с.")]
+        [SerializeField] private float _punchSpeed = 14f;
         [SerializeField] private float _punchRange = 22f;
         [SerializeField] private float _punchRadius = 0.3f;
         [SerializeField] private float _punchDamage = 12f;
 
-        [Tooltip("Толчок удара по плоскости, Н·с. Ниже порога домино: рядовой удар отталкивает, но не валит соседей.")]
-        [SerializeField] private float _punchImpulse = 3.5f;
+        [Tooltip("Толчок удара по плоскости, Н·с: цель отлетает назад.")]
+        [SerializeField] private float _punchImpulse = 7f;
 
-        [Tooltip("Толчок удара вверх, Н·с. Ноль: от рядового удара толпа не подпрыгивает.")]
-        [SerializeField] private float _punchLift;
+        [Tooltip("Толчок удара вверх, Н·с: небольшой — цель приподнимает, и она кувыркается.")]
+        [SerializeField] private float _punchLift = 1.5f;
 
         [Header("Kinetic damage")]
         [Tooltip("Сила удара, м/с, ниже которой кинетика не ранит.")]
         [SerializeField] private float _kineticMinSpeed = 3f;
 
         [Tooltip("Урон за каждый м/с сверх порога: с высотой падения растёт и урон.")]
-        [SerializeField] private float _kineticDamagePerSpeed = 0.6f;
+        [SerializeField] private float _kineticDamagePerSpeed = 1.1f;
 
         [Tooltip("Потолок кинетического урона за удар.")]
-        [SerializeField] private float _kineticDamageCap = 20f;
+        [SerializeField] private float _kineticDamageCap = 30f;
 
         [Tooltip("Разброс кинетического урона, доля: падение с той же высоты убивает не всех.")]
         [Range(0f, 0.9f)] [SerializeField] private float _kineticDamageSpread = 0.25f;
@@ -271,18 +268,21 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _shotRadius = 0.2f;
         [SerializeField] private float _shotHeight = 0.35f;
         [SerializeField] private float _lobRadius = 0.6f;
-        [SerializeField] private float _lobApex = 10f;
+        [Tooltip("Высота верхушки навеса в долях дистанции.")]
+        [SerializeField] private float _lobArc = 0.2f;
 
         [Header("Skill: Wind Fist (1 / Q)")]
         [SerializeField] private float _fistCooldown = 4f;
-        [Tooltip("Сколько метров проходит волна.")]
-        [SerializeField] private float _fistRange = 12f;
-        [Tooltip("Скорость волны, м/с.")]
-        [SerializeField] private float _fistSpeed = 22f;
-        [Tooltip("Радиус круга волны у героя, м.")]
-        [SerializeField] private float _fistStartRadius = 1.2f;
-        [Tooltip("Радиус круга волны в конце пути, м.")]
-        [SerializeField] private float _fistEndRadius = 3.2f;
+        [Tooltip("Сколько метров проходит брусок-кулак.")]
+        [SerializeField] private float _fistRange = 24f;
+        [Tooltip("Скорость бруска, м/с.")]
+        [SerializeField] private float _fistSpeed = 11f;
+        [Tooltip("Ширина бруска поперёк пути, м.")]
+        [SerializeField] private float _fistWidth = 4f;
+        [Tooltip("Длина бруска по ходу, м.")]
+        [SerializeField] private float _fistLength = 2f;
+        [Tooltip("Высота бруска, м: сбивает и тех, кто летит невысоко.")]
+        [SerializeField] private float _fistHeight = 1.5f;
         [SerializeField] private float _fistDamage = 8f;
         [Tooltip("Толчок от героя, Н·с: враг отлетает, а не сдвигается.")]
         [SerializeField] private float _fistImpulse = 18f;
@@ -435,14 +435,15 @@ namespace ShapesBattler.Presentation.Kinetic
             ShotRadius = _shotRadius,
             ShotHeight = _shotHeight,
             LobRadius = _lobRadius,
-            LobApex = _lobApex,
+            LobArc = _lobArc,
             Skills = new KineticSkillRules
             {
                 FistCooldown = _fistCooldown,
                 FistRange = _fistRange,
                 FistSpeed = _fistSpeed,
-                FistStartRadius = _fistStartRadius,
-                FistEndRadius = _fistEndRadius,
+                FistWidth = _fistWidth,
+                FistLength = _fistLength,
+                FistHeight = _fistHeight,
                 FistDamage = _fistDamage,
                 FistImpulse = _fistImpulse,
                 FistLift = _fistLift,

@@ -5,7 +5,7 @@ using Unity.Mathematics;
 
 namespace ShapesBattler.Sim.Kinetic
 {
-    /// <summary>Волна Кулака ветра в пути: полупрозрачный круг, который идёт вперёд и растёт.</summary>
+    /// <summary>Кулак ветра в пути: полупрозрачный брусок, который едет вперёд от героя.</summary>
     public struct WindWave
     {
         /// <summary>Id волны: враг, уже задетый ею, повторно не бьётся.</summary>
@@ -19,13 +19,21 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Сколько метров волна уже прошла и сколько всего пройдёт.</summary>
         public float Travelled, Range;
 
-        /// <summary>Центр и радиус круга на этом тике.</summary>
+        /// <summary>Центр бруска на этом тике и на прошлом — для интерполяции в показе.</summary>
         public float2 Center;
-        public float Radius;
-
-        /// <summary>Центр и радиус на прошлом тике — для интерполяции в показе.</summary>
         public float2 PreviousCenter;
-        public float PreviousRadius;
+
+        /// <summary>Половина ширины поперёк пути, половина длины по ходу и высота бруска, м.</summary>
+        public float HalfWidth, HalfLength, Height;
+
+        /// <summary>Попадает ли в брусок круг радиуса <paramref name="radius"/> вокруг точки на земле.</summary>
+        public bool Covers(float2 point, float radius)
+        {
+            float2 offset = point - Center;
+            float along = math.dot(offset, Direction);
+            float side = math.dot(offset, new float2(-Direction.y, Direction.x));
+            return math.abs(along) <= HalfLength + radius && math.abs(side) <= HalfWidth + radius;
+        }
     }
 
     /// <summary>Вихрь-торнадо в точке арены.</summary>
@@ -161,18 +169,18 @@ namespace ShapesBattler.Sim.Kinetic
             {
                 WindWave wave = _waves[w];
                 wave.PreviousCenter = wave.Center;
-                wave.PreviousRadius = wave.Radius;
                 wave.Travelled = math.min(wave.Range, wave.Travelled + rules.FistSpeed * dt);
-                float progress = wave.Travelled / wave.Range;
-                wave.Center = wave.Origin + wave.Direction * wave.Travelled;
-                wave.Radius = math.lerp(rules.FistStartRadius, rules.FistEndRadius, progress);
+                wave.Center = wave.Origin + wave.Direction * (wave.Travelled + wave.HalfLength);
 
-                QueryRadius(wave.Center, wave.Radius, includeAirborne: false);
+                // Брусок высокий: накрывает и тех, кто летит невысоко, но не тех, кто уже над головами.
+                QueryRadius(wave.Center, math.sqrt(wave.HalfWidth * wave.HalfWidth + wave.HalfLength * wave.HalfLength), includeAirborne: true);
                 for (int q = 0; q < _query.Length; q++)
                 {
                     int index = _query[q];
                     KineticEnemy enemy = _enemies[index];
-                    if (enemy.WaveStamp == wave.Id) continue;
+                    CrowdAgent body = _crowd.Current[index];
+                    if (enemy.WaveStamp == wave.Id || body.Height > wave.Height) continue;
+                    if (!wave.Covers(body.Position, _crowd.Kinds[body.Kind].BodyRadius)) continue;
 
                     enemy.WaveStamp = wave.Id;
                     _enemies[index] = enemy;
@@ -182,12 +190,11 @@ namespace ShapesBattler.Sim.Kinetic
                     Strike(index, rules.FistDamage, away * rules.FistImpulse, rules.FistLift, KineticHit.WindFist);
                 }
 
-                // Вражеские снаряды на пути волны отлетают от героя и становятся его снарядами.
-                float reach = wave.Radius * wave.Radius;
+                // Вражеские снаряды, которые накрыл брусок, отлетают от героя и становятся его снарядами.
                 for (int i = 0; i < _shots.Length; i++)
                 {
                     KineticShot shot = _shots[i];
-                    if (!shot.Hostile || shot.TornadoId != 0 || math.distancesq(shot.Position, wave.Center) > reach) continue;
+                    if (!shot.Hostile || shot.TornadoId != 0 || shot.Height > wave.Height || !wave.Covers(shot.Position, shot.Radius)) continue;
 
                     Return(ref shot, math.normalizesafe(shot.Position - wave.Origin, wave.Direction), rules);
                     shot.Kind = ShotKind.Reflected;
@@ -218,10 +225,11 @@ namespace ShapesBattler.Sim.Kinetic
                         Origin = _hero.Position,
                         Direction = direction,
                         Range = rules.FistRange,
-                        Center = _hero.Position,
-                        Radius = rules.FistStartRadius,
-                        PreviousCenter = _hero.Position,
-                        PreviousRadius = rules.FistStartRadius,
+                        HalfWidth = rules.FistWidth * 0.5f,
+                        HalfLength = rules.FistLength * 0.5f,
+                        Height = rules.FistHeight,
+                        Center = _hero.Position + direction * (rules.FistLength * 0.5f),
+                        PreviousCenter = _hero.Position + direction * (rules.FistLength * 0.5f),
                     };
                     _waves.Add(wave);
                     Emit(KineticEventKind.WindFist, _hero.Position, direction, rules.FistRange);
@@ -377,6 +385,7 @@ namespace ShapesBattler.Sim.Kinetic
             shot.Elapsed = 0f;
             shot.Duration = distance / rules.ReturnSpeed * 1.5f;
             shot.Velocity = outward * (distance / shot.Duration);
+            shot.Apex = distance * _rules.LobArc;
             shot.Damage *= rules.ReturnDamageMultiplier;
             shot.Impulse = rules.ReturnImpulse;
             shot.Radius = _rules.LobRadius;

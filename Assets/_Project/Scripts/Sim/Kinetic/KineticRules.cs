@@ -73,8 +73,11 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Радиус попадания навесного снаряда вокруг точки падения, м.</summary>
         public float LobRadius;
 
-        /// <summary>Высота верхушки навеса, м.</summary>
-        public float LobApex;
+        /// <summary>
+        /// Высота верхушки навеса в долях дистанции: 0.2 — на 30 м стрела поднимается на 6 м. Дуга одной крутизны на
+        /// любой дистанции, поэтому стрела не взлетает свечой и не выглядит быстрее своей скорости.
+        /// </summary>
+        public float LobArc;
 
         /// <summary>Числа четырёх навыков.</summary>
         public KineticSkillRules Skills;
@@ -103,7 +106,7 @@ namespace ShapesBattler.Sim.Kinetic
             Positive(ShotRadius, nameof(ShotRadius));
             NonNegative(ShotHeight, nameof(ShotHeight));
             Positive(LobRadius, nameof(LobRadius));
-            Positive(LobApex, nameof(LobApex));
+            Positive(LobArc, nameof(LobArc));
             Skills.Validate();
         }
 

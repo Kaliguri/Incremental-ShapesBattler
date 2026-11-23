@@ -32,9 +32,8 @@ MonoBehaviour:
     _attackInterval: 1.4
     _telegraph: 0.35
     _shotDamage: 3
-    _shotSpeed: 3
+    _shotSpeed: 5
     _shotRange: 17
-    _lobFlightTime: 1.1
     _share: 0.7
     _backLine: 0
     _frontOrder: 1
@@ -52,9 +51,8 @@ MonoBehaviour:
     _attackInterval: 3
     _telegraph: 0.5
     _shotDamage: 5
-    _shotSpeed: 6
+    _shotSpeed: 5
     _shotRange: 2.2
-    _lobFlightTime: 4
     _share: 0.3
     _backLine: 1
     _frontOrder: 2
@@ -95,27 +93,28 @@ MonoBehaviour:
   _heroSpeed: 2.5
   _heroMaxHp: 300
   _dodgeChance: 0.15
-  _punchInterval: 0.25
+  _punchInterval: 1.2
   _punchReach: 20
-  _punchSpeed: 4
+  _punchSpeed: 14
   _punchRange: 22
   _punchRadius: 0.3
   _punchDamage: 12
-  _punchImpulse: 3.5
-  _punchLift: 0
+  _punchImpulse: 7
+  _punchLift: 1.5
   _kineticMinSpeed: 3
-  _kineticDamagePerSpeed: 0.6
-  _kineticDamageCap: 20
+  _kineticDamagePerSpeed: 1.1
+  _kineticDamageCap: 30
   _kineticDamageSpread: 0.25
   _shotRadius: 0.2
   _shotHeight: 0.35
   _lobRadius: 0.6
-  _lobApex: 10
+  _lobArc: 0.2
   _fistCooldown: 4
-  _fistRange: 12
-  _fistSpeed: 22
-  _fistStartRadius: 1.2
-  _fistEndRadius: 3.2
+  _fistRange: 24
+  _fistSpeed: 11
+  _fistWidth: 4
+  _fistLength: 2
+  _fistHeight: 1.5
   _fistDamage: 8
   _fistImpulse: 18
   _fistLift: 8

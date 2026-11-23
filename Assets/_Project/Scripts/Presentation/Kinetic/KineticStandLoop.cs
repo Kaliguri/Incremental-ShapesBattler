@@ -64,6 +64,7 @@ namespace ShapesBattler.Presentation.Kinetic
         private CrowdRenderer _renderer;
         private KineticView _view;
         private KineticDebris _debris;
+        private KineticBursts _bursts;
         private Mesh[] _typeMeshes;
         private FixedTickClock _clock;
         private Material[] _tierMaterials;
@@ -115,6 +116,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _renderer = new CrowdRenderer(shapes, capacity, _config.TintVariation, _config.Seed, bounds, _markerMesh, _markerMaterial);
             _view = new KineticView(_config.Theme, _config.ShapeMaterial, _config.FxMaterial, _config.HeroSize, arenaRadius, bounds);
             _debris = new KineticDebris(_config, _typeMeshes, _config.ShapeMaterial, bounds);
+            _bursts = new KineticBursts(_config.Theme);
             _clock = new FixedTickClock(SimTime.TickRate, _config.MaxTicksPerFrameAtX1);
 
             ApplyTheme(arenaRadius);
@@ -144,6 +146,7 @@ namespace ShapesBattler.Presentation.Kinetic
             {
                 _sim.Step(ticks);
                 _debris.Absorb(_sim.Events, _sim.Waves, _sim.Vortices, _sim.Rules.Skills.VortexRadius);
+                _bursts.Absorb(_sim.Events);
             }
 
             double simMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
@@ -160,9 +163,12 @@ namespace ShapesBattler.Presentation.Kinetic
                 Flash = _flash,
             }.Schedule(crowd.Count, 256).Complete();
             _renderer.Render(crowd.Previous, crowd.Current, crowd.Count, alpha, _squash, _flash);
+            float gameDelta = _paused ? 0f : (float)delta * _speed.TickMultiplier();
+            _view.HeroFlash = _bursts.HeroFlash / 0.12f;
             _view.Show(_sim.Hero, _sim.Rules.HeroRadius, _sim.Shots, alpha, (float)delta);
             ShowSkills(alpha, (float)delta);
-            _debris.Draw(_paused ? 0f : (float)delta * _speed.TickMultiplier());
+            _bursts.Draw(_view, gameDelta);
+            _debris.Draw(gameDelta);
             _view.Draw();
             double renderMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
@@ -381,6 +387,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _clock.Reset();
             ResetSkillView();
             _debris.Clear();
+            _bursts.Clear();
             _hud.ShowBanner($"One against {count:N0}", "SPACE", "FIGHT");
             ShowSelection();
         }

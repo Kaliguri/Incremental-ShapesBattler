@@ -277,6 +277,22 @@ namespace ShapesBattler.Tests.Kinetic
         }
 
         [Test]
+        public void ArrowFliesAtTheSameShotSpeedAsAStraightShot()
+        {
+            using KineticSim sim = MakeSim(4);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
+            sim.Immortal = true;
+
+            for (int t = 0; t < SimTime.TickRate * 4 && sim.Shots.Length == 0; t++) sim.Step();
+            Assert.That(sim.Shots.Length, Is.GreaterThan(0));
+
+            KineticShot arrow = sim.Shots[0];
+            float distance = math.distance(arrow.Origin, arrow.Target);
+            Assert.That(distance / arrow.Duration, Is.EqualTo(sim.Stats[Ranged].ShotSpeed).Within(0.01f),
+                "a lob flies as long as its distance takes at the shot speed, not for a fixed time");
+        }
+
+        [Test]
         public void WindFlowHoldsForItsWholeDuration()
         {
             KineticRules rules = Rules();
@@ -482,10 +498,10 @@ namespace ShapesBattler.Tests.Kinetic
             ShotRadius = 0.15f,
             ShotHeight = 0.35f,
             LobRadius = 0.6f,
-            LobApex = 4f,
+            LobArc = 0.2f,
             Skills = new KineticSkillRules
             {
-                FistCooldown = 4f, FistRange = 12f, FistSpeed = 22f, FistStartRadius = 1.2f, FistEndRadius = 3.2f,
+                FistCooldown = 4f, FistRange = 24f, FistSpeed = 11f, FistWidth = 4f, FistLength = 2f, FistHeight = 1.5f,
                 FistDamage = 8f, FistImpulse = 18f, FistLift = 8f,
                 VortexCooldown = 9f, VortexDuration = 5f, VortexMaxRange = 18f, VortexRadius = 6f, VortexCoreRadius = 1.2f,
                 VortexTopRadius = 5f, VortexHeight = 12f, VortexSwirlSpeed = 9f, VortexPullSpeed = 4f, VortexRiseSpeed = 5f,
@@ -515,7 +531,7 @@ namespace ShapesBattler.Tests.Kinetic
                 new KineticEnemyStats
                 {
                     MaxHp = 30f, Mass = 1f, Attack = KineticAttack.Lob, AttackRange = 9f, AttackInterval = 1.5f,
-                    TelegraphSeconds = 0.3f, ShotDamage = 5f, LobFlightTime = 1f,
+                    TelegraphSeconds = 0.3f, ShotDamage = 5f, ShotSpeed = 8f,
                 },
             };
             var crowd = new CrowdParams

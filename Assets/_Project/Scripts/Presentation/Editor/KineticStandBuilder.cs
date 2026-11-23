@@ -93,12 +93,12 @@ namespace ShapesBattler.Presentation.Editor
             {
                 SerializedProperty types = so.FindProperty("_types");
                 types.arraySize = 2;
-                // Только обычные ближники и лучники; ближники бьют с 15 м, лучники — стрелами с 30 м
-                // (ГД-решения 2026-11-23/15, /17).
+                // Только обычные ближники и лучники; ближники бьют с 15 м, лучники — стрелами с 30 м; снаряды у всех
+                // 5 м/с (ГД-решения 2026-11-23/15, /17, /18).
                 Type(types.GetArrayElementAtIndex(0), "Melee", EnemyShape.Cube, new Vector2(0.55f, 0.55f), 0.32f, 1.6f, 14f, 0f, 1f, 10f,
-                    KineticAttack.ShortShot, 15f, 1.4f, 0.35f, 3f, 3f, 17f, 1.1f, 0.7f, false, 1);
+                    KineticAttack.ShortShot, 15f, 1.4f, 0.35f, 3f, 5f, 17f, 0.7f, false, 1);
                 Type(types.GetArrayElementAtIndex(1), "Archer", EnemyShape.Pyramid, new Vector2(0.6f, 0.6f), 0.32f, 1.4f, 28f, 24f, 0.8f, 8f,
-                    KineticAttack.Lob, 30f, 3f, 0.5f, 5f, 3f, 17f, 4f, 0.3f, true, 2);
+                    KineticAttack.Lob, 30f, 3f, 0.5f, 5f, 5f, 17f, 0.3f, true, 2);
 
                 SerializedProperty tiers = so.FindProperty("_tiers");
                 // Пока одна ступень и один цвет у всех (ГД-решение 2026-11-23/14).
@@ -119,7 +119,7 @@ namespace ShapesBattler.Presentation.Editor
 
         private static void Type(SerializedProperty type, string name, EnemyShape shape, Vector2 size, float bodyRadius, float moveSpeed,
             float stopDistance, float retreatDistance, float mass, float hp, KineticAttack attack, float attackRange, float attackInterval,
-            float telegraph, float shotDamage, float shotSpeed, float shotRange, float lobFlightTime, float share, bool backLine, int frontOrder)
+            float telegraph, float shotDamage, float shotSpeed, float shotRange, float share, bool backLine, int frontOrder)
         {
             type.FindPropertyRelative("_name").stringValue = name;
             type.FindPropertyRelative("_shape").enumValueIndex = (int)shape;
@@ -137,7 +137,6 @@ namespace ShapesBattler.Presentation.Editor
             type.FindPropertyRelative("_shotDamage").floatValue = shotDamage;
             type.FindPropertyRelative("_shotSpeed").floatValue = shotSpeed;
             type.FindPropertyRelative("_shotRange").floatValue = shotRange;
-            type.FindPropertyRelative("_lobFlightTime").floatValue = lobFlightTime;
             type.FindPropertyRelative("_share").floatValue = share;
             type.FindPropertyRelative("_backLine").boolValue = backLine;
             type.FindPropertyRelative("_frontOrder").intValue = frontOrder;

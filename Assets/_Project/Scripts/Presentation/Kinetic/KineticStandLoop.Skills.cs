@@ -78,13 +78,29 @@ namespace ShapesBattler.Presentation.Kinetic
             for (int i = 0; i < waves.Length; i++)
             {
                 WindWave wave = waves[i];
+                // Кулак ветра — полупрозрачный брусок, едущий вперёд (ГД-решение 2026-11-23/18): светлое тело, яркое
+                // ребро спереди и рваный хвост из кубиков позади.
                 float2 center = math.lerp(wave.PreviousCenter, wave.Center, alpha);
-                float radius = math.lerp(wave.PreviousRadius, wave.Radius, alpha);
-                float fade = 1f - wave.Travelled / wave.Range;
-                var at = new Vector3(center.x, 0.04f, center.y);
-                var size = new Vector3(radius * 2f, 1f, radius * 2f);
-                _view.Discs.Add(Matrix4x4.TRS(at, Quaternion.identity, size), KineticView.WithAlpha(theme.HeroAccent, 0.22f * fade + 0.08f));
-                _view.Rings.Add(Matrix4x4.TRS(at + Vector3.up * 0.01f, Quaternion.identity, size), KineticView.WithAlpha(theme.Hero, 0.8f * fade + 0.2f));
+                float fade = 1f - 0.6f * wave.Travelled / wave.Range;
+                var dir = new Vector3(wave.Direction.x, 0f, wave.Direction.y);
+                Quaternion facing = Quaternion.LookRotation(dir);
+                var body = new Vector3(center.x, wave.Height * 0.5f, center.y);
+                var size = new Vector3(wave.HalfWidth * 2f, wave.Height, wave.HalfLength * 2f);
+                _view.FxBoxes.Add(Matrix4x4.TRS(body, facing, size), KineticView.WithAlpha(theme.Hero, 0.28f * fade));
+                _view.FxBoxes.Add(Matrix4x4.TRS(body + dir * wave.HalfLength, facing, new Vector3(size.x, size.y, 0.12f)),
+                    KineticView.WithAlpha(theme.HeroAccent, 0.75f * fade));
+                _view.Discs.Add(Matrix4x4.TRS(new Vector3(center.x, 0.03f, center.y), facing, new Vector3(size.x * 1.1f, 1f, size.z * 1.4f)),
+                    KineticView.WithAlpha(theme.Hero, 0.12f * fade));
+                for (int k = 0; k < 14; k++)
+                {
+                    uint hash = math.hash(new uint3(wave.Id, (uint)k, (uint)(wave.Travelled * 4f)));
+                    float side = ((hash & 0xFFFF) / 65535f - 0.5f) * size.x;
+                    float behind = (((hash >> 16) & 0xFF) / 255f) * size.z * 1.8f + size.z * 0.5f;
+                    float up = (((hash >> 24) & 0xFF) / 255f) * size.y;
+                    Vector3 right = facing * Vector3.right;
+                    Vector3 at = new Vector3(center.x, 0f, center.y) + right * side - dir * behind + Vector3.up * up;
+                    _view.Cubes.Add(Matrix4x4.TRS(at, facing, Vector3.one * (0.08f + 0.08f * fade)), k % 2 == 0 ? theme.HeroAccent : theme.Hero);
+                }
             }
 
             NativeArray<Vortex> vortices = _sim.Vortices;

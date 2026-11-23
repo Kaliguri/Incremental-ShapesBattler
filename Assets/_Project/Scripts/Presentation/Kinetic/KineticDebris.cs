@@ -128,7 +128,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 else if (e.Kind == KineticEventKind.ShotHit) HitCorpses(e.Position, 0.7f, false, e.Direction * 4f);
             }
 
-            for (int i = 0; i < waves.Length; i++) HitCorpses(waves[i].Center, waves[i].Radius, true, waves[i].Direction * 10f);
+            for (int i = 0; i < waves.Length; i++) HitCorpses(waves[i].Center, waves[i].HalfWidth, true, waves[i].Direction * 10f);
             for (int i = 0; i < vortices.Length; i++) HitCorpses(vortices[i].Center, vortexRadius, true, float2.zero);
         }
 

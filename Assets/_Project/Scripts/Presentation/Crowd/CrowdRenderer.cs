@@ -416,7 +416,7 @@ namespace ShapesBattler.Presentation.Crowd
                 // Метка верха — плоская «точка» по центру верхней грани, в долях габарита фигуры: едет с телом
                 // и кувыркается вместе с ним.
                 if (HasMarker)
-                    MarkerMatrices[Slots[index]] = math.mul(body, float4x4.TRS(new float3(0f, 0.5f, 0f), quaternion.identity, new float3(0.38f, 0.08f, 0.38f)));
+                    MarkerMatrices[Slots[index]] = math.mul(body, float4x4.TRS(new float3(0f, 0.5f, 0f), quaternion.identity, new float3(0.2f, 0.06f, 0.2f)));
             }
         }
     }
