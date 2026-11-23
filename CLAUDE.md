@@ -10,7 +10,8 @@ Claude Code автоматически; `AGENTS.md` в корне — указа
 
 **Стадия — первая цель роадмапа собрана на маге (фазы 0–6); вторая цель — герой-кинетик, все атаки —
 снаряды, физика толпы (фазы 7–9, ГД `2026-11-23/1–/4`).** Первая цель: цикл меню → дерево → бой → итоги, уровни 1–11, сцена
-`Assets/_Project/Scenes/Game.unity` (стенд массовки — `CrowdStand.unity`); dev-панель — F1. Ритм экономики держит
+`Assets/_Project/Scenes/Game.unity` (стенд массовки — `CrowdStand.unity`, стенд кинетика — `KineticStand.unity`, пересборка —
+`Alebardium/Stands/Build Kinetic Stand`); dev-панель — F1. Ритм экономики держит
 тест `BalanceRhythmTests`; правишь цену, уровень или ступень — гони бота (`Alebardium/Balance/Run Bot`). Замысел — [Vision](docs/wiki/gdd/10-vision/vision.md), план работ —
 [роадмап](docs/wiki/roadmap.md): **задача = сессия, одна фаза роадмапа на сессию.**
 
