@@ -97,8 +97,8 @@ namespace ShapesBattler.Presentation.Game
             _settings.Title = Caps(MetaText.MenuSettings);
             _mainMenu.Title = Caps(MetaText.HubMenu);
             _quit.Title = Caps(MetaText.MenuQuit);
-            _bar.SetLabels(Caps(MetaText.PauseResume), Caps(MetaText.HotkeySelect), Caps(MetaText.HotkeyOk));
-            _battleBar.SetLabels(Caps(MetaText.HotkeyMenu));
+            _bar.SetLabels(_text.Get(MetaText.PauseResume), _text.Get(MetaText.HotkeySelect), _text.Get(MetaText.HotkeyOk));
+            _battleBar.SetLabels(_text.Get(MetaText.HotkeyMenu));
         }
 
         private BeamTile Item(string elementName, Action action)

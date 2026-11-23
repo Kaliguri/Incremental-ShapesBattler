@@ -2,6 +2,7 @@
    дерево. Общие компоненты — Beam.uss, цвета — var(--…) из Theme.uss. */
 
 .meta-layer {
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Regular.ttf");
     position: absolute;
     left: 0;
     top: 0;
@@ -9,11 +10,7 @@
     bottom: 0;
 }
 
-/* ---------- Главное меню: плитки Heat (страницы «1a» и «1b», ГД 2026-11-23/27, /29) ---------- */
-
-.menu-backdrop {
-    background-color: var(--bg);
-}
+/* ---------- Главное меню: раскладка Макса (страницы «1a», «1b») в виде Heat, ГД 2026-11-23/27, /29, /35 ---------- */
 
 .menu-safe {
     flex-direction: column;
@@ -27,14 +24,22 @@
     flex-shrink: 0;
 }
 
-.menu-logo {
+.menu-logo-cell {
     flex-grow: 2;
     flex-basis: 55px;
     margin-right: 133px;
-    font-size: 64px;
-    letter-spacing: 18px;
-    color: var(--text);
-    -unity-text-align: middle-left;
+    justify-content: center;
+}
+
+/* Логотип плашкой, как у Heat. */
+.menu-logo {
+    align-self: flex-start;
+    padding: 6px 24px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Bold.ttf");
+    font-size: 58px;
+    letter-spacing: 4px;
+    color: var(--bg);
+    background-color: var(--frame);
 }
 
 .menu-feedback {
@@ -45,7 +50,7 @@
 .menu-notice {
     margin-top: 12px;
     padding: 10px 16px;
-    font-size: 17px;
+    font-size: 18px;
     white-space: normal;
     color: var(--danger);
     background-color: var(--glass);
@@ -56,8 +61,8 @@
 .menu-grid {
     flex-direction: row;
     flex-grow: 1;
-    margin-top: 66px;
-    margin-bottom: 50px;
+    margin-top: 48px;
+    margin-bottom: 34px;
 }
 
 .menu-column {
@@ -105,13 +110,13 @@
 }
 
 .menu-news {
-    flex-grow: 237;
+    flex-grow: 330;
     flex-basis: 0;
-    margin-bottom: 60px;
+    margin-bottom: 26px;
 }
 
 .menu-wishlist {
-    flex-grow: 237;
+    flex-grow: 150;
     flex-basis: 0;
     margin-bottom: 26px;
 }
@@ -121,11 +126,7 @@
     flex-basis: 0;
 }
 
-.menu-hotkeys {
-    flex-shrink: 0;
-}
-
-/* ---------- Хаб слота (страница «2 Хаб») ---------- */
+/* ---------- Хаб слота (страница «2 Хаб»), раскладка Макса ---------- */
 
 .hub-safe {
     flex-direction: column;
@@ -138,7 +139,7 @@
 .hub-grid {
     flex-direction: row;
     flex-grow: 1;
-    margin-bottom: 50px;
+    margin-bottom: 34px;
 }
 
 .hub-column {
@@ -185,8 +186,8 @@
     margin-bottom: 30px;
     padding: 18px 20px;
     background-color: var(--glass);
-    border-width: 1px;
-    border-color: var(--line);
+    border-width: 3px;
+    border-color: var(--frame-idle);
 }
 
 .hub-levels__title {
@@ -200,27 +201,24 @@
 .hub-description {
     flex-grow: 259;
     flex-basis: 0;
-    padding: 20px 24px;
+    padding: 22px 26px;
     background-color: var(--glass);
-    border-width: 1px;
-    border-color: var(--line);
+    border-width: 3px;
+    border-color: var(--frame-idle);
 }
 
 .hub-description__title {
-    font-size: 22px;
-    letter-spacing: 7px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 28px;
+    letter-spacing: 3px;
     color: var(--accent);
 }
 
 .hub-description__text {
     margin-top: 12px;
-    font-size: 18px;
+    font-size: 20px;
     white-space: normal;
     color: var(--text);
-}
-
-.hub-hotkeys {
-    flex-shrink: 0;
 }
 
 /* ---------- Диалог ---------- */
@@ -466,13 +464,20 @@
 
 .pause-item {
     height: 72px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
+    background-color: var(--glass);
+}
+
+.pause-item--tall {
+    height: 92px;
 }
 
 .pause-gap {
     height: 40px;
 }
 
-.pause-hotkeys {
-    flex-shrink: 0;
+.pause-hotkeys .beam-hotkey,
+.tree-hotkeys .beam-hotkey {
+    margin-left: 0;
+    margin-right: 34px;
 }

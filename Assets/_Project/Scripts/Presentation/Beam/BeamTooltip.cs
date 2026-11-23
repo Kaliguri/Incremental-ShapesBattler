@@ -10,7 +10,7 @@ namespace ShapesBattler.Presentation.Beam
     /// <remarks>
     /// Состав и порядок — тултип Макса на странице «3 Дерево» вайрфреймов (ГД-решения 2026-11-23/30, /31, /32).
     /// Тултип растёт от курсора вверх-вправо и прижимается к краю родителя, если не влезает. Медиа — живой мини-сим
-    /// после фазы 8 (/26); до тех пор фигура или надпись «нет изображения». Строки бонуса нет, пока у узла нет таких
+    /// после фазы 8 (/26); до тех пор картинка-алерт (/35). Строки бонуса нет, пока у узла нет таких
     /// данных: пустой текст бонуса прячет строку.
     /// </remarks>
     [UxmlElement]
@@ -20,14 +20,14 @@ namespace ShapesBattler.Presentation.Beam
         private const string StarOnClass = "beam-tooltip__star--on";
 
         private readonly VisualElement _media;
-        private readonly ShapeIcon _mediaIcon;
-        private readonly Label _noImage;
+        private readonly BeamImage _mediaImage;
         private readonly Label _name;
         private readonly Label _meta;
         private readonly Label _description;
         private readonly VisualElement _bonus;
         private readonly ShapeIcon _star;
         private readonly Label _bonusText;
+        private Vector2 _cursor;
 
         public BeamTooltip()
         {
@@ -36,12 +36,9 @@ namespace ShapesBattler.Presentation.Beam
             style.position = Position.Absolute;
 
             _media = Part<VisualElement>("media", "beam-tooltip__media");
-            _mediaIcon = new ShapeIcon { name = "media-icon", Shape = IconShape.Diamond, Thickness = 5f };
-            _mediaIcon.AddToClassList("beam-tooltip__media-icon");
-            _media.Add(_mediaIcon);
-            _noImage = new Label { name = "no-image", pickingMode = PickingMode.Ignore };
-            _noImage.AddToClassList("beam-tooltip__no-image");
-            _media.Add(_noImage);
+            _mediaImage = new BeamImage { name = "media-image" };
+            _mediaImage.AddToClassList("beam-tile__image");
+            _media.Add(_mediaImage);
 
             _name = Part<Label>("name", "beam-tooltip__name");
             _meta = Part<Label>("meta", "beam-tooltip__meta");
@@ -54,25 +51,20 @@ namespace ShapesBattler.Presentation.Beam
             _bonusText.AddToClassList("beam-tooltip__bonus-text");
             _bonus.Add(_bonusText);
 
-            SetMedia(IconShape.Diamond, string.Empty);
             SetBonus(string.Empty, false);
+            // Размер известен только после раскладки: первый показ ставится заново, когда он посчитан.
+            RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                if (Shown) Place(_cursor);
+            });
             Hide();
         }
 
         /// <summary>Виден ли тултип.</summary>
         public bool Shown => style.display != DisplayStyle.None;
 
-        /// <summary>Медиа — фигура; пустая подпись <paramref name="noImageText"/> показывает фигуру.</summary>
-        /// <param name="shape">Фигура-заглушка медиа.</param>
-        /// <param name="noImageText">Текст «нет изображения»; непустой прячет фигуру.</param>
-        public void SetMedia(IconShape shape, string noImageText)
-        {
-            _mediaIcon.Shape = shape;
-            bool noImage = !string.IsNullOrEmpty(noImageText);
-            _noImage.text = noImageText ?? string.Empty;
-            _noImage.style.display = noImage ? DisplayStyle.Flex : DisplayStyle.None;
-            _mediaIcon.style.display = noImage ? DisplayStyle.None : DisplayStyle.Flex;
-        }
+        /// <summary>Медиа узла; <c>null</c> — картинка-алерт (ГД-решение 2026-11-23/35), пока мини-сима нет.</summary>
+        public void SetMedia(Texture2D image) => _mediaImage.SetImage(image);
 
         /// <summary>Название, строка «Ур. II / V · Цена 120» и описание (уже в нужном регистре).</summary>
         public void SetText(string title, string meta, string description)
@@ -112,6 +104,7 @@ namespace ShapesBattler.Presentation.Beam
 
         private void Place(Vector2 cursor)
         {
+            _cursor = cursor;
             float width = resolvedStyle.width;
             float height = resolvedStyle.height;
             Rect bounds = parent != null ? parent.contentRect : new Rect(0f, 0f, float.MaxValue, float.MaxValue);

@@ -8,7 +8,7 @@ namespace ShapesBattler.Presentation.Beam
     /// </summary>
     /// <remarks>
     /// Карточка сама — кнопка: клик играет или начинает новую игру; кнопок «Играть» и «Новая игра» нет. У пустого слота
-    /// кнопки удаления нет (ГД-решение 2026-11-23/30, страница «5 Слоты» вайрфреймов). Картинка — общая заглушка (/27).
+    /// кнопки удаления нет (ГД-решение 2026-11-23/30, страница «5 Слоты» вайрфреймов). Картинка — картинка-алерт, пока своей нет (/35).
     /// </remarks>
     [UxmlElement]
     public partial class SaveSlotCard : VisualElement
@@ -68,9 +68,12 @@ namespace ShapesBattler.Presentation.Beam
                 AddToClassList("save-slot__card");
                 var media = new VisualElement { name = "media", pickingMode = PickingMode.Ignore };
                 media.AddToClassList("save-slot__media");
-                Image = new ArmyFormation { name = "image" };
+                Image = new BeamImage { name = "image" };
                 Image.AddToClassList("beam-tile__image");
                 media.Add(Image);
+                var shade = new VisualElement { name = "shade", pickingMode = PickingMode.Ignore };
+                shade.AddToClassList("beam-tile__shade");
+                media.Add(shade);
                 Title = new Label { name = "title", pickingMode = PickingMode.Ignore };
                 Title.AddToClassList("save-slot__title");
                 media.Add(Title);
@@ -80,7 +83,7 @@ namespace ShapesBattler.Presentation.Beam
                 Add(Lines);
             }
 
-            public ArmyFormation Image { get; }
+            public BeamImage Image { get; }
             public Label Title { get; }
             public VisualElement Lines { get; }
         }

@@ -331,14 +331,6 @@ MonoBehaviour:
     m_Key: menu.feedback_caption
     m_Metadata:
       m_Items: []
-  - m_Id: 312802983079940
-    m_Key: menu.news
-    m_Metadata:
-      m_Items: []
-  - m_Id: 312802987274240
-    m_Key: menu.news_caption
-    m_Metadata:
-      m_Items: []
   - m_Id: 312802987274241
     m_Key: menu.wishlist
     m_Metadata:
@@ -435,10 +427,6 @@ MonoBehaviour:
     m_Key: tree.affordable
     m_Metadata:
       m_Items: []
-  - m_Id: 313551502766082
-    m_Key: tree.no_image
-    m_Metadata:
-      m_Items: []
   - m_Id: 313551502766083
     m_Key: tree.tooltip_level
     m_Metadata:
@@ -521,6 +509,34 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 314798288990225
     m_Key: dialog.quit_battle_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724230602752
+    m_Key: menu.news_details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740096
+    m_Key: news.1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740097
+    m_Key: news.1.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740098
+    m_Key: news.2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740099
+    m_Key: news.2.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740100
+    m_Key: news.3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740101
+    m_Key: news.3.body
     m_Metadata:
       m_Items: []
   m_Metadata:

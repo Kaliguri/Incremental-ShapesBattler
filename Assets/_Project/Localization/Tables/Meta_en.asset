@@ -338,12 +338,13 @@ MonoBehaviour:
     m_Localized: Discord / bug report
     m_Metadata:
       m_Items: []
-  - m_Id: 312802983079940
-    m_Localized: News
+  - m_Id: 319724276740097
+    m_Localized: This is a test build of a one-versus-thousands autobattler. Everything
+      here is work in progress, so expect rough edges.
     m_Metadata:
       m_Items: []
-  - m_Id: 312802987274240
-    m_Localized: Coming soon
+  - m_Id: 319724276740096
+    m_Localized: Welcome to Shapes Battler
     m_Metadata:
       m_Items: []
   - m_Id: 312802987274241
@@ -355,7 +356,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 312802987274243
-    m_Localized: Socials
+    m_Localized: Follow us
     m_Metadata:
       m_Items: []
   - m_Id: 312802987274244
@@ -442,8 +443,8 @@ MonoBehaviour:
     m_Localized: 'Available: {0}'
     m_Metadata:
       m_Items: []
-  - m_Id: 313551502766082
-    m_Localized: No image
+  - m_Id: 319724230602752
+    m_Localized: More details
     m_Metadata:
       m_Items: []
   - m_Id: 313551502766083
@@ -531,6 +532,24 @@ MonoBehaviour:
   - m_Id: 314798288990225
     m_Localized: The attempt ends as a surrender and the game closes. Gold for kills
       is kept.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740098
+    m_Localized: The kinetic hero is coming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740099
+    m_Localized: The next update swaps the mage for a ki master who throws, lifts
+      and turns back whole armies of shapes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740100
+    m_Localized: Placeholder art ahead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319724276740101
+    m_Localized: Every picture you see in the menus is a stand-in that marks a spot
+      still waiting for real art.
     m_Metadata:
       m_Items: []
   references:

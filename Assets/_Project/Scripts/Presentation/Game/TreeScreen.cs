@@ -128,7 +128,7 @@ namespace ShapesBattler.Presentation.Game
             _title.text = Caps(MetaText.TreeTitle);
             _back.Text = Caps(MetaText.TreeBack);
             _modeLabel.text = _readOnly ? Caps(MetaText.TreeReadOnly) : string.Empty;
-            _bar.SetLabels(Caps(MetaText.TreeBack));
+            _bar.SetLabels(_text.Get(MetaText.TreeBack));
             foreach (NodeTile tile in _tiles) tile.Name.text = BeamStyle.Caps(_text.NodeName(tile.Node));
             RefreshState();
         }
@@ -199,13 +199,13 @@ namespace ShapesBattler.Presentation.Game
         }
 
         /// <summary>
-        /// Тултип узла: «нет изображения» до мини-сима, название, «Ур. II / V · Цена 120» или условие открытия,
+        /// Тултип узла: картинка-алерт до мини-сима, название, «Ур. II / V · Цена 120» или условие открытия,
         /// описание «было → станет (+дельта)» (ГД-решения 2026-11-23/30–/32).
         /// </summary>
         private void FillTooltip(UpgradeNode node)
         {
             NodeInfo info = _progression.Inspect(node);
-            _tooltip.SetMedia(IconShape.Diamond, Caps(MetaText.TreeNoImage));
+            _tooltip.SetMedia(null);
             _tooltip.SetText(BeamStyle.Caps(_text.NodeName(node)), MetaLine(node, info), Description(node, info.Level));
             // Бонус за максимальный уровень — данные узла фазы 8; пока их нет ни у одного узла, строка спрятана.
             _tooltip.SetBonus(string.Empty, false);

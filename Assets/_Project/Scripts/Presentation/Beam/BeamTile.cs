@@ -1,30 +1,44 @@
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace ShapesBattler.Presentation.Beam
 {
     /// <summary>
-    /// Плитка Beam в духе Heat: прямоугольник с картинкой-заглушкой или без, заголовок и строка подписи снизу.
+    /// Плитка Beam по рефу Heat: картинка во весь размер, рамка, затенение снизу, иконка и крупный заголовок слева
+    /// снизу, строка подписи под ним.
     /// </summary>
     /// <remarks>
-    /// Из плиток собраны главное меню, хаб и меню паузы (ГД-решения 2026-11-23/27, /29, /32). Высоту и место задаёт
-    /// раскладка экрана: плитка только заполняет то, что ей дали. Выбранная плитка — рамка и заливка заголовка
-    /// акцентом, выключенная — пунктир без картинки.
+    /// Из плиток собраны главное меню, хаб и меню паузы (ГД-решения 2026-11-23/27, /29, /32), вид — реф
+    /// <c>heat-01-home</c> (/35). Картинка без назначенной текстуры — картинка-алерт (<see cref="BeamImage"/>). Высоту и
+    /// место задаёт раскладка экрана. Выбранная плитка — толстая рамка акцентом; выключенная — блеклая, но видна (/27).
+    /// Плитка без картинки (кнопки паузы) ставит заголовок по центру.
     /// </remarks>
     [UxmlElement]
     public partial class BeamTile : BeamPressable
     {
-        private readonly ArmyFormation _image;
+        private readonly BeamImage _image;
+        private readonly VisualElement _shade;
+        private readonly BeamGlyph _glyph;
         private readonly Label _title;
         private readonly Label _caption;
         private bool _hasImage;
+        private bool _hasGlyph;
 
         public BeamTile()
         {
             AddToClassList("beam-tile");
-            _image = new ArmyFormation { name = "image" };
+            _image = new BeamImage { name = "image" };
             _image.AddToClassList("beam-tile__image");
             Add(_image);
+            _shade = new VisualElement { name = "shade", pickingMode = PickingMode.Ignore };
+            _shade.AddToClassList("beam-tile__shade");
+            Add(_shade);
 
+            var content = new VisualElement { name = "content", pickingMode = PickingMode.Ignore };
+            content.AddToClassList("beam-tile__content");
+            _glyph = new BeamGlyph { name = "glyph" };
+            _glyph.AddToClassList("beam-tile__glyph");
+            content.Add(_glyph);
             var text = new VisualElement { name = "text", pickingMode = PickingMode.Ignore };
             text.AddToClassList("beam-tile__text");
             _title = new Label { name = "title", pickingMode = PickingMode.Ignore };
@@ -33,13 +47,15 @@ namespace ShapesBattler.Presentation.Beam
             _caption = new Label { name = "caption", pickingMode = PickingMode.Ignore };
             _caption.AddToClassList("beam-tile__caption");
             text.Add(_caption);
-            Add(text);
+            content.Add(text);
+            Add(content);
 
-            HasImage = false;
+            HasImage = true;
+            HasGlyph = false;
             Caption = string.Empty;
         }
 
-        /// <summary>Плитка с картинкой-заглушкой во весь фон.</summary>
+        /// <summary>Плитка с картинкой во весь фон (по умолчанию — да: пустой слот показывает картинку-алерт).</summary>
         [UxmlAttribute("has-image")]
         public bool HasImage
         {
@@ -48,7 +64,33 @@ namespace ShapesBattler.Presentation.Beam
             {
                 _hasImage = value;
                 _image.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+                _shade.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
                 EnableInClassList("beam-tile--image", value);
+                EnableInClassList("beam-tile--plain", !value);
+            }
+        }
+
+        /// <summary>Иконка слева от заголовка.</summary>
+        [UxmlAttribute]
+        public Glyph Glyph
+        {
+            get => _glyph.Glyph;
+            set
+            {
+                _glyph.Glyph = value;
+                HasGlyph = true;
+            }
+        }
+
+        /// <summary>Показывать ли иконку.</summary>
+        [UxmlAttribute("has-glyph")]
+        public bool HasGlyph
+        {
+            get => _hasGlyph;
+            set
+            {
+                _hasGlyph = value;
+                _glyph.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 
@@ -69,5 +111,8 @@ namespace ShapesBattler.Presentation.Beam
                 _caption.style.display = string.IsNullOrEmpty(value) ? DisplayStyle.None : DisplayStyle.Flex;
             }
         }
+
+        /// <summary>Своя картинка плитки; <c>null</c> — картинка-алерт.</summary>
+        public void SetImage(Texture2D texture) => _image.SetImage(texture);
     }
 }

@@ -21,6 +21,13 @@
     --line: #4d4a45;
     --figure: rgba(233, 229, 220, 0.05);
     --figure-strong: rgba(233, 229, 220, 0.16);
+    --frame: #f2efe8;
+    --frame-idle: rgba(242, 239, 232, 0.8);
+    --image-shade-tint: rgba(8, 8, 10, 0.92);
+    --on-image: #ffffff;
+    --on-image-ink: #1f1e1c;
+    --image-shade: rgba(12, 12, 14, 0.55);
+    --backdrop-dim: rgba(20, 19, 18, 0.82);
 }
 
 .theme-light {
@@ -40,6 +47,13 @@
     --line: #bcb093;
     --figure: rgba(58, 54, 47, 0.07);
     --figure-strong: rgba(58, 54, 47, 0.18);
+    --frame: #2a2826;
+    --frame-idle: rgba(58, 54, 47, 0.75);
+    --image-shade-tint: rgba(16, 14, 12, 0.85);
+    --on-image: #ffffff;
+    --on-image-ink: #1f1e1c;
+    --image-shade: rgba(20, 18, 16, 0.5);
+    --backdrop-dim: rgba(217, 207, 180, 0.86);
 }
 
 /* ---------- Акценты: каждый определён для обоих режимов ---------- */

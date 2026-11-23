@@ -1,12 +1,11 @@
-/* Компоненты языка Beam в UI Toolkit (ГД-решения 2026-11-23/4, /9, /10; вариант U2 мокапа look-v1):
-   заголовок на заливке акцентом, вкладки через слэш, строки тонкой линией, селектор и тумблер,
-   кнопки-контуры, карточка, диалог, превью-панель и хоткей-бар. Плоско: без скруглений, теней и свечения.
-   Капс с разрядкой — letter-spacing здесь, верхний регистр — в коде (UI Toolkit не умеет text-transform).
-   Цвета — только var(--…) из Theme.uss. */
+/* Компоненты языка Beam в UI Toolkit, вид — реф Heat (ГД-решения 2026-11-23/4, /27, /35): картинка во весь размер
+   с рамкой и затенением, крупный заголовок с иконкой, хоткеи с клавишей в плашке, вкладки через слэш, строки
+   настроек с селектором и тумблером. Шрифт — Exo 2 (/35). Плоско: без скруглений и свечения. Капс — в коде
+   (UI Toolkit не умеет text-transform), разрядка — здесь. Цвета — только var(--…) из Theme.uss. */
 
 .beam-root {
     color: var(--text);
-    font-size: 16px;
+    font-size: 18px;
 }
 
 .beam-screen {
@@ -33,6 +32,21 @@
     background-color: var(--scrim);
 }
 
+/* Фон экрана — картинка под затемнением, как в Heat. */
+.beam-dim {
+    background-color: var(--backdrop-dim);
+}
+
+/* ---------- Картинка: пустой слот показывает картинку-алерт (ГД 2026-11-23/35) ---------- */
+
+.beam-image {
+    background-image: url("../../Art/UI/MissingImage.jpg");
+    -unity-background-scale-mode: scale-and-crop;
+    background-color: var(--panel-edge);
+}
+
+/* ---------- Иконки ---------- */
+
 /* Цвет фигуры-иконки — своё свойство --icon-color на самой иконке: его читает ShapeIcon. */
 .shape-icon {
     --icon-color: var(--text-dim);
@@ -42,6 +56,12 @@
 .beam-dialog__head .shape-icon {
     --icon-color: var(--accent);
 }
+
+.beam-glyph {
+    --glyph-color: var(--on-image);
+}
+
+/* ---------- Заголовки ---------- */
 
 .beam-head {
     flex-direction: row;
@@ -54,9 +74,10 @@
     align-self: flex-start;
     color: var(--accent-text);
     background-color: var(--accent);
-    font-size: 24px;
-    letter-spacing: 8px;
-    padding: 4px 6px 4px 14px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 26px;
+    letter-spacing: 3px;
+    padding: 4px 14px;
 }
 
 .beam-title--danger {
@@ -72,8 +93,9 @@
     align-items: center;
     color: var(--accent-text);
     background-color: var(--accent);
-    font-size: 18px;
-    letter-spacing: 4px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 20px;
+    letter-spacing: 1px;
     padding: 4px 14px;
 }
 
@@ -82,42 +104,39 @@
 .beam-tabs {
     flex-direction: row;
     align-items: flex-end;
+    align-self: flex-start;
     flex-shrink: 0;
-    margin-top: 22px;
-    border-bottom-width: 1px;
-    border-color: var(--line);
+    background-color: var(--glass);
 }
 
 .beam-tab {
     margin: 0;
-    padding: 0 0 8px 0;
-    font-size: 20px;
-    letter-spacing: 6px;
-    color: var(--text-dim);
+    padding: 10px 20px 8px 20px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Medium.ttf");
+    font-size: 21px;
+    letter-spacing: 3px;
+    color: var(--text);
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
-    border-bottom-width: 2px;
+    border-top-width: 3px;
     border-color: rgba(0, 0, 0, 0);
     border-radius: 0;
 }
 
 .beam-tab:hover {
-    color: var(--text);
+    color: var(--accent);
 }
 
 .beam-tab--active {
     color: var(--accent);
     border-color: var(--accent);
-}
-
-.beam-tab--active:hover {
-    color: var(--accent);
+    background-color: var(--accent-soft);
 }
 
 .beam-tab-slash {
-    margin: 0 18px 8px 18px;
-    font-size: 20px;
-    color: var(--text-dim);
+    margin: 0 2px 10px 2px;
+    font-size: 21px;
+    color: var(--line);
 }
 
 /* ---------- Секции и строки ---------- */
@@ -130,8 +149,9 @@
 .beam-section {
     margin-top: 18px;
     margin-bottom: 10px;
-    font-size: 16px;
-    letter-spacing: 6px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 17px;
+    letter-spacing: 3px;
     color: var(--accent);
 }
 
@@ -143,11 +163,11 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    height: 52px;
+    height: 56px;
     margin-bottom: 8px;
     padding: 0 8px 0 22px;
     background-color: var(--panel);
-    border-width: 1px;
+    border-width: 2px;
     border-color: rgba(0, 0, 0, 0);
 }
 
@@ -160,9 +180,15 @@
 }
 
 .beam-row__label {
-    font-size: 17px;
-    letter-spacing: 5px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Medium.ttf");
+    font-size: 19px;
+    letter-spacing: 2px;
     color: var(--text);
+}
+
+.beam-row__control {
+    flex-direction: row;
+    align-items: center;
 }
 
 .beam-line {
@@ -171,8 +197,8 @@
     padding: 10px 2px;
     border-bottom-width: 1px;
     border-color: var(--line);
-    font-size: 17px;
-    letter-spacing: 4px;
+    font-size: 19px;
+    letter-spacing: 1px;
 }
 
 /* ---------- Селектор ‹ значение › ---------- */
@@ -187,7 +213,7 @@
     height: 38px;
     margin: 0;
     padding: 0;
-    font-size: 20px;
+    font-size: 22px;
     color: var(--accent);
     background-color: rgba(0, 0, 0, 0);
     border-width: 1px;
@@ -210,8 +236,9 @@
 }
 
 .beam-selector__value {
-    font-size: 17px;
-    letter-spacing: 4px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Medium.ttf");
+    font-size: 18px;
+    letter-spacing: 2px;
     color: var(--accent);
     -unity-text-align: middle-center;
 }
@@ -246,8 +273,9 @@
     height: 34px;
     margin: 0;
     padding: 0;
-    font-size: 16px;
-    letter-spacing: 4px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Medium.ttf");
+    font-size: 17px;
+    letter-spacing: 2px;
     color: var(--accent);
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
@@ -295,101 +323,245 @@
 
 .beam-slider__value {
     width: 64px;
-    font-size: 16px;
-    letter-spacing: 2px;
+    font-size: 18px;
     color: var(--accent);
     -unity-text-align: middle-right;
 }
 
-/* ---------- Кнопки ---------- */
+/* ---------- Нажимаемые: выбор стрелками и выключенное ---------- */
+
+.beam-pressable {
+    border-width: 4px;
+    border-color: var(--frame-idle);
+}
+
+.beam-pressable:hover,
+.beam-pressable--selected {
+    border-color: var(--frame);
+}
+
+.beam-pressable--disabled,
+.beam-pressable--disabled:hover {
+    border-color: var(--frame-idle);
+    opacity: 0.45;
+}
+
+/* ---------- Кнопка (BeamButton) ---------- */
 
 .beam-button {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    height: 46px;
+    height: 50px;
     margin: 0 18px 0 0;
-    padding: 0 22px;
-    font-size: 17px;
-    letter-spacing: 5px;
-    color: var(--accent);
+    padding: 0 26px;
     background-color: rgba(0, 0, 0, 0);
-    border-width: 1px;
-    border-color: var(--accent);
-    border-radius: 0;
+    border-width: 2px;
+    border-color: var(--frame);
 }
 
-.beam-button:hover {
+.beam-button__label {
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 19px;
+    letter-spacing: 3px;
+    color: var(--text);
+    -unity-text-align: middle-center;
+}
+
+.beam-button:hover,
+.beam-button.beam-pressable--selected {
+    border-color: var(--accent);
     background-color: var(--accent-soft);
 }
 
-.beam-button:disabled {
-    color: var(--text-dim);
-    border-color: var(--line);
-    background-color: rgba(0, 0, 0, 0);
-}
-
 .beam-button--primary {
-    color: var(--accent-text);
-    background-color: var(--accent);
+    background-color: var(--frame);
+    border-color: var(--frame);
 }
 
-.beam-button--primary:hover {
+.beam-button--primary .beam-button__label {
+    color: var(--bg);
+}
+
+.beam-button--primary:hover,
+.beam-button--primary.beam-pressable--selected {
     background-color: var(--accent);
-    border-color: var(--text);
+    border-color: var(--accent);
+}
+
+.beam-button--primary:hover .beam-button__label,
+.beam-button--primary.beam-pressable--selected .beam-button__label {
+    color: var(--accent-text);
 }
 
 .beam-button--danger {
-    color: var(--danger);
     border-color: var(--danger);
 }
 
-.beam-button--danger:hover {
+.beam-button--danger .beam-button__label {
+    color: var(--danger);
+}
+
+.beam-button--danger:hover,
+.beam-button--danger.beam-pressable--selected {
+    border-color: var(--danger);
     background-color: var(--danger-soft);
+}
+
+/* ---------- Плитка (BeamTile) по рефу Heat ---------- */
+
+.beam-tile {
+    overflow: hidden;
+    background-color: var(--panel);
+}
+
+.beam-tile:hover,
+.beam-tile.beam-pressable--selected {
+    border-width: 6px;
+    border-color: var(--accent);
+}
+
+.beam-tile__image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Затенение снизу под заголовком: читаемость поверх любой картинки. */
+.beam-tile__shade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 62%;
+    background-image: url("../../Art/UI/ShadeGradient.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--image-shade-tint);
+}
+
+.beam-tile__content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 30px 24px 30px;
+}
+
+.beam-tile--plain .beam-tile__content {
+    top: 0;
+    justify-content: center;
+    padding: 0 24px;
+}
+
+.beam-tile__glyph {
+    width: 44px;
+    height: 44px;
+    margin-right: 16px;
+    flex-shrink: 0;
+}
+
+.beam-tile__text {
+    flex-shrink: 1;
+}
+
+.beam-tile--plain .beam-tile__text {
+    align-items: center;
+}
+
+.beam-tile__title {
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 50px;
+    letter-spacing: 1px;
+    color: var(--on-image);
+    white-space: normal;
+}
+
+.beam-tile__caption {
+    margin-top: 2px;
+    font-size: 19px;
+    letter-spacing: 1px;
+    color: var(--on-image);
+    white-space: normal;
+}
+
+.beam-tile--plain .beam-tile__title,
+.beam-tile--plain .beam-tile__caption {
+    color: var(--text);
+    -unity-text-align: middle-center;
+}
+
+.beam-tile--plain .beam-tile__glyph {
+    --glyph-color: var(--text);
+}
+
+.beam-tile--compact .beam-tile__title {
+    font-size: 30px;
+    white-space: nowrap;
+}
+
+.beam-tile--compact .beam-tile__glyph {
+    width: 32px;
+    height: 32px;
+    margin-right: 12px;
+}
+
+.beam-tile--compact .beam-tile__content {
+    padding: 0 22px 16px 22px;
+}
+
+.beam-tile--plain.beam-tile--compact .beam-tile__content {
+    padding: 0 22px;
+}
+
+.beam-tile--plain:hover .beam-tile__title,
+.beam-tile--plain.beam-pressable--selected .beam-tile__title {
+    color: var(--accent);
+}
+
+.beam-tile.beam-pressable--disabled .beam-tile__title {
+    color: var(--text-dim);
 }
 
 /* ---------- Карточка, превью, диалог ---------- */
 
 .beam-card {
-    padding: 22px 26px;
+    padding: 24px 28px;
     background-color: var(--glass);
-    border-width: 1px;
-    border-color: var(--accent);
+    border-width: 3px;
+    border-color: var(--frame);
 }
 
 .beam-preview {
-    width: 420px;
-    padding: 24px;
+    width: 440px;
+    padding: 20px;
     background-color: var(--glass);
 }
 
 .beam-preview__frame {
-    height: 236px;
-    border-width: 1px;
-    border-color: var(--accent);
-    background-color: var(--panel-edge);
+    height: 248px;
+    overflow: hidden;
+    border-width: 3px;
+    border-color: var(--frame);
     align-items: center;
     justify-content: center;
 }
 
-.beam-preview__icon {
-    width: 96px;
-    height: 96px;
-}
-
 .beam-preview__name {
     margin-top: 18px;
-    font-size: 22px;
-    letter-spacing: 8px;
-    -unity-text-align: middle-center;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 24px;
+    letter-spacing: 3px;
     white-space: normal;
 }
 
 .beam-preview__desc {
     margin-top: 10px;
-    font-size: 16px;
+    font-size: 18px;
     color: var(--text-dim);
-    -unity-text-align: upper-center;
     white-space: normal;
 }
 
@@ -399,7 +571,7 @@
 }
 
 .beam-dialog__box {
-    width: 620px;
+    width: 680px;
 }
 
 .beam-dialog__head {
@@ -415,20 +587,19 @@
 }
 
 .beam-dialog__title {
-    font-size: 24px;
-    letter-spacing: 6px;
-    color: var(--accent);
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
 }
 
 .beam-dialog__body {
     padding: 22px 26px;
-    font-size: 18px;
-    letter-spacing: 1px;
+    font-size: 19px;
     white-space: normal;
-    -unity-text-align: middle-center;
     background-color: var(--panel-2);
-    border-width: 1px;
-    border-color: var(--line);
+    border-width: 2px;
+    border-color: var(--frame);
 }
 
 .beam-dialog__buttons {
@@ -441,42 +612,56 @@
     margin: 0 0 0 18px;
 }
 
-/* ---------- Хоткей-бар ---------- */
+/* ---------- Хоткей-бар по рефу Heat: клавиша в плашке, подпись обычным регистром ---------- */
 
 .beam-hotkeys {
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
-    height: 40px;
+    height: 44px;
 }
 
 .beam-hotkey {
     flex-direction: row;
     align-items: center;
-    margin-right: 34px;
+    margin-left: 34px;
 }
 
 .beam-hotkey__key {
-    margin-right: 6px;
-    padding: 1px 7px;
-    font-size: 15px;
-    letter-spacing: 1px;
-    color: var(--accent-text);
-    background-color: var(--accent);
+    min-width: 30px;
+    margin-right: 4px;
+    padding: 2px 8px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 18px;
+    color: var(--bg);
+    background-color: var(--frame);
+    -unity-text-align: middle-center;
 }
 
 .beam-hotkey__label {
     margin-left: 6px;
-    font-size: 16px;
-    letter-spacing: 5px;
-    color: var(--accent);
-}
-
-.beam-hotkey:hover .beam-hotkey__label {
+    font-size: 21px;
     color: var(--text);
 }
 
-/* ---------- Сейф-зона и версия (ГД-решение 2026-11-23/29) ---------- */
+.beam-hotkey:hover .beam-hotkey__label {
+    color: var(--accent);
+}
+
+.beam-hotkey__arrows {
+    flex-direction: row;
+    align-items: center;
+    height: 28px;
+}
+
+.beam-hotkey__arrow {
+    width: 11px;
+    height: 11px;
+    margin: 0 2px;
+    --icon-color: var(--bg);
+}
+
+/* ---------- Сейф-зона и версия (ГД 2026-11-23/29) ---------- */
 
 /* Контент экрана — внутри 64×40 px при 1920×1080, одинаково со всех сторон. */
 .beam-safe {
@@ -492,184 +677,197 @@
     position: absolute;
     right: 10px;
     bottom: 8px;
-    font-size: 13px;
-    letter-spacing: 2px;
+    font-size: 14px;
     color: var(--text-dim);
 }
 
-/* ---------- Нажимаемые: выбор стрелками и выключенное ---------- */
-
-.beam-pressable {
-    border-width: 1px;
-    border-color: var(--line);
-}
-
-.beam-pressable:hover,
-.beam-pressable--selected {
-    border-color: var(--accent);
-}
-
-.beam-pressable--disabled,
-.beam-pressable--disabled:hover {
-    border-color: var(--line);
-    opacity: 0.55;
-}
-
-/* ---------- Кнопка-компонент (BeamButton) ---------- */
-
-.beam-button__label {
-    font-size: 17px;
-    letter-spacing: 5px;
-    -unity-text-align: middle-center;
-}
-
-.beam-button.beam-pressable {
-    border-color: var(--accent);
-}
-
-.beam-button--danger.beam-pressable {
-    border-color: var(--danger);
-}
-
-.beam-button.beam-pressable--selected {
-    background-color: var(--accent-soft);
-}
-
-.beam-button--primary.beam-pressable--selected {
-    background-color: var(--accent);
-    border-color: var(--text);
-}
-
-.beam-button--danger.beam-pressable--selected {
-    background-color: var(--danger-soft);
-}
-
-/* ---------- Плитка (BeamTile) ---------- */
-
-.beam-tile {
-    overflow: hidden;
-    justify-content: center;
+/* Низ экрана по Heat: чип слота слева, хоткеи справа. */
+.beam-foot {
+    flex-direction: row;
     align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 48px;
+}
+
+/* ---------- Чип профиля (BeamProfileChip) ---------- */
+
+.beam-profile {
+    flex-direction: row;
+    height: 48px;
+}
+
+.beam-profile__badge {
+    width: 48px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--accent);
+}
+
+.beam-profile__icon {
+    width: 26px;
+    height: 26px;
+    --glyph-color: var(--accent-text);
+}
+
+.beam-profile__label {
+    padding: 0 18px;
+    font-size: 21px;
+    color: var(--bg);
+    background-color: var(--frame);
+    -unity-text-align: middle-left;
+}
+
+/* ---------- Новости (BeamNewsCard) ---------- */
+
+.beam-news {
+    overflow: hidden;
     background-color: var(--panel);
 }
 
-.beam-tile--image {
-    justify-content: flex-end;
-    align-items: flex-start;
-    background-color: var(--panel-edge);
+.beam-news:hover,
+.beam-news.beam-pressable--selected {
+    border-width: 6px;
+    border-color: var(--accent);
 }
 
-.beam-tile__image {
+.beam-news__shade {
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
+    background-color: var(--image-shade);
 }
 
-.beam-tile__text {
-    align-items: center;
-    padding: 18px 22px;
+.beam-news__top {
+    padding: 26px 30px 0 30px;
 }
 
-.beam-tile--image .beam-tile__text {
-    align-items: flex-start;
-}
-
-.beam-tile__title {
+.beam-news__title {
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
     font-size: 30px;
-    letter-spacing: 9px;
-    color: var(--text);
-    padding: 3px 8px;
-    -unity-text-align: middle-center;
-}
-
-.beam-tile:hover .beam-tile__title,
-.beam-tile.beam-pressable--selected .beam-tile__title {
-    color: var(--accent-text);
-    background-color: var(--accent);
-}
-
-.beam-tile.beam-pressable--disabled .beam-tile__title,
-.beam-tile.beam-pressable--disabled:hover .beam-tile__title {
-    color: var(--text-dim);
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.beam-tile.beam-pressable--disabled {
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.beam-tile__caption {
-    margin-top: 8px;
-    padding: 0 8px;
-    font-size: 17px;
     letter-spacing: 3px;
-    color: var(--text);
+    color: var(--on-image);
     white-space: normal;
 }
 
-.beam-tile--compact .beam-tile__title {
-    font-size: 22px;
-    letter-spacing: 6px;
+.beam-news__body {
+    margin-top: 8px;
+    font-size: 19px;
+    color: var(--on-image);
+    white-space: normal;
 }
 
-.beam-tile--compact .beam-tile__caption {
-    margin-top: 4px;
-    font-size: 15px;
-    color: var(--text-dim);
-}
-
-/* ---------- Строка настроек: правый слот ---------- */
-
-.beam-row__control {
+.beam-news__bottom {
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    bottom: 26px;
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
+}
+
+.beam-news__details {
+    height: 46px;
+    margin: 0;
+    background-color: var(--on-image);
+    border-color: var(--on-image);
+}
+
+.beam-news__details .beam-button__label {
+    font-size: 17px;
+    color: var(--on-image-ink);
+}
+
+.beam-news__dots {
+    flex-direction: row;
+    align-items: center;
+}
+
+.beam-news__dot {
+    width: 12px;
+    height: 12px;
+    margin-left: 10px;
+    border-width: 2px;
+    border-color: var(--on-image);
+    border-radius: 6px;
+}
+
+.beam-news__dot--on {
+    background-color: var(--on-image);
+}
+
+/* ---------- Соцсети (BeamSocialCard) ---------- */
+
+.beam-social {
+    align-items: center;
+    justify-content: center;
+    background-color: var(--accent);
+}
+
+.beam-social__title {
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 26px;
+    letter-spacing: 5px;
+    color: var(--accent-text);
+}
+
+.beam-social__row {
+    flex-direction: row;
+    margin-top: 14px;
+}
+
+.beam-social__button {
+    width: 58px;
+    height: 58px;
+    margin: 0 8px;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.beam-social__button:hover,
+.beam-social__button.beam-pressable--selected {
+    border-color: var(--accent-text);
+}
+
+.beam-social__icon {
+    width: 40px;
+    height: 40px;
+    --glyph-color: var(--accent-text);
 }
 
 /* ---------- Тултип (BeamTooltip) ---------- */
 
 .beam-tooltip {
-    width: 400px;
+    width: 420px;
     padding: 14px;
     background-color: var(--glass);
-    border-width: 1px;
-    border-color: var(--accent);
+    border-width: 3px;
+    border-color: var(--frame);
 }
 
 .beam-tooltip__media {
-    height: 180px;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--panel-edge);
-    border-width: 1px;
-    border-color: var(--line);
-}
-
-.beam-tooltip__media-icon {
-    width: 72px;
-    height: 72px;
-    --icon-color: var(--accent);
-}
-
-.beam-tooltip__no-image {
-    font-size: 15px;
-    letter-spacing: 3px;
-    color: var(--text-dim);
+    height: 190px;
+    overflow: hidden;
 }
 
 .beam-tooltip__name {
     margin-top: 12px;
-    font-size: 21px;
-    letter-spacing: 6px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 24px;
+    letter-spacing: 2px;
     white-space: normal;
 }
 
 .beam-tooltip__meta {
     margin-top: 6px;
     padding-bottom: 8px;
-    font-size: 15px;
-    letter-spacing: 3px;
+    font-size: 17px;
+    letter-spacing: 1px;
     color: var(--accent);
     white-space: normal;
     border-bottom-width: 1px;
@@ -678,7 +876,7 @@
 
 .beam-tooltip__description {
     margin-top: 10px;
-    font-size: 16px;
+    font-size: 18px;
     white-space: normal;
 }
 
@@ -705,7 +903,7 @@
 
 .beam-tooltip__bonus-text {
     flex-shrink: 1;
-    font-size: 15px;
+    font-size: 17px;
     white-space: normal;
     color: var(--text-dim);
 }
@@ -733,8 +931,7 @@
 
 .resource-bar__label {
     margin-left: 8px;
-    font-size: 13px;
-    letter-spacing: 2px;
+    font-size: 14px;
     color: var(--text);
 }
 
@@ -776,7 +973,7 @@
     justify-content: center;
     overflow: hidden;
     background-color: var(--glass);
-    border-width: 1px;
+    border-width: 2px;
     border-color: var(--line);
 }
 
@@ -806,8 +1003,7 @@
     position: absolute;
     left: 4px;
     top: 2px;
-    font-size: 14px;
-    letter-spacing: 1px;
+    font-size: 15px;
     color: var(--text);
 }
 
@@ -821,19 +1017,19 @@
     align-items: center;
     padding: 8px 26px;
     background-color: var(--glass);
-    border-width: 1px;
-    border-color: var(--line);
+    border-width: 2px;
+    border-color: var(--frame);
 }
 
 .army-counter__headline {
-    font-size: 44px;
-    letter-spacing: 8px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 46px;
+    letter-spacing: 2px;
     color: var(--text);
 }
 
 .army-counter__caption {
-    font-size: 17px;
-    letter-spacing: 4px;
+    font-size: 19px;
     color: var(--accent);
 }
 
@@ -846,54 +1042,53 @@
 
 .save-slot__card {
     flex-grow: 1;
-    padding: 22px;
     background-color: var(--glass);
 }
 
+.save-slot__card:hover,
+.save-slot__card.beam-pressable--selected {
+    border-width: 6px;
+    border-color: var(--accent);
+}
+
 .save-slot__media {
-    height: 320px;
-    align-items: center;
-    justify-content: center;
+    height: 360px;
+    justify-content: flex-end;
     overflow: hidden;
-    background-color: var(--panel-edge);
-    border-width: 1px;
-    border-color: var(--line);
 }
 
 .save-slot__title {
-    font-size: 26px;
-    letter-spacing: 8px;
-    padding: 3px 10px;
-    color: var(--text);
-}
-
-.save-slot__card:hover .save-slot__title,
-.save-slot__card.beam-pressable--selected .save-slot__title {
-    color: var(--accent-text);
-    background-color: var(--accent);
+    margin: 0 0 18px 24px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 44px;
+    letter-spacing: 1px;
+    color: var(--on-image);
 }
 
 .save-slot__lines {
     flex-grow: 1;
-    margin-top: 22px;
-    align-items: center;
+    padding: 22px 26px;
     justify-content: center;
 }
 
 .save-slot__line {
     margin-bottom: 6px;
-    font-size: 18px;
-    letter-spacing: 3px;
-    -unity-text-align: middle-center;
+    font-size: 21px;
     white-space: normal;
 }
 
-.save-slot--empty .save-slot__card,
-.save-slot--empty .save-slot__media {
+.save-slot--empty .save-slot__card {
     background-color: rgba(0, 0, 0, 0);
 }
 
-.save-slot--empty .save-slot__title,
+.save-slot--empty .save-slot__media {
+    background-color: var(--panel-edge);
+}
+
+.save-slot--empty .save-slot__title {
+    color: var(--text-dim);
+}
+
 .save-slot--empty .save-slot__line {
     color: var(--text-dim);
 }
@@ -905,32 +1100,69 @@
 
 /* ---------- Строка списка (BeamListItem) ---------- */
 
+/* ---------- Прокрутка: тонкая полоса без кнопок-стрелок ---------- */
+
+.beam-root ScrollView .unity-scroller--vertical {
+    width: 8px;
+    margin-left: 8px;
+}
+
+.beam-root ScrollView .unity-scroller__low-button,
+.beam-root ScrollView .unity-scroller__high-button {
+    display: none;
+}
+
+.beam-root ScrollView .unity-scroller .unity-base-slider__tracker {
+    top: 0;
+    bottom: 0;
+    background-color: var(--panel-edge);
+    border-width: 0;
+}
+
+.beam-root ScrollView .unity-scroller .unity-base-slider__dragger {
+    left: 0;
+    right: 0;
+    background-color: var(--frame-idle);
+    border-width: 0;
+}
+
+.beam-root ScrollView .unity-scroller .unity-base-slider__drag-container {
+    top: 0;
+    bottom: 0;
+}
+
 .beam-list-item {
     flex-direction: row;
     align-items: center;
-    height: 54px;
+    height: 56px;
     margin-bottom: 6px;
     padding: 0 18px;
     background-color: var(--panel);
+    border-width: 2px;
     border-color: rgba(0, 0, 0, 0);
+}
+
+.beam-list-item:hover {
+    border-color: var(--frame);
 }
 
 .beam-list-item__number {
     width: 56px;
-    font-size: 22px;
-    letter-spacing: 2px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 24px;
     color: var(--text-dim);
 }
 
 .beam-list-item__title {
     flex-grow: 1;
-    font-size: 18px;
-    letter-spacing: 5px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Medium.ttf");
+    font-size: 20px;
+    letter-spacing: 2px;
 }
 
 .beam-list-item__state {
-    font-size: 15px;
-    letter-spacing: 3px;
+    font-size: 17px;
+    letter-spacing: 1px;
     color: var(--text-dim);
 }
 
@@ -946,24 +1178,4 @@
 .beam-list-item--current .beam-list-item__title,
 .beam-list-item--current .beam-list-item__state {
     color: var(--accent-text);
-}
-
-/* ---------- Заглушка-строй (ArmyFormation): цвета читает сам элемент ---------- */
-
-.army-formation {
-    --formation-color: var(--figure-strong);
-    --formation-hero: var(--accent);
-}
-
-.beam-hotkey__arrows {
-    flex-direction: row;
-    align-items: center;
-    height: 22px;
-}
-
-.beam-hotkey__arrow {
-    width: 10px;
-    height: 10px;
-    margin: 0 2px;
-    --icon-color: var(--accent-text);
 }

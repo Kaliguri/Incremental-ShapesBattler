@@ -86,7 +86,7 @@ namespace ShapesBattler.Presentation.Game
         {
             _title.text = Caps(MetaText.SlotsTitle);
             for (int i = 0; i < _cards.Length; i++) RefreshCard(i);
-            _bar.SetLabels(Caps(MetaText.Back), Caps(MetaText.HotkeySelect), Caps(MetaText.SlotsDelete), Caps(MetaText.HotkeyNavigate));
+            _bar.SetLabels(_text.Get(MetaText.Back), _text.Get(MetaText.HotkeySelect), _text.Get(MetaText.SlotsDelete), _text.Get(MetaText.HotkeyNavigate));
         }
 
         private void RefreshCard(int index)

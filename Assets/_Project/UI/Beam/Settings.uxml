@@ -3,7 +3,8 @@
          заголовок на заливке, вкладки «общие / управление / экран / звук» через слэш (Q и E), строки слева, справа
          превью с именем и описанием строки под курсором, хоткей-бар, версия у края. -->
     <ui:VisualElement name="settings-screen" class="beam-screen">
-        <ui:VisualElement class="beam-fill beam-page" />
+        <beam:BeamImage class="beam-fill" />
+        <ui:VisualElement class="beam-fill beam-dim" picking-mode="Ignore" />
         <ui:VisualElement class="beam-safe settings-safe">
             <beam:BeamTitle name="settings-title" />
             <beam:BeamTabs name="settings-tabs" class="settings-tabs" />
@@ -52,13 +53,16 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="beam-preview settings-preview">
                     <ui:VisualElement class="beam-preview__frame">
-                        <beam:ShapeIcon name="settings-preview-icon" shape="Hexagon" thickness="6" class="beam-preview__icon" />
+                        <beam:BeamImage class="beam-fill" />
                     </ui:VisualElement>
                     <ui:Label name="settings-preview-name" class="beam-preview__name" />
                     <ui:Label name="settings-preview-desc" class="beam-preview__desc" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="settings-hotkeys" class="beam-hotkeys settings-hotkeys" />
+            <ui:VisualElement class="beam-foot">
+                <ui:VisualElement />
+                <ui:VisualElement name="settings-hotkeys" class="beam-hotkeys" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <beam:VersionTag />
     </ui:VisualElement>

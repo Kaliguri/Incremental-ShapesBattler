@@ -1,18 +1,19 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
     <!-- Хаб после выбора сохранения, страница «2 Хаб» вайрфреймов — раскладка Макса (ГД-решения 2026-11-23/27, /29):
          слева «Начать уровень», «Прокачка» с золотом и доступными покупками, «Настройки» и «Главное меню»; справа
-         список уровней и описание выбранного. -->
+         список уровней и описание выбранного. Вид — реф Heat (/35): фон-картинка, плитки с иконками, чип слота. -->
     <ui:VisualElement name="hub-screen" class="beam-screen">
-        <ui:VisualElement class="beam-fill menu-backdrop" picking-mode="Ignore" />
+        <beam:BeamImage class="beam-fill" />
+        <ui:VisualElement class="beam-fill beam-dim" picking-mode="Ignore" />
         <ui:VisualElement class="beam-safe hub-safe">
             <ui:Label name="hub-notice" class="menu-notice hub-notice" />
             <ui:VisualElement class="hub-grid">
                 <ui:VisualElement class="hub-column hub-column--left">
-                    <beam:BeamTile name="hub-start" has-image="true" class="hub-start" />
-                    <beam:BeamTile name="hub-upgrades" class="hub-upgrades" />
+                    <beam:BeamTile name="hub-start" glyph="Play" class="hub-start" />
+                    <beam:BeamTile name="hub-upgrades" glyph="ArrowUp" class="hub-upgrades" />
                     <ui:VisualElement class="hub-bottom">
-                        <beam:BeamTile name="hub-settings" class="hub-settings beam-tile--compact" />
-                        <beam:BeamTile name="hub-menu" class="hub-menu beam-tile--compact" />
+                        <beam:BeamTile name="hub-settings" glyph="Gear" class="hub-settings beam-tile--compact" />
+                        <beam:BeamTile name="hub-menu" glyph="Home" class="hub-menu beam-tile--compact" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="hub-column hub-column--right">
@@ -26,7 +27,10 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="hub-hotkeys" class="beam-hotkeys hub-hotkeys" />
+            <ui:VisualElement class="beam-foot">
+                <beam:BeamProfileChip name="hub-profile" />
+                <ui:VisualElement name="hub-hotkeys" class="beam-hotkeys" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <beam:VersionTag />
     </ui:VisualElement>

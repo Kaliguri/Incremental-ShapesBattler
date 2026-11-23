@@ -271,7 +271,7 @@ namespace ShapesBattler.Presentation.Game
             _music.SetValueWithoutNotify(settings.MusicVolume);
             _effects.SetValueWithoutNotify(settings.EffectsVolume);
 
-            _bar.SetLabels(Caps(MetaText.Back), Caps(MetaText.HotkeyTabs));
+            _bar.SetLabels(_text.Get(MetaText.Back), _text.Get(MetaText.HotkeyTabs));
             RefreshPreview();
         }
 

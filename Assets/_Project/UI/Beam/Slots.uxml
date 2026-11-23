@@ -2,7 +2,8 @@
     <!-- Выбор сохранения, страница «5 Слоты» вайрфреймов (ГД-решения 2026-11-23/27, /30): три карточки-кнопки,
          «Удалить» под каждой непустой, хоткей-бар, версия у края. -->
     <ui:VisualElement name="slots-screen" class="beam-screen">
-        <ui:VisualElement class="beam-fill beam-page" />
+        <beam:BeamImage class="beam-fill" />
+        <ui:VisualElement class="beam-fill beam-dim" picking-mode="Ignore" />
         <ui:VisualElement class="beam-safe slots-safe">
             <beam:BeamTitle name="slots-title" />
             <ui:VisualElement name="slots-row" class="slots-row">
@@ -10,7 +11,10 @@
                 <beam:SaveSlotCard name="slot-1" />
                 <beam:SaveSlotCard name="slot-2" />
             </ui:VisualElement>
-            <ui:VisualElement name="slots-hotkeys" class="beam-hotkeys" />
+            <ui:VisualElement class="beam-foot">
+                <ui:VisualElement />
+                <ui:VisualElement name="slots-hotkeys" class="beam-hotkeys" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <beam:VersionTag />
     </ui:VisualElement>

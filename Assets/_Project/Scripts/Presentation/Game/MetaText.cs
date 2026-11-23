@@ -98,8 +98,6 @@ namespace ShapesBattler.Presentation.Game
         public const string MenuContinueCaption = "menu.continue_caption";
         public const string MenuFeedback = "menu.feedback";
         public const string MenuFeedbackCaption = "menu.feedback_caption";
-        public const string MenuNews = "menu.news";
-        public const string MenuNewsCaption = "menu.news_caption";
         public const string MenuWishlist = "menu.wishlist";
         public const string MenuWishlistCaption = "menu.wishlist_caption";
         public const string MenuSocial = "menu.social";
@@ -113,7 +111,6 @@ namespace ShapesBattler.Presentation.Game
         public const string TreeBack = "tree.back";
         public const string TreeReadOnly = "tree.read_only";
         public const string TreeAffordable = "tree.affordable";
-        public const string TreeNoImage = "tree.no_image";
         public const string TreeTooltipLevel = "tree.tooltip_level";
         public const string TreeTooltipCost = "tree.tooltip_cost";
         public const string SettingsTabControls = "settings.tab_controls";
@@ -135,6 +132,13 @@ namespace ShapesBattler.Presentation.Game
         public const string DialogLeaveTitle = "dialog.leave_title";
         public const string DialogLeaveBody = "dialog.leave_body";
         public const string DialogQuitBattleBody = "dialog.quit_battle_body";
+        public const string MenuNewsDetails = "menu.news_details";
+        public const string News1Title = "news.1.title";
+        public const string News1Body = "news.1.body";
+        public const string News2Title = "news.2.title";
+        public const string News2Body = "news.2.body";
+        public const string News3Title = "news.3.title";
+        public const string News3Body = "news.3.body";
         public const string ResultVictory = "results.victory";
         public const string ResultDefeat = "results.defeat";
         public const string ResultRetreat = "results.retreat";
@@ -146,6 +150,7 @@ namespace ShapesBattler.Presentation.Game
         /// <summary>Все ключи экранов меты: по этому списку тест сверяет таблицу.</summary>
         public static readonly string[] AllKeys =
         {
+            MenuNewsDetails, News1Title, News1Body, News2Title, News2Body, News3Title, News3Body,
             MenuTitle, MenuLevels, MenuSettings, MenuQuit, SaveRestored, SaveCorrupted, SaveTooNew, SettingsTitle,
             SettingsLanguage, SettingsWindow, SettingsFullscreen, SettingsResolution, SettingsMaster, SettingsMusic,
             SettingsEffects, SettingsTheme, SettingsThemeDark, SettingsThemeLight, SettingsAccent,
@@ -158,9 +163,9 @@ namespace ShapesBattler.Presentation.Game
             TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear, SlotsTitle, SlotsSlot, SlotsEmpty, SlotsEmptyHint,
             SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle,
             DialogDeleteBody, HotkeySelect, HotkeyNavigate, MenuNewGame, MenuContinue, MenuContinueCaption,
-            MenuFeedback, MenuFeedbackCaption, MenuNews, MenuNewsCaption, MenuWishlist, MenuWishlistCaption,
+            MenuFeedback, MenuFeedbackCaption, MenuWishlist, MenuWishlistCaption,
             MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, HubCleared, HubLocked, TreeBack,
-            TreeReadOnly, TreeAffordable, TreeNoImage, TreeTooltipLevel, TreeTooltipCost, SettingsTabControls,
+            TreeReadOnly, TreeAffordable, TreeTooltipLevel, TreeTooltipCost, SettingsTabControls,
             SettingsSectionSkills, SettingsCastMode, SettingsCastModeDescription, SettingsCastOnRelease,
             SettingsCastOnPress, SettingsCastKeyThenClick, PauseResume, PauseSurrender, PauseSurrenderCaption,
             PauseTree, HotkeyOk, HotkeyMenu, ResultAgain, DialogSurrenderTitle, DialogSurrenderBody, DialogLeaveTitle,

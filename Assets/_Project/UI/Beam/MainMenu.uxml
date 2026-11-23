@@ -1,31 +1,38 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
-    <!-- Главное меню плитками Heat, страницы «1a» и «1b» вайрфреймов (ГД-решения 2026-11-23/27, /29): три колонки
-         в сейф-зоне 64×40. «Продолжить» и «Новая игра» меняются высотами классом «нет сейва» на корне, а не местами.
-         Плитки ссылок прячутся, когда ссылка в конфиге пуста (/33). -->
+    <!-- Главное меню: раскладка Макса со страниц «1a» и «1b» вайрфреймов в виде рефа Heat (ГД-решения 2026-11-23/27,
+         /29, /35): фон-картинка под затемнением, плитки с картинкой, иконкой и крупным заголовком, новости и соцсети
+         справа, чип слота и хоткеи внизу. «Продолжить» и «Новая игра» меняются высотами классом на корне, а не
+         местами. -->
     <ui:VisualElement name="menu-screen" class="beam-screen">
-        <ui:VisualElement name="menu-backdrop" class="beam-fill menu-backdrop" picking-mode="Ignore" />
+        <beam:BeamImage class="beam-fill" />
+        <ui:VisualElement class="beam-fill beam-dim" picking-mode="Ignore" />
         <ui:VisualElement class="beam-safe menu-safe">
             <ui:VisualElement class="menu-top">
-                <ui:Label name="menu-logo" class="menu-logo" />
-                <beam:BeamTile name="menu-feedback" class="menu-feedback beam-tile--compact" />
+                <ui:VisualElement class="menu-logo-cell">
+                    <ui:Label name="menu-logo" class="menu-logo" />
+                </ui:VisualElement>
+                <beam:BeamTile name="menu-feedback" glyph="Chat" class="menu-feedback beam-tile--compact" />
             </ui:VisualElement>
             <ui:Label name="menu-notice" class="menu-notice" />
             <ui:VisualElement class="menu-grid">
                 <ui:VisualElement class="menu-column menu-column--left">
-                    <beam:BeamTile name="menu-continue" has-image="true" class="menu-continue" />
-                    <beam:BeamTile name="menu-new-game" class="menu-new-game" />
+                    <beam:BeamTile name="menu-continue" glyph="Play" class="menu-continue" />
+                    <beam:BeamTile name="menu-new-game" glyph="Plus" class="menu-new-game" />
                 </ui:VisualElement>
                 <ui:VisualElement class="menu-column menu-column--middle">
-                    <beam:BeamTile name="menu-settings" class="menu-settings" />
-                    <beam:BeamTile name="menu-quit" class="menu-quit" />
+                    <beam:BeamTile name="menu-settings" glyph="Gear" class="menu-settings" />
+                    <beam:BeamTile name="menu-quit" glyph="Power" class="menu-quit" />
                 </ui:VisualElement>
                 <ui:VisualElement class="menu-column menu-column--right">
-                    <beam:BeamTile name="menu-news" class="menu-news beam-tile--compact" />
-                    <beam:BeamTile name="menu-wishlist" class="menu-wishlist beam-tile--compact" />
-                    <beam:BeamTile name="menu-social" class="menu-social beam-tile--compact" />
+                    <beam:BeamNewsCard name="menu-news" class="menu-news" />
+                    <beam:BeamTile name="menu-wishlist" glyph="Heart" class="menu-wishlist beam-tile--compact" />
+                    <beam:BeamSocialCard name="menu-social" class="menu-social" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="menu-hotkeys" class="beam-hotkeys menu-hotkeys" />
+            <ui:VisualElement class="beam-foot">
+                <beam:BeamProfileChip name="menu-profile" />
+                <ui:VisualElement name="menu-hotkeys" class="beam-hotkeys" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <beam:VersionTag />
     </ui:VisualElement>

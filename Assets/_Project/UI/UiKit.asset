@@ -24,6 +24,10 @@ MonoBehaviour:
   _hub: {fileID: 9197481963319205126, guid: 6496dc46ab605d6488282cc45a090b08, type: 3}
   _pause: {fileID: 9197481963319205126, guid: ea5975f2605db8647a0e0bfbe72d253d, type: 3}
   _links:
-    _feedback: 
-    _wishlist: 
-    _social: 
+    _feedback: https://steamcommunity.com/id/xGaida/
+    _news: https://steamcommunity.com/id/xGaida/
+    _wishlist: https://steamcommunity.com/id/xGaida/
+    _youTube: https://steamcommunity.com/id/xGaida/
+    _x: https://steamcommunity.com/id/xGaida/
+    _discord: https://steamcommunity.com/id/xGaida/
+    _telegram: https://steamcommunity.com/id/xGaida/

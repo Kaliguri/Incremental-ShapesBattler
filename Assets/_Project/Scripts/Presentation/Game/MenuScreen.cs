@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ShapesBattler.Meta;
 using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Beam;
@@ -8,18 +9,25 @@ using UnityEngine.UIElements;
 namespace ShapesBattler.Presentation.Game
 {
     /// <summary>
-    /// Главное меню плитками: «Продолжить» с инфой последнего слота, «Новая игра», настройки, выход, ссылки
-    /// обратной связи, новостей, вишлиста и соцсетей, строка о беде с сейвом и хоткей-бар.
+    /// Главное меню плитками: «Продолжить» с инфой последнего слота, «Новая игра», настройки, выход, обратная связь,
+    /// новости, вишлист и соцсети, чип слота, строка о беде с сейвом и хоткей-бар.
     /// </summary>
     /// <remarks>
-    /// Вид — страницы «1a» и «1b» вайрфреймов, правила — ГД-решения 2026-11-23/27, /29, /33. Когда продолжать нечего,
-    /// «Продолжить» и «Новая игра» меняются высотами (класс <c>menu-screen--no-save</c>), а не местами, и «Продолжить»
-    /// остаётся видна выключенной. Сбой чтения настроек или слота пришёл извне игры (диск), поэтому он обязан быть
-    /// виден игроку: строка под логотипом.
+    /// Раскладка — страницы «1a» и «1b» вайрфреймов, правила — ГД-решения 2026-11-23/27, /29, /33, вид — реф Heat
+    /// (/35). Когда продолжать нечего, «Продолжить» и «Новая игра» меняются высотами (класс <c>menu-screen--no-save</c>),
+    /// а не местами, и «Продолжить» остаётся видна выключенной. Ссылки — <see cref="UiKit.Links"/>; пустая прячет
+    /// плитку. Сбой чтения настроек или слота пришёл извне игры (диск), поэтому он виден игроку строкой под логотипом.
     /// </remarks>
     public sealed class MenuScreen
     {
         private const string NoSaveClass = "menu-screen--no-save";
+
+        private static readonly (string Title, string Body)[] NewsKeys =
+        {
+            (MetaText.News1Title, MetaText.News1Body),
+            (MetaText.News2Title, MetaText.News2Body),
+            (MetaText.News3Title, MetaText.News3Body),
+        };
 
         private readonly MetaText _text;
         private readonly SaveSlots _saveSlots;
@@ -27,6 +35,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly UiKit _kit;
         private readonly HotkeyRouter _hotkeys;
         private readonly BeamNavigation _navigation = new BeamNavigation();
+        private readonly List<(string, string)> _newsPages = new List<(string, string)>();
 
         private VisualElement _root;
         private Label _logo;
@@ -36,9 +45,10 @@ namespace ShapesBattler.Presentation.Game
         private BeamTile _settings;
         private BeamTile _quit;
         private BeamTile _feedback;
-        private BeamTile _news;
+        private BeamNewsCard _news;
         private BeamTile _wishlist;
-        private BeamTile _social;
+        private BeamSocialCard _social;
+        private BeamProfileChip _profile;
         private HotkeyBar _bar;
         private int _lastSlot = -1;
         private SaveLoadStatus _profileStatus;
@@ -77,16 +87,21 @@ namespace ShapesBattler.Presentation.Game
             _settings = Tile("menu-settings", () => SettingsRequested?.Invoke());
             _quit = Tile("menu-quit", () => QuitRequested?.Invoke());
             _feedback = LinkTile("menu-feedback", _kit.Links.Feedback);
-            _news = Tile("menu-news", () => { });
-            _news.Available = false;
+
+            _news = UiKit.Find<BeamNewsCard>(_root, "menu-news");
+            _news.DetailsRequested += _ => Open(_kit.Links.News);
+            _navigation.Add(_news);
             _wishlist = LinkTile("menu-wishlist", _kit.Links.Wishlist);
-            _social = LinkTile("menu-social", _kit.Links.Social);
+
+            _social = UiKit.Find<BeamSocialCard>(_root, "menu-social");
+            _social.NetworkRequested += network => Open(_kit.Links.For(network));
+            foreach (BeamPressable button in _social.Buttons) _navigation.Add(button);
+            _profile = UiKit.Find<BeamProfileChip>(_root, "menu-profile");
 
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "menu-hotkeys"))
+                .AddNavigation(_navigation, false)
                 .Add(HotkeyKey.Enter, _navigation.PressSelected)
-                .Add(HotkeyKey.Escape, () => QuitRequested?.Invoke())
-                .AddNavigation(_navigation, false);
-            _navigation.SelectionChanged += _ => RefreshHotkeys();
+                .Add(HotkeyKey.Escape, () => QuitRequested?.Invoke());
             Refresh();
         }
 
@@ -117,44 +132,38 @@ namespace ShapesBattler.Presentation.Game
             _quit.Title = Caps(MetaText.MenuQuit);
             _feedback.Title = Caps(MetaText.MenuFeedback);
             _feedback.Caption = _text.Get(MetaText.MenuFeedbackCaption);
-            _news.Title = Caps(MetaText.MenuNews);
-            _news.Caption = _text.Get(MetaText.MenuNewsCaption);
             _wishlist.Title = Caps(MetaText.MenuWishlist);
             _wishlist.Caption = _text.Get(MetaText.MenuWishlistCaption);
-            _social.Title = Caps(MetaText.MenuSocial);
+            _social.SetTitle(Caps(MetaText.MenuSocial));
+
+            _newsPages.Clear();
+            foreach ((string title, string body) in NewsKeys) _newsPages.Add((Caps(title), _text.Get(body)));
+            _news.SetPages(_newsPages);
+            _news.SetDetailsLabel(Caps(MetaText.MenuNewsDetails));
+
+            _bar.SetLabels(_text.Get(MetaText.HotkeyNavigate), _text.Get(MetaText.HotkeySelect), _text.Get(MetaText.MenuQuit));
             RefreshSlot();
             RefreshNotice();
         }
 
-        /// <summary>Инфа последнего слота на «Продолжить» и высоты двух левых плиток.</summary>
+        /// <summary>Инфа последнего слота на «Продолжить», чип слота и высоты двух левых плиток.</summary>
         private void RefreshSlot()
         {
             _lastSlot = _saveSlots.LastPlayed();
             bool hasSave = _lastSlot >= 0;
             _root.EnableInClassList(NoSaveClass, !hasSave);
             _continue.Available = hasSave;
-            _continue.HasImage = hasSave;
-            _newGame.HasImage = !hasSave;
             _continue.Title = Caps(MetaText.MenuContinue);
             _continue.Caption = string.Empty;
-            if (hasSave)
-            {
-                ProfileData data = _saveSlots.Store(_lastSlot).Peek().Value;
-                if (data != null)
-                {
-                    _continue.Caption = BeamStyle.Caps(_text.Format(MetaText.MenuContinueCaption,
-                        _lastSlot + 1, _progression.FarthestLevel(data), _text.Duration(data.PlayedSeconds)));
-                }
-            }
+            _profile.SetText(string.Empty);
+            if (!hasSave) return;
 
-            RefreshHotkeys();
-        }
+            ProfileData data = _saveSlots.Store(_lastSlot).Peek().Value;
+            if (data == null) return;
 
-        private void RefreshHotkeys()
-        {
-            // Enter нажимает выбранную плитку: подпись чипа — её заголовок, как «[ENTER] ПРОДОЛЖИТЬ» на вайрфрейме.
-            string enter = _navigation.Selected is BeamTile tile ? tile.Title : Caps(MetaText.HotkeySelect);
-            _bar.SetLabels(enter, Caps(MetaText.MenuQuit), Caps(MetaText.HotkeyNavigate));
+            _continue.Caption = _text.Format(MetaText.MenuContinueCaption,
+                _lastSlot + 1, _progression.FarthestLevel(data), _text.Duration(data.PlayedSeconds));
+            _profile.SetText(_text.Format(MetaText.SlotsSlot, _lastSlot + 1));
         }
 
         private BeamTile Tile(string elementName, Action action)
@@ -168,11 +177,16 @@ namespace ShapesBattler.Presentation.Game
         /// <summary>Плитка-ссылка: пустая ссылка в конфиге прячет плитку, место в сетке остаётся (ГД-решение 2026-11-23/33).</summary>
         private BeamTile LinkTile(string elementName, string url)
         {
-            BeamTile tile = Tile(elementName, () => Application.OpenURL(url));
+            BeamTile tile = Tile(elementName, () => Open(url));
             bool hasLink = !string.IsNullOrWhiteSpace(url);
             tile.style.visibility = hasLink ? Visibility.Visible : Visibility.Hidden;
             tile.Available = hasLink;
             return tile;
+        }
+
+        private static void Open(string url)
+        {
+            if (!string.IsNullOrWhiteSpace(url)) Application.OpenURL(url);
         }
 
         private void RefreshNotice()

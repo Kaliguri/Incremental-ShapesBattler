@@ -134,10 +134,9 @@ namespace ShapesBattler.Presentation.Game
             _hud.Build(root);
             _numbers.Build(_hud.Root, _camera);
 
-            // Экраны меты — свой слой над HUD боя: шрифт Beam наследуется только ими, HUD боя не трогается.
+            // Экраны меты — свой слой над HUD боя: шрифт Beam (USS .meta-layer) наследуется только ими, HUD боя не трогается.
             var meta = new VisualElement { name = "meta-layer", pickingMode = PickingMode.Ignore };
             meta.AddToClassList("meta-layer");
-            BeamStyle.ApplyFont(meta);
             root.Add(meta);
             _tree.Build(meta);
             _results.Build(meta);
@@ -265,6 +264,7 @@ namespace ShapesBattler.Presentation.Game
             if (_slotOpen) _progression.SaveNow();
             _progression.OpenSlot(_saveSlots.Store(index), DateTime.UtcNow);
             _slotOpen = true;
+            _hub.SetSlot(index);
             _hub.ShowSaveStatus(_progression.ProfileStatus);
             Enter(GameMode.Hub);
         }

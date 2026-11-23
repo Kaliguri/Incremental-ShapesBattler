@@ -1,17 +1,13 @@
 using ShapesBattler.Meta.Save;
-using UnityEngine;
-using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 
 namespace ShapesBattler.Presentation.Beam
 {
-    /// <summary>Тема, шрифт и капс языка Beam: всё, что применяется к корню документа одним вызовом.</summary>
+    /// <summary>Палитра и капс языка Beam: то, что применяется к корню документа одним вызовом.</summary>
     /// <remarks>
     /// Палитра — два класса на корне: режим (<c>theme-dark</c> / <c>theme-light</c>) и акцент (<c>accent-azure</c> и
     /// др., ГД-решение 2026-11-23/34), цвета — <c>UI/Beam/Theme.uss</c>.
-    /// Шрифт мокапа — Bahnschrift SemiCondensed из Windows, подключённый с диска системы, а не копией в проект.
-    /// Его нет — UI остаётся на шрифте по умолчанию и говорит об этом в консоли: это внешняя для игры среда, и
-    /// игрок видит сам шрифт. Капс — в коде: UI Toolkit не умеет <c>text-transform</c>.
+    /// Шрифт — Exo 2 из проекта (ГД-решение 2026-11-23/35), подключён в USS слоя меты (<c>Screens.uss</c>). Капс — в коде: UI Toolkit не умеет <c>text-transform</c>.
     /// </remarks>
     public static class BeamStyle
     {
@@ -45,26 +41,7 @@ namespace ShapesBattler.Presentation.Beam
             }
         }
 
-        /// <summary>Ставит шрифт мокапа на корень; наследуется всеми экранами.</summary>
-        public static void ApplyFont(VisualElement root)
-        {
-            FontAsset font = Font();
-            if (font != null) root.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
-        }
-
         /// <summary>Строка в верхнем регистре: инвариантные правила верно поднимают и латиницу, и кириллицу.</summary>
         public static string Caps(string text) => string.IsNullOrEmpty(text) ? string.Empty : text.ToUpperInvariant();
-
-        private static FontAsset Font()
-        {
-            foreach (string style in new[] { "SemiBold SemiCondensed", "SemiCondensed", "Regular" })
-            {
-                FontAsset font = FontAsset.CreateFontAsset("Bahnschrift", style);
-                if (font != null) return font;
-            }
-
-            Debug.LogWarning("Beam UI: system font Bahnschrift is not found, the UI stays on the default font.");
-            return null;
-        }
     }
 }

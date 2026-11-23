@@ -96,8 +96,8 @@ namespace ShapesBattler.Presentation.Beam
     }
 
     /// <summary>
-    /// Ссылки плиток главного меню: обратная связь, вишлист, соцсети (ГД-решение 2026-11-23/33 — ссылки в конфиге,
-    /// пустая прячет плитку).
+    /// Ссылки главного меню: обратная связь, новости, вишлист и соцсети (ГД-решения 2026-11-23/33 — ссылки в конфиге,
+    /// пустая прячет плитку; /35 — пока все ведут на профиль Макса).
     /// </summary>
     [Serializable]
     public sealed class MetaLinks
@@ -105,14 +105,39 @@ namespace ShapesBattler.Presentation.Beam
         [Tooltip("Обратная связь: Discord или форма багов.")]
         [SerializeField] private string _feedback = string.Empty;
 
-        [Tooltip("Страница игры в Steam для «Добавить в желаемое».")]
+        [Tooltip("«More details» на карточке новостей.")]
+        [SerializeField] private string _news = string.Empty;
+
+        [Tooltip("Страница игры в Steam для «Add to wishlist».")]
         [SerializeField] private string _wishlist = string.Empty;
 
-        [Tooltip("Соцсети студии.")]
-        [SerializeField] private string _social = string.Empty;
+        [Tooltip("Канал YouTube.")]
+        [SerializeField] private string _youTube = string.Empty;
+
+        [Tooltip("Профиль X (Twitter).")]
+        [SerializeField] private string _x = string.Empty;
+
+        [Tooltip("Сервер Discord.")]
+        [SerializeField] private string _discord = string.Empty;
+
+        [Tooltip("Канал Telegram.")]
+        [SerializeField] private string _telegram = string.Empty;
 
         public string Feedback => _feedback;
+        public string News => _news;
         public string Wishlist => _wishlist;
-        public string Social => _social;
+
+        /// <summary>Ссылка соцсети по её знаку.</summary>
+        public string For(Glyph network)
+        {
+            switch (network)
+            {
+                case Glyph.YouTube: return _youTube;
+                case Glyph.X: return _x;
+                case Glyph.Discord: return _discord;
+                case Glyph.Telegram: return _telegram;
+                default: throw new ArgumentOutOfRangeException(nameof(network), network, "Not a social network glyph.");
+            }
+        }
     }
 }
