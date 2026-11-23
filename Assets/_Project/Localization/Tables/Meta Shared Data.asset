@@ -351,6 +351,118 @@ MonoBehaviour:
     m_Key: hotkey.navigate
     m_Metadata:
       m_Items: []
+  - m_Id: 312802932748288
+    m_Key: menu.new_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079936
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079937
+    m_Key: menu.continue_caption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079938
+    m_Key: menu.feedback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079939
+    m_Key: menu.feedback_caption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079940
+    m_Key: menu.news
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274240
+    m_Key: menu.news_caption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274241
+    m_Key: menu.wishlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274242
+    m_Key: menu.wishlist_caption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274243
+    m_Key: menu.social
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274244
+    m_Key: hub.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274245
+    m_Key: hub.upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274246
+    m_Key: hub.upgrades_caption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274247
+    m_Key: hub.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274248
+    m_Key: hub.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274249
+    m_Key: hub.cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274250
+    m_Key: hub.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274251
+    m_Key: level.desc.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274252
+    m_Key: level.desc.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274253
+    m_Key: level.desc.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274254
+    m_Key: level.desc.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274255
+    m_Key: level.desc.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274256
+    m_Key: level.desc.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274257
+    m_Key: level.desc.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274258
+    m_Key: level.desc.8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274259
+    m_Key: level.desc.9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274260
+    m_Key: level.desc.10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274261
+    m_Key: level.desc.11
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

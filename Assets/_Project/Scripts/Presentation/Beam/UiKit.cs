@@ -24,7 +24,7 @@ namespace ShapesBattler.Presentation.Beam
         [Tooltip("Раскладки экранов меты (UI/Beam/Screens.uss).")]
         [SerializeField] private StyleSheet _screens;
 
-        [Tooltip("Главное меню: раскладка Reach, список слева.")]
+        [Tooltip("Главное меню: плитки Heat в три колонки.")]
         [SerializeField] private VisualTreeAsset _menu;
 
         [Tooltip("Настройки: рейл, вкладки через слэш, строки, превью-панель.")]
@@ -42,6 +42,12 @@ namespace ShapesBattler.Presentation.Beam
         [Tooltip("Выбор сохранения: три слота-карточки.")]
         [SerializeField] private VisualTreeAsset _slots;
 
+        [Tooltip("Хаб слота: начать уровень, прокачка, список уровней.")]
+        [SerializeField] private VisualTreeAsset _hub;
+
+        [Tooltip("Ссылки плиток главного меню; пустая ссылка прячет плитку.")]
+        [SerializeField] private MetaLinks _links = new MetaLinks();
+
         public StyleSheet Theme => _theme;
         public StyleSheet Components => _components;
         public StyleSheet Screens => _screens;
@@ -51,6 +57,8 @@ namespace ShapesBattler.Presentation.Beam
         public VisualTreeAsset Results => _results;
         public VisualTreeAsset Dialog => _dialog;
         public VisualTreeAsset Slots => _slots;
+        public VisualTreeAsset Hub => _hub;
+        public MetaLinks Links => _links;
 
         /// <summary>Падает на первом пустом слоте стилей; раскладку проверяет экран, который её клонирует.</summary>
         public void ValidateStyles()
@@ -81,5 +89,26 @@ namespace ShapesBattler.Presentation.Beam
         {
             if (slot == null) throw new InvalidOperationException($"{name}: UI kit slot '{slotName}' is empty.");
         }
+    }
+
+    /// <summary>
+    /// Ссылки плиток главного меню: обратная связь, вишлист, соцсети (ГД-решение 2026-11-23/33 — ссылки в конфиге,
+    /// пустая прячет плитку).
+    /// </summary>
+    [Serializable]
+    public sealed class MetaLinks
+    {
+        [Tooltip("Обратная связь: Discord или форма багов.")]
+        [SerializeField] private string _feedback = string.Empty;
+
+        [Tooltip("Страница игры в Steam для «Добавить в желаемое».")]
+        [SerializeField] private string _wishlist = string.Empty;
+
+        [Tooltip("Соцсети студии.")]
+        [SerializeField] private string _social = string.Empty;
+
+        public string Feedback => _feedback;
+        public string Wishlist => _wishlist;
+        public string Social => _social;
     }
 }

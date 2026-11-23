@@ -18,6 +18,9 @@ namespace ShapesBattler.Presentation.Beam
         private readonly List<BeamPressable> _items = new List<BeamPressable>();
         private BeamPressable _selected;
 
+        /// <summary>Выбор перешёл на другой элемент.</summary>
+        public event System.Action<BeamPressable> SelectionChanged;
+
         /// <summary>Выбранный элемент; <c>null</c> — ничего не выбрано.</summary>
         public BeamPressable Selected => _selected;
 
@@ -32,9 +35,12 @@ namespace ShapesBattler.Presentation.Beam
         /// <summary>Ставит выбор на элемент.</summary>
         public void Select(BeamPressable item)
         {
+            if (_selected == item) return;
+
             if (_selected != null) _selected.SetSelected(false);
             _selected = item;
             if (_selected != null) _selected.SetSelected(true);
+            SelectionChanged?.Invoke(_selected);
         }
 
         /// <summary>Сдвигает выбор к ближайшему доступному соседу в сторону <paramref name="direction"/> (y вниз).</summary>

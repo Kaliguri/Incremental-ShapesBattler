@@ -96,12 +96,29 @@ namespace ShapesBattler.Presentation.Game
         public const string SlotsPlayed = "slots.played";
         public const string SlotsLastPlayed = "slots.last_played";
         public const string SlotsDelete = "slots.delete";
-        public const string Duration = "meta.duration";
+        public const string DurationFormat = "meta.duration";
         public const string DialogDeleteTitle = "dialog.delete_title";
         public const string DialogDeleteBody = "dialog.delete_body";
         public const string HotkeySelect = "hotkey.select";
         public const string HotkeyNavigate = "hotkey.navigate";
 
+        public const string MenuNewGame = "menu.new_game";
+        public const string MenuContinue = "menu.continue";
+        public const string MenuContinueCaption = "menu.continue_caption";
+        public const string MenuFeedback = "menu.feedback";
+        public const string MenuFeedbackCaption = "menu.feedback_caption";
+        public const string MenuNews = "menu.news";
+        public const string MenuNewsCaption = "menu.news_caption";
+        public const string MenuWishlist = "menu.wishlist";
+        public const string MenuWishlistCaption = "menu.wishlist_caption";
+        public const string MenuSocial = "menu.social";
+        public const string HubStart = "hub.start";
+        public const string HubUpgrades = "hub.upgrades";
+        public const string HubUpgradesCaption = "hub.upgrades_caption";
+        public const string HubMenu = "hub.menu";
+        public const string HubLevel = "hub.level";
+        public const string HubCleared = "hub.cleared";
+        public const string HubLocked = "hub.locked";
         public const string ResultVictory = "results.victory";
         public const string ResultDefeat = "results.defeat";
         public const string ResultRetreat = "results.retreat";
@@ -126,8 +143,22 @@ namespace ShapesBattler.Presentation.Game
             TreeMenu, TreeBattle, Gold, TreeBuy, TreeMaxed, TreeComingSoon, TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear,
             TreeNeedsGold, TreeLevel, TreeHint,
             ResultVictory, ResultDefeat, ResultRetreat, ResultKills, ResultAttempt, ResultFirstClear, ResultTotal, ResultToTree,
-            SlotsTitle, SlotsSlot, SlotsEmpty, SlotsEmptyHint, SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, Duration, DialogDeleteTitle, DialogDeleteBody, HotkeySelect, HotkeyNavigate,
+MenuNewGame, MenuContinue, MenuContinueCaption, MenuFeedback, MenuFeedbackCaption, MenuNews, MenuNewsCaption, MenuWishlist, MenuWishlistCaption, MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, HubCleared, HubLocked,
+            SlotsTitle, SlotsSlot, SlotsEmpty, SlotsEmptyHint, SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle, DialogDeleteBody, HotkeySelect, HotkeyNavigate,
         };
+
+        /// <summary>Префикс ключа описания уровня: <c>level.desc.{N}</c>, строка на каждый игровой уровень.</summary>
+        public const string LevelDescriptionPrefix = "level.desc.";
+
+        /// <summary>Ключ описания уровня (ГД-решение 2026-11-23/33: пока строки-заглушки).</summary>
+        public static string LevelDescription(int levelNumber) => LevelDescriptionPrefix + levelNumber;
+
+        /// <summary>Время в игре строкой «3 ч 12 мин».</summary>
+        public string Duration(double seconds)
+        {
+            int minutes = (int)Math.Floor(Math.Max(0d, seconds) / 60d);
+            return Format(DurationFormat, minutes / 60, minutes % 60);
+        }
 
         /// <summary>Строка экрана по ключу на текущем языке.</summary>
         public string Get(string key)

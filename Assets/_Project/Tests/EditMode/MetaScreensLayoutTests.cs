@@ -7,6 +7,8 @@ using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Beam;
 using ShapesBattler.Presentation.Game;
 using UnityEditor;
+using UnityEditor.Localization;
+using UnityEngine.Localization.Tables;
 using UnityEngine.UIElements;
 
 namespace ShapesBattler.Tests
@@ -46,8 +48,32 @@ namespace ShapesBattler.Tests
         [Test]
         public void MenuBuildsFromItsLayout()
         {
-            var screen = new MenuScreen(new MetaText(), NewProgression(), Kit(), _hotkeys);
+            var screen = new MenuScreen(new MetaText(), new SaveSlots(_directory, "test"), NewProgression(), Kit(), _hotkeys);
             Assert.DoesNotThrow(() => screen.Build(new VisualElement()));
+        }
+
+        [Test]
+        public void HubBuildsFromItsLayout()
+        {
+            var screen = new HubScreen(new MetaText(), NewProgression(), Kit(), _hotkeys);
+            Assert.DoesNotThrow(() => screen.Build(new VisualElement()));
+        }
+
+        [Test]
+        public void EveryGameLevelHasADescriptionInEveryLanguage()
+        {
+            StringTableCollection collection = LocalizationEditorSettings.GetStringTableCollection(MetaText.Table);
+            var battle = AssetDatabase.LoadAssetAtPath<BattleConfig>("Assets/_Project/Config/BattleConfig.asset");
+            foreach (LevelDefinition level in battle.Levels)
+            {
+                string key = MetaText.LevelDescription(level.Number);
+                foreach (StringTable table in collection.StringTables)
+                {
+                    StringTableEntry entry = table.GetEntry(key);
+                    Assert.That(entry != null && !string.IsNullOrEmpty(entry.Value), Is.True,
+                        $"{table.LocaleIdentifier.Code} has no '{key}': the hub would show a missing-translation stub.");
+                }
+            }
         }
 
         [Test]

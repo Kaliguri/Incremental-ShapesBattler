@@ -119,7 +119,7 @@ namespace ShapesBattler.Presentation.Game
                 _text.Format(MetaText.SlotsLevel, _progression.FarthestLevel(data), _progression.Levels[_progression.Levels.Count - 1].Number),
                 _text.Format(MetaText.Gold, MetaText.GoldAmount(data.Gold)),
                 _text.Format(MetaText.SlotsTree, Math.Round(_progression.TreeShare(data) * 100f)),
-                _text.Format(MetaText.SlotsPlayed, Duration(data.PlayedSeconds)),
+                _text.Format(MetaText.SlotsPlayed, _text.Duration(data.PlayedSeconds)),
             };
             if (data.LastPlayedUtc > DateTime.MinValue)
             {
@@ -128,13 +128,6 @@ namespace ShapesBattler.Presentation.Game
             }
 
             card.SetLines(lines);
-        }
-
-        /// <summary>Время в игре строкой «3 ч 12 мин».</summary>
-        private string Duration(double seconds)
-        {
-            int minutes = (int)Math.Floor(Math.Max(0d, seconds) / 60d);
-            return _text.Format(MetaText.Duration, minutes / 60, minutes % 60);
         }
 
         private void DeleteSelected()

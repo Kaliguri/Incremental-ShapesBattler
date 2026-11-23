@@ -1,26 +1,32 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
-    <!-- Главное меню: раскладка Reach, список слева, справа карточка уровней (ГД-решения 2026-11-23/4, /25). -->
+    <!-- Главное меню плитками Heat, страницы «1a» и «1b» вайрфреймов (ГД-решения 2026-11-23/27, /29): три колонки
+         в сейф-зоне 64×40. «Продолжить» и «Новая игра» меняются высотами классом «нет сейва» на корне, а не местами.
+         Плитки ссылок прячутся, когда ссылка в конфиге пуста (/33). -->
     <ui:VisualElement name="menu-screen" class="beam-screen">
-        <ui:VisualElement name="menu-backdrop" class="beam-fill menu-backdrop" picking-mode="Ignore">
-            <beam:ShapeIcon shape="Hexagon" thickness="3" class="menu-figure--a" />
-            <beam:ShapeIcon shape="Diamond" thickness="3" class="menu-figure--b" />
-            <beam:ShapeIcon shape="Triangle" thickness="3" class="menu-figure--c" />
-            <beam:ShapeIcon shape="Square" thickness="3" class="menu-figure--d" />
-        </ui:VisualElement>
-        <ui:Label name="menu-logo" class="menu-logo" />
-        <ui:Label name="menu-notice" class="menu-notice" />
-        <ui:VisualElement name="menu-list" class="menu-list">
-            <ui:Button name="menu-play" class="menu-item" />
-            <ui:Button name="menu-settings" class="menu-item" />
-            <ui:Button name="menu-quit" class="menu-item" />
-        </ui:VisualElement>
-        <ui:VisualElement class="menu-side">
-            <ui:VisualElement class="beam-card">
-                <ui:Label name="menu-levels-caption" class="beam-title menu-card__title" />
-                <ui:VisualElement name="menu-levels" class="menu-levels" />
-                <ui:Label name="menu-gold" class="menu-card__line" />
+        <ui:VisualElement name="menu-backdrop" class="beam-fill menu-backdrop" picking-mode="Ignore" />
+        <ui:VisualElement class="beam-safe menu-safe">
+            <ui:VisualElement class="menu-top">
+                <ui:Label name="menu-logo" class="menu-logo" />
+                <beam:BeamTile name="menu-feedback" class="menu-feedback beam-tile--compact" />
             </ui:VisualElement>
+            <ui:Label name="menu-notice" class="menu-notice" />
+            <ui:VisualElement class="menu-grid">
+                <ui:VisualElement class="menu-column menu-column--left">
+                    <beam:BeamTile name="menu-continue" has-image="true" class="menu-continue" />
+                    <beam:BeamTile name="menu-new-game" class="menu-new-game" />
+                </ui:VisualElement>
+                <ui:VisualElement class="menu-column menu-column--middle">
+                    <beam:BeamTile name="menu-settings" class="menu-settings" />
+                    <beam:BeamTile name="menu-quit" class="menu-quit" />
+                </ui:VisualElement>
+                <ui:VisualElement class="menu-column menu-column--right">
+                    <beam:BeamTile name="menu-news" class="menu-news beam-tile--compact" />
+                    <beam:BeamTile name="menu-wishlist" class="menu-wishlist beam-tile--compact" />
+                    <beam:BeamTile name="menu-social" class="menu-social beam-tile--compact" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="menu-hotkeys" class="beam-hotkeys menu-hotkeys" />
         </ui:VisualElement>
-        <ui:VisualElement name="menu-hotkeys" class="beam-hotkeys menu-hotkeys" />
+        <beam:VersionTag />
     </ui:VisualElement>
 </ui:UXML>

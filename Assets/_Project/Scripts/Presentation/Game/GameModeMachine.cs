@@ -23,6 +23,7 @@ namespace ShapesBattler.Presentation.Game
         Battle = 2,
         Results = 3,
         Slots = 4,
+        Hub = 5,
     }
 
     /// <summary>
@@ -43,6 +44,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly Progression _progression;
         private readonly SaveSlots _saveSlots;
         private readonly SlotsScreen _slots;
+        private readonly HubScreen _hub;
         private readonly SettingsStore _settingsStore;
         private readonly SettingsApplier _settingsApplier;
         private readonly BattleLoop _battle;
@@ -68,6 +70,7 @@ namespace ShapesBattler.Presentation.Game
             Progression progression,
             SaveSlots saveSlots,
             SlotsScreen slots,
+            HubScreen hub,
             SettingsStore settingsStore,
             SettingsApplier settingsApplier,
             BattleLoop battle,
@@ -88,6 +91,7 @@ namespace ShapesBattler.Presentation.Game
             _progression = progression;
             _saveSlots = saveSlots;
             _slots = slots;
+            _hub = hub;
             _settingsStore = settingsStore;
             _settingsApplier = settingsApplier;
             _battle = battle;
@@ -131,6 +135,7 @@ namespace ShapesBattler.Presentation.Game
             root.Add(meta);
             _tree.Build(meta);
             _results.Build(meta);
+            _hub.Build(meta);
             _menu.Build(meta);
             _settings.Build(meta);
             _slots.Build(meta);
@@ -168,16 +173,20 @@ namespace ShapesBattler.Presentation.Game
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             _settingsApplier.Applied += ApplyTheme;
 
-            _menu.PlayRequested += () => Enter(GameMode.Slots);
-            _menu.LevelChosen += _ => Enter(GameMode.Slots);
+            _menu.ContinueRequested += OpenSlot;
+            _menu.NewGameRequested += () => Enter(GameMode.Slots);
             _slots.SlotChosen += OpenSlot;
+            _hub.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
+            _hub.TreeRequested += () => Enter(GameMode.Tree);
+            _hub.SettingsRequested += () => _settings.SetVisible(true);
+            _hub.MenuRequested += ToMainMenu;
             _slots.BackRequested += () => Enter(GameMode.Menu);
             _menu.SettingsRequested += () => _settings.SetVisible(true);
             _menu.QuitRequested += AskQuit;
             _settings.BackRequested += () => _settings.SetVisible(false);
             _settings.Navigated += Navigate;
 
-            _tree.MenuRequested += ToMainMenu;
+            _tree.MenuRequested += () => Enter(GameMode.Hub);
             _tree.Navigated += Navigate;
             _tree.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
 
@@ -220,6 +229,7 @@ namespace ShapesBattler.Presentation.Game
             _hud.SetVisible(mode == GameMode.Battle || mode == GameMode.Results);
             _results.SetVisible(mode == GameMode.Results);
             _slots.SetVisible(mode == GameMode.Slots);
+            _hub.SetVisible(mode == GameMode.Hub);
         }
 
         /// <summary>Вход в слот сохранения: пустой — новая игра в нём (ГД-решения 2026-11-23/27, /30).</summary>
@@ -228,8 +238,8 @@ namespace ShapesBattler.Presentation.Game
             if (_slotOpen) _progression.SaveNow();
             _progression.OpenSlot(_saveSlots.Store(index), DateTime.UtcNow);
             _slotOpen = true;
-            _menu.ShowSaveStatus(_progression.ProfileStatus, _settingsStore.Status);
-            Enter(GameMode.Tree);
+            _hub.ShowSaveStatus(_progression.ProfileStatus);
+            Enter(GameMode.Hub);
         }
 
         /// <summary>В главное меню: накопленное время в игре пишется в слот.</summary>
@@ -304,6 +314,7 @@ namespace ShapesBattler.Presentation.Game
             _tree.Refresh();
             _results.Refresh();
             _slots.Refresh();
+            _hub.Refresh();
             _dialog.Refresh();
         }
 

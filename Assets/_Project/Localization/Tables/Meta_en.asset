@@ -358,6 +358,118 @@ MonoBehaviour:
     m_Localized: Navigate
     m_Metadata:
       m_Items: []
+  - m_Id: 312802932748288
+    m_Localized: New game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079936
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079937
+    m_Localized: "Slot {0} \xB7 Lv. {1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079938
+    m_Localized: Feedback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079939
+    m_Localized: Discord / bug report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802983079940
+    m_Localized: News
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274240
+    m_Localized: Coming soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274241
+    m_Localized: Add to wishlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274242
+    m_Localized: Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274243
+    m_Localized: Socials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274244
+    m_Localized: Start level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274245
+    m_Localized: Upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274246
+    m_Localized: "Gold {0} \xB7 upgrades available: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274247
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274248
+    m_Localized: Level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274249
+    m_Localized: Cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274250
+    m_Localized: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274251
+    m_Localized: Level 1. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274252
+    m_Localized: Level 2. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274253
+    m_Localized: Level 3. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274254
+    m_Localized: Level 4. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274255
+    m_Localized: Level 5. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274256
+    m_Localized: Level 6. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274257
+    m_Localized: Level 7. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274258
+    m_Localized: Level 8. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274259
+    m_Localized: Level 9. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274260
+    m_Localized: Level 10. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312802987274261
+    m_Localized: Level 11. The story of this level will be written later.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

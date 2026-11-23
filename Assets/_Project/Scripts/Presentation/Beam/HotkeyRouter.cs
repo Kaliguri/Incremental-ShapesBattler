@@ -170,20 +170,8 @@ namespace ShapesBattler.Presentation.Beam
         {
             if (navigation == null) throw new ArgumentNullException(nameof(navigation));
 
-            Chip chip = MakeChip(() => { });
-            var arrows = new VisualElement { pickingMode = PickingMode.Ignore };
-            arrows.AddToClassList("beam-hotkey__key");
-            arrows.AddToClassList("beam-hotkey__arrows");
-            // Порядок чипа на вайрфреймах: ← ↑ ↓ →. Треугольник ShapeIcon смотрит вверх, остальные — поворотом.
-            foreach (float angle in new[] { 270f, 0f, 180f, 90f })
-            {
-                var arrow = new ShapeIcon { Shape = IconShape.Triangle, Filled = true };
-                arrow.AddToClassList("beam-hotkey__arrow");
-                arrow.style.rotate = new Rotate(new Angle(angle, AngleUnit.Degree));
-                arrows.Add(arrow);
-            }
-
-            chip.Root.Insert(0, arrows);
+            // Порядок чипа на вайрфреймах: ← ↑ ↓ →.
+            Chip chip = MakeChip(() => { }, HotkeyKey.Left, HotkeyKey.Up, HotkeyKey.Down, HotkeyKey.Right);
             _bindings.Add(new Binding(HotkeyKey.Left, () => navigation.Move(UnityEngine.Vector2.left), chip));
             _bindings.Add(new Binding(HotkeyKey.Right, () => navigation.Move(UnityEngine.Vector2.right), chip));
             // Ось y UI Toolkit смотрит вниз: «вверх» — отрицательный y.
@@ -235,8 +223,28 @@ namespace ShapesBattler.Presentation.Beam
         {
             var root = new VisualElement();
             root.AddToClassList("beam-hotkey");
+            VisualElement arrows = null;
             foreach (HotkeyKey key in keys)
             {
+                float angle = ArrowAngle(key);
+                if (angle >= 0f)
+                {
+                    // В Bahnschrift нет стрелок: стрелки — треугольники ShapeIcon в одной плашке, вершиной по направлению.
+                    if (arrows == null)
+                    {
+                        arrows = new VisualElement { pickingMode = PickingMode.Ignore };
+                        arrows.AddToClassList("beam-hotkey__key");
+                        arrows.AddToClassList("beam-hotkey__arrows");
+                        root.Add(arrows);
+                    }
+
+                    var arrow = new ShapeIcon { Shape = IconShape.Triangle, Filled = true };
+                    arrow.AddToClassList("beam-hotkey__arrow");
+                    arrow.style.rotate = new Rotate(new Angle(angle, AngleUnit.Degree));
+                    arrows.Add(arrow);
+                    continue;
+                }
+
                 var caption = new Label(HotkeyRouter.Caption(key));
                 caption.AddToClassList("beam-hotkey__key");
                 caption.pickingMode = PickingMode.Ignore;
@@ -256,6 +264,19 @@ namespace ShapesBattler.Presentation.Beam
             _container.Add(root);
             _chips.Add(chip);
             return chip;
+        }
+
+        /// <summary>Поворот треугольника-стрелки; −1 — клавиша не стрелка.</summary>
+        private static float ArrowAngle(HotkeyKey key)
+        {
+            switch (key)
+            {
+                case HotkeyKey.Up: return 0f;
+                case HotkeyKey.Right: return 90f;
+                case HotkeyKey.Down: return 180f;
+                case HotkeyKey.Left: return 270f;
+                default: return -1f;
+            }
         }
 
         private sealed class Chip
