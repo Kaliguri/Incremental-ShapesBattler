@@ -112,6 +112,9 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Секунд до конца вспышки попадания: показ белит фигуру, пока она идёт.</summary>
         public float HitFlash;
+
+        /// <summary>Торнадо уже выкинуло тело: до того как оно встанет, воронка его не подхватывает снова.</summary>
+        public bool VortexEjected;
     }
 
     /// <summary>Герой кинетика на арене.</summary>
@@ -147,8 +150,11 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Снаряд, возвращённый Телекинезом отправителю: летит только в него.</summary>
         Returned = 3,
 
-        /// <summary>Снаряд, отражённый Потоком ветра: бьёт первого врага на пути.</summary>
+        /// <summary>Снаряд, отражённый Потоком ветра или отбитый Кулаком ветра: бьёт первого врага на пути.</summary>
         Reflected = 4,
+
+        /// <summary>Снаряд, выкинутый торнадо: падает дугой с высоты и бьёт всех в радиусе точки падения.</summary>
+        Flung = 5,
     }
 
     /// <summary>Один снаряд в полёте. Высоту сим ведёт сам: показ только рисует.</summary>
@@ -195,6 +201,18 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Бросок уклонения по этому снаряду уже был.</summary>
         public bool DodgeRolled;
+
+        /// <summary>Навес: высота, с которой начинается дуга. Ноль — с земли; выкинутый торнадо — с высоты выброса.</summary>
+        public float StartHeight;
+
+        /// <summary>Торнадо, которое крутит снаряд; ноль — не крутит.</summary>
+        public uint TornadoId;
+
+        /// <summary>В торнадо: угол на окружности воронки, рад.</summary>
+        public float Orbit;
+
+        /// <summary>В торнадо: на какой высоте снаряд выкинет.</summary>
+        public float EjectHeight;
     }
 
     /// <summary>Что случилось на тике — для показа, звука и HUD.</summary>

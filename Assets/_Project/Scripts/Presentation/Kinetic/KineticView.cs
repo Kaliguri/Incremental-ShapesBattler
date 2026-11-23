@@ -104,24 +104,33 @@ namespace ShapesBattler.Presentation.Kinetic
                 _discs.Add(Matrix4x4.TRS(new Vector3(ground.x + 0.1f + height * 0.12f, 0.012f, ground.y + 0.08f + height * 0.08f),
                     Quaternion.identity, new Vector3(shadow, 1f, shadow)), new Color(0f, 0f, 0f, 0.42f));
 
-                if (shot.Hostile)
-                {
-                    // Вражеский снаряд — ромбик, как в мокапе: навес крупнее плевка мили.
-                    float size = shot.Kind == ShotKind.Lob ? ShotSize * 1.5f : ShotSize;
-                    Quaternion facing = Quaternion.LookRotation(new Vector3(shot.Velocity.x, 0f, shot.Velocity.y) + Vector3.forward * 1e-4f);
-                    _solids.Add(Matrix4x4.TRS(at, facing * Quaternion.Euler(0f, 0f, 45f), new Vector3(size * 0.75f, size * 0.75f, size * 1.3f)), color);
-                    if (shot.Kind != ShotKind.Lob) continue;
+                // Куда снаряд летит в пространстве, с высотой: стрела смотрит носом по дуге.
+                var motion = new Vector3(shot.Position.x - shot.PreviousPosition.x, shot.Height - shot.PreviousHeight,
+                    shot.Position.y - shot.PreviousPosition.y);
+                if (motion.sqrMagnitude < 1e-8f) motion = new Vector3(shot.Velocity.x, 0f, shot.Velocity.y);
+                Quaternion facing = Quaternion.LookRotation(motion + Vector3.forward * 1e-5f);
 
-                    // Тень навеса читает точку падения (карточка стиля, «Пространство»).
-                    float landing = shot.Radius * 2f;
+                if (shot.Hostile && shot.Kind == ShotKind.Lob)
+                {
+                    // Стрела лучника: тонкая игла, носом по полёту (ГД-решение 2026-11-23/15).
+                    _solids.Add(Matrix4x4.TRS(at, facing, new Vector3(0.06f, 0.06f, 0.5f)), color);
+
+                    // Метка падения читает, куда воткнётся стрела (карточка стиля, «Пространство»).
+                    float landing = shot.Radius * 1.4f;
                     _discs.Add(Matrix4x4.TRS(new Vector3(shot.Target.x, 0.015f, shot.Target.y), Quaternion.identity,
-                        new Vector3(landing, 1f, landing)), new Color(0f, 0f, 0f, 0.35f));
+                        new Vector3(landing, 1f, landing)), new Color(0f, 0f, 0f, 0.3f));
+                }
+                else if (shot.Hostile)
+                {
+                    // Плевок ближника — ромбик, как в мокапе.
+                    _solids.Add(Matrix4x4.TRS(at, facing * Quaternion.Euler(0f, 0f, 45f),
+                        new Vector3(ShotSize * 0.75f, ShotSize * 0.75f, ShotSize * 1.3f)), color);
                 }
                 else
                 {
-                    // Снаряд героя — крутящийся кубик его цвета; отражённый и возвращённый — светлее.
+                    // Снаряд героя — крутящийся кубик его цвета; отбитый, возвращённый и выкинутый торнадо — светлее.
                     if (shot.Kind == ShotKind.Punch) color = _theme.Hero;
-                    _solids.Add(Matrix4x4.TRS(at, spin, Vector3.one * ShotSize), color);
+                    _solids.Add(Matrix4x4.TRS(at, spin, Vector3.one * (shot.Kind == ShotKind.Punch ? ShotSize : ShotSize * 0.7f)), color);
                 }
             }
         }

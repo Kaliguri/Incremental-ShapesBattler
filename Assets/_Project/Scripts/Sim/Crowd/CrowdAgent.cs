@@ -47,6 +47,21 @@ namespace ShapesBattler.Sim.Crowd
         /// с земли или, устояв на ногах, остановится. Так урон от падения и домино бьёт не чаще раза за полёт.
         /// </summary>
         public bool KineticSpent;
+
+        /// <summary>Угол кувырка, рад: поворот вокруг горизонтальной оси, заданной <see cref="TumbleYaw"/>. Ноль — стоит прямо.</summary>
+        public float Tumble;
+
+        /// <summary>Скорость кувырка в полёте, рад/с.</summary>
+        public float TumbleSpeed;
+
+        /// <summary>Направление оси кувырка на плоскости, рад: куда тело опрокидывается — по ходу удара.</summary>
+        public float TumbleYaw;
+
+        /// <summary>Скорость вращения вокруг вертикали в полёте, рад/с.</summary>
+        public float SpinSpeed;
+
+        /// <summary>Курс исходной позы: к нему тело поворачивается на рекавери, и только из неё ходит и стреляет.</summary>
+        public float HomeHeading;
     }
 
     /// <summary>Поза фигуры в физике толпы.</summary>
@@ -60,5 +75,11 @@ namespace ShapesBattler.Sim.Crowd
 
         /// <summary>Лежит после жёсткого приземления: не ходит, пока не выйдет <see cref="CrowdAgent.PoseTimer"/>.</summary>
         Downed = 2,
+
+        /// <summary>
+        /// Встаёт: за <see cref="CrowdAgent.PoseTimer"/> поворачивается из кувырка обратно в исходную позу. Не ходит и
+        /// не стреляет, пока не встанет.
+        /// </summary>
+        Recovering = 3,
     }
 }

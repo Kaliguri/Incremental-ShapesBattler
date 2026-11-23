@@ -127,6 +127,9 @@ namespace ShapesBattler.Sim.Kinetic
             if (seed == 0) throw new ArgumentOutOfRangeException(nameof(seed), "Seed must be non-zero.");
 
             _random = new Random(seed);
+
+            // Исходная поза — курс строя: к ней тело возвращается на рекавери после кувырка.
+            for (int i = 0; i < army.Length; i++) army[i].HomeHeading = army[i].Heading;
             _crowd.SetAgents(army);
             _nextEnemyId = 0;
             for (int i = 0; i < army.Length; i++)
@@ -344,7 +347,9 @@ namespace ShapesBattler.Sim.Kinetic
             for (int i = _shots.Length - 1; i >= 0; i--)
             {
                 KineticShot shot = _shots[i];
-                bool done = shot.Kind == ShotKind.Lob ? UpdateLob(ref shot, dt) : UpdateStraight(ref shot, dt);
+                bool done = shot.TornadoId != 0 ? UpdateInTornado(ref shot, dt)
+                    : shot.Kind == ShotKind.Lob || shot.Kind == ShotKind.Flung ? UpdateLob(ref shot, dt)
+                    : UpdateStraight(ref shot, dt);
                 if (done) _shots.RemoveAtSwapBack(i);
                 else _shots[i] = shot;
             }
@@ -405,10 +410,24 @@ namespace ShapesBattler.Sim.Kinetic
             float2 previous = shot.Position;
             shot.Position = math.lerp(shot.Origin, shot.Target, progress);
             shot.Velocity = (shot.Position - previous) / dt;
-            shot.Height = 4f * _rules.LobApex * progress * (1f - progress);
+            shot.Height = math.lerp(shot.StartHeight, 0f, progress) + 4f * _rules.LobApex * progress * (1f - progress);
             if (progress < 1f) return false;
 
             Emit(KineticEventKind.LobImpact, shot.Position, float2.zero, shot.Radius);
+            if (!shot.Hostile)
+            {
+                // Снаряд героя, упавший дугой, бьёт всех в радиусе точки падения и толкает их от неё.
+                QueryRadius(shot.Position, shot.Radius, includeAirborne: false);
+                for (int q = 0; q < _query.Length; q++)
+                {
+                    int index = _query[q];
+                    float2 away = math.normalizesafe(_crowd.Current[index].Position - shot.Position, shot.Velocity);
+                    Strike(index, shot.Damage, away * shot.Impulse, shot.Impulse * 0.3f, KineticHit.Shot);
+                }
+
+                return true;
+            }
+
             if (_hero.Alive && math.distance(shot.Position, _hero.Position) <= _rules.HeroRadius + shot.Radius && !RollDodge(ref shot, shot.Origin))
                 DamageHero(shot.Damage);
 

@@ -9,8 +9,8 @@ namespace ShapesBattler.Presentation.Kinetic
 {
     public sealed partial class KineticStandLoop
     {
-        /// <summary>Сколько кубиков в куче вихря.</summary>
-        private const int VortexCubes = 90;
+        /// <summary>Сколько кубиков в воронке торнадо.</summary>
+        private const int VortexCubes = 220;
 
         /// <summary>Сколько секунд расходится кольцо Телекинеза.</summary>
         private const float PulseSeconds = 0.45f;
@@ -139,28 +139,32 @@ namespace ShapesBattler.Presentation.Kinetic
         }
 
         /// <summary>
-        /// Вихрь — куча кубиков: каждый идёт своей спиралью вверх и по кругу, а кольцо на земле держит его границу.
-        /// Параметры кубика зависят только от его номера, поэтому куча не дёргается от кадра к кадру.
+        /// Вихрь — торнадо из кубиков (ГД-решения 2026-11-23/10, /15): каждый кубик бежит своей спиралью вверх по
+        /// воронке, узкой у земли и широкой к верхушке, и на верху растворяется. Параметры кубика зависят только от
+        /// его номера, поэтому воронка не дёргается от кадра к кадру.
         /// </summary>
         private void ShowVortex(Vortex vortex, KineticSkillRules rules, KineticTheme theme)
         {
             float life = math.saturate(vortex.Elapsed / rules.VortexDuration);
-            float grow = math.saturate(vortex.Elapsed / 0.3f) * (1f - math.saturate((life - 0.85f) / 0.15f));
+            float grow = math.saturate(vortex.Elapsed / 0.4f) * (1f - math.saturate((life - 0.88f) / 0.12f));
             var ground = new Vector3(vortex.Center.x, 0.04f, vortex.Center.y);
             float diameter = rules.VortexRadius * 2f;
-            _view.Rings.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.Hero, 0.6f * grow));
+            _view.Rings.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.Hero, 0.45f * grow));
+            _view.Discs.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.Hero, 0.08f * grow));
 
             for (int i = 0; i < VortexCubes; i++)
             {
                 uint hash = math.hash(new uint2((uint)i, 77u));
                 float share = (hash & 0xFFFF) / 65535f;
                 float phase = ((hash >> 16) & 0xFFFF) / 65535f;
-                float rise = math.frac(phase + _vortexSpin * (0.35f + 0.25f * share));
-                float radius = math.lerp(rules.VortexCoreRadius * 0.4f, rules.VortexRadius, math.sqrt(share)) * (0.6f + 0.4f * rise);
-                float angle = phase * math.PI * 2f + _vortexSpin * (6f - 3f * share);
+                float rise = math.frac(phase + _vortexSpin * (0.25f + 0.2f * share));
+                float height = rise * rules.VortexHeight * grow;
+                float wall = math.lerp(rules.VortexCoreRadius, rules.VortexTopRadius, rise) * (0.85f + 0.3f * share);
+                float angle = phase * math.PI * 2f + _vortexSpin * rules.VortexSwirlSpeed / math.max(0.5f, wall);
                 math.sincos(angle, out float sin, out float cos);
-                var at = new Vector3(vortex.Center.x + cos * radius, rise * 4.5f * grow, vortex.Center.y + sin * radius);
-                float size = (0.12f + 0.18f * share) * grow;
+                var at = new Vector3(vortex.Center.x + cos * wall, height, vortex.Center.y + sin * wall);
+                float fade = 1f - math.saturate((rise - 0.85f) / 0.15f);
+                float size = (0.1f + 0.2f * rise + 0.08f * share) * grow * fade;
                 Color color = i % 3 == 0 ? theme.Hero : theme.HeroAccent;
                 _view.Cubes.Add(Matrix4x4.TRS(at, Quaternion.Euler(angle * 60f, angle * 90f, 0f), Vector3.one * size), color);
             }

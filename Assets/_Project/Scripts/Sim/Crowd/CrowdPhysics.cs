@@ -58,6 +58,15 @@ namespace ShapesBattler.Sim.Crowd
         /// <summary>Скорость, м/с, ниже которой стоящее тело считается остановившимся и эпизод удара закрывается.</summary>
         public float RestSpeed;
 
+        /// <summary>Сколько секунд тело встаёт после падения: поворачивается из кувырка в исходную позу.</summary>
+        public float RecoverSeconds;
+
+        /// <summary>Скорость кувырка в полёте на каждый м/с удара, рад/с.</summary>
+        public float TumbleRate;
+
+        /// <summary>Скорость вращения вокруг вертикали в полёте на каждый м/с удара, рад/с, с разбросом знака по телу.</summary>
+        public float SpinRate;
+
         /// <summary>Физика выключена: толпа ходит и расталкивается, как до неё.</summary>
         public static CrowdPhysics None => default;
 
@@ -79,6 +88,8 @@ namespace ShapesBattler.Sim.Crowd
             if (!(DominoLoss >= 0f && DominoLoss <= 1f)) throw new ArgumentException($"{nameof(DominoLoss)} must be in [0, 1], got {DominoLoss}.");
             if (!(HitHeight > 0f)) throw new ArgumentException($"{nameof(HitHeight)} must be positive, got {HitHeight}.");
             if (!(MaxSpeed > DominoMinSpeed)) throw new ArgumentException($"{nameof(MaxSpeed)} must exceed {nameof(DominoMinSpeed)}, got {MaxSpeed}.");
+            if (!(RecoverSeconds >= 0f)) throw new ArgumentException($"{nameof(RecoverSeconds)} must be non-negative, got {RecoverSeconds}.");
+            if (!(TumbleRate >= 0f && SpinRate >= 0f)) throw new ArgumentException("Tumble and spin rates must be non-negative.");
             if (!(RestSpeed > 0f && RestSpeed < DominoMinSpeed))
                 throw new ArgumentException($"{nameof(RestSpeed)} must be in (0, {nameof(DominoMinSpeed)}), got {RestSpeed}.");
         }

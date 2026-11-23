@@ -136,8 +136,8 @@ namespace ShapesBattler.Presentation.Kinetic
         [Tooltip("Материал полупрозрачных эффектов: ShapesBattler/FlatFx с GPU-инстансингом.")]
         [SerializeField] private Material _fxMaterial;
 
-        [Tooltip("Габарит героя-шашки: ширина и высота, м. Крупнее толпы втрое, как герой мокапа look-v1.")]
-        [SerializeField] private Vector2 _heroSize = new Vector2(1.5f, 0.8f);
+        [Tooltip("Габарит героя-шашки: ширина и высота, м. Размером с противника (ГД-решение 2026-11-23/15).")]
+        [SerializeField] private Vector2 _heroSize = new Vector2(0.55f, 0.55f);
 
         [Tooltip("Разброс яркости фигур толпы вокруг цвета ступени, доля.")]
         [Range(0f, 0.5f)]
@@ -219,11 +219,20 @@ namespace ShapesBattler.Presentation.Kinetic
         [Tooltip("Скорость, м/с, ниже которой тело остановилось и эпизод удара закрыт.")]
         [SerializeField] private float _restSpeed = 0.5f;
 
+        [Tooltip("Сколько секунд тело встаёт: поворачивается из кувырка в исходную позу и только потом ходит и стреляет.")]
+        [SerializeField] private float _recoverSeconds = 0.8f;
+
+        [Tooltip("Скорость кувырка в полёте на каждый м/с удара, рад/с.")]
+        [SerializeField] private float _tumbleRate = 0.9f;
+
+        [Tooltip("Скорость вращения вокруг вертикали в полёте на каждый м/с удара, рад/с.")]
+        [SerializeField] private float _spinRate = 0.6f;
+
         [Header("Hero")]
         [Tooltip("Стенд стартует с бессмертным героем: проверяем ощущение боя, а не то, как быстро герой падает.")]
         [SerializeField] private bool _startImmortal = true;
 
-        [SerializeField] private float _heroRadius = 0.75f;
+        [SerializeField] private float _heroRadius = 0.4f;
         [SerializeField] private float _heroSpeed = 2.5f;
         [SerializeField] private float _heroMaxHp = 300f;
         [Range(0f, 1f)] [SerializeField] private float _dodgeChance = 0.15f;
@@ -259,7 +268,7 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _shotRadius = 0.2f;
         [SerializeField] private float _shotHeight = 0.35f;
         [SerializeField] private float _lobRadius = 0.6f;
-        [SerializeField] private float _lobApex = 4f;
+        [SerializeField] private float _lobApex = 6f;
 
         [Header("Skill: Wind Fist (1 / Q)")]
         [SerializeField] private float _fistCooldown = 4f;
@@ -272,26 +281,34 @@ namespace ShapesBattler.Presentation.Kinetic
         [Tooltip("Радиус круга волны в конце пути, м.")]
         [SerializeField] private float _fistEndRadius = 3.2f;
         [SerializeField] private float _fistDamage = 8f;
-        [Tooltip("Толчок вдоль волны, Н·с.")]
-        [SerializeField] private float _fistImpulse = 14f;
+        [Tooltip("Толчок от героя, Н·с: враг отлетает, а не сдвигается.")]
+        [SerializeField] private float _fistImpulse = 18f;
         [Tooltip("Толчок вверх, Н·с.")]
-        [SerializeField] private float _fistLift = 4f;
+        [SerializeField] private float _fistLift = 8f;
 
         [Header("Skill: Vortex (2 / W)")]
         [SerializeField] private float _vortexCooldown = 9f;
-        [SerializeField] private float _vortexDuration = 4f;
+        [SerializeField] private float _vortexDuration = 5f;
         [Tooltip("Как далеко от героя можно поставить вихрь, м.")]
         [SerializeField] private float _vortexMaxRange = 18f;
-        [Tooltip("Радиус, в котором вихрь тянет, м.")]
-        [SerializeField] private float _vortexRadius = 5f;
-        [Tooltip("Радиус ядра, в котором подбрасывает, м.")]
-        [SerializeField] private float _vortexCoreRadius = 2f;
-        [Tooltip("Скорость кружения, м/с.")]
-        [SerializeField] private float _vortexSwirlSpeed = 7f;
-        [Tooltip("Скорость затягивания к центру, м/с.")]
-        [SerializeField] private float _vortexPullSpeed = 2.5f;
-        [Tooltip("Скорость подброса в ядре, м/с: от неё высота и урон падения.")]
-        [SerializeField] private float _vortexLiftSpeed = 10f;
+        [Tooltip("Радиус на земле, из которого торнадо затягивает тела и снаряды, м.")]
+        [SerializeField] private float _vortexRadius = 6f;
+        [Tooltip("Радиус воронки у земли, м.")]
+        [SerializeField] private float _vortexCoreRadius = 1.2f;
+        [Tooltip("Радиус воронки на верхушке, м: торнадо расширяется кверху.")]
+        [SerializeField] private float _vortexTopRadius = 5f;
+        [Tooltip("Высота воронки, м.")]
+        [SerializeField] private float _vortexHeight = 12f;
+        [Tooltip("Скорость кружения по воронке, м/с.")]
+        [SerializeField] private float _vortexSwirlSpeed = 9f;
+        [Tooltip("Скорость затягивания к стенке воронки, м/с.")]
+        [SerializeField] private float _vortexPullSpeed = 4f;
+        [Tooltip("Скорость подъёма вдоль воронки, м/с.")]
+        [SerializeField] private float _vortexRiseSpeed = 5f;
+        [Tooltip("Скорость выброса наружу, м/с.")]
+        [SerializeField] private float _vortexEjectSpeed = 12f;
+        [Tooltip("С какой доли высоты начинаются выбросы: одних выкидывает раньше, других с верхушки.")]
+        [Range(0f, 1f)] [SerializeField] private float _vortexEjectMinShare = 0.25f;
 
         [Header("Skill: Wind Flow (3 / E)")]
         [SerializeField] private float _flowCooldown = 10f;
@@ -383,6 +400,9 @@ namespace ShapesBattler.Presentation.Kinetic
             HitHeight = _hitHeight,
             MaxSpeed = _maxSpeed,
             RestSpeed = _restSpeed,
+            RecoverSeconds = _recoverSeconds,
+            TumbleRate = _tumbleRate,
+            SpinRate = _spinRate,
         };
 
         /// <param name="arenaRadius">Радиус арены: его считает стенд по размеру самой большой армии.</param>
@@ -423,9 +443,13 @@ namespace ShapesBattler.Presentation.Kinetic
                 VortexMaxRange = _vortexMaxRange,
                 VortexRadius = _vortexRadius,
                 VortexCoreRadius = _vortexCoreRadius,
+                VortexTopRadius = _vortexTopRadius,
+                VortexHeight = _vortexHeight,
                 VortexSwirlSpeed = _vortexSwirlSpeed,
                 VortexPullSpeed = _vortexPullSpeed,
-                VortexLiftSpeed = _vortexLiftSpeed,
+                VortexRiseSpeed = _vortexRiseSpeed,
+                VortexEjectSpeed = _vortexEjectSpeed,
+                VortexEjectMinShare = _vortexEjectMinShare,
                 FlowCooldown = _flowCooldown,
                 FlowDuration = _flowDuration,
                 FlowRadius = _flowRadius,

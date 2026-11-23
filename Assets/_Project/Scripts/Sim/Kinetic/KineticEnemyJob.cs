@@ -59,6 +59,7 @@ namespace ShapesBattler.Sim.Kinetic
 
                 enemy.AttackCooldown = math.max(0f, enemy.AttackCooldown - TickDuration);
                 enemy.HitFlash = math.max(0f, enemy.HitFlash - TickDuration);
+                if (agent.Pose == CrowdPose.Standing) enemy.VortexEjected = false;
                 if (enemy.Hp <= 0f || agent.Pose != CrowdPose.Standing || !HeroAlive)
                 {
                     enemy.Telegraph = 0f;

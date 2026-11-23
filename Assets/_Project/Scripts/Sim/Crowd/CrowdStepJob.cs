@@ -44,6 +44,12 @@ namespace ShapesBattler.Sim.Crowd
 
         [WriteOnly] public NativeArray<CrowdAgent> Next;
 
+        /// <summary>
+        /// Потолок скорости кувырка и вращения, рад/с: тело, которое торнадо подхватывает каждый тик, иначе
+        /// раскручивалось бы без конца.
+        /// </summary>
+        private const float MaxTumbleSpeed = 14f;
+
         /// <summary>Косинус половины угла конуса, в котором сосед считается стоящим впереди.</summary>
         private const float FrontConeCos = 0.5f;
 
@@ -96,13 +102,22 @@ namespace ShapesBattler.Sim.Crowd
             float poseTimer = self.PoseTimer;
             bool spent = self.KineticSpent;
             float impact = 0f;
+            float heading = self.Heading;
+            float tumble = self.Tumble;
+            float tumbleSpeed = self.TumbleSpeed;
+            float tumbleYaw = self.TumbleYaw;
+            float spinSpeed = self.SpinSpeed;
 
             if (ApplyImpulses)
             {
                 float3 kick = Impulses[index];
                 velocity += kick.xy;
                 verticalSpeed += kick.z;
-                if (kick.z > 0f) pose = CrowdPose.Airborne;
+                if (kick.z > 0f)
+                {
+                    pose = CrowdPose.Airborne;
+                    Kick(index, kick, ref tumbleSpeed, ref tumbleYaw, ref spinSpeed);
+                }
             }
 
             float speedFactor = 0f;
@@ -123,6 +138,7 @@ namespace ShapesBattler.Sim.Crowd
                     {
                         verticalSpeed += lift;
                         pose = CrowdPose.Airborne;
+                        Kick(index, new float3(dominoKick, lift), ref tumbleSpeed, ref tumbleYaw, ref spinSpeed);
                     }
 
                     if (!spent)
@@ -139,8 +155,14 @@ namespace ShapesBattler.Sim.Crowd
             {
                 verticalSpeed -= Physics.Gravity * dt;
                 height += verticalSpeed * dt;
+                tumble += tumbleSpeed * dt;
+                heading += spinSpeed * dt;
                 if (height <= 0f)
                 {
+                    // Падает на грань: кувырок встаёт на ближайшую четверть оборота, вращение гаснет о землю.
+                    tumble = math.round(tumble / (math.PI * 0.5f)) * (math.PI * 0.5f);
+                    tumbleSpeed = 0f;
+                    spinSpeed = 0f;
                     float landing = -verticalSpeed;
                     height = 0f;
                     verticalSpeed = 0f;
@@ -157,7 +179,8 @@ namespace ShapesBattler.Sim.Crowd
                     }
                     else
                     {
-                        pose = CrowdPose.Standing;
+                        pose = CrowdPose.Recovering;
+                        poseTimer = Physics.RecoverSeconds;
                     }
                 }
             }
@@ -172,11 +195,28 @@ namespace ShapesBattler.Sim.Crowd
                 poseTimer -= dt;
                 if (poseTimer <= 0f)
                 {
-                    // Встал с земли — эпизод удара закрыт, даже если его ещё тащит: иначе тело, которое без
+                    // Поднялся с земли — эпизод удара закрыт, даже если его ещё тащит: иначе тело, которое без
                     // остановки крутит вихрь, получило бы урон от падения один раз за весь вихрь.
+                    pose = CrowdPose.Recovering;
+                    poseTimer = Physics.RecoverSeconds;
+                    spent = false;
+                }
+            }
+            else if (pose == CrowdPose.Recovering)
+            {
+                // Рекавери: из кувырка и разворота тело равномерно возвращается в исходную позу и только потом
+                // встаёт на ноги — идти и стрелять можно лишь из неё (ГД-решение 2026-11-23/15).
+                float share = poseTimer > dt ? dt / poseTimer : 1f;
+                tumble = math.lerp(tumble, 0f, share);
+                float turn = self.HomeHeading - heading;
+                heading += math.atan2(math.sin(turn), math.cos(turn)) * share;
+                poseTimer -= dt;
+                if (poseTimer <= 0f)
+                {
                     pose = CrowdPose.Standing;
                     poseTimer = 0f;
-                    spent = false;
+                    tumble = 0f;
+                    heading = self.HomeHeading;
                 }
             }
 
@@ -196,7 +236,7 @@ namespace ShapesBattler.Sim.Crowd
             Next[index] = new CrowdAgent
             {
                 Position = position + displacement,
-                Heading = pose == CrowdPose.Standing && !Params.FixedHeading ? TurnTowards(self.Heading, drive + push, kind.MoveSpeed) : self.Heading,
+                Heading = pose == CrowdPose.Standing && !Params.FixedHeading ? TurnTowards(heading, drive + push, kind.MoveSpeed) : heading,
                 Kind = self.Kind,
                 Velocity = velocity,
                 Height = height,
@@ -205,7 +245,29 @@ namespace ShapesBattler.Sim.Crowd
                 PoseTimer = poseTimer,
                 Impact = impact,
                 KineticSpent = spent,
+                Tumble = tumble,
+                TumbleSpeed = tumbleSpeed,
+                TumbleYaw = tumbleYaw,
+                SpinSpeed = spinSpeed,
+                HomeHeading = self.HomeHeading,
             };
+        }
+
+        /// <summary>
+        /// Удар, оторвавший тело от земли, закручивает его: кувырок по ходу удара и вращение вокруг вертикали со
+        /// знаком и долей, зависящими только от фигуры — разброс без случайности, сим детерминирован.
+        /// </summary>
+        private void Kick(int index, float3 kick, ref float tumbleSpeed, ref float tumbleYaw, ref float spinSpeed)
+        {
+            float strength = math.length(kick);
+            float horizontal = math.length(kick.xy);
+            if (horizontal > 1e-3f) tumbleYaw = math.atan2(kick.x, kick.y);
+
+            uint hash = math.hash(new uint2((uint)index, 0x9E37u));
+            float share = 0.6f + 0.8f * ((hash & 0xFFFF) / 65535f);
+            float sign = (hash & 0x10000u) != 0 ? 1f : -1f;
+            tumbleSpeed = math.min(MaxTumbleSpeed, tumbleSpeed + math.max(horizontal, strength * 0.5f) * Physics.TumbleRate * share);
+            spinSpeed = math.clamp(spinSpeed + strength * Physics.SpinRate * share * sign, -MaxTumbleSpeed, MaxTumbleSpeed);
         }
 
         /// <summary>

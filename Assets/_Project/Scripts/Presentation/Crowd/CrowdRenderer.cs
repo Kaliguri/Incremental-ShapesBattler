@@ -351,27 +351,19 @@ namespace ShapesBattler.Presentation.Crowd
                 // Физика толпы: высота полёта, кувырок в воздухе и лежачая поза. Без физики всё это нули, и матрица
                 // та же, что была до неё.
                 float height = math.lerp(from.Height, to.Height, Alpha);
-                float tilt = math.lerp(Tilt(from), Tilt(to), Alpha);
+                float tilt = math.lerp(from.Tumble, to.Tumble, Alpha);
                 float squash = HasSquash ? math.saturate(Squash[index]) : 0f;
                 size *= new float3(1f + 0.25f * squash, 1f - 0.45f * squash, 1f + 0.25f * squash);
 
                 // Лёжа фигура опирается на бок: центр опускается с половины высоты к половине глубины.
                 float lying = math.saturate(math.abs(math.sin(tilt)));
                 float lift = math.lerp(size.y, size.z, lying) * 0.5f;
-                quaternion rotation = math.mul(quaternion.RotateY(heading), quaternion.RotateX(tilt));
+                // Кувырок — вокруг горизонтальной оси по ходу удара, поверх курса фигуры. Без кувырка — просто курс.
+                quaternion rotation = tilt == 0f
+                    ? quaternion.RotateY(heading)
+                    : math.mul(math.mul(quaternion.RotateY(to.TumbleYaw), quaternion.RotateX(tilt)), quaternion.RotateY(heading - to.TumbleYaw));
 
                 Matrices[Slots[index]] = float4x4.TRS(new float3(position.x, height + lift, position.y), rotation, size);
-            }
-
-            /// <summary>Наклон вперёд, рад: лёжа — на бок, в полёте — кувырок по высоте.</summary>
-            private static float Tilt(CrowdAgent agent)
-            {
-                switch (agent.Pose)
-                {
-                    case CrowdPose.Downed: return math.PI * 0.5f;
-                    case CrowdPose.Airborne: return agent.Height * 1.4f;
-                    default: return 0f;
-                }
             }
         }
     }

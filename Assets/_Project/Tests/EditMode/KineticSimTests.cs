@@ -318,6 +318,119 @@ namespace ShapesBattler.Tests.Kinetic
             return rules;
         }
 
+        [Test]
+        public void TornadoLiftsBodiesUpItsFunnelAndThrowsThemAtDifferentHeights()
+        {
+            KineticRules rules = Rules();
+            using KineticSim sim = MakeSim(64, rules);
+            var crowd = new CrowdAgent[36];
+            for (int i = 0; i < crowd.Length; i++)
+                crowd[i] = new CrowdAgent { Position = new float2(10f + (i % 6) * 0.7f, 10f + (i / 6) * 0.7f), Kind = Melee };
+            sim.Deploy(crowd, float2.zero, new float2(1f, 1f), 3u);
+            sim.Immortal = true;
+
+            var peaks = new Dictionary<uint, float>();
+            Assert.IsTrue(sim.TryCast(KineticSkill.Vortex, new float2(11.75f, 11.75f)));
+            for (int t = 0; t < SimTime.TickRate * 4; t++)
+            {
+                sim.Step();
+                for (int i = 0; i < sim.Crowd.Count; i++)
+                {
+                    uint id = sim.Enemies[i].Id;
+                    peaks[id] = math.max(peaks.TryGetValue(id, out float peak) ? peak : 0f, sim.Crowd.Current[i].Height);
+                }
+            }
+
+            int low = 0, high = 0;
+            foreach (float peak in peaks.Values)
+            {
+                if (peak > 1f && peak < rules.Skills.VortexHeight * 0.55f) low++;
+                if (peak >= rules.Skills.VortexHeight * 0.75f) high++;
+            }
+
+            Assert.That(low, Is.GreaterThan(0), "some bodies are thrown out early, low on the funnel");
+            Assert.That(high, Is.GreaterThan(0), "some ride the funnel up to its top");
+        }
+
+        [Test]
+        public void TornadoCatchesShotsAndThrowsThemOutAsTheHeros()
+        {
+            KineticRules rules = Rules();
+            rules.HeroSpeed = 0.01f;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
+            sim.Immortal = true;
+
+            Assert.IsTrue(sim.TryCast(KineticSkill.Vortex, new float2(0f, -3f)));
+            bool caught = false, flung = false;
+            for (int t = 0; t < SimTime.TickRate * 5 && !flung; t++)
+            {
+                sim.Step();
+                foreach (KineticShot shot in sim.Shots)
+                {
+                    caught |= shot.TornadoId != 0;
+                    flung |= shot.Kind == ShotKind.Flung;
+                }
+            }
+
+            Assert.IsTrue(caught, "an enemy lob flying through the tornado is caught by its funnel");
+            Assert.IsTrue(flung, "the funnel throws it out as the hero's shot");
+        }
+
+        [Test]
+        public void WindFistKnocksEnemyShotsBack()
+        {
+            KineticRules rules = Rules();
+            rules.HeroSpeed = 0.01f;
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
+            sim.Immortal = true;
+
+            for (int t = 0; t < SimTime.TickRate * 4 && (sim.Shots.Length == 0 || sim.Shots[0].Elapsed < 0.6f); t++) sim.Step();
+            Assert.That(sim.Shots.Length, Is.GreaterThan(0));
+
+            Assert.IsTrue(sim.TryCast(KineticSkill.WindFist, new float2(0f, -8f)));
+            sim.Step(4);
+
+            Assert.IsFalse(sim.Shots.Length > 0 && sim.Shots[0].Hostile, "the wave knocks the shot away and it becomes the hero's");
+        }
+
+        [Test]
+        public void KnockedBodyTumblesAndRecoversItsPoseBeforeActing()
+        {
+            KineticRules rules = Rules();
+            rules.PunchDamage = 0f;
+            rules.PunchImpulse = 0f;
+            rules.PunchLift = 0f;
+            using KineticSim sim = MakeSim(4, rules);
+            const float home = 0.7f;
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 1f), Heading = home, Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+
+            sim.Crowd.AddVelocity(0, new float2(6f, 0f), 9f);
+            bool tumbled = false, recovered = false;
+            for (int t = 0; t < SimTime.TickRate * 4; t++)
+            {
+                sim.Step();
+                CrowdAgent body = sim.Crowd.Current[0];
+                if (body.Pose == CrowdPose.Airborne && math.abs(body.Tumble) > 0.5f) tumbled = true;
+                if (body.Pose == CrowdPose.Recovering)
+                {
+                    recovered = true;
+                    Assert.AreEqual(0f, sim.Enemies[0].Telegraph, "a recovering body does not wind up a shot");
+                }
+
+                if (recovered && body.Pose == CrowdPose.Standing)
+                {
+                    Assert.That(body.Heading, Is.EqualTo(home).Within(1e-4f), "it stands back in its home pose");
+                    Assert.AreEqual(0f, body.Tumble);
+                    break;
+                }
+            }
+
+            Assert.IsTrue(tumbled, "a thrown body tumbles in the air");
+            Assert.IsTrue(recovered, "after landing it spends time on recovery");
+        }
+
         private static CrowdAgent[] Line(int kind, int count, float distance)
         {
             var agents = new CrowdAgent[count];
@@ -360,9 +473,10 @@ namespace ShapesBattler.Tests.Kinetic
             Skills = new KineticSkillRules
             {
                 FistCooldown = 4f, FistRange = 12f, FistSpeed = 22f, FistStartRadius = 1.2f, FistEndRadius = 3.2f,
-                FistDamage = 8f, FistImpulse = 14f, FistLift = 4f,
-                VortexCooldown = 9f, VortexDuration = 4f, VortexMaxRange = 18f, VortexRadius = 5f, VortexCoreRadius = 2f,
-                VortexSwirlSpeed = 7f, VortexPullSpeed = 2.5f, VortexLiftSpeed = 10f,
+                FistDamage = 8f, FistImpulse = 18f, FistLift = 8f,
+                VortexCooldown = 9f, VortexDuration = 5f, VortexMaxRange = 18f, VortexRadius = 6f, VortexCoreRadius = 1.2f,
+                VortexTopRadius = 5f, VortexHeight = 12f, VortexSwirlSpeed = 9f, VortexPullSpeed = 4f, VortexRiseSpeed = 5f,
+                VortexEjectSpeed = 12f, VortexEjectMinShare = 0.25f,
                 FlowCooldown = 10f, FlowDuration = 4f, FlowRadius = 2.6f,
                 ReturnSpeed = 18f, ReturnRange = 40f, ReturnDamageMultiplier = 3f, ReturnImpulse = 5f,
                 TelekinesisCooldown = 12f,
@@ -415,6 +529,9 @@ namespace ShapesBattler.Tests.Kinetic
                 HitHeight = 0.6f,
                 MaxSpeed = 30f,
                 RestSpeed = 0.5f,
+                RecoverSeconds = 0.8f,
+                TumbleRate = 0.9f,
+                SpinRate = 0.6f,
             };
             return new KineticSim(capacity, crowd, kinds, stats, physics, rules);
         }

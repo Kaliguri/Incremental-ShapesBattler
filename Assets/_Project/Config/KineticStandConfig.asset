@@ -15,7 +15,7 @@ MonoBehaviour:
   _theme: {fileID: 11400000, guid: dba0c13307ff1524b85f08f5f5abd8f7, type: 2}
   _shapeMaterial: {fileID: 2100000, guid: a318638a30f374742a364a1d3ed08db8, type: 2}
   _fxMaterial: {fileID: 2100000, guid: 7c1b54f27e465d04388ced10decb3ff3, type: 2}
-  _heroSize: {x: 1.5, y: 0.8}
+  _heroSize: {x: 0.55, y: 0.55}
   _tintVariation: 0.05
   _types:
   - _name: Melee
@@ -23,59 +23,39 @@ MonoBehaviour:
     _size: {x: 0.55, y: 0.55}
     _bodyRadius: 0.32
     _moveSpeed: 1.6
-    _stopDistance: 2.4
+    _stopDistance: 9
     _retreatDistance: 0
     _mass: 1
     _hp: 10
     _attack: 0
-    _attackRange: 3
+    _attackRange: 10
     _attackInterval: 1.4
     _telegraph: 0.35
     _shotDamage: 3
-    _shotSpeed: 6
-    _shotRange: 3.5
+    _shotSpeed: 9
+    _shotRange: 11
     _lobFlightTime: 1.1
-    _share: 0.6
+    _share: 0.7
     _backLine: 0
     _frontOrder: 1
-  - _name: Brute
-    _shape: 1
-    _size: {x: 0.85, y: 0.75}
-    _bodyRadius: 0.45
-    _moveSpeed: 1.1
-    _stopDistance: 2.6
-    _retreatDistance: 0
-    _mass: 3
-    _hp: 50
-    _attack: 0
-    _attackRange: 3.2
-    _attackInterval: 1.8
-    _telegraph: 0.5
-    _shotDamage: 6
-    _shotSpeed: 5
-    _shotRange: 3.8
-    _lobFlightTime: 1.1
-    _share: 0.15
-    _backLine: 0
-    _frontOrder: 0
-  - _name: Ranged
+  - _name: Archer
     _shape: 2
     _size: {x: 0.6, y: 0.6}
     _bodyRadius: 0.32
     _moveSpeed: 1.4
-    _stopDistance: 11
-    _retreatDistance: 9
+    _stopDistance: 28
+    _retreatDistance: 24
     _mass: 0.8
     _hp: 8
     _attack: 1
-    _attackRange: 12
+    _attackRange: 30
     _attackInterval: 3
     _telegraph: 0.5
     _shotDamage: 5
     _shotSpeed: 6
     _shotRange: 2.2
-    _lobFlightTime: 1.4
-    _share: 0.25
+    _lobFlightTime: 1.8
+    _share: 0.3
     _backLine: 1
     _frontOrder: 2
   _tiers:
@@ -107,8 +87,11 @@ MonoBehaviour:
   _hitHeight: 0.6
   _maxSpeed: 30
   _restSpeed: 0.5
+  _recoverSeconds: 0.8
+  _tumbleRate: 0.9
+  _spinRate: 0.6
   _startImmortal: 1
-  _heroRadius: 0.75
+  _heroRadius: 0.4
   _heroSpeed: 2.5
   _heroMaxHp: 300
   _dodgeChance: 0.15
@@ -126,23 +109,27 @@ MonoBehaviour:
   _shotRadius: 0.2
   _shotHeight: 0.35
   _lobRadius: 0.6
-  _lobApex: 4
+  _lobApex: 6
   _fistCooldown: 4
   _fistRange: 12
   _fistSpeed: 22
   _fistStartRadius: 1.2
   _fistEndRadius: 3.2
   _fistDamage: 8
-  _fistImpulse: 14
-  _fistLift: 4
+  _fistImpulse: 18
+  _fistLift: 8
   _vortexCooldown: 9
-  _vortexDuration: 4
+  _vortexDuration: 5
   _vortexMaxRange: 18
-  _vortexRadius: 5
-  _vortexCoreRadius: 2
-  _vortexSwirlSpeed: 7
-  _vortexPullSpeed: 2.5
-  _vortexLiftSpeed: 10
+  _vortexRadius: 6
+  _vortexCoreRadius: 1.2
+  _vortexTopRadius: 5
+  _vortexHeight: 12
+  _vortexSwirlSpeed: 9
+  _vortexPullSpeed: 4
+  _vortexRiseSpeed: 5
+  _vortexEjectSpeed: 12
+  _vortexEjectMinShare: 0.25
   _flowCooldown: 10
   _flowDuration: 4
   _flowRadius: 2.6

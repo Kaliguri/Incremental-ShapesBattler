@@ -28,9 +28,12 @@ namespace ShapesBattler.Sim.Kinetic
         public float PreviousRadius;
     }
 
-    /// <summary>Вихрь в точке арены.</summary>
+    /// <summary>Вихрь-торнадо в точке арены.</summary>
     public struct Vortex
     {
+        /// <summary>Id торнадо: по нему снаряд в воронке находит своё торнадо.</summary>
+        public uint Id;
+
         public float2 Center;
 
         /// <summary>Сколько секунд вихрь уже крутит.</summary>
@@ -44,6 +47,7 @@ namespace ShapesBattler.Sim.Kinetic
         private NativeList<Vortex> _vortices;
         private NativeList<PendingCast> _pending;
         private uint _nextWaveId;
+        private uint _nextVortexId;
         private float _flowLeft;
 
         /// <summary>Волны Кулака ветра в пути.</summary>
@@ -90,6 +94,7 @@ namespace ShapesBattler.Sim.Kinetic
             _vortices.Clear();
             _pending.Clear();
             _nextWaveId = 0;
+            _nextVortexId = 0;
             _flowLeft = 0f;
         }
 
@@ -125,14 +130,18 @@ namespace ShapesBattler.Sim.Kinetic
                 }
 
                 _vortices[v] = vortex;
-                Swirl(vortex.Center, rules);
+                Swirl(vortex, rules, dt);
             }
         }
 
-        /// <summary>Волны Кулака ветра идут вперёд и бьют всех, кого накрыл круг, по разу на волну.</summary>
+        /// <summary>
+        /// Торнадо подхватывает вражеские снаряды; волны Кулака ветра идут вперёд и бьют всех, кого накрыл круг, по
+        /// разу на волну, и отбивают снаряды на пути.
+        /// </summary>
         private void TickSkills(float dt)
         {
             KineticSkillRules rules = _rules.Skills;
+            CaptureShots(rules);
             for (int w = _waves.Length - 1; w >= 0; w--)
             {
                 WindWave wave = _waves[w];
@@ -153,10 +162,22 @@ namespace ShapesBattler.Sim.Kinetic
                     enemy.WaveStamp = wave.Id;
                     _enemies[index] = enemy;
 
-                    // Толкает вдоль волны, чуть разводя в стороны от её оси: толпа расступается веером.
-                    float2 radial = math.normalizesafe(_crowd.Current[index].Position - wave.Center, wave.Direction);
-                    float2 push = math.normalizesafe(wave.Direction * 0.8f + radial * 0.35f, wave.Direction);
-                    Strike(index, rules.FistDamage, push * rules.FistImpulse, rules.FistLift, KineticHit.WindFist);
+                    // Отбрасывает строго от героя и вверх: враг отлетает, а не сдвигается (ГД-решение 2026-11-23/15).
+                    float2 away = math.normalizesafe(_crowd.Current[index].Position - wave.Origin, wave.Direction);
+                    Strike(index, rules.FistDamage, away * rules.FistImpulse, rules.FistLift, KineticHit.WindFist);
+                }
+
+                // Вражеские снаряды на пути волны отлетают от героя и становятся его снарядами.
+                float reach = wave.Radius * wave.Radius;
+                for (int i = 0; i < _shots.Length; i++)
+                {
+                    KineticShot shot = _shots[i];
+                    if (!shot.Hostile || shot.TornadoId != 0 || math.distancesq(shot.Position, wave.Center) > reach) continue;
+
+                    Return(ref shot, math.normalizesafe(shot.Position - wave.Origin, wave.Direction), rules);
+                    shot.Kind = ShotKind.Reflected;
+                    _shots[i] = shot;
+                    Emit(KineticEventKind.Reflect, shot.Position, shot.Velocity, 0f);
                 }
 
                 if (wave.Travelled >= wave.Range) _waves.RemoveAtSwapBack(w);
@@ -196,7 +217,7 @@ namespace ShapesBattler.Sim.Kinetic
                 {
                     float distance = math.length(toAim);
                     float2 center = distance > rules.VortexMaxRange ? _hero.Position + direction * rules.VortexMaxRange : cast.Aim;
-                    _vortices.Add(new Vortex { Center = center });
+                    _vortices.Add(new Vortex { Id = ++_nextVortexId, Center = center });
                     Emit(KineticEventKind.Vortex, center, float2.zero, rules.VortexRadius);
                     break;
                 }
@@ -215,33 +236,133 @@ namespace ShapesBattler.Sim.Kinetic
             }
         }
 
-        /// <summary>
-        /// Вихрь тянет всех в радиусе по спирали к центру, а стоящих в ядре подбрасывает. Урона сам не наносит: бьёт
-        /// падение через кинетику (ГД-решение 2026-11-23/3).
-        /// </summary>
-        private void Swirl(float2 center, KineticSkillRules rules)
+        /// <summary>Радиус воронки торнадо на высоте <paramref name="height"/>: узкая у земли, широкая к верхушке.</summary>
+        private static float FunnelRadius(KineticSkillRules rules, float height) =>
+            math.lerp(rules.VortexCoreRadius, rules.VortexTopRadius, math.saturate(height / rules.VortexHeight));
+
+        /// <summary>Высота, на которой торнадо выкинет тело или снаряд: своя у каждого, от доли высоты до верхушки.</summary>
+        private static float EjectHeight(KineticSkillRules rules, uint who, uint vortex)
         {
-            QueryRadius(center, rules.VortexRadius, includeAirborne: true);
+            float share = (math.hash(new uint2(who, vortex)) & 0xFFFF) / 65535f;
+            return rules.VortexHeight * math.lerp(rules.VortexEjectMinShare, 1f, share);
+        }
+
+        /// <summary>
+        /// Торнадо (ГД-решения 2026-11-23/3, /15): тянет тела с земли к стенке воронки, крутит по ней и поднимает
+        /// вверх; на своей высоте каждое тело выкидывает наружу — одних раньше, других с верхушки. Урона само не
+        /// наносит: бьёт падение через кинетику. Выкинутое тело воронка не подхватывает, пока оно не встанет.
+        /// </summary>
+        /// <remarks>
+        /// Торнадо держит тело на своей скорости, а не разгоняет его каждый тик: толчок — разница между желаемой
+        /// скоростью и нынешней, а по вертикали ещё и гравитация тика, чтобы тело в стенке шло вверх ровно.
+        /// </remarks>
+        private void Swirl(Vortex vortex, KineticSkillRules rules, float dt)
+        {
+            float gravity = _crowd.Physics.Gravity;
+            float ground = _crowd.Physics.HitHeight;
+            QueryRadius(vortex.Center, math.max(rules.VortexRadius, rules.VortexTopRadius), includeAirborne: true);
             for (int q = 0; q < _query.Length; q++)
             {
                 int index = _query[q];
-                CrowdAgent agent = _crowd.Current[index];
-                float2 toCenter = center - agent.Position;
-                float distance = math.length(toCenter);
-                float2 inward = distance > 1e-4f ? toCenter / distance : float2.zero;
-                float2 tangent = new float2(-inward.y, inward.x);
-                float falloff = 1f - math.saturate(distance / rules.VortexRadius) * 0.5f;
-                float2 wanted = (tangent * rules.VortexSwirlSpeed + inward * rules.VortexPullSpeed) * falloff;
-
-                // Вихрь держит тело на своей скорости, а не разгоняет его каждый тик: без этого спираль
-                // раскручивает тела до потолка скорости за секунду.
-                float lift = agent.Pose == CrowdPose.Standing && distance <= rules.VortexCoreRadius ? rules.VortexLiftSpeed : 0f;
-                _crowd.AddVelocity(index, wanted - agent.Velocity, lift);
-
                 KineticEnemy enemy = _enemies[index];
+                if (enemy.VortexEjected) continue;
+
+                CrowdAgent agent = _crowd.Current[index];
+                float2 toCenter = vortex.Center - agent.Position;
+                float distance = math.length(toCenter);
+                if (agent.Height <= ground && distance > rules.VortexRadius) continue;
+                if (agent.Height > rules.VortexHeight + 1f) continue;
+
+                float2 inward = distance > 1e-4f ? toCenter / distance : new float2(1f, 0f);
+                float2 tangent = new float2(-inward.y, inward.x);
+                float wall = FunnelRadius(rules, agent.Height);
+                float2 wanted = tangent * rules.VortexSwirlSpeed + inward * math.clamp((distance - wall) * 3f, -rules.VortexPullSpeed, rules.VortexPullSpeed);
+                float vertical = 0f;
+
+                if (agent.Height >= EjectHeight(rules, enemy.Id, vortex.Id))
+                {
+                    wanted = -inward * rules.VortexEjectSpeed + tangent * (rules.VortexSwirlSpeed * 0.5f);
+                    vertical = rules.VortexEjectSpeed * 0.25f - agent.VerticalSpeed + gravity * dt;
+                    enemy.VortexEjected = true;
+                }
+                else if (distance <= wall * 1.35f + 0.4f)
+                {
+                    vertical = rules.VortexRiseSpeed - agent.VerticalSpeed + gravity * dt;
+                }
+
+                _crowd.AddVelocity(index, wanted - agent.Velocity, vertical);
                 enemy.LastHit = KineticHit.Vortex;
                 _enemies[index] = enemy;
             }
+        }
+
+        /// <summary>Вражеские снаряды, залетевшие в радиус торнадо, уходят в воронку.</summary>
+        private void CaptureShots(KineticSkillRules rules)
+        {
+            for (int v = 0; v < _vortices.Length; v++)
+            {
+                Vortex vortex = _vortices[v];
+                float reach = rules.VortexRadius * rules.VortexRadius;
+                for (int i = 0; i < _shots.Length; i++)
+                {
+                    KineticShot shot = _shots[i];
+                    if (!shot.Hostile || shot.TornadoId != 0 || shot.Height > rules.VortexHeight) continue;
+                    if (math.distancesq(shot.Position, vortex.Center) > reach) continue;
+
+                    float2 offset = shot.Position - vortex.Center;
+                    shot.TornadoId = vortex.Id;
+                    shot.Orbit = math.atan2(offset.y, offset.x);
+                    shot.EjectHeight = EjectHeight(rules, (uint)i * 2654435761u + shot.SenderId, vortex.Id);
+                    shot.Hostile = false;
+                    _shots[i] = shot;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Снаряд в воронке: кружит по её стенке и поднимается; на своей высоте вылетает наружу и падает дугой уже
+        /// снарядом героя. Торнадо кончилось раньше — вылетает сразу. Возвращает, отработал ли снаряд (никогда).
+        /// </summary>
+        private bool UpdateInTornado(ref KineticShot shot, float dt)
+        {
+            KineticSkillRules rules = _rules.Skills;
+            float2 center = shot.Position;
+            bool alive = false;
+            for (int v = 0; v < _vortices.Length; v++)
+            {
+                if (_vortices[v].Id != shot.TornadoId) continue;
+                center = _vortices[v].Center;
+                alive = true;
+                break;
+            }
+
+            float wall = FunnelRadius(rules, shot.Height);
+            if (alive && shot.Height < shot.EjectHeight)
+            {
+                float2 before = shot.Position;
+                shot.Height += rules.VortexRiseSpeed * dt;
+                shot.Orbit += rules.VortexSwirlSpeed / math.max(0.5f, wall) * dt;
+                math.sincos(shot.Orbit, out float sin, out float cos);
+                shot.Position = center + new float2(cos, sin) * FunnelRadius(rules, shot.Height);
+                shot.Velocity = (shot.Position - before) / dt;
+                return false;
+            }
+
+            // Выброс: наружу от оси дугой на землю, с высоты, на которой отпустила воронка.
+            float2 outward = math.normalizesafe(shot.Position - center, new float2(1f, 0f));
+            float distance = rules.ReturnRange * 0.3f;
+            shot.Kind = ShotKind.Flung;
+            shot.TornadoId = 0;
+            shot.StartHeight = shot.Height;
+            shot.Origin = shot.Position;
+            shot.Target = shot.Position + outward * distance;
+            shot.Elapsed = 0f;
+            shot.Duration = distance / rules.ReturnSpeed * 1.5f;
+            shot.Velocity = outward * (distance / shot.Duration);
+            shot.Damage *= rules.ReturnDamageMultiplier;
+            shot.Impulse = rules.ReturnImpulse;
+            shot.Radius = _rules.LobRadius;
+            return false;
         }
 
         /// <summary>Хватает все вражеские снаряды в полёте и шлёт каждый обратно его отправителю.</summary>

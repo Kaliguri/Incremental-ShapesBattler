@@ -8,7 +8,7 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Кулак ветра: отталкивающая волна в сторону курсора, урон всем на пути.</summary>
         WindFist = 0,
 
-        /// <summary>Вихрь: в точке курсора на несколько секунд тянет по спирали и подбрасывает.</summary>
+        /// <summary>Вихрь: торнадо в точке курсора — затягивает тела и снаряды вверх вдоль воронки и выкидывает.</summary>
         Vortex = 1,
 
         /// <summary>Поток ветра: несколько секунд зеркально отражает вражеские снаряды вокруг героя.</summary>
@@ -44,7 +44,7 @@ namespace ShapesBattler.Sim.Kinetic
 
         public float FistDamage;
 
-        /// <summary>Кулак ветра: толчок вдоль волны и вверх, Н·с.</summary>
+        /// <summary>Кулак ветра: толчок от героя и вверх, Н·с — враг отлетает, а не сдвигается.</summary>
         public float FistImpulse, FistLift;
 
         /// <summary>Вихрь: откат, с.</summary>
@@ -56,14 +56,29 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Вихрь: как далеко от героя можно поставить, м; дальше — встаёт на краю.</summary>
         public float VortexMaxRange;
 
-        /// <summary>Вихрь: радиус, в котором тянет, и радиус ядра, в котором подбрасывает, м.</summary>
-        public float VortexRadius, VortexCoreRadius;
+        /// <summary>Вихрь: радиус на земле, из которого торнадо затягивает тела и снаряды, м.</summary>
+        public float VortexRadius;
 
-        /// <summary>Вихрь: скорость кружения и затягивания к центру, м/с.</summary>
+        /// <summary>Вихрь: радиус воронки у земли и на верхушке, м — торнадо расширяется кверху.</summary>
+        public float VortexCoreRadius, VortexTopRadius;
+
+        /// <summary>Вихрь: высота воронки, м.</summary>
+        public float VortexHeight;
+
+        /// <summary>Вихрь: скорость кружения по воронке и затягивания к её стенке, м/с.</summary>
         public float VortexSwirlSpeed, VortexPullSpeed;
 
-        /// <summary>Вихрь: скорость подброса в ядре, м/с: от неё высота и урон падения.</summary>
-        public float VortexLiftSpeed;
+        /// <summary>Вихрь: скорость подъёма вдоль воронки, м/с.</summary>
+        public float VortexRiseSpeed;
+
+        /// <summary>Вихрь: скорость выброса наружу, м/с: с ней тело улетает из воронки и падает.</summary>
+        public float VortexEjectSpeed;
+
+        /// <summary>
+        /// Вихрь: доля высоты, с которой начинаются выбросы, 0..1. Высота выброса у каждого своя — от этой доли до
+        /// верхушки: одних выкидывает раньше, других с самого верха.
+        /// </summary>
+        public float VortexEjectMinShare;
 
         /// <summary>Поток ветра: откат и длительность, с.</summary>
         public float FlowCooldown, FlowDuration;
@@ -110,9 +125,14 @@ namespace ShapesBattler.Sim.Kinetic
             Positive(VortexRadius, nameof(VortexRadius));
             if (!(VortexCoreRadius > 0f && VortexCoreRadius <= VortexRadius))
                 throw new ArgumentException($"{nameof(VortexCoreRadius)} must be in (0, {nameof(VortexRadius)}].");
+            if (!(VortexTopRadius >= VortexCoreRadius)) throw new ArgumentException($"{nameof(VortexTopRadius)} must be at least {nameof(VortexCoreRadius)}.");
+            Positive(VortexHeight, nameof(VortexHeight));
             NonNegative(VortexSwirlSpeed, nameof(VortexSwirlSpeed));
             NonNegative(VortexPullSpeed, nameof(VortexPullSpeed));
-            NonNegative(VortexLiftSpeed, nameof(VortexLiftSpeed));
+            Positive(VortexRiseSpeed, nameof(VortexRiseSpeed));
+            NonNegative(VortexEjectSpeed, nameof(VortexEjectSpeed));
+            if (!(VortexEjectMinShare >= 0f && VortexEjectMinShare <= 1f))
+                throw new ArgumentException($"{nameof(VortexEjectMinShare)} must be in [0, 1].");
             Positive(FlowCooldown, nameof(FlowCooldown));
             Positive(FlowDuration, nameof(FlowDuration));
             Positive(FlowRadius, nameof(FlowRadius));
