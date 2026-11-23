@@ -67,6 +67,8 @@ namespace ShapesBattler.Presentation.Kinetic
         private Mesh[] _typeMeshes;
         private FixedTickClock _clock;
         private Material[] _tierMaterials;
+        private Material _markerMaterial;
+        private Mesh _markerMesh;
         private NativeArray<float> _squash;
         private NativeArray<float> _flash;
         private ArmyFormation _formation;
@@ -105,7 +107,12 @@ namespace ShapesBattler.Presentation.Kinetic
             _flash = new NativeArray<float>(capacity, Allocator.Persistent);
 
             var bounds = new Bounds(Vector3.zero, new Vector3(arenaRadius * 3f, 60f, arenaRadius * 3f));
-            _renderer = new CrowdRenderer(BuildShapes(), capacity, _config.TintVariation, _config.Seed, bounds);
+            CrowdShape[] shapes = BuildShapes();
+            _markerMesh = ShapeMeshes.Prism(4, "KineticUpMarker");
+            _markerMaterial = new Material(_config.ShapeMaterial) { name = "KineticUpMarker", enableInstancing = true };
+            _markerMaterial.SetColor("_BaseColor", _config.Theme.Marker);
+            _markerMaterial.SetColor("_ShadowTint", _config.Theme.ShadowTint);
+            _renderer = new CrowdRenderer(shapes, capacity, _config.TintVariation, _config.Seed, bounds, _markerMesh, _markerMaterial);
             _view = new KineticView(_config.Theme, _config.ShapeMaterial, _config.FxMaterial, _config.HeroSize, arenaRadius, bounds);
             _debris = new KineticDebris(_config, _typeMeshes, _config.ShapeMaterial, bounds);
             _clock = new FixedTickClock(SimTime.TickRate, _config.MaxTicksPerFrameAtX1);
@@ -195,6 +202,9 @@ namespace ShapesBattler.Presentation.Kinetic
             {
                 foreach (Material material in _tierMaterials) Object.Destroy(material);
             }
+
+            if (_markerMaterial != null) Object.Destroy(_markerMaterial);
+            if (_markerMesh != null) Object.Destroy(_markerMesh);
         }
 
         /// <summary>Радиус арены, в которую встаёт самая большая армия стенда, с запасом на отброс.</summary>

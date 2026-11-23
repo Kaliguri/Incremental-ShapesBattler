@@ -12,9 +12,6 @@ namespace ShapesBattler.Presentation.Kinetic
         /// <summary>Сколько кубиков в воронке торнадо.</summary>
         private const int VortexCubes = 220;
 
-        /// <summary>Сколько секунд расходится кольцо Телекинеза.</summary>
-        private const float PulseSeconds = 0.45f;
-
         private static readonly SkillSlotView[] SkillSlots =
         {
             new SkillSlotView("Wind Fist", "1 / Q"),
@@ -34,8 +31,6 @@ namespace ShapesBattler.Presentation.Kinetic
         private readonly InputAction[] _skillKeys = new InputAction[KineticSkillRules.Count];
         private readonly bool[] _skillPressed = new bool[KineticSkillRules.Count];
         private float _vortexSpin;
-        private float _pulseAge = float.MaxValue;
-        private Vector3 _pulseAt;
 
         private void StartSkills()
         {
@@ -78,12 +73,6 @@ namespace ShapesBattler.Presentation.Kinetic
             float gameDt = _paused ? 0f : realDt * _speed.TickMultiplier();
             _vortexSpin += gameDt;
 
-            foreach (KineticEvent e in _sim.Events)
-            {
-                if (e.Kind != KineticEventKind.Telekinesis) continue;
-                _pulseAge = 0f;
-                _pulseAt = new Vector3(e.Position.x, 0.03f, e.Position.y);
-            }
 
             NativeArray<WindWave> waves = _sim.Waves;
             for (int i = 0; i < waves.Length; i++)
@@ -107,26 +96,30 @@ namespace ShapesBattler.Presentation.Kinetic
                 float flicker = 0.85f + 0.15f * math.sin(_vortexSpin * 18f);
                 float diameter = rules.FlowRadius * 2f;
                 var at = new Vector3(hero.x, 0.05f, hero.y);
-                _view.Discs.Add(Matrix4x4.TRS(at, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.HeroAccent, 0.1f));
-                _view.Rings.Add(Matrix4x4.TRS(at, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.HeroAccent, 0.85f * flicker));
+                _view.Discs.Add(Matrix4x4.TRS(at, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.Hero, 0.18f));
+                _view.Rings.Add(Matrix4x4.TRS(at, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.HeroAccent, 0.9f * flicker));
 
-                // Стенка потока — кольцо кубиков, бегущее вокруг героя на высоте снарядов.
-                for (int i = 0; i < 24; i++)
+                // Стенка потока — два яруса кубиков, бегущих вокруг героя на высоте снарядов: видно всё время, пока
+                // поток держится.
+                for (int i = 0; i < 64; i++)
                 {
-                    float angle = i * (math.PI * 2f / 24f) + _vortexSpin * 4f;
+                    float tier = i % 2;
+                    float angle = i * (math.PI * 2f / 64f) + _vortexSpin * (1.6f + tier * 0.6f);
                     math.sincos(angle, out float sin, out float cos);
-                    var cube = new Vector3(hero.x + cos * rules.FlowRadius, 0.35f + 0.1f * math.sin(angle * 3f), hero.y + sin * rules.FlowRadius);
-                    _view.Cubes.Add(Matrix4x4.TRS(cube, Quaternion.Euler(0f, -math.degrees(angle), 45f), Vector3.one * 0.14f), theme.HeroAccent);
+                    var cube = new Vector3(hero.x + cos * rules.FlowRadius, 0.3f + tier * 0.45f + 0.08f * math.sin(angle * 3f), hero.y + sin * rules.FlowRadius);
+                    _view.Cubes.Add(Matrix4x4.TRS(cube, Quaternion.Euler(0f, -math.degrees(angle), 45f), Vector3.one * 0.2f), tier > 0f ? theme.Hero : theme.HeroAccent);
                 }
             }
 
-            if (_pulseAge < PulseSeconds)
+            if (_sim.PulseRadius >= 0f)
             {
-                _pulseAge += realDt;
-                float t = math.saturate(_pulseAge / PulseSeconds);
-                float diameter = math.lerp(1f, 24f, t);
-                _view.Rings.Add(Matrix4x4.TRS(_pulseAt, Quaternion.identity, new Vector3(diameter, 1f, diameter)),
-                    KineticView.WithAlpha(theme.HeroAccent, 1f - t));
+                // Сфера Телекинеза — расходящийся круг: полупрозрачная заливка и яркий фронт, который гаснет к краю.
+                float radius = math.lerp(_sim.PulsePreviousRadius, _sim.PulseRadius, alpha);
+                float t = math.saturate(radius / rules.TelekinesisRadius);
+                var at = new Vector3(_sim.PulseCenter.x, 0.03f, _sim.PulseCenter.y);
+                var size = new Vector3(radius * 2f, 1f, radius * 2f);
+                _view.Discs.Add(Matrix4x4.TRS(at, Quaternion.identity, size), KineticView.WithAlpha(theme.HeroAccent, 0.12f * (1f - t)));
+                _view.Rings.Add(Matrix4x4.TRS(at + Vector3.up * 0.01f, Quaternion.identity, size), KineticView.WithAlpha(theme.HeroAccent, 0.9f * (1f - t) + 0.1f));
             }
 
             for (int i = 0; i < KineticSkillRules.Count; i++)
@@ -157,10 +150,10 @@ namespace ShapesBattler.Presentation.Kinetic
                 uint hash = math.hash(new uint2((uint)i, 77u));
                 float share = (hash & 0xFFFF) / 65535f;
                 float phase = ((hash >> 16) & 0xFFFF) / 65535f;
-                float rise = math.frac(phase + _vortexSpin * (0.25f + 0.2f * share));
+                float rise = math.frac(phase + _vortexSpin * (0.1f + 0.08f * share));
                 float height = rise * rules.VortexHeight * grow;
                 float wall = math.lerp(rules.VortexCoreRadius, rules.VortexTopRadius, rise) * (0.85f + 0.3f * share);
-                float angle = phase * math.PI * 2f + _vortexSpin * rules.VortexSwirlSpeed / math.max(0.5f, wall);
+                float angle = phase * math.PI * 2f + _vortexSpin * rules.VortexSwirlSpeed * 0.4f / math.max(0.5f, wall);
                 math.sincos(angle, out float sin, out float cos);
                 var at = new Vector3(vortex.Center.x + cos * wall, height, vortex.Center.y + sin * wall);
                 float fade = 1f - math.saturate((rise - 0.85f) / 0.15f);
@@ -172,7 +165,6 @@ namespace ShapesBattler.Presentation.Kinetic
 
         private void ResetSkillView()
         {
-            _pulseAge = float.MaxValue;
             for (int i = 0; i < _skillPressed.Length; i++) _skillPressed[i] = false;
         }
 

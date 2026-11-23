@@ -23,17 +23,17 @@ MonoBehaviour:
     _size: {x: 0.55, y: 0.55}
     _bodyRadius: 0.32
     _moveSpeed: 1.6
-    _stopDistance: 24
+    _stopDistance: 14
     _retreatDistance: 0
     _mass: 1
     _hp: 10
     _attack: 0
-    _attackRange: 25
+    _attackRange: 15
     _attackInterval: 1.4
     _telegraph: 0.35
     _shotDamage: 3
-    _shotSpeed: 6
-    _shotRange: 27
+    _shotSpeed: 3
+    _shotRange: 17
     _lobFlightTime: 1.1
     _share: 0.7
     _backLine: 0
@@ -43,18 +43,18 @@ MonoBehaviour:
     _size: {x: 0.6, y: 0.6}
     _bodyRadius: 0.32
     _moveSpeed: 1.4
-    _stopDistance: 43
-    _retreatDistance: 38
+    _stopDistance: 28
+    _retreatDistance: 24
     _mass: 0.8
     _hp: 8
     _attack: 1
-    _attackRange: 45
+    _attackRange: 30
     _attackInterval: 3
     _telegraph: 0.5
     _shotDamage: 5
     _shotSpeed: 6
     _shotRange: 2.2
-    _lobFlightTime: 2.7
+    _lobFlightTime: 4
     _share: 0.3
     _backLine: 1
     _frontOrder: 2
@@ -96,9 +96,9 @@ MonoBehaviour:
   _heroMaxHp: 300
   _dodgeChance: 0.15
   _punchInterval: 0.25
-  _punchReach: 30
-  _punchSpeed: 8
-  _punchRange: 32
+  _punchReach: 20
+  _punchSpeed: 4
+  _punchRange: 22
   _punchRadius: 0.3
   _punchDamage: 12
   _punchImpulse: 3.5
@@ -133,9 +133,11 @@ MonoBehaviour:
   _vortexEjectMinShare: 0.25
   _flowCooldown: 10
   _flowDuration: 4
-  _flowRadius: 2.6
+  _flowRadius: 5
   _telekinesisCooldown: 12
-  _returnSpeed: 12
+  _telekinesisRadius: 18
+  _telekinesisSpeed: 24
+  _returnSpeed: 6
   _returnRange: 60
   _returnDamageMultiplier: 3
   _returnImpulse: 5

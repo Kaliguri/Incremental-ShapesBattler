@@ -49,6 +49,9 @@ namespace ShapesBattler.Sim.Kinetic
         private uint _nextWaveId;
         private uint _nextVortexId;
         private float _flowLeft;
+        private float2 _pulseCenter;
+        private float _pulseRadius = -1f;
+        private float _pulsePreviousRadius = -1f;
 
         /// <summary>Волны Кулака ветра в пути.</summary>
         public NativeArray<WindWave> Waves => _waves.AsArray();
@@ -58,6 +61,15 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Сколько секунд ещё действует Поток ветра; ноль — не действует.</summary>
         public float FlowLeft => _flowLeft;
+
+        /// <summary>Центр сферы Телекинеза — где стоял герой, когда её выпустил.</summary>
+        public float2 PulseCenter => _pulseCenter;
+
+        /// <summary>Радиус сферы Телекинеза на этом тике; меньше нуля — сферы нет.</summary>
+        public float PulseRadius => _pulseRadius;
+
+        /// <summary>Радиус сферы Телекинеза на прошлом тике — для интерполяции в показе.</summary>
+        public float PulsePreviousRadius => _pulsePreviousRadius;
 
         /// <summary>Сколько секунд осталось до готовности навыка.</summary>
         public float CooldownLeft(KineticSkill skill) => _cooldowns[(int)skill];
@@ -96,6 +108,8 @@ namespace ShapesBattler.Sim.Kinetic
             _nextWaveId = 0;
             _nextVortexId = 0;
             _flowLeft = 0f;
+            _pulseRadius = -1f;
+            _pulsePreviousRadius = -1f;
         }
 
         private void DisposeSkills()
@@ -142,6 +156,7 @@ namespace ShapesBattler.Sim.Kinetic
         {
             KineticSkillRules rules = _rules.Skills;
             CaptureShots(rules);
+            SpreadPulse(rules, dt);
             for (int w = _waves.Length - 1; w >= 0; w--)
             {
                 WindWave wave = _waves[w];
@@ -228,7 +243,10 @@ namespace ShapesBattler.Sim.Kinetic
                     break;
 
                 case KineticSkill.Telekinesis:
-                    Telekinesis(rules);
+                    _pulseCenter = _hero.Position;
+                    _pulseRadius = 0f;
+                    _pulsePreviousRadius = 0f;
+                    Emit(KineticEventKind.Telekinesis, _hero.Position, float2.zero, rules.TelekinesisRadius);
                     break;
 
                 default:
@@ -365,25 +383,33 @@ namespace ShapesBattler.Sim.Kinetic
             return false;
         }
 
-        /// <summary>Хватает все вражеские снаряды в полёте и шлёт каждый обратно его отправителю.</summary>
-        private void Telekinesis(KineticSkillRules rules)
+        /// <summary>
+        /// Сфера Телекинеза (ГД-решение 2026-11-23/17): расходится от точки выпуска и отталкивает от героя каждый
+        /// вражеский снаряд, через который прошёл её фронт, — он становится снарядом героя. Снаряды за фронтом и
+        /// снаряды, залетевшие внутрь уже после него, не трогает.
+        /// </summary>
+        private void SpreadPulse(KineticSkillRules rules, float dt)
         {
-            RebuildIndexById();
-            int grabbed = 0;
+            if (_pulseRadius < 0f) return;
+
+            _pulsePreviousRadius = _pulseRadius;
+            _pulseRadius = math.min(rules.TelekinesisRadius, _pulseRadius + rules.TelekinesisSpeed * dt);
+            float inner = _pulsePreviousRadius - 0.5f;
             for (int i = 0; i < _shots.Length; i++)
             {
                 KineticShot shot = _shots[i];
-                if (!shot.Hostile) continue;
+                if (!shot.Hostile || shot.TornadoId != 0) continue;
 
-                float2 senderAt = _indexById.TryGetValue(shot.SenderId, out int sender) ? _crowd.Current[sender].Position : shot.SenderOrigin;
-                Return(ref shot, math.normalizesafe(senderAt - shot.Position, -math.normalizesafe(shot.Velocity)), rules);
+                float distance = math.distance(shot.Position, _pulseCenter);
+                if (distance < inner || distance > _pulseRadius) continue;
+
+                Return(ref shot, math.normalizesafe(shot.Position - _pulseCenter, -math.normalizesafe(shot.Velocity)), rules);
                 shot.Kind = ShotKind.Returned;
-                shot.TargetId = shot.SenderId;
                 _shots[i] = shot;
-                grabbed++;
+                Emit(KineticEventKind.Reflect, shot.Position, shot.Velocity, 0f);
             }
 
-            Emit(KineticEventKind.Telekinesis, _hero.Position, float2.zero, grabbed);
+            if (_pulseRadius >= rules.TelekinesisRadius) _pulseRadius = _pulsePreviousRadius = -1f;
         }
 
         /// <summary>

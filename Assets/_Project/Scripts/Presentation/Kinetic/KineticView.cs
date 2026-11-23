@@ -97,12 +97,11 @@ namespace ShapesBattler.Presentation.Kinetic
                 float height = math.lerp(shot.PreviousHeight, shot.Height, alpha);
                 Vector3 at = new Vector3(ground.x, height, ground.y);
                 Color color = shot.Hostile ? _theme.EnemyShot : Color.Lerp(_theme.Hero, _theme.HeroAccent, 0.35f);
-                Quaternion spin = Quaternion.Euler(_spin * 40f, _spin * 57f, 0f);
 
                 if (shot.Kind == ShotKind.Punch) color = _theme.Hero;
 
                 // Тень каждого снаряда на земле: по ней видно, куда и как высоко он летит.
-                float shadow = (shot.Shape == ShotShape.Cube ? ShotSize : ShotSize * 0.5f) / (1f + height * 0.25f);
+                float shadow = ShotSize * 0.5f / (1f + height * 0.25f);
                 _discs.Add(Matrix4x4.TRS(new Vector3(ground.x + 0.1f + height * 0.12f, 0.012f, ground.y + 0.08f + height * 0.08f),
                     Quaternion.identity, new Vector3(shadow, 1f, shadow)), new Color(0f, 0f, 0f, 0.42f));
 
@@ -112,32 +111,15 @@ namespace ShapesBattler.Presentation.Kinetic
                 if (motion.sqrMagnitude < 1e-8f) motion = new Vector3(shot.Velocity.x, 0f, shot.Velocity.y);
                 Quaternion facing = Quaternion.LookRotation(motion + Vector3.forward * 1e-5f);
 
-                // Фигура снаряда — та, с которой он вылетел; сторона меняет только цвет (ГД-решение 2026-11-23/16).
-                switch (shot.Shape)
+                // Фигура снаряда — та, с которой он вылетел; сторона меняет только цвет (ГД-решение 2026-11-23/16). Пока
+                // у всех одна — стрела: тонкая игла носом по полёту (ГД-решение 2026-11-23/17).
+                _solids.Add(Matrix4x4.TRS(at, facing, new Vector3(0.07f, 0.07f, 0.55f)), color);
+                if (shot.Hostile && shot.Kind == ShotKind.Lob)
                 {
-                    case ShotShape.Arrow:
-                        // Стрела лучника: тонкая игла, носом по полёту (ГД-решение 2026-11-23/15).
-                        _solids.Add(Matrix4x4.TRS(at, facing, new Vector3(0.06f, 0.06f, 0.5f)), color);
-                        if (shot.Hostile && shot.Kind == ShotKind.Lob)
-                        {
-                            // Метка падения читает, куда воткнётся стрела (карточка стиля, «Пространство»).
-                            float landing = shot.Radius * 1.4f;
-                            _discs.Add(Matrix4x4.TRS(new Vector3(shot.Target.x, 0.015f, shot.Target.y), Quaternion.identity,
-                                new Vector3(landing, 1f, landing)), new Color(0f, 0f, 0f, 0.3f));
-                        }
-
-                        break;
-
-                    case ShotShape.Diamond:
-                        // Плевок ближника — мелкий ромбик, как в мокапе.
-                        _solids.Add(Matrix4x4.TRS(at, facing * Quaternion.Euler(0f, 0f, 45f),
-                            new Vector3(ShotSize * 0.33f, ShotSize * 0.33f, ShotSize * 0.6f)), color);
-                        break;
-
-                    default:
-                        // Удар героя — крутящийся кубик его цвета.
-                        _solids.Add(Matrix4x4.TRS(at, spin, Vector3.one * (ShotSize * 0.75f)), color);
-                        break;
+                    // Метка падения читает, куда воткнётся навесная стрела (карточка стиля, «Пространство»).
+                    float landing = shot.Radius * 1.4f;
+                    _discs.Add(Matrix4x4.TRS(new Vector3(shot.Target.x, 0.015f, shot.Target.y), Quaternion.identity,
+                        new Vector3(landing, 1f, landing)), new Color(0f, 0f, 0f, 0.3f));
                 }
             }
         }

@@ -159,7 +159,9 @@ namespace ShapesBattler.Sim.Crowd
                 heading += spinSpeed * dt;
                 if (height <= 0f)
                 {
-                    // Падает на грань: кувырок встаёт на ближайшую четверть оборота, вращение гаснет о землю.
+                    // Падает на грань: кувырок встаёт на ближайшую четверть оборота в пределах полуоборота — на бок,
+                    // на спину или на верх, — вращение гаснет о землю.
+                    tumble = math.atan2(math.sin(tumble), math.cos(tumble));
                     tumble = math.round(tumble / (math.PI * 0.5f)) * (math.PI * 0.5f);
                     tumbleSpeed = 0f;
                     spinSpeed = 0f;
@@ -180,7 +182,7 @@ namespace ShapesBattler.Sim.Crowd
                     else
                     {
                         pose = CrowdPose.Recovering;
-                        poseTimer = Physics.RecoverSeconds;
+                        poseTimer = RecoverTime(tumble);
                     }
                 }
             }
@@ -198,7 +200,7 @@ namespace ShapesBattler.Sim.Crowd
                     // Поднялся с земли — эпизод удара закрыт, даже если его ещё тащит: иначе тело, которое без
                     // остановки крутит вихрь, получило бы урон от падения один раз за весь вихрь.
                     pose = CrowdPose.Recovering;
-                    poseTimer = Physics.RecoverSeconds;
+                    poseTimer = RecoverTime(tumble);
                     spent = false;
                 }
             }
@@ -252,6 +254,13 @@ namespace ShapesBattler.Sim.Crowd
                 HomeHeading = self.HomeHeading,
             };
         }
+
+        /// <summary>
+        /// Сколько тело переворачивается на свою верхнюю грань: <see cref="CrowdPhysics.RecoverSeconds"/> на четверть
+        /// оборота — с бока быстрее, со спины вдвое дольше, вставшее на верх только доворачивает курс.
+        /// </summary>
+        private float RecoverTime(float tumble) =>
+            Physics.RecoverSeconds * math.max(0.35f, math.abs(tumble) / (math.PI * 0.5f));
 
         /// <summary>
         /// Удар, оторвавший тело от земли, закручивает его: кувырок по ходу удара и вращение вокруг вертикали со

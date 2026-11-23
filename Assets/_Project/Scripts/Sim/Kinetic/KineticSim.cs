@@ -275,7 +275,7 @@ namespace ShapesBattler.Sim.Kinetic
             _shots.Add(new KineticShot
             {
                 Kind = ShotKind.Punch,
-                Shape = ShotShape.Cube,
+                Shape = ShotShape.Arrow,
                 Position = _hero.Position + direction * _rules.HeroRadius,
                 PreviousPosition = _hero.Position,
                 Height = _rules.ShotHeight,
@@ -312,7 +312,7 @@ namespace ShapesBattler.Sim.Kinetic
             if (stats.Attack == KineticAttack.ShortShot)
             {
                 shot.Kind = ShotKind.Short;
-                shot.Shape = ShotShape.Diamond;
+                shot.Shape = ShotShape.Arrow;
                 shot.Height = shot.PreviousHeight = _rules.ShotHeight;
                 shot.Velocity = direction * stats.ShotSpeed;
                 shot.RangeLeft = stats.ShotRange;

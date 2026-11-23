@@ -241,10 +241,10 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _punchInterval = 0.25f;
 
         [Tooltip("С какой дистанции до цели бьёт и перестаёт подходить, м.")]
-        [SerializeField] private float _punchReach = 30f;
+        [SerializeField] private float _punchReach = 20f;
 
-        [SerializeField] private float _punchSpeed = 8f;
-        [SerializeField] private float _punchRange = 32f;
+        [SerializeField] private float _punchSpeed = 4f;
+        [SerializeField] private float _punchRange = 22f;
         [SerializeField] private float _punchRadius = 0.3f;
         [SerializeField] private float _punchDamage = 12f;
 
@@ -317,14 +317,18 @@ namespace ShapesBattler.Presentation.Kinetic
         [SerializeField] private float _flowCooldown = 10f;
         [SerializeField] private float _flowDuration = 4f;
         [Tooltip("Радиус вокруг героя, на котором снаряды отражаются, м.")]
-        [SerializeField] private float _flowRadius = 2.6f;
+        [SerializeField] private float _flowRadius = 5f;
 
         [Header("Skill: Telekinesis (4 / R)")]
         [SerializeField] private float _telekinesisCooldown = 12f;
+        [Tooltip("До какого радиуса расходится сфера Телекинеза, м.")]
+        [SerializeField] private float _telekinesisRadius = 18f;
+        [Tooltip("Скорость, с которой расходится сфера, м/с.")]
+        [SerializeField] private float _telekinesisSpeed = 24f;
 
         [Header("Returned and reflected shots")]
         [Tooltip("Скорость отражённого и возвращённого снаряда, м/с.")]
-        [SerializeField] private float _returnSpeed = 12f;
+        [SerializeField] private float _returnSpeed = 6f;
         [Tooltip("Сколько метров летит, если цель потеряна.")]
         [SerializeField] private float _returnRange = 60f;
         [Tooltip("Множитель урона вражеского снаряда, когда он летит обратно.")]
@@ -462,6 +466,8 @@ namespace ShapesBattler.Presentation.Kinetic
                 ReturnDamageMultiplier = _returnDamageMultiplier,
                 ReturnImpulse = _returnImpulse,
                 TelekinesisCooldown = _telekinesisCooldown,
+                TelekinesisRadius = _telekinesisRadius,
+                TelekinesisSpeed = _telekinesisSpeed,
             },
         };
 

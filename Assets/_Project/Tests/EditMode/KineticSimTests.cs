@@ -255,7 +255,7 @@ namespace ShapesBattler.Tests.Kinetic
         }
 
         [Test]
-        public void TelekinesisSendsEveryShotBackToItsSender()
+        public void TelekinesisSpherePushesShotsOnItsWayAwayFromTheHero()
         {
             KineticRules rules = Rules();
             rules.HeroSpeed = 0.01f;
@@ -263,19 +263,32 @@ namespace ShapesBattler.Tests.Kinetic
             sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
             sim.Immortal = true;
 
-            // Хватаем навес на середине пути, а не в момент вылета у самого отправителя.
             for (int t = 0; t < SimTime.TickRate * 4 && (sim.Shots.Length == 0 || sim.Shots[0].Elapsed < 0.45f); t++) sim.Step();
             Assert.That(sim.Shots.Length, Is.GreaterThan(0), "the ranged enemy has a lob in the air");
 
-            float before = sim.Enemies[0].Hp;
             Assert.IsTrue(sim.TryCast(KineticSkill.Telekinesis, float2.zero));
-            sim.Step();
-            Assert.IsFalse(sim.Shots[0].Hostile, "the grabbed shot is the hero's now");
+            for (int t = 0; t < SimTime.TickRate && sim.Shots.Length > 0 && sim.Shots[0].Hostile; t++) sim.Step();
 
-            for (int t = 0; t < SimTime.TickRate * 2; t++) sim.Step();
+            Assert.That(sim.Shots.Length, Is.GreaterThan(0));
+            KineticShot shot = sim.Shots[0];
+            Assert.IsFalse(shot.Hostile, "the sphere front pushed the shot and made it the hero's");
+            Assert.That(math.dot(shot.Velocity, shot.Position - sim.Hero.Position), Is.GreaterThan(0f), "it flies away from the hero");
+            Assert.AreEqual(ShotShape.Arrow, shot.Shape, "a pushed shot keeps its shape");
+        }
 
-            Assert.That(before - (sim.Crowd.Count > 0 ? sim.Enemies[0].Hp : 0f), Is.GreaterThan(5f),
-                "the shot came back to the one who threw it, harder");
+        [Test]
+        public void WindFlowHoldsForItsWholeDuration()
+        {
+            KineticRules rules = Rules();
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(40f, 40f), Kind = Melee } }, float2.zero, new float2(1f, 1f), 3u);
+
+            Assert.IsTrue(sim.TryCast(KineticSkill.WindFlow, float2.zero));
+            sim.Step((int)(SimTime.TickRate * (rules.Skills.FlowDuration - 0.2f)));
+            Assert.That(sim.FlowLeft, Is.GreaterThan(0f), "the flow is still up near the end of its duration");
+
+            sim.Step(SimTime.TickRate);
+            Assert.AreEqual(0f, sim.FlowLeft, "and is gone after it");
         }
 
         [Test]
@@ -479,7 +492,7 @@ namespace ShapesBattler.Tests.Kinetic
                 VortexEjectSpeed = 12f, VortexEjectMinShare = 0.25f,
                 FlowCooldown = 10f, FlowDuration = 4f, FlowRadius = 2.6f,
                 ReturnSpeed = 18f, ReturnRange = 40f, ReturnDamageMultiplier = 3f, ReturnImpulse = 5f,
-                TelekinesisCooldown = 12f,
+                TelekinesisCooldown = 12f, TelekinesisRadius = 18f, TelekinesisSpeed = 24f,
             },
         };
 

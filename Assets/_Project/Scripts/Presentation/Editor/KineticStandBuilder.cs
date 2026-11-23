@@ -93,12 +93,12 @@ namespace ShapesBattler.Presentation.Editor
             {
                 SerializedProperty types = so.FindProperty("_types");
                 types.arraySize = 2;
-                // Только обычные ближники и лучники; ближники бьют с 25 м, лучники — стрелами с 45 м
-                // (ГД-решения 2026-11-23/15, /16).
-                Type(types.GetArrayElementAtIndex(0), "Melee", EnemyShape.Cube, new Vector2(0.55f, 0.55f), 0.32f, 1.6f, 24f, 0f, 1f, 10f,
-                    KineticAttack.ShortShot, 25f, 1.4f, 0.35f, 3f, 6f, 27f, 1.1f, 0.7f, false, 1);
-                Type(types.GetArrayElementAtIndex(1), "Archer", EnemyShape.Pyramid, new Vector2(0.6f, 0.6f), 0.32f, 1.4f, 43f, 38f, 0.8f, 8f,
-                    KineticAttack.Lob, 45f, 3f, 0.5f, 5f, 6f, 27f, 2.7f, 0.3f, true, 2);
+                // Только обычные ближники и лучники; ближники бьют с 15 м, лучники — стрелами с 30 м
+                // (ГД-решения 2026-11-23/15, /17).
+                Type(types.GetArrayElementAtIndex(0), "Melee", EnemyShape.Cube, new Vector2(0.55f, 0.55f), 0.32f, 1.6f, 14f, 0f, 1f, 10f,
+                    KineticAttack.ShortShot, 15f, 1.4f, 0.35f, 3f, 3f, 17f, 1.1f, 0.7f, false, 1);
+                Type(types.GetArrayElementAtIndex(1), "Archer", EnemyShape.Pyramid, new Vector2(0.6f, 0.6f), 0.32f, 1.4f, 28f, 24f, 0.8f, 8f,
+                    KineticAttack.Lob, 30f, 3f, 0.5f, 5f, 3f, 17f, 4f, 0.3f, true, 2);
 
                 SerializedProperty tiers = so.FindProperty("_tiers");
                 // Пока одна ступень и один цвет у всех (ГД-решение 2026-11-23/14).

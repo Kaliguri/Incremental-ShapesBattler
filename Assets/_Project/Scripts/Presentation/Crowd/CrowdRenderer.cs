@@ -76,6 +76,9 @@ namespace ShapesBattler.Presentation.Crowd
         private NativeArray<float3> _sizes;
         private NativeArray<float> _noSquash;
         private NativeArray<float4> _colors;
+        private NativeArray<float4x4> _markerMatrices;
+        private readonly Mesh _markerMesh;
+        private RenderParams _markerParams;
         private NativeArray<float3> _toWhite;
 
         /// <param name="shapes">Вид каждого типа; индекс совпадает с <see cref="CrowdAgent.Kind"/>.</param>
@@ -84,7 +87,28 @@ namespace ShapesBattler.Presentation.Crowd
         /// <param name="tintSeed">Сид разброса: тот же сид — те же оттенки у тех же ячеек отрезка.</param>
         /// <param name="worldBounds">Границы, в которых толпа может оказаться: по ним Unity отсекает вызов целиком.</param>
         public CrowdRenderer(CrowdShape[] shapes, int capacity, float tintVariation, uint tintSeed, Bounds worldBounds)
+            : this(shapes, capacity, tintVariation, tintSeed, worldBounds, null, null)
         {
+        }
+
+        /// <param name="shapes">Вид каждого типа; индекс совпадает с <see cref="CrowdAgent.Kind"/>.</param>
+        /// <param name="capacity">Сколько экземпляров рендерер вмещает.</param>
+        /// <param name="tintVariation">Разброс яркости экземпляров вокруг цвета материала, 0..1.</param>
+        /// <param name="tintSeed">Сид разброса.</param>
+        /// <param name="worldBounds">Границы, в которых толпа может оказаться.</param>
+        /// <param name="markerMesh">
+        /// Сетка метки верха — «точки» на верхней грани каждой фигуры, по которой видно, где у неё верх и на какую
+        /// грань она упала; <c>null</c> — без метки.
+        /// </param>
+        /// <param name="markerMaterial">Материал метки с GPU-инстансингом; обязателен вместе с сеткой.</param>
+        public CrowdRenderer(CrowdShape[] shapes, int capacity, float tintVariation, uint tintSeed, Bounds worldBounds, Mesh markerMesh,
+            Material markerMaterial)
+        {
+            if ((markerMesh == null) != (markerMaterial == null))
+                throw new ArgumentException("The up marker needs both a mesh and a material.", nameof(markerMaterial));
+            if (markerMaterial != null && !markerMaterial.enableInstancing)
+                throw new ArgumentException($"Material '{markerMaterial.name}' must have GPU instancing enabled.", nameof(markerMaterial));
+
             if (shapes == null || shapes.Length == 0) throw new ArgumentException("At least one crowd shape is required.", nameof(shapes));
             if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity), capacity, "Capacity must be positive.");
 
@@ -98,6 +122,17 @@ namespace ShapesBattler.Presentation.Crowd
             _noSquash = new NativeArray<float>(1, Allocator.Persistent);
             _colors = new NativeArray<float4>(capacity, Allocator.Persistent);
             _toWhite = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
+            _markerMesh = markerMesh;
+            _markerMatrices = new NativeArray<float4x4>(markerMesh != null ? capacity : 1, Allocator.Persistent);
+            if (markerMaterial != null)
+            {
+                _markerParams = new RenderParams(markerMaterial)
+                {
+                    worldBounds = worldBounds,
+                    shadowCastingMode = ShadowCastingMode.Off,
+                    receiveShadows = true,
+                };
+            }
 
             int chunksPerKind = (capacity + ChunkSize - 1) / ChunkSize;
             _chunkBlocks = new MaterialPropertyBlock[shapes.Length][];
@@ -174,6 +209,8 @@ namespace ShapesBattler.Presentation.Crowd
                 HasSquash = hasSquash,
                 Slots = _slots,
                 Matrices = _matrices,
+                MarkerMatrices = _markerMatrices,
+                HasMarker = _markerMesh != null,
             }.Schedule(count, 256, slots).Complete();
 
             if (hasFlash)
@@ -212,6 +249,11 @@ namespace ShapesBattler.Presentation.Crowd
                     _renderParams[kind].matProps = _chunkBlocks[kind][chunk];
                     Graphics.RenderMeshInstanced(
                         _renderParams[kind], _shapes[kind].Mesh, 0, instances, math.min(ChunkSize, kindCount - offset), kindStart + offset);
+                    if (_markerMesh != null)
+                    {
+                        Graphics.RenderMeshInstanced(_markerParams, _markerMesh, 0, _markerMatrices.Reinterpret<Matrix4x4>(),
+                            math.min(ChunkSize, kindCount - offset), kindStart + offset);
+                    }
                 }
             }
         }
@@ -225,6 +267,7 @@ namespace ShapesBattler.Presentation.Crowd
             if (_noSquash.IsCreated) _noSquash.Dispose();
             if (_colors.IsCreated) _colors.Dispose();
             if (_toWhite.IsCreated) _toWhite.Dispose();
+            if (_markerMatrices.IsCreated) _markerMatrices.Dispose();
         }
 
         /// <summary>
@@ -337,6 +380,10 @@ namespace ShapesBattler.Presentation.Crowd
             [NativeDisableParallelForRestriction]
             [WriteOnly] public NativeArray<float4x4> Matrices;
 
+            [NativeDisableParallelForRestriction]
+            [WriteOnly] public NativeArray<float4x4> MarkerMatrices;
+            public bool HasMarker;
+
             public void Execute(int index)
             {
                 CrowdAgent from = Previous[index];
@@ -363,7 +410,13 @@ namespace ShapesBattler.Presentation.Crowd
                     ? quaternion.RotateY(heading)
                     : math.mul(math.mul(quaternion.RotateY(to.TumbleYaw), quaternion.RotateX(tilt)), quaternion.RotateY(heading - to.TumbleYaw));
 
-                Matrices[Slots[index]] = float4x4.TRS(new float3(position.x, height + lift, position.y), rotation, size);
+                float4x4 body = float4x4.TRS(new float3(position.x, height + lift, position.y), rotation, size);
+                Matrices[Slots[index]] = body;
+
+                // Метка верха — плоская «точка» по центру верхней грани, в долях габарита фигуры: едет с телом
+                // и кувыркается вместе с ним.
+                if (HasMarker)
+                    MarkerMatrices[Slots[index]] = math.mul(body, float4x4.TRS(new float3(0f, 0.5f, 0f), quaternion.identity, new float3(0.38f, 0.08f, 0.38f)));
             }
         }
     }

@@ -14,7 +14,7 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Поток ветра: несколько секунд зеркально отражает вражеские снаряды вокруг героя.</summary>
         WindFlow = 2,
 
-        /// <summary>Телекинез: хватает все вражеские снаряды в полёте и шлёт каждый обратно отправителю.</summary>
+        /// <summary>Телекинез: сфера расходится от героя и отталкивает от него все вражеские снаряды на своём пути.</summary>
         Telekinesis = 3,
     }
 
@@ -95,6 +95,12 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Телекинез: откат, с.</summary>
         public float TelekinesisCooldown;
 
+        /// <summary>Телекинез: до какого радиуса расходится сфера, м.</summary>
+        public float TelekinesisRadius;
+
+        /// <summary>Телекинез: скорость, с которой расходится сфера, м/с.</summary>
+        public float TelekinesisSpeed;
+
         /// <summary>Откат навыка, с.</summary>
         public float CooldownOf(KineticSkill skill)
         {
@@ -141,6 +147,8 @@ namespace ShapesBattler.Sim.Kinetic
             NonNegative(ReturnDamageMultiplier, nameof(ReturnDamageMultiplier));
             NonNegative(ReturnImpulse, nameof(ReturnImpulse));
             Positive(TelekinesisCooldown, nameof(TelekinesisCooldown));
+            Positive(TelekinesisRadius, nameof(TelekinesisRadius));
+            Positive(TelekinesisSpeed, nameof(TelekinesisSpeed));
         }
 
         private static void Positive(float value, string name)

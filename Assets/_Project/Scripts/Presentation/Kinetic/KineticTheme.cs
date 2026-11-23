@@ -49,6 +49,9 @@ namespace ShapesBattler.Presentation.Kinetic
         [Tooltip("Цвет вражеских снарядов.")]
         [SerializeField] private Color _enemyShot = new Color(1f, 0.42f, 0.3f);
 
+        [Tooltip("Цвет метки верха — точки на верхней грани врага: на эту грань он переворачивается, чтобы встать.")]
+        [SerializeField] private Color _marker = new Color(0.957f, 0.945f, 0.918f);
+
         [Tooltip("Цвет трупов: к нему тело блёкнет, пока тает.")]
         [SerializeField] private Color _corpse = new Color(0.3f, 0.27f, 0.25f);
 
@@ -60,6 +63,7 @@ namespace ShapesBattler.Presentation.Kinetic
         public Color HeroAccent => _heroAccent;
         public Color EnemyShot => _enemyShot;
         public Color Corpse => _corpse;
+        public Color Marker => _marker;
 
         /// <summary>Сколько ступеней задано.</summary>
         public int TierCount => _tiers?.Length ?? 0;
