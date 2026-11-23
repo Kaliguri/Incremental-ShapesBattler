@@ -12,6 +12,11 @@ namespace ShapesBattler.Presentation.Beam
         Enter = 1,
         Q = 2,
         E = 3,
+        Up = 4,
+        Down = 5,
+        Left = 6,
+        Right = 7,
+        Delete = 8,
     }
 
     /// <summary>
@@ -52,6 +57,12 @@ namespace ShapesBattler.Presentation.Beam
                 case HotkeyKey.Enter: return "ENTER";
                 case HotkeyKey.Q: return "Q";
                 case HotkeyKey.E: return "E";
+                // В Bahnschrift нет стрелок: чип навигации рисует их фигурами, а эти подписи — запасные.
+                case HotkeyKey.Up: return "^";
+                case HotkeyKey.Down: return "v";
+                case HotkeyKey.Left: return "‹";
+                case HotkeyKey.Right: return "›";
+                case HotkeyKey.Delete: return "DEL";
                 default: throw new ArgumentOutOfRangeException(nameof(key), key, "No caption for this key.");
             }
         }
@@ -96,6 +107,21 @@ namespace ShapesBattler.Presentation.Beam
                 case HotkeyKey.E:
                     yield return "<Keyboard>/e";
                     break;
+                case HotkeyKey.Up:
+                    yield return "<Keyboard>/upArrow";
+                    break;
+                case HotkeyKey.Down:
+                    yield return "<Keyboard>/downArrow";
+                    break;
+                case HotkeyKey.Left:
+                    yield return "<Keyboard>/leftArrow";
+                    break;
+                case HotkeyKey.Right:
+                    yield return "<Keyboard>/rightArrow";
+                    break;
+                case HotkeyKey.Delete:
+                    yield return "<Keyboard>/delete";
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(key), key, "No binding for this key.");
             }
@@ -134,6 +160,36 @@ namespace ShapesBattler.Presentation.Beam
             Chip chip = MakeChip(secondAction, first, second);
             _bindings.Add(new Binding(first, firstAction, chip));
             _bindings.Add(new Binding(second, secondAction, chip));
+            return this;
+        }
+
+        /// <summary>
+        /// Один чип «← ↑ ↓ →» для навигации по экрану; Enter, если он ещё не занят, нажимает выбранный элемент.
+        /// </summary>
+        public HotkeyBar AddNavigation(BeamNavigation navigation, bool enterPresses)
+        {
+            if (navigation == null) throw new ArgumentNullException(nameof(navigation));
+
+            Chip chip = MakeChip(() => { });
+            var arrows = new VisualElement { pickingMode = PickingMode.Ignore };
+            arrows.AddToClassList("beam-hotkey__key");
+            arrows.AddToClassList("beam-hotkey__arrows");
+            // Порядок чипа на вайрфреймах: ← ↑ ↓ →. Треугольник ShapeIcon смотрит вверх, остальные — поворотом.
+            foreach (float angle in new[] { 270f, 0f, 180f, 90f })
+            {
+                var arrow = new ShapeIcon { Shape = IconShape.Triangle, Filled = true };
+                arrow.AddToClassList("beam-hotkey__arrow");
+                arrow.style.rotate = new Rotate(new Angle(angle, AngleUnit.Degree));
+                arrows.Add(arrow);
+            }
+
+            chip.Root.Insert(0, arrows);
+            _bindings.Add(new Binding(HotkeyKey.Left, () => navigation.Move(UnityEngine.Vector2.left), chip));
+            _bindings.Add(new Binding(HotkeyKey.Right, () => navigation.Move(UnityEngine.Vector2.right), chip));
+            // Ось y UI Toolkit смотрит вниз: «вверх» — отрицательный y.
+            _bindings.Add(new Binding(HotkeyKey.Up, () => navigation.Move(UnityEngine.Vector2.down), chip));
+            _bindings.Add(new Binding(HotkeyKey.Down, () => navigation.Move(UnityEngine.Vector2.up), chip));
+            if (enterPresses) _bindings.Add(new Binding(HotkeyKey.Enter, navigation.PressSelected, chip));
             return this;
         }
 

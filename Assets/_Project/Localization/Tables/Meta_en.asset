@@ -277,6 +277,31 @@ MonoBehaviour:
     m_Localized: Upgrades
     m_Metadata:
       m_Items: []
+  - m_Id: 309981571248128
+    m_Localized: Accent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309981629968384
+    m_Localized: The main colour of the interface. Every accent works in both the
+      dark and the light mode.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309981629968385
+    m_Localized: Azure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309981629968386
+    m_Localized: Amber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309981629968387
+    m_Localized: Jade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309981629968388
+    m_Localized: Amethyst
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -537,3 +537,495 @@
 .beam-hotkey:hover .beam-hotkey__label {
     color: var(--text);
 }
+
+/* ---------- Сейф-зона и версия (ГД-решение 2026-11-23/29) ---------- */
+
+/* Контент экрана — внутри 64×40 px при 1920×1080, одинаково со всех сторон. */
+.beam-safe {
+    position: absolute;
+    left: 64px;
+    top: 40px;
+    right: 64px;
+    bottom: 40px;
+}
+
+/* Версия — в крайней полосе у самого края, вне сейф-зоны. */
+.beam-version {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+}
+
+/* ---------- Нажимаемые: выбор стрелками и выключенное ---------- */
+
+.beam-pressable {
+    border-width: 1px;
+    border-color: var(--line);
+}
+
+.beam-pressable:hover,
+.beam-pressable--selected {
+    border-color: var(--accent);
+}
+
+.beam-pressable--disabled,
+.beam-pressable--disabled:hover {
+    border-color: var(--line);
+    opacity: 0.55;
+}
+
+/* ---------- Кнопка-компонент (BeamButton) ---------- */
+
+.beam-button__label {
+    font-size: 17px;
+    letter-spacing: 5px;
+    -unity-text-align: middle-center;
+}
+
+.beam-button.beam-pressable {
+    border-color: var(--accent);
+}
+
+.beam-button--danger.beam-pressable {
+    border-color: var(--danger);
+}
+
+.beam-button.beam-pressable--selected {
+    background-color: var(--accent-soft);
+}
+
+.beam-button--primary.beam-pressable--selected {
+    background-color: var(--accent);
+    border-color: var(--text);
+}
+
+.beam-button--danger.beam-pressable--selected {
+    background-color: var(--danger-soft);
+}
+
+/* ---------- Плитка (BeamTile) ---------- */
+
+.beam-tile {
+    overflow: hidden;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--panel);
+}
+
+.beam-tile--image {
+    justify-content: flex-end;
+    align-items: flex-start;
+    background-color: var(--panel-edge);
+}
+
+.beam-tile__image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.beam-tile__text {
+    align-items: center;
+    padding: 18px 22px;
+}
+
+.beam-tile--image .beam-tile__text {
+    align-items: flex-start;
+}
+
+.beam-tile__title {
+    font-size: 30px;
+    letter-spacing: 9px;
+    color: var(--text);
+    padding: 3px 8px;
+    -unity-text-align: middle-center;
+}
+
+.beam-tile:hover .beam-tile__title,
+.beam-tile.beam-pressable--selected .beam-tile__title {
+    color: var(--accent-text);
+    background-color: var(--accent);
+}
+
+.beam-tile.beam-pressable--disabled .beam-tile__title,
+.beam-tile.beam-pressable--disabled:hover .beam-tile__title {
+    color: var(--text-dim);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.beam-tile.beam-pressable--disabled {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.beam-tile__caption {
+    margin-top: 8px;
+    padding: 0 8px;
+    font-size: 17px;
+    letter-spacing: 3px;
+    color: var(--text);
+    white-space: normal;
+}
+
+.beam-tile--compact .beam-tile__title {
+    font-size: 22px;
+    letter-spacing: 6px;
+}
+
+.beam-tile--compact .beam-tile__caption {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--text-dim);
+}
+
+/* ---------- Строка настроек: правый слот ---------- */
+
+.beam-row__control {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* ---------- Тултип (BeamTooltip) ---------- */
+
+.beam-tooltip {
+    width: 400px;
+    padding: 14px;
+    background-color: var(--glass);
+    border-width: 1px;
+    border-color: var(--accent);
+}
+
+.beam-tooltip__media {
+    height: 180px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--panel-edge);
+    border-width: 1px;
+    border-color: var(--line);
+}
+
+.beam-tooltip__media-icon {
+    width: 72px;
+    height: 72px;
+    --icon-color: var(--accent);
+}
+
+.beam-tooltip__no-image {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+}
+
+.beam-tooltip__name {
+    margin-top: 12px;
+    font-size: 21px;
+    letter-spacing: 6px;
+    white-space: normal;
+}
+
+.beam-tooltip__meta {
+    margin-top: 6px;
+    padding-bottom: 8px;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    white-space: normal;
+    border-bottom-width: 1px;
+    border-color: var(--line);
+}
+
+.beam-tooltip__description {
+    margin-top: 10px;
+    font-size: 16px;
+    white-space: normal;
+}
+
+.beam-tooltip__bonus {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top-width: 1px;
+    border-color: var(--line);
+}
+
+.beam-tooltip__star {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    --icon-color: var(--line);
+}
+
+.beam-tooltip__star--on {
+    --icon-color: var(--accent);
+}
+
+.beam-tooltip__bonus-text {
+    flex-shrink: 1;
+    font-size: 15px;
+    white-space: normal;
+    color: var(--text-dim);
+}
+
+.beam-tooltip--earned .beam-tooltip__bonus-text {
+    color: var(--text);
+}
+
+/* ---------- Полоса ресурса (ResourceBar), ГД 2026-11-23/30 ---------- */
+
+.resource-bar {
+    justify-content: center;
+    margin-bottom: 4px;
+    background-color: var(--panel-edge);
+    border-width: 1px;
+    border-color: var(--line);
+}
+
+.resource-bar__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.resource-bar__label {
+    margin-left: 8px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--text);
+}
+
+.resource-bar--shield {
+    height: 26px;
+}
+
+.resource-bar--shield .resource-bar__fill {
+    background-color: var(--accent);
+}
+
+.resource-bar--health {
+    height: 10px;
+}
+
+.resource-bar--health .resource-bar__fill {
+    background-color: var(--danger);
+}
+
+.resource-bar--health .resource-bar__label {
+    display: none;
+}
+
+.resource-bar--mana {
+    height: 16px;
+}
+
+.resource-bar--mana .resource-bar__fill {
+    background-color: var(--text);
+}
+
+/* ---------- Клетка навыка (SkillCell), 72 px, ГД 2026-11-23/32 ---------- */
+
+.skill-cell {
+    width: 72px;
+    height: 72px;
+    margin: 0 6px 6px 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--glass);
+    border-width: 1px;
+    border-color: var(--line);
+}
+
+.skill-cell--ready {
+    border-color: var(--accent);
+}
+
+.skill-cell__icon {
+    width: 38px;
+    height: 38px;
+    --icon-color: var(--accent);
+}
+
+.skill-cell--starved .skill-cell__icon {
+    --icon-color: var(--text-dim);
+}
+
+.skill-cell__cooldown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--scrim);
+}
+
+.skill-cell__key {
+    position: absolute;
+    left: 4px;
+    top: 2px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--text);
+}
+
+.skill-cell--empty .skill-cell__key {
+    color: var(--text-dim);
+}
+
+/* ---------- Счётчик армии (ArmyCounter), ГД 2026-11-23/29 ---------- */
+
+.army-counter {
+    align-items: center;
+    padding: 8px 26px;
+    background-color: var(--glass);
+    border-width: 1px;
+    border-color: var(--line);
+}
+
+.army-counter__headline {
+    font-size: 44px;
+    letter-spacing: 8px;
+    color: var(--text);
+}
+
+.army-counter__caption {
+    font-size: 17px;
+    letter-spacing: 4px;
+    color: var(--accent);
+}
+
+/* ---------- Слот сохранения (SaveSlotCard), ГД 2026-11-23/30 ---------- */
+
+.save-slot {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.save-slot__card {
+    flex-grow: 1;
+    padding: 22px;
+    background-color: var(--glass);
+}
+
+.save-slot__media {
+    height: 320px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--panel-edge);
+    border-width: 1px;
+    border-color: var(--line);
+}
+
+.save-slot__title {
+    font-size: 26px;
+    letter-spacing: 8px;
+    padding: 3px 10px;
+    color: var(--text);
+}
+
+.save-slot__card:hover .save-slot__title,
+.save-slot__card.beam-pressable--selected .save-slot__title {
+    color: var(--accent-text);
+    background-color: var(--accent);
+}
+
+.save-slot__lines {
+    flex-grow: 1;
+    margin-top: 22px;
+    align-items: center;
+    justify-content: center;
+}
+
+.save-slot__line {
+    margin-bottom: 6px;
+    font-size: 18px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.save-slot--empty .save-slot__card,
+.save-slot--empty .save-slot__media {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.save-slot--empty .save-slot__title,
+.save-slot--empty .save-slot__line {
+    color: var(--text-dim);
+}
+
+.save-slot__delete {
+    height: 60px;
+    margin: 22px 0 0 0;
+}
+
+/* ---------- Строка списка (BeamListItem) ---------- */
+
+.beam-list-item {
+    flex-direction: row;
+    align-items: center;
+    height: 54px;
+    margin-bottom: 6px;
+    padding: 0 18px;
+    background-color: var(--panel);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.beam-list-item__number {
+    width: 56px;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+}
+
+.beam-list-item__title {
+    flex-grow: 1;
+    font-size: 18px;
+    letter-spacing: 5px;
+}
+
+.beam-list-item__state {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+}
+
+.beam-list-item--done .beam-list-item__state {
+    color: var(--accent);
+}
+
+.beam-list-item--current {
+    background-color: var(--accent);
+}
+
+.beam-list-item--current .beam-list-item__number,
+.beam-list-item--current .beam-list-item__title,
+.beam-list-item--current .beam-list-item__state {
+    color: var(--accent-text);
+}
+
+/* ---------- Заглушка-строй (ArmyFormation): цвета читает сам элемент ---------- */
+
+.army-formation {
+    --formation-color: var(--figure-strong);
+    --formation-hero: var(--accent);
+}
+
+.beam-hotkey__arrows {
+    flex-direction: row;
+    align-items: center;
+    height: 22px;
+}
+
+.beam-hotkey__arrow {
+    width: 10px;
+    height: 10px;
+    margin: 0 2px;
+    --icon-color: var(--accent-text);
+}

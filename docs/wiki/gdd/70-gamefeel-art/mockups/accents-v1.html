@@ -1,0 +1,181 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Accents v1</title><style>
+/* Мокап четырёх акцентов в тёмном и светлом режиме (ГД 2026-11-23/34). Фоны режимов — look-v1. */
+body{margin:0;padding:24px;background:#141412;font-family:Bahnschrift,'Segoe UI',sans-serif;font-stretch:semi-condensed;color:#ddd}
+h1{font-weight:600;letter-spacing:6px;font-size:22px;margin:0 0 16px}
+.wall{display:grid;grid-template-columns:repeat(4,560px);gap:18px}
+.screen{background:var(--bg);color:var(--text);padding:14px;height:330px;box-sizing:border-box}
+.cap{font-size:13px;letter-spacing:4px;color:var(--dim);margin-bottom:10px}.cap span{float:right;letter-spacing:1px}
+.grid{display:flex;gap:14px}.col{display:flex;flex-direction:column;gap:8px}.col:first-child{width:190px}.col:last-child{flex:1}
+.logo{font-size:15px;letter-spacing:5px;border:1px solid var(--line);padding:8px}
+.tile{border:1px solid var(--line);background:var(--panel);height:56px;position:relative;padding:6px 8px;box-sizing:border-box}
+.tile.big{height:168px;border-color:var(--accent)}.img{position:absolute;inset:0;background:repeating-linear-gradient(135deg,var(--edge) 0 10px,transparent 10px 20px);opacity:.8}
+.tt{position:relative;font-size:15px;letter-spacing:5px}.big .tt{position:absolute;bottom:26px;left:8px;background:var(--accent);color:var(--accent-text);padding:2px 6px}
+.ts{position:absolute;bottom:6px;left:8px;font-size:11px;letter-spacing:2px;color:var(--text)}
+.title{align-self:flex-start;background:var(--accent);color:var(--accent-text);font-size:16px;letter-spacing:6px;padding:2px 8px}
+.tabs{font-size:12px;letter-spacing:3px;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:4px}.tabs b{color:var(--accent);font-weight:400;border-bottom:2px solid var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:center;background:var(--panel);height:28px;padding:0 8px;font-size:12px;letter-spacing:3px;border:1px solid transparent}
+.row.focus{border-color:var(--accent)}.sel{color:var(--accent)}.sel i{font-style:normal;padding:0 10px}
+.tog{display:flex;border:1px solid var(--accent);padding:1px}.tog em{font-style:normal;color:var(--accent);padding:1px 8px;font-size:11px}.tog em.on{background:var(--accent);color:var(--accent-text)}
+.btns{display:flex;gap:8px}.btn{border:1px solid var(--accent);color:var(--accent);font-size:12px;letter-spacing:3px;padding:4px 10px}.btn.pri{background:var(--accent);color:var(--accent-text)}.btn.dan{border-color:#e0584f;color:#e0584f}
+.bars{display:flex;flex-direction:column;gap:3px;width:200px}.bar{background:var(--edge);border:1px solid var(--line)}.bar div{height:100%}.sh{height:12px}.sh div{background:var(--accent)}.hp{height:5px}.hp div{background:#e0584f}.mp{height:8px}.mp div{background:var(--text)}
+.hk{font-size:12px;letter-spacing:3px;color:var(--accent)}.k{background:var(--accent);color:var(--accent-text);padding:0 4px;margin:0 4px 0 10px;letter-spacing:1px}.k:first-child{margin-left:0}
+</style></head><body><h1>АКЦЕНТЫ V1 — 4 АКЦЕНТА × ТЁМНЫЙ / СВЕТЛЫЙ</h1><div class="wall"><div class="screen" style="--bg:#262523;--panel:#3a3936;--panel2:#4a4844;--edge:#232220;--text:#e9e5dc;--dim:#9c978c;--line:#4d4a45;--accent:#3d8fe8;--accent-text:#ffffff;--soft:rgba(61,143,232,0.16);">
+  <div class="cap">ЛАЗУРЬ / ТЁМНЫЙ <span>#3d8fe8</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="logo">SHAPES BATTLER</div>
+      <div class="tile big"><div class="img"></div><div class="tt">ПРОДОЛЖИТЬ</div><div class="ts">СЛОТ 2 · УР. 7 · 3 Ч 12 МИН</div></div>
+      <div class="tile"><div class="tt">НОВАЯ ИГРА</div></div>
+    </div>
+    <div class="col">
+      <div class="title">НАСТРОЙКИ</div>
+      <div class="tabs"><b>ОБЩИЕ</b> / УПРАВЛЕНИЕ / ЭКРАН</div>
+      <div class="row"><span>ТЕМА</span><span class="sel">‹ <i>ТЁМНАЯ</i> ›</span></div>
+      <div class="row focus"><span>АКЦЕНТ</span><span class="sel">‹ <i>ЛАЗУРЬ</i> ›</span></div>
+      <div class="row"><span>ПОЛНЫЙ ЭКРАН</span><span class="tog"><em>ВЫКЛ</em><em class="on">ВКЛ</em></span></div>
+      <div class="btns"><span class="btn pri">КУПИТЬ</span><span class="btn">ОТМЕНА</span><span class="btn dan">УДАЛИТЬ</span></div>
+      <div class="bars"><div class="bar sh"><div style="width:72%"></div></div><div class="bar hp"><div style="width:90%"></div></div><div class="bar mp"><div style="width:55%"></div></div></div>
+      <div class="hk"><span class="k">ESC</span>НАЗАД <span class="k">Q</span><span class="k">E</span>ВКЛАДКИ</div>
+    </div>
+  </div>
+</div>
+<div class="screen" style="--bg:#262523;--panel:#3a3936;--panel2:#4a4844;--edge:#232220;--text:#e9e5dc;--dim:#9c978c;--line:#4d4a45;--accent:#e8a23d;--accent-text:#1f1e1c;--soft:rgba(232,162,61,0.16);">
+  <div class="cap">ЯНТАРЬ / ТЁМНЫЙ <span>#e8a23d</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="logo">SHAPES BATTLER</div>
+      <div class="tile big"><div class="img"></div><div class="tt">ПРОДОЛЖИТЬ</div><div class="ts">СЛОТ 2 · УР. 7 · 3 Ч 12 МИН</div></div>
+      <div class="tile"><div class="tt">НОВАЯ ИГРА</div></div>
+    </div>
+    <div class="col">
+      <div class="title">НАСТРОЙКИ</div>
+      <div class="tabs"><b>ОБЩИЕ</b> / УПРАВЛЕНИЕ / ЭКРАН</div>
+      <div class="row"><span>ТЕМА</span><span class="sel">‹ <i>ТЁМНАЯ</i> ›</span></div>
+      <div class="row focus"><span>АКЦЕНТ</span><span class="sel">‹ <i>ЯНТАРЬ</i> ›</span></div>
+      <div class="row"><span>ПОЛНЫЙ ЭКРАН</span><span class="tog"><em>ВЫКЛ</em><em class="on">ВКЛ</em></span></div>
+      <div class="btns"><span class="btn pri">КУПИТЬ</span><span class="btn">ОТМЕНА</span><span class="btn dan">УДАЛИТЬ</span></div>
+      <div class="bars"><div class="bar sh"><div style="width:72%"></div></div><div class="bar hp"><div style="width:90%"></div></div><div class="bar mp"><div style="width:55%"></div></div></div>
+      <div class="hk"><span class="k">ESC</span>НАЗАД <span class="k">Q</span><span class="k">E</span>ВКЛАДКИ</div>
+    </div>
+  </div>
+</div>
+<div class="screen" style="--bg:#262523;--panel:#3a3936;--panel2:#4a4844;--edge:#232220;--text:#e9e5dc;--dim:#9c978c;--line:#4d4a45;--accent:#3fbf8a;--accent-text:#1f1e1c;--soft:rgba(63,191,138,0.16);">
+  <div class="cap">НЕФРИТ / ТЁМНЫЙ <span>#3fbf8a</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="logo">SHAPES BATTLER</div>
+      <div class="tile big"><div class="img"></div><div class="tt">ПРОДОЛЖИТЬ</div><div class="ts">СЛОТ 2 · УР. 7 · 3 Ч 12 МИН</div></div>
+      <div class="tile"><div class="tt">НОВАЯ ИГРА</div></div>
+    </div>
+    <div class="col">
+      <div class="title">НАСТРОЙКИ</div>
+      <div class="tabs"><b>ОБЩИЕ</b> / УПРАВЛЕНИЕ / ЭКРАН</div>
+      <div class="row"><span>ТЕМА</span><span class="sel">‹ <i>ТЁМНАЯ</i> ›</span></div>
+      <div class="row focus"><span>АКЦЕНТ</span><span class="sel">‹ <i>НЕФРИТ</i> ›</span></div>
+      <div class="row"><span>ПОЛНЫЙ ЭКРАН</span><span class="tog"><em>ВЫКЛ</em><em class="on">ВКЛ</em></span></div>
+      <div class="btns"><span class="btn pri">КУПИТЬ</span><span class="btn">ОТМЕНА</span><span class="btn dan">УДАЛИТЬ</span></div>
+      <div class="bars"><div class="bar sh"><div style="width:72%"></div></div><div class="bar hp"><div style="width:90%"></div></div><div class="bar mp"><div style="width:55%"></div></div></div>
+      <div class="hk"><span class="k">ESC</span>НАЗАД <span class="k">Q</span><span class="k">E</span>ВКЛАДКИ</div>
+    </div>
+  </div>
+</div>
+<div class="screen" style="--bg:#262523;--panel:#3a3936;--panel2:#4a4844;--edge:#232220;--text:#e9e5dc;--dim:#9c978c;--line:#4d4a45;--accent:#a383f2;--accent-text:#1f1e1c;--soft:rgba(163,131,242,0.16);">
+  <div class="cap">АМЕТИСТ / ТЁМНЫЙ <span>#a383f2</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="logo">SHAPES BATTLER</div>
+      <div class="tile big"><div class="img"></div><div class="tt">ПРОДОЛЖИТЬ</div><div class="ts">СЛОТ 2 · УР. 7 · 3 Ч 12 МИН</div></div>
+      <div class="tile"><div class="tt">НОВАЯ ИГРА</div></div>
+    </div>
+    <div class="col">
+      <div class="title">НАСТРОЙКИ</div>
+      <div class="tabs"><b>ОБЩИЕ</b> / УПРАВЛЕНИЕ / ЭКРАН</div>
+      <div class="row"><span>ТЕМА</span><span class="sel">‹ <i>ТЁМНАЯ</i> ›</span></div>
+      <div class="row focus"><span>АКЦЕНТ</span><span class="sel">‹ <i>АМЕТИСТ</i> ›</span></div>
+      <div class="row"><span>ПОЛНЫЙ ЭКРАН</span><span class="tog"><em>ВЫКЛ</em><em class="on">ВКЛ</em></span></div>
+      <div class="btns"><span class="btn pri">КУПИТЬ</span><span class="btn">ОТМЕНА</span><span class="btn dan">УДАЛИТЬ</span></div>
+      <div class="bars"><div class="bar sh"><div style="width:72%"></div></div><div class="bar hp"><div style="width:90%"></div></div><div class="bar mp"><div style="width:55%"></div></div></div>
+      <div class="hk"><span class="k">ESC</span>НАЗАД <span class="k">Q</span><span class="k">E</span>ВКЛАДКИ</div>
+    </div>
+  </div>
+</div>
+<div class="screen" style="--bg:#d9cfb4;--panel:#ebe4d1;--panel2:#f5f0e2;--edge:#b9ad8d;--text:#3a362f;--dim:#7d7563;--line:#bcb093;--accent:#2f7fd6;--accent-text:#ffffff;--soft:rgba(47,127,214,0.16);">
+  <div class="cap">ЛАЗУРЬ / СВЕТЛЫЙ <span>#2f7fd6</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="logo">SHAPES BATTLER</div>
+      <div class="tile big"><div class="img"></div><div class="tt">ПРОДОЛЖИТЬ</div><div class="ts">СЛОТ 2 · УР. 7 · 3 Ч 12 МИН</div></div>
+      <div class="tile"><div class="tt">НОВАЯ ИГРА</div></div>
+    </div>
+    <div class="col">
+      <div class="title">НАСТРОЙКИ</div>
+      <div class="tabs"><b>ОБЩИЕ</b> / УПРАВЛЕНИЕ / ЭКРАН</div>
+      <div class="row"><span>ТЕМА</span><span class="sel">‹ <i>ТЁМНАЯ</i> ›</span></div>
+      <div class="row focus"><span>АКЦЕНТ</span><span class="sel">‹ <i>ЛАЗУРЬ</i> ›</span></div>
+      <div class="row"><span>ПОЛНЫЙ ЭКРАН</span><span class="tog"><em>ВЫКЛ</em><em class="on">ВКЛ</em></span></div>
+      <div class="btns"><span class="btn pri">КУПИТЬ</span><span class="btn">ОТМЕНА</span><span class="btn dan">УДАЛИТЬ</span></div>
+      <div class="bars"><div class="bar sh"><div style="width:72%"></div></div><div class="bar hp"><div style="width:90%"></div></div><div class="bar mp"><div style="width:55%"></div></div></div>
+      <div class="hk"><span class="k">ESC</span>НАЗАД <span class="k">Q</span><span class="k">E</span>ВКЛАДКИ</div>
+    </div>
+  </div>
+</div>
+<div class="screen" style="--bg:#d9cfb4;--panel:#ebe4d1;--panel2:#f5f0e2;--edge:#b9ad8d;--text:#3a362f;--dim:#7d7563;--line:#bcb093;--accent:#a8620c;--accent-text:#ffffff;--soft:rgba(168,98,12,0.16);">
+  <div class="cap">ЯНТАРЬ / СВЕТЛЫЙ <span>#a8620c</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="logo">SHAPES BATTLER</div>
+      <div class="tile big"><div class="img"></div><div class="tt">ПРОДОЛЖИТЬ</div><div class="ts">СЛОТ 2 · УР. 7 · 3 Ч 12 МИН</div></div>
+      <div class="tile"><div class="tt">НОВАЯ ИГРА</div></div>
+    </div>
+    <div class="col">
+      <div class="title">НАСТРОЙКИ</div>
+      <div class="tabs"><b>ОБЩИЕ</b> / УПРАВЛЕНИЕ / ЭКРАН</div>
+      <div class="row"><span>ТЕМА</span><span class="sel">‹ <i>ТЁМНАЯ</i> ›</span></div>
+      <div class="row focus"><span>АКЦЕНТ</span><span class="sel">‹ <i>ЯНТАРЬ</i> ›</span></div>
+      <div class="row"><span>ПОЛНЫЙ ЭКРАН</span><span class="tog"><em>ВЫКЛ</em><em class="on">ВКЛ</em></span></div>
+      <div class="btns"><span class="btn pri">КУПИТЬ</span><span class="btn">ОТМЕНА</span><span class="btn dan">УДАЛИТЬ</span></div>
+      <div class="bars"><div class="bar sh"><div style="width:72%"></div></div><div class="bar hp"><div style="width:90%"></div></div><div class="bar mp"><div style="width:55%"></div></div></div>
+      <div class="hk"><span class="k">ESC</span>НАЗАД <span class="k">Q</span><span class="k">E</span>ВКЛАДКИ</div>
+    </div>
+  </div>
+</div>
+<div class="screen" style="--bg:#d9cfb4;--panel:#ebe4d1;--panel2:#f5f0e2;--edge:#b9ad8d;--text:#3a362f;--dim:#7d7563;--line:#bcb093;--accent:#1c7f56;--accent-text:#ffffff;--soft:rgba(28,127,86,0.16);">
+  <div class="cap">НЕФРИТ / СВЕТЛЫЙ <span>#1c7f56</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="logo">SHAPES BATTLER</div>
+      <div class="tile big"><div class="img"></div><div class="tt">ПРОДОЛЖИТЬ</div><div class="ts">СЛОТ 2 · УР. 7 · 3 Ч 12 МИН</div></div>
+      <div class="tile"><div class="tt">НОВАЯ ИГРА</div></div>
+    </div>
+    <div class="col">
+      <div class="title">НАСТРОЙКИ</div>
+      <div class="tabs"><b>ОБЩИЕ</b> / УПРАВЛЕНИЕ / ЭКРАН</div>
+      <div class="row"><span>ТЕМА</span><span class="sel">‹ <i>ТЁМНАЯ</i> ›</span></div>
+      <div class="row focus"><span>АКЦЕНТ</span><span class="sel">‹ <i>НЕФРИТ</i> ›</span></div>
+      <div class="row"><span>ПОЛНЫЙ ЭКРАН</span><span class="tog"><em>ВЫКЛ</em><em class="on">ВКЛ</em></span></div>
+      <div class="btns"><span class="btn pri">КУПИТЬ</span><span class="btn">ОТМЕНА</span><span class="btn dan">УДАЛИТЬ</span></div>
+      <div class="bars"><div class="bar sh"><div style="width:72%"></div></div><div class="bar hp"><div style="width:90%"></div></div><div class="bar mp"><div style="width:55%"></div></div></div>
+      <div class="hk"><span class="k">ESC</span>НАЗАД <span class="k">Q</span><span class="k">E</span>ВКЛАДКИ</div>
+    </div>
+  </div>
+</div>
+<div class="screen" style="--bg:#d9cfb4;--panel:#ebe4d1;--panel2:#f5f0e2;--edge:#b9ad8d;--text:#3a362f;--dim:#7d7563;--line:#bcb093;--accent:#6a4cc4;--accent-text:#ffffff;--soft:rgba(106,76,196,0.16);">
+  <div class="cap">АМЕТИСТ / СВЕТЛЫЙ <span>#6a4cc4</span></div>
+  <div class="grid">
+    <div class="col">
+      <div class="logo">SHAPES BATTLER</div>
+      <div class="tile big"><div class="img"></div><div class="tt">ПРОДОЛЖИТЬ</div><div class="ts">СЛОТ 2 · УР. 7 · 3 Ч 12 МИН</div></div>
+      <div class="tile"><div class="tt">НОВАЯ ИГРА</div></div>
+    </div>
+    <div class="col">
+      <div class="title">НАСТРОЙКИ</div>
+      <div class="tabs"><b>ОБЩИЕ</b> / УПРАВЛЕНИЕ / ЭКРАН</div>
+      <div class="row"><span>ТЕМА</span><span class="sel">‹ <i>ТЁМНАЯ</i> ›</span></div>
+      <div class="row focus"><span>АКЦЕНТ</span><span class="sel">‹ <i>АМЕТИСТ</i> ›</span></div>
+      <div class="row"><span>ПОЛНЫЙ ЭКРАН</span><span class="tog"><em>ВЫКЛ</em><em class="on">ВКЛ</em></span></div>
+      <div class="btns"><span class="btn pri">КУПИТЬ</span><span class="btn">ОТМЕНА</span><span class="btn dan">УДАЛИТЬ</span></div>
+      <div class="bars"><div class="bar sh"><div style="width:72%"></div></div><div class="bar hp"><div style="width:90%"></div></div><div class="bar mp"><div style="width:55%"></div></div></div>
+      <div class="hk"><span class="k">ESC</span>НАЗАД <span class="k">Q</span><span class="k">E</span>ВКЛАДКИ</div>
+    </div>
+  </div>
+</div></div></body></html>

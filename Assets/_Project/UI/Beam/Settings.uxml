@@ -22,6 +22,10 @@
                             <ui:Label name="row-theme-label" class="beam-row__label" />
                             <beam:BeamSelector name="theme" />
                         </ui:VisualElement>
+                        <ui:VisualElement name="row-accent" class="beam-row">
+                            <ui:Label name="row-accent-label" class="beam-row__label" />
+                            <beam:BeamSelector name="accent" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="settings-page-screen">
                         <ui:Label name="section-window" class="beam-section beam-section--first" />

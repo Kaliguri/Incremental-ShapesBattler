@@ -1,7 +1,8 @@
-/* Палитры UI, тёмная (основная) и светлая (ГД-решения 2026-11-23/4, /7). Источник цветов — мокап
-   gdd/70-gamefeel-art/mockups/look-v1.html. Тема — класс на корне документа, переменные наследуются вниз:
-   экраны ссылаются только на var(--…), и смена темы не пересобирает ни одного элемента.
-   Обе темы обязаны определять один и тот же набор переменных — это держит тест BeamThemeTests. */
+/* Палитры UI: режим (тёмный — основной, светлый) и акцент поверх него (ГД-решения 2026-11-23/4, /7, /34). Источник
+   фонов — мокап gdd/70-gamefeel-art/mockups/look-v1.html, акцентов — accents-v1.html. Режим и акцент — два класса на
+   корне документа, переменные наследуются вниз: экраны ссылаются только на var(--…), и смена палитры не пересобирает
+   ни одного элемента. Набор переменных у обоих режимов один, у всех восьми сочетаний «режим + акцент» — тоже; это
+   держит тест BeamThemeTests. */
 
 .theme-dark {
     --bg: #1f1e1c;
@@ -13,15 +14,13 @@
     --scrim: rgba(18, 17, 16, 0.72);
     --text: #e9e5dc;
     --text-dim: #9c978c;
-    --accent: #3d8fe8;
-    --accent-soft: rgba(61, 143, 232, 0.16);
-    --accent-text: #ffffff;
     --danger: #e0584f;
     --danger-soft: rgba(224, 88, 79, 0.16);
     --primary: #ece6d6;
     --primary-text: #2a2826;
     --line: #4d4a45;
     --figure: rgba(233, 229, 220, 0.05);
+    --figure-strong: rgba(233, 229, 220, 0.16);
 }
 
 .theme-light {
@@ -34,13 +33,61 @@
     --scrim: rgba(58, 54, 47, 0.45);
     --text: #3a362f;
     --text-dim: #7d7563;
-    --accent: #2f7fd6;
-    --accent-soft: rgba(47, 127, 214, 0.14);
-    --accent-text: #ffffff;
     --danger: #c8473f;
     --danger-soft: rgba(200, 71, 63, 0.14);
     --primary: #3a3936;
     --primary-text: #f2ede0;
     --line: #bcb093;
     --figure: rgba(58, 54, 47, 0.07);
+    --figure-strong: rgba(58, 54, 47, 0.18);
+}
+
+/* ---------- Акценты: каждый определён для обоих режимов ---------- */
+
+.theme-dark.accent-azure {
+    --accent: #3d8fe8;
+    --accent-soft: rgba(61, 143, 232, 0.16);
+    --accent-text: #ffffff;
+}
+
+.theme-light.accent-azure {
+    --accent: #2f7fd6;
+    --accent-soft: rgba(47, 127, 214, 0.14);
+    --accent-text: #ffffff;
+}
+
+.theme-dark.accent-amber {
+    --accent: #e8a23d;
+    --accent-soft: rgba(232, 162, 61, 0.16);
+    --accent-text: #1f1e1c;
+}
+
+.theme-light.accent-amber {
+    --accent: #a8620c;
+    --accent-soft: rgba(168, 98, 12, 0.14);
+    --accent-text: #ffffff;
+}
+
+.theme-dark.accent-jade {
+    --accent: #3fbf8a;
+    --accent-soft: rgba(63, 191, 138, 0.16);
+    --accent-text: #1f1e1c;
+}
+
+.theme-light.accent-jade {
+    --accent: #1c7f56;
+    --accent-soft: rgba(28, 127, 86, 0.14);
+    --accent-text: #ffffff;
+}
+
+.theme-dark.accent-amethyst {
+    --accent: #a383f2;
+    --accent-soft: rgba(163, 131, 242, 0.16);
+    --accent-text: #1f1e1c;
+}
+
+.theme-light.accent-amethyst {
+    --accent: #6a4cc4;
+    --accent-soft: rgba(106, 76, 196, 0.14);
+    --accent-text: #ffffff;
 }

@@ -12,6 +12,7 @@ namespace ShapesBattler.Presentation.Beam
         Triangle = 3,
         Hexagon = 4,
         Cross = 5,
+        Star = 6,
     }
 
     /// <summary>
@@ -131,11 +132,27 @@ namespace ShapesBattler.Presentation.Beam
                 case IconShape.Hexagon:
                     Polygon(painter, center, r, 6, 0f);
                     break;
+                case IconShape.Star:
+                    Star(painter, center, r);
+                    break;
             }
 
             painter.ClosePath();
             if (_filled) painter.Fill();
             else painter.Stroke();
+        }
+
+        /// <summary>Пятиконечная звезда: вершины чередуются с впадинами на 0.42 радиуса.</summary>
+        private static void Star(Painter2D painter, Vector2 center, float radius)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                float angle = (36f * i - 90f) * Mathf.Deg2Rad;
+                float length = i % 2 == 0 ? radius : radius * 0.42f;
+                var point = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * length;
+                if (i == 0) painter.MoveTo(point);
+                else painter.LineTo(point);
+            }
         }
 
         /// <summary>Правильный многоугольник; угол 0 — вершина смотрит вверх.</summary>

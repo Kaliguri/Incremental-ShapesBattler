@@ -41,6 +41,12 @@ namespace ShapesBattler.Presentation.Game
         public const string SettingsTheme = "settings.theme";
         public const string SettingsThemeDark = "settings.theme_dark";
         public const string SettingsThemeLight = "settings.theme_light";
+        public const string SettingsAccent = "settings.accent";
+        public const string SettingsAccentDescription = "settings.accent_desc";
+        public const string SettingsAccentAzure = "settings.accent_azure";
+        public const string SettingsAccentAmber = "settings.accent_amber";
+        public const string SettingsAccentJade = "settings.accent_jade";
+        public const string SettingsAccentAmethyst = "settings.accent_amethyst";
         public const string SettingsTabGeneral = "settings.tab_general";
         public const string SettingsTabScreen = "settings.tab_screen";
         public const string SettingsTabAudio = "settings.tab_audio";
@@ -96,6 +102,7 @@ namespace ShapesBattler.Presentation.Game
             MenuTitle, MenuPlay, MenuLevels, MenuSettings, MenuQuit, SaveRestored, SaveCorrupted, SaveTooNew,
             SettingsTitle, SettingsLanguage, SettingsWindow, SettingsFullscreen, SettingsResolution,
             SettingsMaster, SettingsMusic, SettingsEffects, SettingsTheme, SettingsThemeDark, SettingsThemeLight,
+            SettingsAccent, SettingsAccentDescription, SettingsAccentAzure, SettingsAccentAmber, SettingsAccentJade, SettingsAccentAmethyst,
             SettingsTabGeneral, SettingsTabScreen, SettingsTabAudio, SettingsSectionInterface, SettingsSectionVolume,
             SettingsDescription, SettingsLanguageDescription, SettingsThemeDescription, SettingsFullscreenDescription,
             SettingsResolutionDescription, SettingsMasterDescription, SettingsMusicDescription, SettingsEffectsDescription,

@@ -106,6 +106,7 @@ namespace ShapesBattler.Presentation.Game
         private Label _sectionVolume;
         private BeamSelector _language;
         private BeamSelector _theme;
+        private BeamSelector _accent;
         private BeamToggle _fullscreen;
         private BeamSelector _resolution;
         private VolumeSlider _master;
@@ -162,6 +163,8 @@ namespace ShapesBattler.Presentation.Game
             _language.IndexChanged += index => _applier.Change(s => s.Locale = _localeCodes[index]);
             _theme = UiKit.Find<BeamSelector>(_root, "theme");
             _theme.IndexChanged += index => _applier.Change(s => s.Theme = (UiTheme)index);
+            _accent = UiKit.Find<BeamSelector>(_root, "accent");
+            _accent.IndexChanged += index => _applier.Change(s => s.Accent = (UiAccent)index);
             _fullscreen = UiKit.Find<BeamToggle>(_root, "fullscreen");
             _fullscreen.ValueChanged += on => _applier.Change(s => s.WindowMode = on ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
 
@@ -180,6 +183,7 @@ namespace ShapesBattler.Presentation.Game
 
             BindRow("row-language", MetaText.SettingsLanguage, MetaText.SettingsLanguageDescription);
             BindRow("row-theme", MetaText.SettingsTheme, MetaText.SettingsThemeDescription);
+            BindRow("row-accent", MetaText.SettingsAccent, MetaText.SettingsAccentDescription);
             BindRow("row-fullscreen", MetaText.SettingsFullscreen, MetaText.SettingsFullscreenDescription);
             BindRow("row-resolution", MetaText.SettingsResolution, MetaText.SettingsResolutionDescription);
             BindRow("row-master", MetaText.SettingsMaster, MetaText.SettingsMasterDescription);
@@ -221,6 +225,12 @@ namespace ShapesBattler.Presentation.Game
             _language.SetIndexWithoutNotify(Math.Max(0, _localeCodes.IndexOf(settings.Locale)));
             _theme.SetChoices(new[] { Caps(MetaText.SettingsThemeDark), Caps(MetaText.SettingsThemeLight) });
             _theme.SetIndexWithoutNotify((int)settings.Theme);
+            _accent.SetChoices(new[]
+            {
+                Caps(MetaText.SettingsAccentAzure), Caps(MetaText.SettingsAccentAmber),
+                Caps(MetaText.SettingsAccentJade), Caps(MetaText.SettingsAccentAmethyst),
+            });
+            _accent.SetIndexWithoutNotify((int)settings.Accent);
             _fullscreen.SetLabels(Caps(MetaText.Off), Caps(MetaText.On));
             _fullscreen.SetValueWithoutNotify(settings.WindowMode != FullScreenMode.Windowed);
             RefreshResolution(settings);

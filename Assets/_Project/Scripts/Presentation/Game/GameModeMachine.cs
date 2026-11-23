@@ -249,7 +249,7 @@ namespace ShapesBattler.Presentation.Game
 
         private void AskQuit() => _dialog.Show(MetaText.DialogQuitTitle, MetaText.DialogQuitBody, Quit);
 
-        private void ApplyTheme() => BeamStyle.ApplyTheme(_document.rootVisualElement, _settingsApplier.Current.Theme);
+        private void ApplyTheme() => BeamStyle.ApplyTheme(_document.rootVisualElement, _settingsApplier.Current.Theme, _settingsApplier.Current.Accent);
 
         private void OnLocaleChanged(Locale _)
         {
