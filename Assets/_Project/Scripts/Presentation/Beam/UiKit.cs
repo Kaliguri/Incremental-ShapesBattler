@@ -27,10 +27,10 @@ namespace ShapesBattler.Presentation.Beam
         [Tooltip("Главное меню: плитки Heat в три колонки.")]
         [SerializeField] private VisualTreeAsset _menu;
 
-        [Tooltip("Настройки: рейл, вкладки через слэш, строки, превью-панель.")]
+        [Tooltip("Настройки: вкладки через слэш, строки, превью-панель; без рейла.")]
         [SerializeField] private VisualTreeAsset _settings;
 
-        [Tooltip("Дерево прокачки: рейл, холст, панель узла.")]
+        [Tooltip("Дерево прокачки: полоса статистики, холст, тултип узла.")]
         [SerializeField] private VisualTreeAsset _tree;
 
         [Tooltip("Итоги попытки: карточка поверх замершей арены.")]
@@ -45,6 +45,9 @@ namespace ShapesBattler.Presentation.Beam
         [Tooltip("Хаб слота: начать уровень, прокачка, список уровней.")]
         [SerializeField] private VisualTreeAsset _hub;
 
+        [Tooltip("Меню паузы по Esc в бою.")]
+        [SerializeField] private VisualTreeAsset _pause;
+
         [Tooltip("Ссылки плиток главного меню; пустая ссылка прячет плитку.")]
         [SerializeField] private MetaLinks _links = new MetaLinks();
 
@@ -58,6 +61,7 @@ namespace ShapesBattler.Presentation.Beam
         public VisualTreeAsset Dialog => _dialog;
         public VisualTreeAsset Slots => _slots;
         public VisualTreeAsset Hub => _hub;
+        public VisualTreeAsset Pause => _pause;
         public MetaLinks Links => _links;
 
         /// <summary>Падает на первом пустом слоте стилей; раскладку проверяет экран, который её клонирует.</summary>

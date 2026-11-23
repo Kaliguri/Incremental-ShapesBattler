@@ -34,7 +34,10 @@ namespace ShapesBattler.Presentation.Game
     /// Цикл — <c>gdd/10-vision/vision.md</c> §«Три режима». Одна сцена: арена с камерой живёт всегда, режим только
     /// переключает экраны UI и решает, идёт ли бой. Попытка кончается одним из трёх исходов — победа, смерть или
     /// выход игрока — и каждый сразу зачисляет золото попытки и пишет сейв (<see cref="Progression.Settle"/>).
-    /// Настройки — оверлей меню, а не режим: из них возвращаются туда же.
+    /// Настройки — оверлей меню, хаба или паузы, а не режим: из них возвращаются туда же. Меню паузы — тоже оверлей
+    /// боя: пока оно открыто, бой держится (<see cref="BattleLoop.SetHeld"/>), а всё, что заканчивает попытку, идёт
+    /// через подтверждение (ГД-решения 2026-11-23/31, /32). «Сдаться» показывает итоги, «Главное меню» и «Выход»
+    /// зачисляют попытку как отступление без итогов (/34).
     /// </remarks>
     public sealed class GameModeMachine : IStartable, ITickable, IDisposable
     {
@@ -45,6 +48,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly SaveSlots _saveSlots;
         private readonly SlotsScreen _slots;
         private readonly HubScreen _hub;
+        private readonly PauseScreen _pause;
         private readonly SettingsStore _settingsStore;
         private readonly SettingsApplier _settingsApplier;
         private readonly BattleLoop _battle;
@@ -71,6 +75,7 @@ namespace ShapesBattler.Presentation.Game
             SaveSlots saveSlots,
             SlotsScreen slots,
             HubScreen hub,
+            PauseScreen pause,
             SettingsStore settingsStore,
             SettingsApplier settingsApplier,
             BattleLoop battle,
@@ -92,6 +97,7 @@ namespace ShapesBattler.Presentation.Game
             _saveSlots = saveSlots;
             _slots = slots;
             _hub = hub;
+            _pause = pause;
             _settingsStore = settingsStore;
             _settingsApplier = settingsApplier;
             _battle = battle;
@@ -137,6 +143,7 @@ namespace ShapesBattler.Presentation.Game
             _results.Build(meta);
             _hub.Build(meta);
             _menu.Build(meta);
+            _pause.Build(meta);
             _settings.Build(meta);
             _slots.Build(meta);
             _dialog.Build(meta);
@@ -188,11 +195,22 @@ namespace ShapesBattler.Presentation.Game
             _menu.SettingsRequested += () => _settings.SetVisible(true);
             _menu.QuitRequested += AskQuit;
             _settings.BackRequested += () => _settings.SetVisible(false);
-            _settings.Navigated += Navigate;
 
-            _tree.BackRequested += () => Enter(GameMode.Hub);
+            _tree.BackRequested += OnTreeBack;
 
-            _hud.ExitRequested += Retreat;
+            _hud.ExitRequested += OpenPause;
+            _pause.OpenRequested += OpenPause;
+            _pause.ResumeRequested += ClosePause;
+            _pause.SurrenderRequested += () => _dialog.Show(MetaText.DialogSurrenderTitle, MetaText.DialogSurrenderBody, Retreat);
+            _pause.TreeRequested += () =>
+            {
+                _pause.SetVisible(false);
+                _tree.SetReadOnly(true);
+                _tree.SetVisible(true);
+            };
+            _pause.SettingsRequested += () => _settings.SetVisible(true);
+            _pause.MainMenuRequested += () => _dialog.Show(MetaText.DialogLeaveTitle, MetaText.DialogLeaveBody, LeaveToMainMenu);
+            _pause.QuitRequested += () => _dialog.Show(MetaText.DialogQuitTitle, MetaText.DialogQuitBattleBody, LeaveAndQuit);
             _battle.AttemptEnded += OnAttemptEnded;
             _battle.StatsMeasured += _dev.ShowStats;
 
@@ -230,6 +248,9 @@ namespace ShapesBattler.Presentation.Game
         {
             _mode = mode;
             _settings.SetVisible(false);
+            _pause.SetVisible(false);
+            _battle.SetHeld(false);
+            _pause.SetBattleActive(mode == GameMode.Battle);
             _menu.SetVisible(mode == GameMode.Menu);
             _tree.SetVisible(mode == GameMode.Tree);
             _hud.SetVisible(mode == GameMode.Battle || mode == GameMode.Results);
@@ -269,7 +290,7 @@ namespace ShapesBattler.Presentation.Game
             Settle(end, killGold);
         }
 
-        /// <summary>Выход игрока из боя: исход «отступление», зачисляется золото за убийства.</summary>
+        /// <summary>«Сдаться»: исход «отступление», зачисляется золото за убийства, дальше итоги.</summary>
         private void Retreat()
         {
             if (_mode != GameMode.Battle || !_battle.Running) return;
@@ -279,33 +300,63 @@ namespace ShapesBattler.Presentation.Game
             Settle(AttemptEnd.Retreat, killGold);
         }
 
+        /// <summary>Конец попытки без итогов: «Главное меню» и «Выйти из игры» из паузы (ГД-решение 2026-11-23/34).</summary>
+        private void SettleSilently()
+        {
+            if (_mode != GameMode.Battle || !_battle.Running) return;
+
+            double killGold = _battle.KillGold;
+            _battle.Abort();
+            _progression.Settle(_battle.Level, AttemptEnd.Retreat, killGold);
+        }
+
+        private void LeaveToMainMenu()
+        {
+            SettleSilently();
+            ToMainMenu();
+        }
+
+        private void LeaveAndQuit()
+        {
+            SettleSilently();
+            if (_slotOpen) _progression.SaveNow();
+            Quit();
+        }
+
+        /// <summary>Esc или кнопка меню в бою: бой держится, открывается меню паузы.</summary>
+        private void OpenPause()
+        {
+            if (_mode != GameMode.Battle || !_battle.Running || _pause.Visible) return;
+
+            _battle.SetHeld(true);
+            _pause.SetVisible(true);
+        }
+
+        private void ClosePause()
+        {
+            _pause.SetVisible(false);
+            _battle.SetHeld(false);
+        }
+
+        /// <summary>«Вернуться» из дерева: в хаб, а из дерева-просмотра — обратно в паузу.</summary>
+        private void OnTreeBack()
+        {
+            if (!_tree.ReadOnly)
+            {
+                Enter(GameMode.Hub);
+                return;
+            }
+
+            _tree.SetVisible(false);
+            _tree.SetReadOnly(false);
+            _pause.SetVisible(true);
+        }
+
         private void Settle(AttemptEnd end, double killGold)
         {
             AttemptResult result = _progression.Settle(_battle.Level, end, killGold);
             _results.Show(result);
             Enter(GameMode.Results);
-        }
-
-        /// <summary>Пункт рейла: раздел меты или выход.</summary>
-        private void Navigate(RailDestination destination)
-        {
-            switch (destination)
-            {
-                case RailDestination.Home:
-                    ToMainMenu();
-                    break;
-                case RailDestination.Tree:
-                    Enter(GameMode.Tree);
-                    break;
-                case RailDestination.Settings:
-                    _settings.SetVisible(true);
-                    break;
-                case RailDestination.Quit:
-                    AskQuit();
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(destination), destination, "Unknown rail destination.");
-            }
         }
 
         private void AskQuit() => _dialog.Show(MetaText.DialogQuitTitle, MetaText.DialogQuitBody, Quit);
@@ -321,6 +372,7 @@ namespace ShapesBattler.Presentation.Game
             _results.Refresh();
             _slots.Refresh();
             _hub.Refresh();
+            _pause.Refresh();
             _dialog.Refresh();
         }
 

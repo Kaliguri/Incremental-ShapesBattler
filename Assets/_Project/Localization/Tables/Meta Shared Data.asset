@@ -487,6 +487,82 @@ MonoBehaviour:
     m_Key: tree.tooltip_cost
     m_Metadata:
       m_Items: []
+  - m_Id: 314798213492736
+    m_Key: settings.tab_controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990208
+    m_Key: settings.section_skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990209
+    m_Key: settings.cast_mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990210
+    m_Key: settings.cast_mode_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990211
+    m_Key: settings.cast_on_release
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990212
+    m_Key: settings.cast_on_press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990213
+    m_Key: settings.cast_key_then_click
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990214
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990215
+    m_Key: pause.surrender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990216
+    m_Key: pause.surrender_caption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990217
+    m_Key: pause.tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990218
+    m_Key: hotkey.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990219
+    m_Key: hotkey.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990220
+    m_Key: results.again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990221
+    m_Key: dialog.surrender_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990222
+    m_Key: dialog.surrender_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990223
+    m_Key: dialog.leave_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990224
+    m_Key: dialog.leave_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990225
+    m_Key: dialog.quit_battle_body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

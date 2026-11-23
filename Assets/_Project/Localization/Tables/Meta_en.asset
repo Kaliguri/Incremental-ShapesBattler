@@ -494,6 +494,85 @@ MonoBehaviour:
     m_Localized: Cost {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 314798213492736
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990208
+    m_Localized: Skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990209
+    m_Localized: Cast mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990210
+    m_Localized: 'When a skill fires: on releasing its key, on pressing it, or the
+      key and then a left click on the target.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990211
+    m_Localized: On release
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990212
+    m_Localized: On press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990213
+    m_Localized: Key + LMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990214
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990215
+    m_Localized: Surrender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990216
+    m_Localized: Gold for kills is kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990217
+    m_Localized: Skill tree (view only)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990218
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990219
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990220
+    m_Localized: Once more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990221
+    m_Localized: Surrender?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990222
+    m_Localized: The attempt ends. Gold for kills is kept, the attempt fee burns.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990223
+    m_Localized: Leave to the main menu?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990224
+    m_Localized: 'The attempt ends as a surrender: gold for kills is kept, the attempt
+      fee burns.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314798288990225
+    m_Localized: The attempt ends as a surrender and the game closes. Gold for kills
+      is kept.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

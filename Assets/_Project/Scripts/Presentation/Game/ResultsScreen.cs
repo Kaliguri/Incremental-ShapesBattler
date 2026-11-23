@@ -7,7 +7,7 @@ namespace ShapesBattler.Presentation.Game
 {
     /// <summary>
     /// Итоги попытки на языке Beam поверх замершей арены: плашка исхода и из чего сложилось зачисленное золото;
-    /// дальше — в дерево или сразу снова в бой.
+    /// дальше — «Прокачка» (дерево) или «Ещё раз» (ГД-решение 2026-11-23/34).
     /// </summary>
     /// <remarks>
     /// Цикл <c>Бой → Итоги → Дерево</c> — <c>gdd/10-vision/vision.md</c>; вид — ГД-решение 2026-11-23/4, раскладка —
@@ -22,13 +22,13 @@ namespace ShapesBattler.Presentation.Game
         private readonly HotkeyRouter _hotkeys;
 
         private VisualElement _root;
-        private Label _title;
+        private BeamTitle _title;
         private GoldLine _kills;
         private GoldLine _attempt;
         private GoldLine _firstClear;
         private GoldLine _total;
-        private Button _toTree;
-        private Button _again;
+        private BeamButton _toTree;
+        private BeamButton _again;
         private HotkeyBar _bar;
         private AttemptResult _shown;
 
@@ -49,16 +49,16 @@ namespace ShapesBattler.Presentation.Game
         {
             _root = UiKit.Clone(_kit.Results, parent, "results-screen");
             _root.AddToClassList(Ui.Hidden);
-            _title = UiKit.Find<Label>(_root, "results-title");
+            _title = UiKit.Find<BeamTitle>(_root, "results-title");
             _kills = new GoldLine(_root, "results-kills");
             _attempt = new GoldLine(_root, "results-attempt");
             _firstClear = new GoldLine(_root, "results-first-clear");
             _total = new GoldLine(_root, "results-total");
 
-            _toTree = UiKit.Find<Button>(_root, "results-to-tree");
-            _toTree.RegisterCallback<ClickEvent>(_ => TreeRequested?.Invoke());
-            _again = UiKit.Find<Button>(_root, "results-again");
-            _again.RegisterCallback<ClickEvent>(_ => BattleRequested?.Invoke());
+            _toTree = UiKit.Find<BeamButton>(_root, "results-to-tree");
+            _toTree.Clicked += () => TreeRequested?.Invoke();
+            _again = UiKit.Find<BeamButton>(_root, "results-again");
+            _again.Clicked += () => BattleRequested?.Invoke();
 
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "results-hotkeys"))
                 .Add(HotkeyKey.Escape, () => TreeRequested?.Invoke())
@@ -94,9 +94,9 @@ namespace ShapesBattler.Presentation.Game
             _firstClear.Set(_text.Get(MetaText.ResultFirstClear), result.FirstClearGold, result.FirstClearGold > 0d);
             _total.Set(_text.Get(MetaText.ResultTotal), result.Total, true);
 
-            _toTree.text = BeamStyle.Caps(_text.Get(MetaText.ResultToTree));
-            _again.text = BeamStyle.Caps(_text.Format(MetaText.TreeBattle, _progression.Profile.SelectedLevel));
-            _bar.SetLabels(_toTree.text, BeamStyle.Caps(_text.Get(MetaText.HotkeyFight)));
+            _toTree.Text = BeamStyle.Caps(_text.Get(MetaText.HubUpgrades));
+            _again.Text = BeamStyle.Caps(_text.Get(MetaText.ResultAgain));
+            _bar.SetLabels(_toTree.Text, _again.Text);
         }
 
         /// <summary>Строка золота: подпись слева, «+N» справа, над тонкой линией.</summary>

@@ -1,66 +1,53 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
-    <!-- Настройки на языке Beam: рейл, вкладки через слэш, строки с селектором, тумблером и ползунком,
-         правая превью-панель с описанием строки, хоткей-бар (ГД-решения 2026-11-23/4, 2026-11-22/16). -->
+    <!-- Настройки, страница «4 Настройки» вайрфреймов (ГД-решения 2026-11-23/29, /34): без рейла, назад по Esc;
+         заголовок на заливке, вкладки «общие / управление / экран / звук» через слэш (Q и E), строки слева, справа
+         превью с именем и описанием строки под курсором, хоткей-бар, версия у края. -->
     <ui:VisualElement name="settings-screen" class="beam-screen">
         <ui:VisualElement class="beam-fill beam-page" />
-        <ui:VisualElement name="settings-rail" class="beam-rail" />
-        <ui:VisualElement class="beam-body">
-            <ui:VisualElement class="beam-head">
-                <ui:Label name="settings-title" class="beam-title" />
-            </ui:VisualElement>
-            <ui:VisualElement name="settings-tabs" class="beam-tabs" />
+        <ui:VisualElement class="beam-safe settings-safe">
+            <beam:BeamTitle name="settings-title" />
+            <beam:BeamTabs name="settings-tabs" class="settings-tabs" />
             <ui:VisualElement class="settings-content">
                 <ui:VisualElement class="beam-panel settings-rows">
                     <ui:VisualElement name="settings-page-general">
                         <ui:Label name="section-language" class="beam-section beam-section--first" />
-                        <ui:VisualElement name="row-language" class="beam-row">
-                            <ui:Label name="row-language-label" class="beam-row__label" />
+                        <beam:BeamSettingRow name="row-language">
                             <beam:BeamSelector name="language" />
-                        </ui:VisualElement>
+                        </beam:BeamSettingRow>
                         <ui:Label name="section-interface" class="beam-section" />
-                        <ui:VisualElement name="row-theme" class="beam-row">
-                            <ui:Label name="row-theme-label" class="beam-row__label" />
+                        <beam:BeamSettingRow name="row-theme">
                             <beam:BeamSelector name="theme" />
-                        </ui:VisualElement>
-                        <ui:VisualElement name="row-accent" class="beam-row">
-                            <ui:Label name="row-accent-label" class="beam-row__label" />
+                        </beam:BeamSettingRow>
+                        <beam:BeamSettingRow name="row-accent">
                             <beam:BeamSelector name="accent" />
-                        </ui:VisualElement>
+                        </beam:BeamSettingRow>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="settings-page-controls">
+                        <ui:Label name="section-skills" class="beam-section beam-section--first" />
+                        <beam:BeamSettingRow name="row-cast-mode">
+                            <beam:BeamSelector name="cast-mode" />
+                        </beam:BeamSettingRow>
                     </ui:VisualElement>
                     <ui:VisualElement name="settings-page-screen">
                         <ui:Label name="section-window" class="beam-section beam-section--first" />
-                        <ui:VisualElement name="row-fullscreen" class="beam-row">
-                            <ui:Label name="row-fullscreen-label" class="beam-row__label" />
+                        <beam:BeamSettingRow name="row-fullscreen">
                             <beam:BeamToggle name="fullscreen" />
-                        </ui:VisualElement>
-                        <ui:VisualElement name="row-resolution" class="beam-row">
-                            <ui:Label name="row-resolution-label" class="beam-row__label" />
+                        </beam:BeamSettingRow>
+                        <beam:BeamSettingRow name="row-resolution">
                             <beam:BeamSelector name="resolution" />
-                        </ui:VisualElement>
+                        </beam:BeamSettingRow>
                     </ui:VisualElement>
                     <ui:VisualElement name="settings-page-audio">
                         <ui:Label name="section-volume" class="beam-section beam-section--first" />
-                        <ui:VisualElement name="row-master" class="beam-row">
-                            <ui:Label name="row-master-label" class="beam-row__label" />
-                            <ui:VisualElement class="beam-slider">
-                                <ui:Slider name="master" low-value="0" high-value="1" />
-                                <ui:Label name="master-value" class="beam-slider__value" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                        <ui:VisualElement name="row-music" class="beam-row">
-                            <ui:Label name="row-music-label" class="beam-row__label" />
-                            <ui:VisualElement class="beam-slider">
-                                <ui:Slider name="music" low-value="0" high-value="1" />
-                                <ui:Label name="music-value" class="beam-slider__value" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                        <ui:VisualElement name="row-effects" class="beam-row">
-                            <ui:Label name="row-effects-label" class="beam-row__label" />
-                            <ui:VisualElement class="beam-slider">
-                                <ui:Slider name="effects" low-value="0" high-value="1" />
-                                <ui:Label name="effects-value" class="beam-slider__value" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
+                        <beam:BeamSettingRow name="row-master">
+                            <beam:BeamSlider name="master" />
+                        </beam:BeamSettingRow>
+                        <beam:BeamSettingRow name="row-music">
+                            <beam:BeamSlider name="music" />
+                        </beam:BeamSettingRow>
+                        <beam:BeamSettingRow name="row-effects">
+                            <beam:BeamSlider name="effects" />
+                        </beam:BeamSettingRow>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="beam-preview settings-preview">
@@ -73,5 +60,6 @@
             </ui:VisualElement>
             <ui:VisualElement name="settings-hotkeys" class="beam-hotkeys settings-hotkeys" />
         </ui:VisualElement>
+        <beam:VersionTag />
     </ui:VisualElement>
 </ui:UXML>

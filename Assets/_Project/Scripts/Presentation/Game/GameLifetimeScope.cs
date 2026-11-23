@@ -99,6 +99,7 @@ namespace ShapesBattler.Presentation.Game
             builder.Register<ResultsScreen>(Lifetime.Singleton);
             builder.Register<SlotsScreen>(Lifetime.Singleton);
             builder.Register<HubScreen>(Lifetime.Singleton);
+            builder.Register<PauseScreen>(Lifetime.Singleton);
             builder.Register<HotkeyRouter>(Lifetime.Singleton);
             builder.Register<ConfirmDialog>(Lifetime.Singleton);
             builder.Register<DevPanel>(Lifetime.Singleton);

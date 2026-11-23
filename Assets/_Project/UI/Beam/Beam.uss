@@ -1,5 +1,5 @@
 /* Компоненты языка Beam в UI Toolkit (ГД-решения 2026-11-23/4, /9, /10; вариант U2 мокапа look-v1):
-   рейл иконок, заголовок на заливке акцентом, вкладки через слэш, строки тонкой линией, селектор и тумблер,
+   заголовок на заливке акцентом, вкладки через слэш, строки тонкой линией, селектор и тумблер,
    кнопки-контуры, карточка, диалог, превью-панель и хоткей-бар. Плоско: без скруглений, теней и свечения.
    Капс с разрядкой — letter-spacing здесь, верхний регистр — в коде (UI Toolkit не умеет text-transform).
    Цвета — только var(--…) из Theme.uss. */
@@ -33,76 +33,14 @@
     background-color: var(--scrim);
 }
 
-/* ---------- Рейл ---------- */
-
-.beam-rail {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 72px;
-    padding-top: 28px;
-    padding-bottom: 28px;
-    align-items: center;
-    border-right-width: 1px;
-    border-color: var(--line);
-    background-color: var(--glass);
-}
-
-.beam-rail__group {
-    flex-grow: 1;
-    justify-content: center;
-    align-items: center;
-}
-
-.beam-rail__item {
-    width: 72px;
-    height: 60px;
-    margin: 0;
-    padding: 0;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 0;
-    border-right-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
-    border-radius: 0;
-}
-
-.beam-rail__item--active {
-    border-color: var(--accent);
-}
-
 /* Цвет фигуры-иконки — своё свойство --icon-color на самой иконке: его читает ShapeIcon. */
 .shape-icon {
     --icon-color: var(--text-dim);
 }
 
-.beam-rail__item:hover .shape-icon {
-    --icon-color: var(--text);
-}
-
-.beam-rail__item--active .shape-icon,
-.beam-rail__item--active:hover .shape-icon,
 .beam-preview__frame .shape-icon,
 .beam-dialog__head .shape-icon {
     --icon-color: var(--accent);
-}
-
-.beam-rail__icon {
-    width: 26px;
-    height: 26px;
-}
-
-/* ---------- Тело экрана рядом с рейлом ---------- */
-
-.beam-body {
-    position: absolute;
-    left: 72px;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    padding: 28px 40px 22px 40px;
 }
 
 .beam-head {

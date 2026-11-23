@@ -440,3 +440,39 @@
 #slot-1 {
     margin-right: 48px;
 }
+
+/* ---------- Настройки без рейла (страница «4 Настройки») ---------- */
+
+.settings-safe {
+    flex-direction: column;
+}
+
+.settings-tabs {
+    margin-top: 28px;
+}
+
+/* ---------- Меню паузы (страница «7 Меню паузы», ГД 2026-11-23/32) ---------- */
+
+.pause-safe {
+    flex-direction: column;
+}
+
+.pause-column {
+    flex-grow: 1;
+    align-self: center;
+    justify-content: center;
+    width: 600px;
+}
+
+.pause-item {
+    height: 72px;
+    margin-bottom: 18px;
+}
+
+.pause-gap {
+    height: 40px;
+}
+
+.pause-hotkeys {
+    flex-shrink: 0;
+}

@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
+    <!-- Меню паузы по Esc в бою, страница «7 Меню паузы» вайрфреймов (ГД-решения 2026-11-23/30, /32): без заголовка и
+         сводки, колонка кнопок по центру поверх затемнённого боя, хоткей-бар слева снизу. Всё, что заканчивает попытку,
+         идёт через диалог подтверждения (/31). -->
+    <ui:VisualElement name="pause-screen" class="beam-screen beam-scrim">
+        <ui:VisualElement class="beam-safe pause-safe">
+            <ui:VisualElement class="pause-column">
+                <beam:BeamTile name="pause-resume" class="pause-item beam-tile--compact" />
+                <beam:BeamTile name="pause-surrender" class="pause-item beam-tile--compact" />
+                <ui:VisualElement class="pause-gap" />
+                <beam:BeamTile name="pause-tree" class="pause-item beam-tile--compact" />
+                <beam:BeamTile name="pause-settings" class="pause-item beam-tile--compact" />
+                <ui:VisualElement class="pause-gap" />
+                <beam:BeamTile name="pause-main-menu" class="pause-item beam-tile--compact" />
+                <beam:BeamTile name="pause-quit" class="pause-item beam-tile--compact" />
+            </ui:VisualElement>
+            <ui:VisualElement name="pause-hotkeys" class="beam-hotkeys pause-hotkeys" />
+        </ui:VisualElement>
+        <ui:VisualElement name="pause-battle-keys" class="pause-battle-keys" picking-mode="Ignore" />
+        <beam:VersionTag />
+    </ui:VisualElement>
+</ui:UXML>

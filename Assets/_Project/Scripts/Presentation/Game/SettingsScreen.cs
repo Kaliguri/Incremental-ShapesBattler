@@ -75,17 +75,26 @@ namespace ShapesBattler.Presentation.Game
     }
 
     /// <summary>
-    /// Экран настроек на языке Beam поверх меню или дерева: рейл, вкладки «общие / экран / звук» через слэш,
-    /// строки с селектором, тумблером и ползунком, справа описание строки под курсором, хоткей-бар.
+    /// Экран настроек на языке Beam поверх меню, хаба или паузы: заголовок, вкладки «общие / управление / экран /
+    /// звук» через слэш, строки с селектором, тумблером и ползунком, справа описание строки под курсором, хоткей-бар.
     /// </summary>
     /// <remarks>
-    /// Состав — ГД-решения 2026-11-22/16 и 2026-11-23/7 (тема), вид — 2026-11-23/4; раскладка —
-    /// <c>UI/Beam/Settings.uxml</c>. Каждое изменение сразу пишется и применяется: кнопки «применить» нет.
+    /// Состав — ГД-решения 2026-11-22/16, 2026-11-23/7 (тема), /19 и /29 (вкладка «Управление» с режимом каста), /34
+    /// (акцент); вид — страница «4 Настройки» вайрфреймов: рейла нет, назад — Esc (/29). Раскладка —
+    /// <c>UI/Beam/Settings.uxml</c>, экран собран из компонентов Beam. Каждое изменение сразу пишется и применяется:
+    /// кнопки «применить» нет.
     /// </remarks>
     public sealed class SettingsScreen
     {
-        private static readonly string[] TabKeys = { MetaText.SettingsTabGeneral, MetaText.SettingsTabScreen, MetaText.SettingsTabAudio };
-        private static readonly string[] PageNames = { "settings-page-general", "settings-page-screen", "settings-page-audio" };
+        private static readonly string[] TabKeys =
+        {
+            MetaText.SettingsTabGeneral, MetaText.SettingsTabControls, MetaText.SettingsTabScreen, MetaText.SettingsTabAudio,
+        };
+
+        private static readonly string[] PageNames =
+        {
+            "settings-page-general", "settings-page-controls", "settings-page-screen", "settings-page-audio",
+        };
 
         private readonly MetaText _text;
         private readonly SettingsApplier _applier;
@@ -94,29 +103,31 @@ namespace ShapesBattler.Presentation.Game
         private readonly List<string> _localeCodes = new List<string>();
         private readonly List<string> _localeNames = new List<string>();
         private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
-        private readonly List<Button> _tabs = new List<Button>();
         private readonly List<VisualElement> _pages = new List<VisualElement>();
-        private readonly List<SettingsRow> _rows = new List<SettingsRow>();
+        private readonly List<RowKeys> _rows = new List<RowKeys>();
+        private readonly List<string> _tabLabels = new List<string>();
 
         private VisualElement _root;
-        private Label _title;
+        private BeamTitle _title;
+        private BeamTabs _tabs;
         private Label _sectionLanguage;
         private Label _sectionInterface;
+        private Label _sectionSkills;
         private Label _sectionWindow;
         private Label _sectionVolume;
         private BeamSelector _language;
         private BeamSelector _theme;
         private BeamSelector _accent;
+        private BeamSelector _castMode;
         private BeamToggle _fullscreen;
         private BeamSelector _resolution;
-        private VolumeSlider _master;
-        private VolumeSlider _music;
-        private VolumeSlider _effects;
+        private BeamSlider _master;
+        private BeamSlider _music;
+        private BeamSlider _effects;
         private Label _previewName;
         private Label _previewDescription;
         private HotkeyBar _bar;
-        private int _tab;
-        private SettingsRow _hovered;
+        private RowKeys _hovered;
 
         public SettingsScreen(MetaText text, SettingsApplier applier, UiKit kit, HotkeyRouter hotkeys)
         {
@@ -129,9 +140,6 @@ namespace ShapesBattler.Presentation.Game
         /// <summary>Закрыть настройки и вернуться туда, откуда открыли.</summary>
         public event Action BackRequested;
 
-        /// <summary>Игрок нажал пункт рейла.</summary>
-        public event Action<RailDestination> Navigated;
-
         /// <summary>Открыты ли настройки.</summary>
         public bool Visible => _root != null && !_root.ClassListContains(Ui.Hidden);
 
@@ -140,15 +148,14 @@ namespace ShapesBattler.Presentation.Game
             _root = UiKit.Clone(_kit.Settings, parent, "settings-screen");
             _root.AddToClassList(Ui.Hidden);
 
-            var rail = new BeamRail(UiKit.Find<VisualElement>(_root, "settings-rail"), RailDestination.Settings);
-            rail.Navigated += destination => Navigated?.Invoke(destination);
-
-            _title = UiKit.Find<Label>(_root, "settings-title");
-            BuildTabs(UiKit.Find<VisualElement>(_root, "settings-tabs"));
+            _title = UiKit.Find<BeamTitle>(_root, "settings-title");
+            _tabs = UiKit.Find<BeamTabs>(_root, "settings-tabs");
             foreach (string page in PageNames) _pages.Add(UiKit.Find<VisualElement>(_root, page));
+            _tabs.TabChanged += ShowPage;
 
             _sectionLanguage = UiKit.Find<Label>(_root, "section-language");
             _sectionInterface = UiKit.Find<Label>(_root, "section-interface");
+            _sectionSkills = UiKit.Find<Label>(_root, "section-skills");
             _sectionWindow = UiKit.Find<Label>(_root, "section-window");
             _sectionVolume = UiKit.Find<Label>(_root, "section-volume");
 
@@ -165,6 +172,8 @@ namespace ShapesBattler.Presentation.Game
             _theme.IndexChanged += index => _applier.Change(s => s.Theme = (UiTheme)index);
             _accent = UiKit.Find<BeamSelector>(_root, "accent");
             _accent.IndexChanged += index => _applier.Change(s => s.Accent = (UiAccent)index);
+            _castMode = UiKit.Find<BeamSelector>(_root, "cast-mode");
+            _castMode.IndexChanged += index => _applier.Change(s => s.CastMode = (CastMode)index);
             _fullscreen = UiKit.Find<BeamToggle>(_root, "fullscreen");
             _fullscreen.ValueChanged += on => _applier.Change(s => s.WindowMode = on ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
 
@@ -177,13 +186,17 @@ namespace ShapesBattler.Presentation.Game
             _resolution = UiKit.Find<BeamSelector>(_root, "resolution");
             _resolution.IndexChanged += OnResolutionChanged;
 
-            _master = new VolumeSlider(_root, "master", value => _applier.Change(s => s.MasterVolume = value));
-            _music = new VolumeSlider(_root, "music", value => _applier.Change(s => s.MusicVolume = value));
-            _effects = new VolumeSlider(_root, "effects", value => _applier.Change(s => s.EffectsVolume = value));
+            _master = UiKit.Find<BeamSlider>(_root, "master");
+            _master.ValueChanged += value => _applier.Change(s => s.MasterVolume = value);
+            _music = UiKit.Find<BeamSlider>(_root, "music");
+            _music.ValueChanged += value => _applier.Change(s => s.MusicVolume = value);
+            _effects = UiKit.Find<BeamSlider>(_root, "effects");
+            _effects.ValueChanged += value => _applier.Change(s => s.EffectsVolume = value);
 
             BindRow("row-language", MetaText.SettingsLanguage, MetaText.SettingsLanguageDescription);
             BindRow("row-theme", MetaText.SettingsTheme, MetaText.SettingsThemeDescription);
             BindRow("row-accent", MetaText.SettingsAccent, MetaText.SettingsAccentDescription);
+            BindRow("row-cast-mode", MetaText.SettingsCastMode, MetaText.SettingsCastModeDescription);
             BindRow("row-fullscreen", MetaText.SettingsFullscreen, MetaText.SettingsFullscreenDescription);
             BindRow("row-resolution", MetaText.SettingsResolution, MetaText.SettingsResolutionDescription);
             BindRow("row-master", MetaText.SettingsMaster, MetaText.SettingsMasterDescription);
@@ -195,10 +208,10 @@ namespace ShapesBattler.Presentation.Game
 
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "settings-hotkeys"))
                 .Add(HotkeyKey.Escape, () => BackRequested?.Invoke())
-                .AddPair(HotkeyKey.Q, () => SelectTab(_tab - 1), HotkeyKey.E, () => SelectTab(_tab + 1));
+                .AddPair(HotkeyKey.Q, () => _tabs.Step(-1), HotkeyKey.E, () => _tabs.Step(1));
 
-            SelectTab(0);
             Refresh();
+            _tabs.Select(0);
         }
 
         public void SetVisible(bool visible)
@@ -213,13 +226,16 @@ namespace ShapesBattler.Presentation.Game
         {
             SettingsData settings = _applier.Current;
             _title.text = Caps(MetaText.SettingsTitle);
-            for (int i = 0; i < _tabs.Count; i++) _tabs[i].text = Caps(TabKeys[i]);
+            _tabLabels.Clear();
+            foreach (string key in TabKeys) _tabLabels.Add(Caps(key));
+            _tabs.SetLabels(_tabLabels);
 
             _sectionLanguage.text = Caps(MetaText.SettingsLanguage);
             _sectionInterface.text = Caps(MetaText.SettingsSectionInterface);
+            _sectionSkills.text = Caps(MetaText.SettingsSectionSkills);
             _sectionWindow.text = Caps(MetaText.SettingsWindow);
             _sectionVolume.text = Caps(MetaText.SettingsSectionVolume);
-            foreach (SettingsRow row in _rows) row.Label.text = Caps(row.NameKey);
+            foreach (RowKeys row in _rows) row.Row.Label = Caps(row.NameKey);
 
             _language.SetChoices(_localeNames);
             _language.SetIndexWithoutNotify(Math.Max(0, _localeCodes.IndexOf(settings.Locale)));
@@ -231,60 +247,43 @@ namespace ShapesBattler.Presentation.Game
                 Caps(MetaText.SettingsAccentJade), Caps(MetaText.SettingsAccentAmethyst),
             });
             _accent.SetIndexWithoutNotify((int)settings.Accent);
+            _castMode.SetChoices(new[]
+            {
+                Caps(MetaText.SettingsCastOnRelease), Caps(MetaText.SettingsCastOnPress), Caps(MetaText.SettingsCastKeyThenClick),
+            });
+            _castMode.SetIndexWithoutNotify((int)settings.CastMode);
             _fullscreen.SetLabels(Caps(MetaText.Off), Caps(MetaText.On));
             _fullscreen.SetValueWithoutNotify(settings.WindowMode != FullScreenMode.Windowed);
             RefreshResolution(settings);
 
-            _master.Set(settings.MasterVolume);
-            _music.Set(settings.MusicVolume);
-            _effects.Set(settings.EffectsVolume);
+            _master.SetValueWithoutNotify(settings.MasterVolume);
+            _music.SetValueWithoutNotify(settings.MusicVolume);
+            _effects.SetValueWithoutNotify(settings.EffectsVolume);
 
             _bar.SetLabels(Caps(MetaText.Back), Caps(MetaText.HotkeyTabs));
             RefreshPreview();
         }
 
-        private void BuildTabs(VisualElement container)
+        private void ShowPage(int index)
         {
-            for (int i = 0; i < TabKeys.Length; i++)
-            {
-                if (i > 0)
-                {
-                    var slash = new Label("/");
-                    slash.AddToClassList("beam-tab-slash");
-                    container.Add(slash);
-                }
-
-                int index = i;
-                _tabs.Add(Ui.Button(container, $"settings-tab-{i}", "beam-tab", _ => SelectTab(index)));
-            }
-        }
-
-        private void SelectTab(int index)
-        {
-            _tab = (index + _tabs.Count) % _tabs.Count;
-            for (int i = 0; i < _tabs.Count; i++)
-            {
-                _tabs[i].EnableInClassList("beam-tab--active", i == _tab);
-                _pages[i].style.display = i == _tab ? DisplayStyle.Flex : DisplayStyle.None;
-            }
+            for (int i = 0; i < _pages.Count; i++) _pages[i].style.display = i == index ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void BindRow(string rowName, string nameKey, string descriptionKey)
         {
-            VisualElement element = UiKit.Find<VisualElement>(_root, rowName);
-            var row = new SettingsRow(element, UiKit.Find<Label>(element, rowName + "-label"), nameKey, descriptionKey);
-            element.RegisterCallback<PointerEnterEvent>(_ =>
+            var row = new RowKeys(UiKit.Find<BeamSettingRow>(_root, rowName), nameKey, descriptionKey);
+            row.Row.Hovered += _ =>
             {
                 _hovered = row;
                 RefreshPreview();
-            });
-            element.RegisterCallback<PointerLeaveEvent>(_ =>
+            };
+            row.Row.Left += _ =>
             {
                 if (_hovered != row) return;
 
                 _hovered = null;
                 RefreshPreview();
-            });
+            };
             _rows.Add(row);
         }
 
@@ -293,7 +292,7 @@ namespace ShapesBattler.Presentation.Game
         {
             _previewName.text = Caps(_hovered != null ? _hovered.NameKey : MetaText.SettingsTitle);
             _previewDescription.text = _text.Get(_hovered != null ? _hovered.DescriptionKey : MetaText.SettingsDescription);
-            foreach (SettingsRow row in _rows) row.Element.EnableInClassList("beam-row--focus", row == _hovered);
+            foreach (RowKeys row in _rows) row.Row.SetFocused(row == _hovered);
         }
 
         private void RefreshResolution(SettingsData settings)
@@ -322,47 +321,19 @@ namespace ShapesBattler.Presentation.Game
 
         private string Caps(string key) => BeamStyle.Caps(_text.Get(key));
 
-        /// <summary>Строка настроек: элемент, подпись и ключи имени и описания для превью-панели.</summary>
-        private sealed class SettingsRow
+        /// <summary>Строка настроек и ключи её имени и описания для превью-панели.</summary>
+        private sealed class RowKeys
         {
-            public SettingsRow(VisualElement element, Label label, string nameKey, string descriptionKey)
+            public RowKeys(BeamSettingRow row, string nameKey, string descriptionKey)
             {
-                Element = element;
-                Label = label;
+                Row = row;
                 NameKey = nameKey;
                 DescriptionKey = descriptionKey;
             }
 
-            public VisualElement Element { get; }
-            public Label Label { get; }
+            public BeamSettingRow Row { get; }
             public string NameKey { get; }
             public string DescriptionKey { get; }
-        }
-
-        /// <summary>Ползунок громкости с числом в процентах справа.</summary>
-        private sealed class VolumeSlider
-        {
-            private readonly Slider _slider;
-            private readonly Label _value;
-
-            public VolumeSlider(VisualElement root, string sliderName, Action<float> onChange)
-            {
-                _slider = UiKit.Find<Slider>(root, sliderName);
-                _value = UiKit.Find<Label>(root, sliderName + "-value");
-                _slider.RegisterValueChangedCallback(change =>
-                {
-                    _value.text = Percent(change.newValue);
-                    onChange(change.newValue);
-                });
-            }
-
-            public void Set(float value)
-            {
-                _slider.SetValueWithoutNotify(value);
-                _value.text = Percent(value);
-            }
-
-            private static string Percent(float share) => Mathf.RoundToInt(share * 100f) + "%";
         }
     }
 }

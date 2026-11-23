@@ -53,6 +53,7 @@ namespace ShapesBattler.Presentation.Battle
         private HeroLoadout _loadout;
         private GameSpeed _speed = GameSpeed.X1;
         private bool _paused;
+        private bool _held;
         private bool _running;
         private uint _attempt;
         private double _statsElapsed;
@@ -138,7 +139,7 @@ namespace ShapesBattler.Presentation.Battle
                 _speedKeys[i] = new InputAction($"Speed{i + 1}", InputActionType.Button, $"<Keyboard>/{i + 1}");
                 _speedKeys[i].performed += _ =>
                 {
-                    if (_running) OnSpeedRequested(speed);
+                    if (_running && !_held) OnSpeedRequested(speed);
                 };
                 _speedKeys[i].Enable();
             }
@@ -146,7 +147,7 @@ namespace ShapesBattler.Presentation.Battle
             _pauseKey = new InputAction("Pause", InputActionType.Button, "<Keyboard>/space");
             _pauseKey.performed += _ =>
             {
-                if (_running) OnPauseToggled();
+                if (_running && !_held) OnPauseToggled();
             };
             _pauseKey.Enable();
         }
@@ -163,6 +164,7 @@ namespace ShapesBattler.Presentation.Battle
             _sim.Begin(_config.Plan(level), loadout, _config.Seed + _attempt);
             _clock.Reset();
             _paused = false;
+            _held = false;
             _running = true;
             _hud.ShowTempo(_speed, _paused);
             _vfx.Clear();
@@ -177,6 +179,11 @@ namespace ShapesBattler.Presentation.Battle
             BeginAttempt(_level, _loadout);
         }
 
+        /// <summary>
+        /// Держит бой, пока открыто меню паузы: сим стоит независимо от паузы пробелом, а клавиши темпа молчат.
+        /// </summary>
+        public void SetHeld(bool held) => _held = held;
+
         /// <summary>Обрывает попытку без исхода: выход из боя решает машина режимов.</summary>
         public void Abort() => _running = false;
 
@@ -185,14 +192,14 @@ namespace ShapesBattler.Presentation.Battle
             if (_sim == null || _level == null) return;
 
             double delta = Time.unscaledDeltaTime;
-            if (_running && !_paused)
+            if (_running && !_paused && !_held)
             {
                 _sim.Step(_clock.Advance(delta, _speed));
                 _events.Publish(new BattleEventsBatch(_sim.Events, _sim.Loadout.ConeAngle));
             }
 
             float alpha = _clock.Alpha;
-            float battleDt = _paused ? 0f : (float)delta * _speed.TickMultiplier();
+            float battleDt = _paused || _held ? 0f : (float)delta * _speed.TickMultiplier();
 
             _crowdRenderer.Render(_sim.Crowd.Previous, _sim.Crowd.Current, _sim.Crowd.Count, alpha);
             _projectileRenderer.Render(_sim.Projectiles, alpha);

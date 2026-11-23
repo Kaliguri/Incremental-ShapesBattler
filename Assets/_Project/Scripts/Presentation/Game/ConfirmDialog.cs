@@ -20,8 +20,8 @@ namespace ShapesBattler.Presentation.Game
         private VisualElement _root;
         private Label _title;
         private Label _body;
-        private Button _cancel;
-        private Button _confirm;
+        private BeamButton _cancel;
+        private BeamButton _confirm;
         private HotkeyBar _bar;
         private Action _onConfirm;
         private string _titleKey;
@@ -41,10 +41,10 @@ namespace ShapesBattler.Presentation.Game
             _root.AddToClassList(Ui.Hidden);
             _title = UiKit.Find<Label>(_root, "dialog-title");
             _body = UiKit.Find<Label>(_root, "dialog-body");
-            _cancel = UiKit.Find<Button>(_root, "dialog-cancel");
-            _cancel.RegisterCallback<ClickEvent>(_ => Close());
-            _confirm = UiKit.Find<Button>(_root, "dialog-confirm");
-            _confirm.RegisterCallback<ClickEvent>(_ => Confirm());
+            _cancel = UiKit.Find<BeamButton>(_root, "dialog-cancel");
+            _cancel.Clicked += Close;
+            _confirm = UiKit.Find<BeamButton>(_root, "dialog-confirm");
+            _confirm.Clicked += Confirm;
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "dialog-hotkeys"))
                 .Add(HotkeyKey.Escape, Close)
                 .Add(HotkeyKey.Enter, Confirm);
@@ -68,14 +68,17 @@ namespace ShapesBattler.Presentation.Game
         /// <summary>Пересобирает текст на текущем языке.</summary>
         public void Refresh()
         {
-            _cancel.text = BeamStyle.Caps(_text.Get(MetaText.DialogCancel));
-            _confirm.text = BeamStyle.Caps(_text.Get(MetaText.DialogConfirm));
-            _bar.SetLabels(_cancel.text, _confirm.text);
+            _cancel.Text = BeamStyle.Caps(_text.Get(MetaText.DialogCancel));
+            _confirm.Text = BeamStyle.Caps(_text.Get(MetaText.DialogConfirm));
+            _bar.SetLabels(_cancel.Text, _confirm.Text);
             if (_titleKey == null) return;
 
             _title.text = BeamStyle.Caps(_text.Get(_titleKey));
             _body.text = _bodyArguments == null || _bodyArguments.Length == 0 ? _text.Get(_bodyKey) : _text.Format(_bodyKey, _bodyArguments);
         }
+
+        /// <summary>Открыт ли диалог.</summary>
+        public bool Visible => _root != null && !_root.ClassListContains(Ui.Hidden);
 
         private void Close()
         {

@@ -107,6 +107,13 @@ namespace ShapesBattler.Tests
         }
 
         [Test]
+        public void PauseBuildsFromItsLayout()
+        {
+            var screen = new PauseScreen(new MetaText(), Kit(), _hotkeys);
+            Assert.DoesNotThrow(() => screen.Build(new VisualElement()));
+        }
+
+        [Test]
         public void DialogBuildsFromItsLayout()
         {
             var dialog = new ConfirmDialog(new MetaText(), Kit(), _hotkeys);

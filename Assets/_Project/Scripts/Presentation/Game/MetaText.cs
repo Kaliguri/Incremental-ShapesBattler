@@ -125,6 +125,25 @@ namespace ShapesBattler.Presentation.Game
         public const string TreeNoImage = "tree.no_image";
         public const string TreeTooltipLevel = "tree.tooltip_level";
         public const string TreeTooltipCost = "tree.tooltip_cost";
+        public const string SettingsTabControls = "settings.tab_controls";
+        public const string SettingsSectionSkills = "settings.section_skills";
+        public const string SettingsCastMode = "settings.cast_mode";
+        public const string SettingsCastModeDescription = "settings.cast_mode_desc";
+        public const string SettingsCastOnRelease = "settings.cast_on_release";
+        public const string SettingsCastOnPress = "settings.cast_on_press";
+        public const string SettingsCastKeyThenClick = "settings.cast_key_then_click";
+        public const string PauseResume = "pause.resume";
+        public const string PauseSurrender = "pause.surrender";
+        public const string PauseSurrenderCaption = "pause.surrender_caption";
+        public const string PauseTree = "pause.tree";
+        public const string HotkeyOk = "hotkey.ok";
+        public const string HotkeyMenu = "hotkey.menu";
+        public const string ResultAgain = "results.again";
+        public const string DialogSurrenderTitle = "dialog.surrender_title";
+        public const string DialogSurrenderBody = "dialog.surrender_body";
+        public const string DialogLeaveTitle = "dialog.leave_title";
+        public const string DialogLeaveBody = "dialog.leave_body";
+        public const string DialogQuitBattleBody = "dialog.quit_battle_body";
         public const string ResultVictory = "results.victory";
         public const string ResultDefeat = "results.defeat";
         public const string ResultRetreat = "results.retreat";
@@ -151,6 +170,7 @@ namespace ShapesBattler.Presentation.Game
             ResultVictory, ResultDefeat, ResultRetreat, ResultKills, ResultAttempt, ResultFirstClear, ResultTotal, ResultToTree,
 MenuNewGame, MenuContinue, MenuContinueCaption, MenuFeedback, MenuFeedbackCaption, MenuNews, MenuNewsCaption, MenuWishlist, MenuWishlistCaption, MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, HubCleared, HubLocked,
 TreeBack, TreeReadOnly, TreeAffordable, TreeNoImage, TreeTooltipLevel, TreeTooltipCost,
+SettingsTabControls, SettingsSectionSkills, SettingsCastMode, SettingsCastModeDescription, SettingsCastOnRelease, SettingsCastOnPress, SettingsCastKeyThenClick, PauseResume, PauseSurrender, PauseSurrenderCaption, PauseTree, HotkeyOk, HotkeyMenu, ResultAgain, DialogSurrenderTitle, DialogSurrenderBody, DialogLeaveTitle, DialogLeaveBody, DialogQuitBattleBody,
             SlotsTitle, SlotsSlot, SlotsEmpty, SlotsEmptyHint, SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle, DialogDeleteBody, HotkeySelect, HotkeyNavigate,
         };
 
