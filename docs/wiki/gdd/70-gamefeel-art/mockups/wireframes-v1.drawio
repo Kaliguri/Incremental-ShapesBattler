@@ -1,6 +1,6 @@
-<mxfile host="Electron" pages="8">
+<mxfile host="Electron" pages="9">
   <diagram name="Страница-1" id="xgDI-FqHVuJwJT1CqHrr">
-    <mxGraphModel dx="2241" dy="2010" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="4194" dy="3171" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -236,7 +236,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="3 Дерево" id="sb-wf-4">
-    <mxGraphModel dx="2946" dy="2152" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+    <mxGraphModel dx="1992" dy="1585" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -268,19 +268,22 @@
           <mxGeometry height="592" width="503.01" x="1150" y="50" as="geometry" />
         </mxCell>
         <mxCell id="ELtIPkaZjEkec1ViEz_z-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="видео (или картинка) (или описание что &quot;нет изображения&quot;)" vertex="1">
-          <mxGeometry height="299" width="460" x="1170" y="70" as="geometry" />
+          <mxGeometry height="220" width="450" x="1170" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="ELtIPkaZjEkec1ViEz_z-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Название" vertex="1">
-          <mxGeometry height="60" width="460" x="1170" y="389" as="geometry" />
+        <mxCell id="ELtIPkaZjEkec1ViEz_z-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Название (" vertex="1">
+          <mxGeometry height="60" width="460" x="1170" y="300" as="geometry" />
         </mxCell>
-        <mxCell id="ELtIPkaZjEkec1ViEz_z-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Описание" vertex="1">
-          <mxGeometry height="117" width="460" x="1170" y="513" as="geometry" />
+        <mxCell id="ELtIPkaZjEkec1ViEz_z-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Описание (например)&lt;br&gt;+30 дальности -&amp;gt; +45 дальности (+15)&amp;nbsp;" vertex="1">
+          <mxGeometry height="147" width="460" x="1170" y="420" as="geometry" />
         </mxCell>
         <mxCell id="ELtIPkaZjEkec1ViEz_z-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="курсор" vertex="1">
           <mxGeometry height="100" width="100" x="1100" y="580" as="geometry" />
         </mxCell>
-        <mxCell id="tooltip-price" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Ур. II / V · Цена 120&lt;br&gt;&lt;i&gt;закрыт: нужна победа на ур. 4&lt;/i&gt;" vertex="1">
-          <mxGeometry x="1170" y="459" width="460" height="44" as="geometry" />
+        <mxCell id="tooltip-price" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Ур. II / V · Цена 120" vertex="1">
+          <mxGeometry height="44" width="460" x="1170" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="yNswwNhDqCAlt1sheps1-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="(звездочка спереди дизейблейд если не активировано и горит если активировано) Бонус за макс ур. прокачки" vertex="1">
+          <mxGeometry height="44" width="460" x="1171.5" y="580" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -389,7 +392,7 @@
           <mxGeometry height="300" width="517" x="701" y="498" as="geometry" />
         </mxCell>
         <mxCell id="c15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="" vertex="1">
-          <mxGeometry height="700" width="565" x="1291" y="130" as="geometry" />
+          <mxGeometry height="790" width="565" x="1291" y="130" as="geometry" />
         </mxCell>
         <mxCell id="c16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;" value="Слот 3&lt;br&gt;&lt;i&gt;пусто&lt;/i&gt;" vertex="1">
           <mxGeometry height="320" width="517" x="1315" y="154" as="geometry" />
@@ -404,13 +407,13 @@
           <mxGeometry height="24" width="220" x="1684" y="1040" as="geometry" />
         </mxCell>
         <mxCell id="slot2-delete" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Удалить" vertex="1">
-          <mxGeometry as="geometry" x="677" y="856" width="565" height="64" />
+          <mxGeometry height="64" width="565" x="677" y="856" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram name="6 GUI боя" id="sb-wf-7">
-    <mxGraphModel grid="1" page="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+    <mxGraphModel dx="1992" dy="1585" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -475,45 +478,45 @@
     </mxGraphModel>
   </diagram>
   <diagram name="7 Меню паузы (Esc)" id="sb-wf-8">
-    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
+    <mxGraphModel grid="1" page="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="p1" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=24;fontColor=#9c978c;" value="Меню паузы по Esc в бою (ГД 2026-11-23/30). Набросок Никси — на правку Максу." vertex="1">
-          <mxGeometry x="0" y="-70" width="1920" height="60" as="geometry" />
+          <mxGeometry height="60" width="1920" y="-70" as="geometry" />
         </mxCell>
         <mxCell id="p2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#121212;strokeColor=#9c9c9c;" value="" vertex="1">
-          <mxGeometry x="0" y="0" width="1920" height="1080" as="geometry" />
+          <mxGeometry height="1080" width="1920" as="geometry" />
         </mxCell>
         <mxCell id="p3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;dashPattern=8 8;strokeColor=#e0584f;strokeWidth=2;" value="" vertex="1">
-          <mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" />
+          <mxGeometry height="1000" width="1792" x="64" y="40" as="geometry" />
         </mxCell>
         <mxCell id="p4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;dashed=1;fillColor=#121212;fontColor=#7a7a7a;strokeColor=#5c5c5c;align=left;verticalAlign=top;spacingLeft=16;spacingTop=12;" value="бой на паузе: арена и HUD затемнены под скримом" vertex="1">
-          <mxGeometry x="64" y="40" width="1792" height="1000" as="geometry" />
-        </mxCell>
-        <mxCell id="p5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="ПАУЗА (заголовок)" vertex="1">
-          <mxGeometry x="660" y="170" width="260" height="56" as="geometry" />
-        </mxCell>
-        <mxCell id="p6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Сейчас: убито 1 106 из 2 340&lt;br&gt;золото попытки +1 234" vertex="1">
-          <mxGeometry x="660" y="250" width="600" height="110" as="geometry" />
+          <mxGeometry height="1000" width="1792" x="64" y="40" as="geometry" />
         </mxCell>
         <mxCell id="p7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#3d8fe8;fontColor=#ffffff;strokeColor=#3d8fe8;" value="Продолжить" vertex="1">
-          <mxGeometry x="660" y="384" width="600" height="72" as="geometry" />
+          <mxGeometry height="72" width="600" x="660" y="250" as="geometry" />
         </mxCell>
-        <mxCell id="p8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1">
-          <mxGeometry x="660" y="472" width="600" height="72" as="geometry" />
+        <mxCell id="p8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Древо навыков (только просмотр)" vertex="1">
+          <mxGeometry height="72" width="600" x="660" y="470" as="geometry" />
         </mxCell>
-        <mxCell id="p9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Отступить в хаб&lt;br&gt;&lt;i&gt;с подтверждением: золото за убийства сохранится&lt;/i&gt;" vertex="1">
-          <mxGeometry x="660" y="560" width="600" height="72" as="geometry" />
+        <mxCell id="p9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Сдаться&lt;br&gt;&lt;i&gt;с подтверждением: золото за убийства сохранится&lt;/i&gt;" vertex="1">
+          <mxGeometry height="72" width="600" x="660" y="340" as="geometry" />
         </mxCell>
         <mxCell id="p10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Выйти в главное меню&lt;br&gt;&lt;i&gt;тоже отступление, с подтверждением&lt;/i&gt;" vertex="1">
-          <mxGeometry x="660" y="648" width="600" height="72" as="geometry" />
+          <mxGeometry height="72" width="600" x="660" y="690" as="geometry" />
         </mxCell>
         <mxCell id="p11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ESC] ПРОДОЛЖИТЬ     [↑ ↓] ВЫБОР     [ENTER] ОК  (хоткей-бар)" vertex="1">
-          <mxGeometry x="80" y="976" width="700" height="48" as="geometry" />
+          <mxGeometry height="48" width="700" x="80" y="976" as="geometry" />
         </mxCell>
         <mxCell id="p12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Версия игры 0.x (у края)" vertex="1">
-          <mxGeometry x="1684" y="1040" width="220" height="24" as="geometry" />
+          <mxGeometry height="24" width="220" x="1684" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="vZMD3Y-880S4qOSboXZs-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Выйти из игры&lt;br&gt;&lt;i&gt;тоже отступление, с подтверждением&lt;/i&gt;" vertex="1">
+          <mxGeometry height="72" width="600" x="660" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="vZMD3Y-880S4qOSboXZs-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1">
+          <mxGeometry height="72" width="600" x="660" y="560" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
