@@ -1,7 +1,7 @@
 ---
 title: "GDD - Index"
 status: live
-updated: 2026-11-22
+updated: 2026-11-23
 tags: [meta, index]
 ---
 
@@ -15,6 +15,7 @@ tags: [meta, index]
 | [[gdd/40-progression/upgrade-tree\|Дерево]] | Ветки, гейты, первые покупки |
 | [[gdd/40-progression/economy\|Экономика]] | Модель цены, источники золота, ритм |
 | [[gdd/50-levels/levels\|Уровни]] | Кривая врагов 1 → 10 000 |
+| [[gdd/60-story/story\|Сюжет]] | Мир, Алиса и Эш, почему деремся, концовки, подача |
 | [[gdd/70-gamefeel-art/style\|Стиль]] | Картинка, магия, пространство, джус |
 
 ## Мета
