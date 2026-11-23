@@ -1,0 +1,46 @@
+/* Палитры UI, тёмная (основная) и светлая (ГД-решения 2026-11-23/4, /7). Источник цветов — мокап
+   gdd/70-gamefeel-art/mockups/look-v1.html. Тема — класс на корне документа, переменные наследуются вниз:
+   экраны ссылаются только на var(--…), и смена темы не пересобирает ни одного элемента.
+   Обе темы обязаны определять один и тот же набор переменных — это держит тест BeamThemeTests. */
+
+.theme-dark {
+    --bg: #1f1e1c;
+    --page: #262523;
+    --panel: #3a3936;
+    --panel-2: #4a4844;
+    --panel-edge: #232220;
+    --glass: rgba(31, 30, 28, 0.88);
+    --scrim: rgba(18, 17, 16, 0.72);
+    --text: #e9e5dc;
+    --text-dim: #9c978c;
+    --accent: #3d8fe8;
+    --accent-soft: rgba(61, 143, 232, 0.16);
+    --accent-text: #ffffff;
+    --danger: #e0584f;
+    --danger-soft: rgba(224, 88, 79, 0.16);
+    --primary: #ece6d6;
+    --primary-text: #2a2826;
+    --line: #4d4a45;
+    --figure: rgba(233, 229, 220, 0.05);
+}
+
+.theme-light {
+    --bg: #cfc5aa;
+    --page: #d9cfb4;
+    --panel: #ebe4d1;
+    --panel-2: #f5f0e2;
+    --panel-edge: #b9ad8d;
+    --glass: rgba(235, 228, 209, 0.92);
+    --scrim: rgba(58, 54, 47, 0.45);
+    --text: #3a362f;
+    --text-dim: #7d7563;
+    --accent: #2f7fd6;
+    --accent-soft: rgba(47, 127, 214, 0.14);
+    --accent-text: #ffffff;
+    --danger: #c8473f;
+    --danger-soft: rgba(200, 71, 63, 0.14);
+    --primary: #3a3936;
+    --primary-text: #f2ede0;
+    --line: #bcb093;
+    --figure: rgba(58, 54, 47, 0.07);
+}
