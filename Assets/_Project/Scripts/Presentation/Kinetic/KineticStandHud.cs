@@ -184,12 +184,13 @@ namespace ShapesBattler.Presentation.Kinetic
         }
 
         /// <summary>Выводит замер.</summary>
-        public void ShowStats(FrameStats stats, int enemies, int kills, int shots, long droppedTicks)
+        public void ShowStats(FrameStats stats, int enemies, int kills, int shots, (int corpses, int shards) debris, long droppedTicks)
         {
             _stats.text =
                 $"FPS  {stats.Fps:0}   ({stats.FrameMilliseconds:0.0} ms)\n" +
                 $"Enemies  {enemies:N0}   kills {kills:N0}\n" +
                 $"Shots in flight  {shots:N0}\n" +
+                $"Corpses  {debris.corpses:N0}   shards {debris.shards:N0}\n" +
                 $"Sim tick  {stats.SimMillisecondsPerTick:0.00} ms   × {stats.TicksPerSecond:0}/s\n" +
                 $"Render prep  {stats.RenderMilliseconds:0.00} ms\n" +
                 $"Dropped ticks  {droppedTicks}";

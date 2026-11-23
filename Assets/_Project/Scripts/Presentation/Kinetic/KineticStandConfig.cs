@@ -306,6 +306,10 @@ namespace ShapesBattler.Presentation.Kinetic
         [Tooltip("Толчок по врагу, Н·с.")]
         [SerializeField] private float _returnImpulse = 5f;
 
+        [Header("Destruction")]
+        [Tooltip("Когда тело падает трупом, а когда разлетается осколками; потолки пулов.")]
+        [SerializeField] private KineticDebrisSettings _debris = new KineticDebrisSettings();
+
         [Header("Camera")]
         [Tooltip("Смещение камеры от якоря при зуме 1: вверх и назад.")]
         [SerializeField] private Vector3 _cameraOffset = new Vector3(0f, 26f, -22f);
@@ -328,6 +332,7 @@ namespace ShapesBattler.Presentation.Kinetic
         public int StartCountStep => _startCountStep;
         public int MaxCount => math.cmax(new int2(_countSteps[_countSteps.Length - 1], 1));
         public uint Seed => _seed;
+        public KineticDebrisSettings Debris => _debris;
         public Vector3 CameraOffset => _cameraOffset;
         public Vector2 ZoomRange => _zoomRange;
         public int MaxTicksPerFrameAtX1 => _maxTicksPerFrameAtX1;
@@ -491,6 +496,8 @@ namespace ShapesBattler.Presentation.Kinetic
             if (!(_zoomRange.x > 0f && _zoomRange.y >= _zoomRange.x)) throw new InvalidOperationException($"{name}: broken zoom range.");
             if (_maxTicksPerFrameAtX1 <= 0) throw new InvalidOperationException($"{name}: max ticks per frame must be positive.");
 
+            if (_debris == null) throw new InvalidOperationException($"{name}: destruction settings are missing.");
+            _debris.Validate();
             ToFormation().Validate();
             ToPhysics().Validate();
             ToRules(100f).Validate();

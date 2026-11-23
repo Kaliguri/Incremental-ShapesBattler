@@ -63,6 +63,8 @@ namespace ShapesBattler.Presentation.Kinetic
         private KineticSim _sim;
         private CrowdRenderer _renderer;
         private KineticView _view;
+        private KineticDebris _debris;
+        private Mesh[] _typeMeshes;
         private FixedTickClock _clock;
         private Material[] _tierMaterials;
         private NativeArray<float> _squash;
@@ -102,6 +104,7 @@ namespace ShapesBattler.Presentation.Kinetic
             var bounds = new Bounds(Vector3.zero, new Vector3(arenaRadius * 3f, 60f, arenaRadius * 3f));
             _renderer = new CrowdRenderer(BuildShapes(), capacity, _config.TintVariation, _config.Seed, bounds);
             _view = new KineticView(_config.Theme, _config.ShapeMaterial, _config.FxMaterial, _config.HeroSize, bounds);
+            _debris = new KineticDebris(_config, _typeMeshes, _config.ShapeMaterial, bounds);
             _clock = new FixedTickClock(SimTime.TickRate, _config.MaxTicksPerFrameAtX1);
 
             ApplyTheme(arenaRadius);
@@ -126,7 +129,12 @@ namespace ShapesBattler.Presentation.Kinetic
             int ticks = _paused ? 0 : _clock.Advance(delta, _speed);
 
             _stopwatch.Restart();
-            if (ticks > 0) _sim.Step(ticks);
+            if (ticks > 0)
+            {
+                _sim.Step(ticks);
+                _debris.Absorb(_sim.Events, _sim.Waves, _sim.Vortices, _sim.Rules.Skills.VortexRadius);
+            }
+
             double simMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
             float alpha = _paused ? 1f : _clock.Alpha;
@@ -142,6 +150,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _renderer.Render(crowd.Previous, crowd.Current, crowd.Count, alpha, _squash);
             _view.Show(_sim.Hero, _sim.Rules.HeroRadius, _sim.Shots, alpha, (float)delta);
             ShowSkills(alpha, (float)delta);
+            _debris.Draw(_paused ? 0f : (float)delta * _speed.TickMultiplier());
             _view.Draw();
             double renderMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
@@ -151,7 +160,7 @@ namespace ShapesBattler.Presentation.Kinetic
             else if (_fightStarted && crowd.Count == 0) _hud.ShowBanner("The army is broken");
 
             if (_stats.AddFrame(delta, ticks, simMilliseconds, renderMilliseconds))
-                _hud.ShowStats(_stats, crowd.Count, _sim.Kills, _sim.Shots.Length, _clock.DroppedTicks);
+                _hud.ShowStats(_stats, crowd.Count, _sim.Kills, _sim.Shots.Length, _debris.Live, _clock.DroppedTicks);
         }
 
         public void Dispose()
@@ -170,6 +179,10 @@ namespace ShapesBattler.Presentation.Kinetic
             DisposeSkills();
             _renderer?.Dispose();
             _view?.Dispose();
+            if (_typeMeshes != null)
+            {
+                foreach (Mesh mesh in _typeMeshes) Object.Destroy(mesh);
+            }
             _sim?.Dispose();
             if (_squash.IsCreated) _squash.Dispose();
             if (_tierMaterials != null)
@@ -201,6 +214,7 @@ namespace ShapesBattler.Presentation.Kinetic
             }
 
             var meshes = new Mesh[_config.TypeCount];
+            _typeMeshes = meshes;
             var shapes = new CrowdShape[_config.KindCount];
             for (int kind = 0; kind < shapes.Length; kind++)
             {
@@ -335,6 +349,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _fightStarted = false;
             _clock.Reset();
             ResetSkillView();
+            _debris.Clear();
             _hud.ShowBanner($"One against {count:N0} — Space to fight");
             ShowSelection();
         }

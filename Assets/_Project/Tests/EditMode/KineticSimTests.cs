@@ -278,6 +278,46 @@ namespace ShapesBattler.Tests.Kinetic
                 "the shot came back to the one who threw it, harder");
         }
 
+        [Test]
+        public void TenThousandArmyTickStaysWithinTheFrameBudget()
+        {
+            const int count = 10000;
+            using KineticSim sim = MakeSim(count, WideArena());
+            var ranks = new[]
+            {
+                new ArmyRank { Kind = Melee, Count = 7500 },
+                new ArmyRank { Kind = Ranged, Count = 2500, BackLine = true },
+            };
+            sim.Deploy(Formation().Deploy(ranks, float2.zero, new float2(0f, 1f)), float2.zero, new float2(0f, 1f), 5u);
+            sim.Immortal = true;
+
+            // Разогрев: Burst-компиляция и первая сборка сетки не входят в замер.
+            sim.Step(SimTime.TickRate);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            const int ticks = SimTime.TickRate * 15;
+            int maxShots = 0;
+            for (int i = 0; i < ticks; i++)
+            {
+                if (i % (SimTime.TickRate * 3) == 0) sim.TryCast(KineticSkill.WindFist, new float2(0f, 20f));
+                if (i % (SimTime.TickRate * 5) == 0) sim.TryCast(KineticSkill.Vortex, sim.Hero.Position + new float2(0f, 6f));
+                sim.Step();
+                maxShots = math.max(maxShots, sim.Shots.Length);
+            }
+
+            double perTick = clock.Elapsed.TotalMilliseconds / ticks;
+            UnityEngine.Debug.Log($"[KineticPerf] 10k army: {perTick:0.00} ms per tick, kills {sim.Kills}, peak shots {maxShots}");
+
+            // Три тика за кадр на ×3 при 60 FPS — меньше трети бюджета кадра на сим.
+            Assert.That(perTick, Is.LessThan(5d), "the kinetic sim must hold 10 000 enemies at 30 Hz");
+        }
+
+        private static KineticRules WideArena()
+        {
+            KineticRules rules = Rules();
+            rules.ArenaRadius = 140f;
+            return rules;
+        }
+
         private static CrowdAgent[] Line(int kind, int count, float distance)
         {
             var agents = new CrowdAgent[count];
