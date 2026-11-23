@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Shapes Battler — мокап вида v1</title>
+<style>
+  :root {
+    --font: "Bahnschrift SemiCondensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif;
+  }
+  body.dark {
+    --bg: #1f1e1c; --page: #262523; --panel: #3a3936; --panel-2: #4a4844; --panel-edge: #232220;
+    --text: #e9e5dc; --text-dim: #9c978c; --accent: #3d8fe8; --primary: #ece6d6; --primary-text: #2a2826;
+    --line: #4d4a45;
+  }
+  body.light {
+    --bg: #cfc5aa; --page: #d9cfb4; --panel: #ebe4d1; --panel-2: #f5f0e2; --panel-edge: #b9ad8d;
+    --text: #3a362f; --text-dim: #7d7563; --accent: #2f7fd6; --primary: #3a3936; --primary-text: #f2ede0;
+    --line: #bcb093;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-family: var(--font);
+    transition: background .25s, color .25s;
+  }
+  header { padding: 18px 24px 6px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .08em; text-transform: uppercase; }
+  h2 { margin: 28px 24px 8px; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); }
+  p.note { margin: 4px 24px 0; color: var(--text-dim); font-size: 15px; max-width: 1100px; line-height: 1.4; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; padding: 12px 24px; }
+  .group { display: flex; align-items: center; gap: 6px; }
+  .group > span { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); margin-right: 4px; }
+  button.opt {
+    font-family: var(--font); font-size: 14px; letter-spacing: .08em; text-transform: uppercase;
+    background: var(--panel); color: var(--text); border: none; border-radius: 6px; padding: 7px 12px;
+    box-shadow: 0 3px 0 var(--panel-edge); cursor: pointer;
+  }
+  button.opt.on { background: var(--primary); color: var(--primary-text); }
+  .stage { padding: 0 24px; }
+  canvas#main { width: 100%; max-width: 1240px; aspect-ratio: 1240 / 640; display: block; border-radius: 10px; }
+  .keys { padding: 8px 24px; color: var(--text-dim); font-size: 14px; letter-spacing: .06em; }
+  .keys b { color: var(--text); background: var(--panel); border-radius: 4px; padding: 1px 6px; margin: 0 2px; }
+  .wrapinfo { margin: 6px 24px 0; max-width: 1240px; font-size: 15px; line-height: 1.45; }
+  .uirow { display: flex; flex-wrap: wrap; gap: 22px; padding: 0 24px 40px; }
+  .uicard { width: 600px; }
+  .uicard .label { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 6px; }
+  .uicard .label small { color: var(--text-dim); letter-spacing: .02em; text-transform: none; font-size: 14px; }
+  .screen { position: relative; width: 600px; height: 340px; border-radius: 10px; overflow: hidden; background: var(--page); }
+
+  /* ---------- U1: flat рефа ---------- */
+  .u1 .top { position: absolute; left: 14px; top: 12px; font-size: 13px; letter-spacing: .1em; color: var(--text-dim); }
+  .u1 .menu { position: absolute; right: 14px; top: 10px; }
+  .u1 .bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center;
+    background: var(--panel); padding: 10px; border-radius: 10px; box-shadow: 0 4px 0 var(--panel-edge); }
+  .u1 .skill { width: 52px; height: 56px; border-radius: 6px; background: var(--panel-2); box-shadow: 0 3px 0 var(--panel-edge);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .u1 .skill .k { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .u1 .sep { width: 1px; height: 44px; background: var(--line); margin: 0 4px; }
+  .pill { font-family: var(--font); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; background: var(--panel-2);
+    color: var(--text); border-radius: 6px; padding: 7px 12px; box-shadow: 0 3px 0 var(--panel-edge); display: inline-block; }
+  .pill.primary { background: var(--primary); color: var(--primary-text); font-size: 15px; padding: 10px 16px; }
+  .cd { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.35); border-radius: 0 0 6px 6px; }
+
+  /* ---------- U2: структура Beam, плоско ---------- */
+  .u2 .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 54px; border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 64px; }
+  .u2 .rail i { width: 22px; height: 22px; border: 2px solid var(--text-dim); border-radius: 50%; display: block; }
+  .u2 .rail i.on { border-color: var(--accent); background: var(--accent); }
+  .u2 .title { position: absolute; left: 72px; top: 14px; background: var(--accent); color: #fff; font-size: 15px;
+    letter-spacing: .2em; padding: 3px 10px; }
+  .u2 .tabs { position: absolute; left: 72px; top: 50px; font-size: 13px; letter-spacing: .14em; color: var(--text-dim); }
+  .u2 .tabs b { color: var(--accent); font-weight: normal; border-bottom: 2px solid var(--accent); padding-bottom: 3px; }
+  .u2 .list { position: absolute; left: 72px; top: 84px; width: 230px; }
+  .u2 .row { border: 1px solid var(--line); padding: 8px 10px; margin-bottom: 6px; font-size: 13px; letter-spacing: .08em;
+    display: flex; justify-content: space-between; }
+  .u2 .row.on { border-color: var(--accent); color: var(--accent); }
+  .u2 .preview { position: absolute; left: 318px; top: 84px; width: 264px; }
+  .u2 .preview canvas { width: 264px; height: 150px; border: 1px solid var(--accent); display: block; }
+  .u2 .preview .name { margin-top: 8px; font-size: 15px; letter-spacing: .14em; text-align: center; }
+  .u2 .preview .desc { font-size: 12px; color: var(--text-dim); text-align: center; line-height: 1.35; margin-top: 4px; }
+  .u2 .hot { position: absolute; left: 72px; bottom: 12px; font-size: 12px; letter-spacing: .12em; color: var(--accent); }
+  .u2 .hot b { background: var(--accent); color: #fff; padding: 1px 5px; margin-right: 5px; font-weight: normal; }
+
+  /* ---------- U3: гибрид ---------- */
+  .u3 .title { position: absolute; left: 16px; top: 14px; font-size: 20px; letter-spacing: .14em; }
+  .u3 .title small { display: block; font-size: 12px; color: var(--text-dim); letter-spacing: .1em; }
+  .u3 .tabs { position: absolute; right: 16px; top: 16px; display: flex; gap: 6px; }
+  .u3 .list { position: absolute; left: 16px; top: 70px; width: 250px; display: flex; flex-direction: column; gap: 6px; }
+  .u3 .row { background: var(--panel); border-radius: 6px; box-shadow: 0 3px 0 var(--panel-edge); padding: 4px 10px;
+    display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: .08em; }
+  .u3 .row .k { margin-left: auto; font-size: 12px; color: var(--text-dim); background: var(--panel-2); border-radius: 4px; padding: 1px 6px; }
+  .u3 .row.on { background: var(--primary); color: var(--primary-text); }
+  .u3 .row.on .k { background: rgba(0,0,0,.15); color: var(--primary-text); }
+  .u3 .preview { position: absolute; left: 282px; top: 74px; width: 302px; background: var(--panel); border-radius: 8px;
+    box-shadow: 0 4px 0 var(--panel-edge); padding: 8px; }
+  .u3 .preview canvas { width: 286px; height: 150px; border-radius: 5px; display: block; }
+  .u3 .preview .name { margin-top: 8px; font-size: 16px; letter-spacing: .12em; }
+  .u3 .preview .desc { font-size: 12px; color: var(--text-dim); line-height: 1.35; margin-top: 2px; }
+  .u3 .foot { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; gap: 8px; align-items: center; }
+  .u3 .foot .hint { font-size: 12px; color: var(--text-dim); letter-spacing: .1em; }
+  .u3 .foot .grow { flex: 1; }
+  svg.icon { width: 24px; height: 24px; display: block; }
+</style>
+</head>
+<body class="dark">
+<header>
+  <h1>Shapes Battler — как это может выглядеть</h1>
+</header>
+<p class="note">Живой мокап, не игра: толпа идёт на героя, он бьёт снарядами, навыки крутятся сами по кругу.
+  Числа и физика грубые — смотрим на язык картинки. Переключатели сверху меняют тему, обёртку эффектов,
+  фигуру героя и палитру ступеней врагов.</p>
+
+<div class="controls">
+  <div class="group" data-key="theme"><span>Тема</span>
+    <button class="opt on" data-v="dark">Тёмная</button><button class="opt" data-v="light">Светлая</button></div>
+  <div class="group" data-key="wrap"><span>Обёртка</span>
+    <button class="opt on" data-v="shapes">А · Фигурная энергия</button>
+    <button class="opt" data-v="holy">Б · Святая геометрия</button>
+    <button class="opt" data-v="kinetic">В · Чистая кинетика</button></div>
+  <div class="group" data-key="hero"><span>Герой</span>
+    <button class="opt on" data-v="ico">Двадцатигранник</button>
+    <button class="opt" data-v="octa">Октаэдр</button>
+    <button class="opt" data-v="hexa">Шестигранник</button></div>
+  <div class="group" data-key="palette"><span>Ступени</span>
+    <button class="opt on" data-v="heat">Жар</button><button class="opt" data-v="berry">Ягода</button></div>
+</div>
+
+<div class="stage"><canvas id="main" width="1240" height="640"></canvas></div>
+<div class="keys">Навыки сами по кругу; можно жать: <b>1</b>/<b>Q</b> удар-волна · <b>2</b>/<b>W</b> вихрь ·
+  <b>3</b>/<b>E</b> щит-отражение · <b>4</b>/<b>R</b> луч · <b>5</b>/<b>F</b> телекинез · <b>Пробел</b> пауза</div>
+<div class="wrapinfo" id="wrapinfo"></div>
+
+<h2>UI — три варианта между Beam и flat рефа</h2>
+<p class="note">Один и тот же экран «Навыки» в трёх материалах. Превью справа — живой мини-бой выбранного навыка
+  (решение 2026-11-23/4). Тема переключается сверху.</p>
+<div class="uirow">
+  <div class="uicard"><div class="label">U1 · Flat рефа <small>— плашки с бортиком, как на скрине We March as One; HUD боя</small></div>
+    <div class="screen u1" id="u1"></div></div>
+  <div class="uicard"><div class="label">U2 · Скелет Beam, плоско <small>— рейл, заголовок на заливке, тонкие линии, хоткей-бар</small></div>
+    <div class="screen u2" id="u2"></div></div>
+  <div class="uicard"><div class="label">U3 · Гибрид <small>— раскладка Beam, материал рефа: плашки с бортиком, светлая главная кнопка</small></div>
+    <div class="screen u3" id="u3"></div></div>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- state
+const S = { theme: "dark", wrap: "shapes", hero: "ico", palette: "heat" };
+
+const THEMES = {
+  dark:  { ground: "#2b2a28", field: "#302f2c", grid: "rgba(255,255,255,0.025)", shadow: "rgba(0,0,0,0.42)",
+           hero: "#3d8fe8", white: "#f4f1ea", corpse: 0.45, fx: "#f4f1ea", holy: "#ffd27a" },
+  light: { ground: "#d9cfb4", field: "#d2c7aa", grid: "rgba(60,45,20,0.05)", shadow: "rgba(70,55,25,0.26)",
+           hero: "#2f7fd6", white: "#ffffff", corpse: 0.62, fx: "#ffffff", holy: "#e9a93a" },
+};
+const PALETTES = {
+  heat:  ["#e5484d", "#f2873a", "#f0c442", "#b15be0"],
+  berry: ["#e5484d", "#e0479e", "#9b6cf0", "#f2873a"],
+};
+const WRAP_INFO = {
+  shapes: "<b>А · Фигурная энергия.</b> Эффекты собраны из тех же фигур, что и мир: волна — веер синих треугольников, вихрь — кольцо крутящихся кубиков, щит — соты из шестигранников, луч — бегущая цепочка ромбов. Цвет — синий героя и белый. Без свечения, ближе всего к языку рефа.",
+  holy:   "<b>Б · Святая геометрия.</b> «Паладин»: золото-белые печати на земле (круг, гексаграмма), луч бьёт столпом, щит — гранёный купол, вихрь — вращающаяся печать. Лёгкое свечение только у эффектов героя, масса матовая. Самое «зрелищно-эпичное», но вводит третий цвет — золото.",
+  kinetic:"<b>В · Чистая кинетика.</b> Сила невидима — её видно по толпе: тонкие белые штрихи, кольца и дуги, всё остальное делает физика. Самое сдержанное и самое близкое к рефу, но наименее «вау» на скриншоте.",
+};
+
+// ---------------------------------------------------------------- color helpers
+function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function rgb(c, f = 1, a = 1) {
+  const [r, g, b] = c;
+  return `rgba(${Math.min(255, r * f) | 0},${Math.min(255, g * f) | 0},${Math.min(255, b * f) | 0},${a})`;
+}
+function mix(c1, c2, t) { return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t]; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(weights) { let r = Math.random(), i = 0; for (; i < weights.length - 1; i++) { if ((r -= weights[i]) < 0) break; } return i; }
+
+// ---------------------------------------------------------------- scene
+const KINDS = [
+  { name: "cube", sides: 4, r: 0.36, h: 0.55, speed: 3.2, hp: 2, ranged: false },
+  { name: "hex",  sides: 6, r: 0.52, h: 0.8,  speed: 2.2, hp: 6, ranged: false },
+  { name: "pyr",  sides: 4, r: 0.4,  h: 0.75, speed: 2.8, hp: 2, ranged: true, pyramid: true },
+];
+const LIGHT = [-0.55, -0.83];
+const G = 22;
+const SKILLS = ["wave", "vortex", "shield", "beam", "tele"];
+const SKILL_NAMES = { wave: "Удар-волна", vortex: "Вихрь", shield: "Щит-отражение", beam: "Луч", tele: "Телекинез" };
+const SKILL_DESC = {
+  wave: "Конус вперёд: отбрасывает и подкидывает всех на пути.",
+  vortex: "Три секунды тянет толпу по спирали и подбрасывает; падение бьёт.",
+  shield: "Три секунды отражает вражеские снаряды обратно — они становятся твоими.",
+  beam: "Длинный луч в линию: пробивает всё, раскидывает в стороны.",
+  tele: "Хватает все снаряды в полёте и шлёт каждый обратно его хозяину.",
+};
+
+class Scene {
+  constructor(canvas, opts) {
+    this.c = canvas; this.ctx = canvas.getContext("2d");
+    this.W = canvas.width; this.H = canvas.height;
+    this.scale = opts.scale; this.pop = opts.pop; this.spawnR = opts.spawnR;
+    this.only = opts.only || null; this.cycle = opts.cycle || 2.1;
+    this.enemies = []; this.shots = []; this.fx = []; this.debris = [];
+    this.hero = { x: 0, z: 0, face: 0, cd: 0, flash: 0 };
+    this.t = 0; this.next = 1.2; this.si = 0;
+    this.shield = 0; this.vortex = 0; this.beam = 0; this.beamDir = 0; this.tele = 0;
+    for (let i = 0; i < this.pop; i++) this.spawn(true);
+  }
+  spawn(initial) {
+    const a = rnd(0, Math.PI * 2), d = initial ? rnd(2.2, this.spawnR) : rnd(this.spawnR * 0.9, this.spawnR * 1.1);
+    const kind = pick([0.7, 0.12, 0.18]);
+    this.enemies.push({ x: this.hero.x + Math.cos(a) * d, z: this.hero.z + Math.sin(a) * d * 0.8, y: 0, vx: 0, vz: 0, vy: 0,
+      kind, tier: pick([0.72, 0.17, 0.08, 0.03]), hp: KINDS[kind].hp, rot: rnd(0, 6.28), spin: 0, flash: 0,
+      cd: rnd(0.5, 2.5), down: 0, kicked: false, dead: false });
+  }
+  proj(x, z, y) { return [this.W / 2 + x * this.scale, this.H / 2 + z * this.scale * 0.72 - y * this.scale * 0.82]; }
+
+  hit(e, dmg, ix, iz, iy, strong) {
+    e.hp -= dmg; e.flash = 0.12;
+    e.vx += ix; e.vz += iz; e.vy = Math.max(e.vy, iy);
+    if (iy > 0.5 || Math.hypot(ix, iz) > 3) { e.down = 0; e.spin = rnd(-12, 12); }
+    if (e.hp <= 0 && !e.dead) { e.dead = true; e.strong = strong || e.hp < -3 || e.vy > 6; }
+  }
+  skill(name) {
+    const h = this.hero;
+    if (name === "wave") {
+      const dir = this.nearestDir();
+      this.fx.push({ type: "wave", x: h.x, z: h.z, dir, t: 0, life: 0.45 });
+      for (const e of this.enemies) {
+        const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz);
+        if (d > 10 || d < 0.01) continue;
+        const ang = Math.atan2(dz, dx) - dir;
+        if (Math.cos(ang) < Math.cos(0.65)) continue;
+        const f = 1 - d / 11;
+        this.hit(e, 3, dx / d * 14 * f, dz / d * 14 * f, 7 * f + 2, true);
+      }
+    } else if (name === "vortex") { this.vortex = 3; this.fx.push({ type: "vortex", t: 0, life: 3 }); }
+    else if (name === "shield") { this.shield = 3; this.fx.push({ type: "shield", t: 0, life: 3 }); }
+    else if (name === "beam") { this.beam = 0.55; this.beamDir = this.nearestDir(); this.fx.push({ type: "beam", dir: this.beamDir, t: 0, life: 0.55 });
+      const c = Math.cos(this.beamDir), s = Math.sin(this.beamDir);
+      for (const e of this.enemies) {
+        const dx = e.x - h.x, dz = e.z - h.z, along = dx * c + dz * s, side = -dx * s + dz * c;
+        if (along < 0 || along > 30 || Math.abs(side) > 1.1) continue;
+        const sg = side >= 0 ? 1 : -1;
+        this.hit(e, 6, -s * sg * 7 + c * 2, c * sg * 7 + s * 2, 6, true);
+      }
+    } else if (name === "tele") {
+      this.tele = 0.45; this.fx.push({ type: "tele", t: 0, life: 0.6 });
+      for (const p of this.shots) if (p.owner === "enemy") { p.frozen = 0.4; p.grab = true; }
+    }
+  }
+  nearestDir() {
+    let best = null, bd = 1e9;
+    for (const e of this.enemies) { if (e.dead) continue; const d = (e.x - this.hero.x) ** 2 + (e.z - this.hero.z) ** 2; if (d < bd) { bd = d; best = e; } }
+    return best ? Math.atan2(best.z - this.hero.z, best.x - this.hero.x) : 0;
+  }
+
+  step(dt) {
+    this.t += dt;
+    const h = this.hero;
+    // skills cycle
+    this.next -= dt;
+    if (this.next <= 0) { this.skill(this.only || SKILLS[this.si++ % SKILLS.length]); this.next = this.cycle; }
+    this.shield = Math.max(0, this.shield - dt); this.vortex = Math.max(0, this.vortex - dt);
+    this.beam = Math.max(0, this.beam - dt); this.tele = Math.max(0, this.tele - dt);
+    h.flash = Math.max(0, h.flash - dt);
+
+    // hero drifts toward the crowd, stays near center, auto-shoots
+    const nd = this.nearestDir();
+    h.face = nd;
+    const tx = Math.cos(nd) * 2.5, tz = Math.sin(nd) * 2.5;
+    h.x += (Math.max(-5, Math.min(5, tx)) - h.x) * dt * 0.25; h.z += (Math.max(-3, Math.min(3, tz)) - h.z) * dt * 0.25;
+    h.cd -= dt;
+    if (h.cd <= 0 && !this.only) {
+      h.cd = 0.16;
+      const a = nd + rnd(-0.25, 0.25);
+      this.shots.push({ owner: "hero", x: h.x + Math.cos(a), z: h.z + Math.sin(a), vx: Math.cos(a) * 18, vz: Math.sin(a) * 18, life: 0.5, y: 0.9, lob: false });
+    }
+
+    // grid for separation
+    const cell = 1, grid = new Map();
+    for (const e of this.enemies) { const k = ((e.x / cell) | 0) * 4096 + ((e.z / cell) | 0); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(e); }
+
+    for (const e of this.enemies) {
+      const K = KINDS[e.kind];
+      e.flash = Math.max(0, e.flash - dt);
+      const dx = h.x - e.x, dz = h.z - e.z, d = Math.hypot(dx, dz) || 1;
+      if (this.vortex > 0 && d < 7.5 && !e.dead) {
+        const tang = [-dz / d, dx / d], pull = 1 - d / 7.5;
+        e.vx += (tang[0] * 9 + dx / d * 3) * pull * dt * 6; e.vz += (tang[1] * 9 + dz / d * 3) * pull * dt * 6;
+        if (e.y < 0.05 && d < 5 && Math.random() < dt * 3) { e.vy = rnd(5, 9); e.spin = rnd(-14, 14); }
+        if (Math.random() < dt * 2) this.hit(e, 1, 0, 0, 0, false);
+      }
+      const air = e.y > 0.001 || e.vy > 0;
+      if (air) {
+        e.vy -= G * dt; e.y += e.vy * dt; e.rot += e.spin * dt;
+        if (e.y <= 0) {
+          if (e.vy < -7 && !e.dead) this.hit(e, 2, 0, 0, 0, false);
+          e.y = 0; e.vy = 0; e.vx *= 0.35; e.vz *= 0.35; e.down = 0.45; e.spin = 0;
+        }
+      } else if (!e.dead) {
+        e.down = Math.max(0, e.down - dt);
+        if (e.down <= 0) {
+          const stop = K.ranged ? 9 : 1.6;
+          if (d > stop) { e.vx += (dx / d * K.speed - e.vx) * dt * 6; e.vz += (dz / d * K.speed - e.vz) * dt * 6; }
+          else { e.vx *= 0.8; e.vz *= 0.8; }
+          e.rot += ((Math.atan2(dz, dx)) - e.rot) * 0; // fixed heading reads cleaner in the mock
+        }
+        // attacks
+        e.cd -= dt;
+        if (e.cd <= 0) {
+          if (K.ranged && d < 12) { e.cd = rnd(2.5, 3.5); this.shots.push({ owner: "enemy", lob: true, x: e.x, z: e.z, sx: e.x, sz: e.z, src: e, tx: h.x, tz: h.z, t: 0, dur: 1.1, y: 0 }); }
+          else if (!K.ranged && d < 2.2) { e.cd = rnd(1, 1.6); this.shots.push({ owner: "enemy", lob: false, x: e.x, z: e.z, vx: dx / d * 9, vz: dz / d * 9, life: 0.2, y: 0.35, src: e, spit: true }); }
+          else e.cd = 0.4;
+        }
+        // friction on ground for knocked bodies
+        e.vx *= Math.pow(0.02, dt); e.vz *= Math.pow(0.02, dt);
+      } else { e.vx *= Math.pow(0.001, dt); e.vz *= Math.pow(0.001, dt); }
+      e.x += e.vx * dt; e.z += e.vz * dt;
+
+      // separation + domino
+      if (!air && !e.dead) {
+        const cx = (e.x / cell) | 0, cz = (e.z / cell) | 0;
+        for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) {
+          const a = grid.get((cx + ox) * 4096 + (cz + oz)); if (!a) continue;
+          for (const o of a) {
+            if (o === e || o.dead) continue;
+            const ddx = e.x - o.x, ddz = e.z - o.z, dd = Math.hypot(ddx, ddz), rr = K.r + KINDS[o.kind].r;
+            if (dd < rr && dd > 0.0001) {
+              if (o.y > 0.1 && Math.hypot(o.vx, o.vz) > 5 && !e.kicked) { e.kicked = true; this.hit(e, 1, o.vx * 0.5, o.vz * 0.5, 4, false); }
+              const p = (rr - dd) * 0.5; e.x += ddx / dd * p; e.z += ddz / dd * p;
+            }
+          }
+        }
+        if (Math.random() < dt) e.kicked = false;
+      }
+      // hero body
+      const hd = Math.hypot(e.x - h.x, e.z - h.z);
+      if (hd < 1.3 && !air) { e.x = h.x + (e.x - h.x) / hd * 1.3; e.z = h.z + (e.z - h.z) / hd * 1.3; }
+    }
+
+    // shots
+    for (const p of this.shots) {
+      if (p.frozen > 0) {
+        p.frozen -= dt;
+        if (p.frozen <= 0 && p.grab) {
+          p.owner = "hero"; p.lob = false; p.grab = false; p.reflected = true;
+          const tgt = p.src && !p.src.dead ? p.src : null;
+          const ang = tgt ? Math.atan2(tgt.z - p.z, tgt.x - p.x) : rnd(0, 6.28);
+          p.vx = Math.cos(ang) * 20; p.vz = Math.sin(ang) * 20; p.life = 1.2; p.y = Math.max(p.y, 0.8);
+        }
+        continue;
+      }
+      if (p.lob) {
+        p.t += dt; const k = Math.min(1, p.t / p.dur);
+        p.x = p.sx + (p.tx - p.sx) * k; p.z = p.sz + (p.tz - p.sz) * k; p.y = 4 * 3.5 * k * (1 - k) + 0.3;
+        if (this.shield > 0 && Math.hypot(p.x - h.x, p.z - h.z) < 3.2 && k > 0.3) this.reflect(p);
+        else if (k >= 1) { p.dead = true; if (Math.hypot(p.x - h.x, p.z - h.z) < 1.4) h.flash = 0.15; this.fx.push({ type: "puff", x: p.x, z: p.z, t: 0, life: 0.3 }); }
+      } else {
+        p.x += p.vx * dt; p.z += p.vz * dt; p.life -= dt;
+        if (p.owner === "enemy" && this.shield > 0 && Math.hypot(p.x - h.x, p.z - h.z) < 3.2) this.reflect(p);
+        if (p.life <= 0) p.dead = true;
+        if (p.owner === "hero") {
+          for (const e of this.enemies) {
+            if (e.dead) continue;
+            if (Math.abs(e.x - p.x) < 0.6 && Math.abs(e.z - p.z) < 0.6) {
+              const sp = Math.hypot(p.vx, p.vz) || 1;
+              this.hit(e, p.reflected ? 4 : 1, p.vx / sp * 5, p.vz / sp * 5, p.reflected ? 5 : 2.5, p.reflected);
+              p.dead = true; break;
+            }
+          }
+        } else if (Math.hypot(p.x - h.x, p.z - h.z) < 1.2) { p.dead = true; h.flash = 0.1; }
+      }
+    }
+    this.shots = this.shots.filter(p => !p.dead);
+
+    // deaths → corpse or shards
+    const alive = [];
+    for (const e of this.enemies) {
+      if (!e.dead) { alive.push(e); continue; }
+      if (e.y > 0.001 && !e.strong) { alive.push(e); continue; }
+      const col = hexToRgb(PALETTES[S.palette][e.tier]);
+      if (e.strong) {
+        const n = e.kind === 1 ? 10 : 6;
+        for (let i = 0; i < n; i++) this.debris.push({ x: e.x, z: e.z, y: e.y + 0.3, vx: e.vx * 0.4 + rnd(-3, 3), vz: e.vz * 0.4 + rnd(-3, 3), vy: rnd(3, 8),
+          s: rnd(0.12, 0.22), col, t: 0, life: rnd(0.9, 1.5), rot: rnd(0, 6), spin: rnd(-10, 10), shard: true });
+      } else {
+        this.debris.push({ x: e.x, z: e.z, y: 0, vx: 0, vz: 0, vy: 0, s: KINDS[e.kind].r, kind: e.kind, col, t: 0, life: 2.4, rot: e.rot, corpse: true });
+      }
+    }
+    this.enemies = alive;
+    while (this.enemies.length < this.pop) this.spawn(false);
+
+    for (const d of this.debris) {
+      d.t += dt;
+      if (d.shard) { d.vy -= G * dt; d.x += d.vx * dt; d.z += d.vz * dt; d.y += d.vy * dt; d.rot += d.spin * dt;
+        if (d.y < 0) { d.y = 0; d.vy *= -0.3; d.vx *= 0.5; d.vz *= 0.5; d.spin *= 0.5; } }
+    }
+    this.debris = this.debris.filter(d => d.t < d.life);
+    for (const f of this.fx) f.t += dt;
+    this.fx = this.fx.filter(f => f.t < f.life);
+  }
+  reflect(p) {
+    p.owner = "hero"; p.lob = false; p.reflected = true;
+    const ang = Math.atan2(p.z - this.hero.z, p.x - this.hero.x) + rnd(-0.3, 0.3);
+    p.vx = Math.cos(ang) * 18; p.vz = Math.sin(ang) * 18; p.life = 1; p.y = Math.max(0.8, p.y);
+    this.fx.push({ type: "ping", x: p.x, z: p.z, t: 0, life: 0.25 });
+  }
+
+  // ---------------------------------------------------------------- drawing
+  draw() {
+    const T = THEMES[S.theme], ctx = this.ctx, sc = this.scale;
+    ctx.fillStyle = T.ground; ctx.fillRect(0, 0, this.W, this.H);
+    // subtle field grid like the reference's painted plots
+    ctx.strokeStyle = T.grid; ctx.lineWidth = 1;
+    for (let gx = -60; gx <= 60; gx += 4) { const [x1, y1] = this.proj(gx, -60, 0), [x2, y2] = this.proj(gx, 60, 0); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+    for (let gz = -60; gz <= 60; gz += 4) { const [x1, y1] = this.proj(-60, gz, 0), [x2, y2] = this.proj(60, gz, 0); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+
+    this.drawGroundFx(T);
+
+    // shadows
+    ctx.fillStyle = T.shadow;
+    for (const e of this.enemies) this.shadow(e.x, e.z, e.y, KINDS[e.kind].r * 1.15);
+    for (const d of this.debris) if (d.shard) this.shadow(d.x, d.z, d.y, d.s);
+    for (const p of this.shots) this.shadow(p.x, p.z, p.y, 0.18);
+    this.shadow(this.hero.x, this.hero.z, 0, 1.25);
+
+    // bodies sorted by depth
+    const list = [];
+    for (const d of this.debris) list.push({ z: d.z - 0.01, f: () => this.drawDebris(d, T) });
+    for (const e of this.enemies) list.push({ z: e.z, f: () => this.drawEnemy(e, T) });
+    list.push({ z: this.hero.z, f: () => this.drawHero(T) });
+    for (const p of this.shots) list.push({ z: p.z + 0.02, f: () => this.drawShot(p, T) });
+    list.sort((a, b) => a.z - b.z);
+    for (const it of list) it.f();
+
+    this.drawAirFx(T);
+  }
+  shadow(x, z, y, r) {
+    const ctx = this.ctx, [sx, sy] = this.proj(x + 0.18 + y * 0.12, z + 0.12 + y * 0.08, 0), k = 1 / (1 + y * 0.25);
+    ctx.globalAlpha = k; ctx.beginPath(); ctx.ellipse(sx, sy, r * this.scale * k, r * this.scale * 0.72 * k, 0, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  prism(x, z, y, r, h, sides, rot, col, alpha = 1) {
+    const ctx = this.ctx, pts = [];
+    for (let i = 0; i < sides; i++) { const a = rot + i * 6.283 / sides; pts.push([x + Math.cos(a) * r, z + Math.sin(a) * r]); }
+    ctx.globalAlpha = alpha;
+    for (let i = 0; i < sides; i++) {
+      const a = pts[i], b = pts[(i + 1) % sides], nx = (a[1] - b[1]), nz = (b[0] - a[0]);
+      const nl = Math.hypot(nx, nz) || 1;
+      if (nz / nl <= 0.02) continue;
+      const lit = 0.62 + 0.22 * ((nx / nl) * LIGHT[0] + (nz / nl) * LIGHT[1]) * -1;
+      const p1 = this.proj(a[0], a[1], y), p2 = this.proj(b[0], b[1], y), p3 = this.proj(b[0], b[1], y + h), p4 = this.proj(a[0], a[1], y + h);
+      ctx.fillStyle = rgb(col, lit); ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = rgb(col, 1.08); ctx.beginPath();
+    pts.forEach((p, i) => { const q = this.proj(p[0], p[1], y + h); i ? ctx.lineTo(...q) : ctx.moveTo(...q); });
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  pyramid(x, z, y, r, h, rot, col, alpha = 1) {
+    const ctx = this.ctx, apex = this.proj(x, z, y + h), pts = [];
+    for (let i = 0; i < 4; i++) { const a = rot + i * 1.5708; pts.push([x + Math.cos(a) * r, z + Math.sin(a) * r]); }
+    const faces = [];
+    for (let i = 0; i < 4; i++) {
+      const a = pts[i], b = pts[(i + 1) % 4], mx = (a[0] + b[0]) / 2 - x, mz = (a[1] + b[1]) / 2 - z, l = Math.hypot(mx, mz) || 1;
+      faces.push({ a, b, z: mz, lit: 0.72 + 0.3 * -((mx / l) * LIGHT[0] + (mz / l) * LIGHT[1]) });
+    }
+    faces.sort((p, q) => p.z - q.z);
+    ctx.globalAlpha = alpha;
+    for (const f of faces) { ctx.fillStyle = rgb(col, f.lit); ctx.beginPath(); ctx.moveTo(...this.proj(f.a[0], f.a[1], y)); ctx.lineTo(...this.proj(f.b[0], f.b[1], y)); ctx.lineTo(...apex); ctx.closePath(); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  drawEnemy(e, T) {
+    const K = KINDS[e.kind];
+    let col = hexToRgb(PALETTES[S.palette][e.tier]);
+    if (e.flash > 0) col = mix(col, hexToRgb(T.white), 0.85);
+    const rot = e.rot + (e.y > 0 ? 0 : 0);
+    if (K.pyramid) this.pyramid(e.x, e.z, e.y, K.r, K.h, rot, col);
+    else this.prism(e.x, e.z, e.y, K.r, K.h, K.sides, rot, col);
+  }
+  drawDebris(d, T) {
+    const fade = 1 - d.t / d.life;
+    if (d.shard) {
+      const col = mix(hexToRgb(T.white), d.col, Math.min(1, d.t * 1.6));
+      this.prism(d.x, d.z, d.y, d.s, d.s * 1.4, 4, d.rot, col, Math.min(1, fade * 1.5));
+    } else {
+      const col = mix(d.col, hexToRgb(T.ground), 1 - T.corpse);
+      const K = KINDS[d.kind];
+      // corpse lies on its side: flat, wide, low
+      this.prism(d.x, d.z, 0, K.r * 1.15, K.h * 0.35, K.sides, d.rot, col, Math.min(1, fade * 2));
+    }
+  }
+  drawHero(T) {
+    const h = this.hero, ctx = this.ctx;
+    let col = hexToRgb(T.hero);
+    if (h.flash > 0) col = mix(col, [255, 90, 90], 0.5);
+    const bob = Math.sin(this.t * 3) * 0.08 + 0.15;
+    // underfoot ring so the hero never drowns in the crowd
+    const [rx, ry] = this.proj(h.x, h.z, 0.01);
+    ctx.strokeStyle = rgb(hexToRgb(T.white), 1, 0.55); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(rx, ry, 1.6 * this.scale, 1.6 * this.scale * 0.72, 0, 0, 6.283); ctx.stroke();
+    const rot = this.t * 0.6;
+    if (S.hero === "hexa") { this.prism(h.x, h.z, bob, 1.05, 1.5, 6, rot, col); return; }
+    // faceted bipyramid: ico ≈ 6-belt with a small crown, octa = 4-belt sharp
+    const n = S.hero === "ico" ? 6 : 4, r = S.hero === "ico" ? 1.05 : 1.1, mid = bob + 0.8, top = bob + 1.75;
+    const belt = [], crown = [];
+    for (let i = 0; i < n; i++) {
+      const a = rot + i * 6.283 / n; belt.push([h.x + Math.cos(a) * r, h.z + Math.sin(a) * r]);
+      const a2 = a + 3.1416 / n; crown.push([h.x + Math.cos(a2) * r * 0.45, h.z + Math.sin(a2) * r * 0.45]);
+    }
+    const faces = [];
+    for (let i = 0; i < n; i++) {
+      const a = belt[i], b = belt[(i + 1) % n], mx = (a[0] + b[0]) / 2 - h.x, mz = (a[1] + b[1]) / 2 - h.z, l = Math.hypot(mx, mz) || 1;
+      const lit = -((mx / l) * LIGHT[0] + (mz / l) * LIGHT[1]);
+      // lower faces (visible toward camera)
+      if (mz > -0.2) faces.push({ z: mz - 1, pts: [this.proj(a[0], a[1], mid), this.proj(b[0], b[1], mid), this.proj(h.x, h.z, bob)], lit: 0.55 + 0.2 * lit });
+      if (S.hero === "ico") {
+        const c1 = crown[i], c0 = crown[(i + n - 1) % n];
+        faces.push({ z: mz, pts: [this.proj(a[0], a[1], mid), this.proj(b[0], b[1], mid), this.proj(c1[0], c1[1], top)], lit: 0.85 + 0.25 * lit });
+        faces.push({ z: mz + 0.5, pts: [this.proj(a[0], a[1], mid), this.proj(c1[0], c1[1], top), this.proj(c0[0], c0[1], top)], lit: 0.95 + 0.2 * lit });
+      } else {
+        faces.push({ z: mz, pts: [this.proj(a[0], a[1], mid), this.proj(b[0], b[1], mid), this.proj(h.x, h.z, top)], lit: 0.85 + 0.3 * lit });
+      }
+    }
+    faces.sort((p, q) => p.z - q.z);
+    for (const f of faces) { ctx.fillStyle = rgb(col, f.lit); ctx.beginPath(); ctx.moveTo(...f.pts[0]); ctx.lineTo(...f.pts[1]); ctx.lineTo(...f.pts[2]); ctx.closePath(); ctx.fill(); }
+    if (S.hero === "ico") {
+      ctx.fillStyle = rgb(col, 1.22); ctx.beginPath();
+      crown.forEach((p, i) => { const q = this.proj(p[0], p[1], top); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }); ctx.closePath(); ctx.fill();
+    }
+  }
+  drawShot(p, T) {
+    const ctx = this.ctx, [x, y] = this.proj(p.x, p.z, p.y), s = this.scale;
+    if (p.owner === "enemy") {
+      const col = hexToRgb(PALETTES[S.palette][0]);
+      if (p.grab) { ctx.fillStyle = T.white; ctx.beginPath(); ctx.arc(x, y, 0.22 * s, 0, 6.283); ctx.fill(); return; }
+      ctx.fillStyle = rgb(col, 1.1); ctx.beginPath();
+      const r = p.spit ? 0.14 * s : 0.24 * s;
+      ctx.moveTo(x, y - r * 1.4); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 1.4); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill();
+      return;
+    }
+    const hero = hexToRgb(T.hero);
+    if (S.wrap === "holy") {
+      ctx.save(); ctx.shadowColor = T.holy; ctx.shadowBlur = 10; ctx.fillStyle = p.reflected ? T.holy : T.white;
+      ctx.beginPath(); ctx.moveTo(x, y - 0.3 * s); ctx.lineTo(x + 0.14 * s, y); ctx.lineTo(x, y + 0.3 * s); ctx.lineTo(x - 0.14 * s, y); ctx.closePath(); ctx.fill(); ctx.restore();
+    } else if (S.wrap === "kinetic") {
+      const sp = Math.hypot(p.vx, p.vz) || 1, tx = p.vx / sp, tz = p.vz / sp, [x2, y2] = this.proj(p.x - tx * 0.9, p.z - tz * 0.9, p.y);
+      ctx.strokeStyle = p.reflected ? rgb(hero, 1.2) : T.white; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+    } else {
+      this.prism(p.x, p.z, p.y - 0.12, 0.17, 0.24, 4, this.t * 8, p.reflected ? mix(hero, [255, 255, 255], 0.35) : hero);
+    }
+  }
+  drawGroundFx(T) {
+    const ctx = this.ctx, h = this.hero, s = this.scale, hero = hexToRgb(T.hero), white = hexToRgb(T.white), holy = hexToRgb(T.holy);
+    for (const f of this.fx) {
+      const k = f.t / f.life;
+      if (S.wrap === "holy" && (f.type === "wave" || f.type === "beam" || f.type === "vortex" || f.type === "shield")) {
+        // sacred seal under the hero on every cast
+        const [cx, cy] = this.proj(h.x, h.z, 0.02), R = (f.type === "vortex" ? 7.5 : 3.2) * s, a = Math.max(0, 1 - k * (f.type === "vortex" || f.type === "shield" ? 0.4 : 1.6));
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.72); ctx.rotate(this.t * (f.type === "vortex" ? 2.4 : 0.6));
+        ctx.strokeStyle = rgb(holy, 1, a); ctx.lineWidth = 2; ctx.shadowColor = T.holy; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, R * 0.82, 0, 6.283); ctx.stroke();
+        for (let t2 = 0; t2 < 2; t2++) { ctx.beginPath(); for (let i = 0; i < 3; i++) { const an = t2 * 3.1416 / 3 + i * 2.094; const px = Math.cos(an) * R * 0.82, py = Math.sin(an) * R * 0.82; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.stroke(); }
+        ctx.restore();
+      }
+      if (f.type === "vortex") {
+        const [cx, cy] = this.proj(h.x, h.z, 0.02);
+        if (S.wrap === "kinetic") {
+          ctx.strokeStyle = rgb(white, 1, 0.7 * (1 - k * 0.5)); ctx.lineWidth = 1.5;
+          for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.72); ctx.beginPath();
+            const base = this.t * 4 + i * 2.094; for (let j = 0; j <= 20; j++) { const an = base + j * 0.12, rr = (2 + j * 0.27) * s; const px = Math.cos(an) * rr, py = Math.sin(an) * rr; j ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+            ctx.stroke(); ctx.restore(); }
+        } else if (S.wrap === "shapes") {
+          for (let i = 0; i < 26; i++) { const an = this.t * 3 + i * 0.2416, rr = 3 + (i % 3) * 1.6 + Math.sin(this.t * 2 + i) * 0.4;
+            this.prism(h.x + Math.cos(an) * rr, h.z + Math.sin(an) * rr, 0.6 + (i % 3) * 0.5, 0.14, 0.2, 4, an * 2, mix(hero, white, (i % 3) * 0.25)); }
+        }
+      }
+    }
+  }
+  drawAirFx(T) {
+    const ctx = this.ctx, h = this.hero, s = this.scale, hero = hexToRgb(T.hero), white = hexToRgb(T.white), holy = hexToRgb(T.holy);
+    for (const f of this.fx) {
+      const k = f.t / f.life;
+      if (f.type === "wave") {
+        const R = (1.5 + k * 9) * s, a = 1 - k, [cx, cy] = this.proj(h.x, h.z, 0.6);
+        if (S.wrap === "shapes") {
+          for (let i = -6; i <= 6; i++) { const an = f.dir + i * 0.1, rr = 1.5 + k * 9;
+            this.pyramid(h.x + Math.cos(an) * rr, h.z + Math.sin(an) * rr, 0.4, 0.2, 0.32, an, mix(hero, white, 0.2 + 0.4 * (i % 2 ? 1 : 0)), a); }
+        } else {
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.72);
+          ctx.strokeStyle = S.wrap === "holy" ? rgb(holy, 1, a) : rgb(white, 1, a); ctx.lineWidth = S.wrap === "holy" ? 5 : 3;
+          if (S.wrap === "holy") { ctx.shadowColor = T.holy; ctx.shadowBlur = 12; }
+          ctx.beginPath(); ctx.arc(0, 0, R, f.dir - 0.65, f.dir + 0.65); ctx.stroke();
+          ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, R * 0.86, f.dir - 0.5, f.dir + 0.5); ctx.stroke();
+          ctx.restore();
+        }
+      } else if (f.type === "shield") {
+        const a = Math.min(1, (1 - k) * 3), [cx, cy] = this.proj(h.x, h.z, 0.9);
+        if (S.wrap === "shapes") {
+          for (let i = 0; i < 18; i++) { const an = i * 0.349 + this.t * 0.4;
+            this.prism(h.x + Math.cos(an) * 3, h.z + Math.sin(an) * 3, 0.1, 0.32, 0.12 + 0.05 * Math.sin(this.t * 6 + i), 6, an, mix(hero, white, 0.3), 0.75 * a); }
+        } else if (S.wrap === "holy") {
+          ctx.save(); ctx.translate(cx, cy); ctx.shadowColor = T.holy; ctx.shadowBlur = 14; ctx.strokeStyle = rgb(holy, 1, 0.8 * a); ctx.lineWidth = 2;
+          ctx.fillStyle = rgb(holy, 1, 0.08 * a);
+          ctx.beginPath(); ctx.ellipse(0, 0, 3.2 * s, 3.2 * s * 0.9, 0, 3.1416, 6.283); ctx.ellipse(0, 0, 3.2 * s, 3.2 * s * 0.72, 0, 0, 3.1416); ctx.fill(); ctx.stroke();
+          for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.ellipse(0, 0, 3.2 * s * Math.abs(Math.cos(i * 0.52)), 3.2 * s * 0.9, 0, 3.1416, 6.283); ctx.stroke(); }
+          ctx.restore();
+        } else {
+          ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.72); ctx.strokeStyle = rgb(white, 1, 0.65 * a); ctx.lineWidth = 1.5;
+          for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(0, 0, (3 + i * 0.25 + Math.sin(this.t * 8 + i) * 0.08) * s, 0, 6.283); ctx.stroke(); }
+          ctx.restore();
+        }
+      } else if (f.type === "beam") {
+        const a = 1 - k, len = 30, c = Math.cos(f.dir), sn = Math.sin(f.dir);
+        const [x1, y1] = this.proj(h.x + c * 1.2, h.z + sn * 1.2, 1), [x2, y2] = this.proj(h.x + c * len, h.z + sn * len, 1);
+        if (S.wrap === "shapes") {
+          for (let i = 0; i < 34; i++) { const d = 1.2 + ((i * 0.9 + this.t * 30) % len);
+            this.prism(h.x + c * d, h.z + sn * d, 0.7, 0.22, 0.18, 4, f.dir + 0.785, mix(hero, white, i % 2 ? 0.5 : 0), a); }
+        } else if (S.wrap === "holy") {
+          ctx.save(); ctx.shadowColor = T.holy; ctx.shadowBlur = 24; ctx.lineCap = "round";
+          ctx.strokeStyle = rgb(holy, 1, 0.55 * a); ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.strokeStyle = rgb(white, 1, a); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          const [px, py] = this.proj(h.x, h.z, 0); ctx.strokeStyle = rgb(holy, 1, 0.5 * a); ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, 0); ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.strokeStyle = rgb(white, 1, a); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.lineWidth = 1; for (let i = 0; i < 10; i++) { const d = 2 + i * 2.8, o = (i % 2 ? 1 : -1) * 0.7, [ax, ay] = this.proj(h.x + c * d - sn * o, h.z + sn * d + c * o, 1), [bx, by] = this.proj(h.x + c * (d + 1.4) - sn * o, h.z + sn * (d + 1.4) + c * o, 1);
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); }
+        }
+      } else if (f.type === "tele") {
+        for (const p of this.shots) if (p.grab) {
+          const [a1, b1] = this.proj(h.x, h.z, 1.2), [a2, b2] = this.proj(p.x, p.z, p.y);
+          ctx.strokeStyle = S.wrap === "holy" ? rgb(holy, 1, 0.6) : (S.wrap === "shapes" ? rgb(hero, 1.2, 0.7) : rgb(white, 1, 0.6)); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a1, b1); ctx.lineTo(a2, b2); ctx.stroke();
+        }
+        const [cx, cy] = this.proj(h.x, h.z, 1.2); ctx.strokeStyle = rgb(white, 1, 1 - k); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, (0.5 + k * 3) * s, 0, 6.283); ctx.stroke();
+      } else if (f.type === "puff" || f.type === "ping") {
+        const [cx, cy] = this.proj(f.x, f.z, f.type === "ping" ? 0.9 : 0.02);
+        ctx.strokeStyle = rgb(white, 1, 1 - k); ctx.lineWidth = 1.5;
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, f.type === "ping" ? 1 : 0.72); ctx.beginPath(); ctx.arc(0, 0, (0.3 + k * 0.9) * s, 0, 6.283); ctx.stroke(); ctx.restore();
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- main scene + previews
+const main = new Scene(document.getElementById("main"), { scale: 21, pop: 1500, spawnR: 24 });
+const previews = [];
+let paused = false;
+
+const ICONS = {
+  wave:   '<path d="M5 20 Q13 4 21 20" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 21 Q13 11 18 21" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  vortex: '<path d="M13 13 m0 -2 a2 2 0 1 1 -2 2 a4 4 0 1 1 4 4 a6 6 0 1 1 -6 -6 a8 8 0 0 1 8 8" fill="none" stroke="currentColor" stroke-width="2"/>',
+  shield: '<polygon points="13,3 22,8 22,18 13,23 4,18 4,8" fill="none" stroke="currentColor" stroke-width="2.2"/><polygon points="13,8 17.5,10.5 17.5,15.5 13,18 8.5,15.5 8.5,10.5" fill="currentColor" opacity=".45"/>',
+  beam:   '<line x1="3" y1="21" x2="23" y2="5" stroke="currentColor" stroke-width="3"/><circle cx="4" cy="20.5" r="2.5" fill="currentColor"/>',
+  tele:   '<circle cx="13" cy="13" r="2.6" fill="currentColor"/><circle cx="4.5" cy="6" r="1.6" fill="currentColor"/><circle cx="21.5" cy="7" r="1.6" fill="currentColor"/><circle cx="6" cy="21" r="1.6" fill="currentColor"/><path d="M6 7 L11 11 M20 8 L15 11.5 M7 19.5 L11 15" stroke="currentColor" stroke-width="1.2"/>',
+};
+const icon = n => `<svg class="icon" viewBox="0 0 26 26">${ICONS[n]}</svg>`;
+const KEYS = { wave: "1 · Q", vortex: "2 · W", shield: "3 · E", beam: "4 · R", tele: "5 · F" };
+
+function buildU1() {
+  const el = document.getElementById("u1");
+  el.innerHTML = `<canvas width="600" height="340" style="position:absolute;inset:0;width:600px;height:340px"></canvas>
+    <div class="top">УРОВЕНЬ 7 · ВОЛНА 3/5</div><div class="menu"><span class="pill">Меню</span></div>
+    <div class="bar">${SKILLS.map((n, i) => `<div class="skill">${icon(n)}<div class="k">${i + 1}</div>${i === 1 ? '<div class="cd" style="height:60%"></div>' : ""}${i === 3 ? '<div class="cd" style="height:25%"></div>' : ""}</div>`).join("")}
+    <div class="sep"></div><span class="pill">×1</span><span class="pill">Пауза</span></div>`;
+  previews.push(new Scene(el.querySelector("canvas"), { scale: 9, pop: 260, spawnR: 26, cycle: 1.6 }));
+}
+function buildU2() {
+  const el = document.getElementById("u2");
+  el.innerHTML = `<div class="rail"><i></i><i class="on"></i><i></i><i></i></div>
+    <div class="title">НАВЫКИ</div><div class="tabs"><b>АКТИВНЫЕ</b> &nbsp;/&nbsp; ПАССИВНЫЕ &nbsp;/&nbsp; СНАРЯДЫ</div>
+    <div class="list">${SKILLS.map((n, i) => `<div class="row${i === 1 ? " on" : ""}" data-s="${n}"><span>${SKILL_NAMES[n].toUpperCase()}</span><span>${KEYS[n]}</span></div>`).join("")}</div>
+    <div class="preview"><canvas width="528" height="300"></canvas><div class="name">ВИХРЬ</div><div class="desc">${SKILL_DESC.vortex}</div></div>
+    <div class="hot"><b>ESC</b>НАЗАД &nbsp; <b>Q</b><b>E</b>ВКЛАДКИ &nbsp; <b>ENTER</b>УЛУЧШИТЬ</div>`;
+  const sc = new Scene(el.querySelector("canvas"), { scale: 15, pop: 70, spawnR: 14, only: "vortex", cycle: 3.4 });
+  previews.push(sc); wireList(el, sc);
+}
+function buildU3() {
+  const el = document.getElementById("u3");
+  el.innerHTML = `<div class="title">НАВЫКИ<small>ГЕРОЙ · КИНЕТИК</small></div>
+    <div class="tabs"><span class="pill" style="background:var(--primary);color:var(--primary-text)">Активные</span><span class="pill">Пассивные</span></div>
+    <div class="list">${SKILLS.map((n, i) => `<div class="row${i === 3 ? " on" : ""}" data-s="${n}">${icon(n)}<span>${SKILL_NAMES[n].toUpperCase()}</span><span class="k">${KEYS[n]}</span></div>`).join("")}</div>
+    <div class="preview"><canvas width="572" height="300"></canvas><div class="name">ЛУЧ</div><div class="desc">${SKILL_DESC.beam}</div></div>
+    <div class="foot"><span class="pill">Назад</span><span class="hint">ESC</span><span class="grow"></span><span class="pill primary">Улучшить · 120</span></div>`;
+  const sc = new Scene(el.querySelector("canvas"), { scale: 15, pop: 70, spawnR: 14, only: "beam", cycle: 1.6 });
+  previews.push(sc); wireList(el, sc);
+}
+function wireList(el, sc) {
+  el.querySelectorAll(".row").forEach(r => r.addEventListener("click", () => {
+    el.querySelectorAll(".row").forEach(x => x.classList.remove("on")); r.classList.add("on");
+    const s = r.dataset.s; sc.only = s; sc.next = 0.2; sc.cycle = s === "vortex" || s === "shield" ? 3.4 : 1.6;
+    el.querySelector(".name").textContent = SKILL_NAMES[s].toUpperCase(); el.querySelector(".desc").textContent = SKILL_DESC[s];
+  }));
+}
+buildU1(); buildU2(); buildU3();
+
+// ---------------------------------------------------------------- controls
+document.querySelectorAll(".group").forEach(g => g.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  g.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  S[g.dataset.key] = b.dataset.v;
+  if (g.dataset.key === "theme") document.body.className = S.theme;
+  document.getElementById("wrapinfo").innerHTML = WRAP_INFO[S.wrap];
+}));
+document.getElementById("wrapinfo").innerHTML = WRAP_INFO[S.wrap];
+const KEYMAP = { Digit1: "wave", KeyQ: "wave", Digit2: "vortex", KeyW: "vortex", Digit3: "shield", KeyE: "shield", Digit4: "beam", KeyR: "beam", Digit5: "tele", KeyF: "tele" };
+addEventListener("keydown", e => {
+  if (e.code === "Space") { paused = !paused; e.preventDefault(); return; }
+  const s = KEYMAP[e.code]; if (s) { main.skill(s); main.next = Math.max(main.next, 1.5); }
+});
+
+// ?shot&theme=light&wrap=holy — a static frame for headless screenshots: simulate, draw once, no animation loop.
+const Q = new URLSearchParams(location.search);
+if (Q.has("shot")) {
+  for (const k of ["theme", "wrap", "hero", "palette"]) if (Q.get(k)) {
+    S[k] = Q.get(k);
+    document.querySelectorAll(`.group[data-key="${k}"] button`).forEach(b => b.classList.toggle("on", b.dataset.v === S[k]));
+  }
+  document.body.className = S.theme; document.getElementById("wrapinfo").innerHTML = WRAP_INFO[S.wrap];
+  for (let i = 0; i < 300; i++) main.step(1 / 60);
+  main.skill("vortex"); for (let i = 0; i < 40; i++) main.step(1 / 60);
+  main.skill("beam"); for (let i = 0; i < 6; i++) main.step(1 / 60);
+  main.draw();
+  for (const p of previews) { for (let i = 0; i < 150; i++) p.step(1 / 60); p.draw(); }
+} else requestAnimationFrame(frame);
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  if (!paused) { main.step(dt); for (const p of previews) p.step(dt); }
+  main.draw(); for (const p of previews) p.draw();
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

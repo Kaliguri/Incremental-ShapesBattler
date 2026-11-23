@@ -1,0 +1,818 @@
+<title>Shapes Battler: юниты из фигур</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a two-row grid of eight living specimen plates, each a small 3D turntable with its anatomy underneath. */
+  :root {
+    --bg: #0c0a09; --surface: #1c1917; --surface-2: #292524; --fg: #f5f4f2; --muted: #a8a29e; --border: #2a2522;
+    --accent: #f5a524; --accent-fg: #1c1207;
+    --stage: #2b2a28; --stage-grid: rgba(255,255,255,0.035);
+    --font-body: "Onest", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+    --bg: #ece5d8; --surface: #f5f0e6; --surface-2: #e2d9c8; --fg: #2b2723; --muted: #6f6358; --border: #d8cdba;
+    --accent: #b45309; --accent-fg: #fdf6ec; --stage: #d9cfb4; --stage-grid: rgba(60,45,20,0.06); color-scheme: light; } }
+  :root[data-theme="light"] {
+    --bg: #ece5d8; --surface: #f5f0e6; --surface-2: #e2d9c8; --fg: #2b2723; --muted: #6f6358; --border: #d8cdba;
+    --accent: #b45309; --accent-fg: #fdf6ec; --stage: #d9cfb4; --stage-grid: rgba(60,45,20,0.06); color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
+  .wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+  .lede { margin: 6px 0 0; color: var(--muted); max-width: 68ch; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 7px 12px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .label { font: 500 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .card canvas { display: block; width: 100%; aspect-ratio: 4 / 3; max-width: 100%; background: var(--stage); }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .head { display: flex; align-items: baseline; gap: 8px; }
+  .no { font: 500 12px var(--font-mono); color: var(--accent); }
+  .name { font-size: 17px; font-weight: 700; }
+  .role { margin-left: auto; font: 500 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; font-size: 13.5px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; min-width: 0; }
+  .sec { margin: 10px 0 -6px; font-size: 20px; font-weight: 700; text-wrap: balance; }
+  .sec small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); max-width: 70ch; }
+  .notes { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 24px; }
+  .notes h2 { margin: 0 0 4px; font-size: 15px; }
+  .notes p { margin: 0; color: var(--muted); font-size: 14px; max-width: 60ch; }
+  @media (prefers-reduced-motion: reduce) { .seg button { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Юниты из простых фигур</h1>
+    <p class="lede">Идеи для героя и врагов Shapes Battler. Сверху — герой, собранный из отдельных объёмных фигур в восьми позах, ниже — развитие «Гироскопа» и первый круг из восьми идей. Каждый собран из двух–пяти примитивов вокруг оси симметрии,
+      у каждого своя «особенность» и своё движение. Цикл каждые 3,2 с: покой → телеграф атаки → удар → возврат.
+      Режим «В массе» показывает, что остаётся от образа, когда таких фигур на экране сотни.</p>
+  </header>
+
+  <div class="bar">
+    <span class="label">Вид</span>
+    <div class="seg" role="group" aria-label="Вид"><button id="v-close" aria-pressed="true">Крупно</button><button id="v-crowd" aria-pressed="false">В массе</button></div>
+    <span class="label">Камера</span>
+    <div class="seg" role="group" aria-label="Камера"><button id="c-turn" aria-pressed="true">Вращается</button><button id="c-hold" aria-pressed="false">Стоит</button></div>
+    <span class="label">Ракурс</span>
+    <div class="seg" role="group" aria-label="Ракурс"><button id="p-tilt" aria-pressed="true">Наклон</button><button id="p-top" aria-pressed="false">Сверху</button></div>
+    <span class="label">Цвет героя</span>
+    <div class="seg" role="group" aria-label="Цвет героя"><button id="h-blue" aria-pressed="true">Синий</button><button id="h-ref" aria-pressed="false">Коралл</button></div>
+    <span class="label">Сцена</span>
+    <div class="seg" role="group" aria-label="Сцена"><button id="s-dark" aria-pressed="true">Тёмная</button><button id="s-light" aria-pressed="false">Светлая</button></div>
+  </div>
+
+  <h2 class="sec">Герой из отдельных фигур: восемь поз<small>Каждый собран из объёмных примитивов — сфер, конусов, октаэдров, торов, кубов, —
+    которые висят отдельно, с зазорами, и вместе читаются как поза. Нимб и ноги-треугольники — из ваших рефов. Анимация — через позу:
+    стойка и дыхание → замах с разворотом корпуса → выпад.</small></h2>
+  <div class="grid" id="grid-pose"></div>
+  <h2 class="sec">Гироскоп: восемь вариантов героя<small>Развитие концепта «Гироскоп». Проблема исходника — сверху кольца сливаются в мерцание,
+    поэтому у каждого варианта есть «якорь», который читается с камеры игры. Проверьте ракурс «Сверху».</small></h2>
+  <div class="grid" id="grid-gyro"></div>
+  <h2 class="sec">Первый круг<small>Исходные восемь идей: герои и враги.</small></h2>
+  <div class="grid" id="grid"></div>
+
+  <section class="notes" aria-label="Как это делать в 3D">
+    <div><h2>Анимация без скелета</h2><p>Всё движение — трансформы частей: вращение вокруг вертикали, парение по высоте, сжатие по Y перед ударом,
+      раскрытие створок, наклон к цели. Сбоку это читается высотой и тенью — то, чего нет в 2D.</p></div>
+    <div><h2>Цена на 10 000</h2><p>Каждая часть — отдельный инстанс-батч, матрицу части считает Burst из состояния врага и времени.
+      Массовке хватает двух-трёх частей; герою и элите можно сколько угодно — их единицы.</p></div>
+    <div><h2>Что видно издалека</h2><p>Издалека остаются силуэт, ядро и движение. Мелкие детали (спутники, зубцы) — для крупного плана
+      и элиты; в массе их можно не рисовать вовсе.</p></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- tiny flat-shaded 3D (painter's algorithm, orthographic)
+const V = (x, y, z) => [x, y, z];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const LIGHT = norm([-0.45, 0.85, 0.4]);
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+
+function poly(n, r, rot = 0, sx = 1, sz = 1) {
+  const p = [];
+  for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n; p.push([Math.cos(a) * r * sx, Math.sin(a) * r * sz]); }
+  return p;
+}
+// faces carry their outward normal implicitly through vertex order (counter-clockwise seen from outside)
+function prism(p2, y0, y1, col) {
+  const f = [], n = p2.length;
+  f.push({ v: p2.map(p => V(p[0], y1, p[1])).reverse(), col });
+  f.push({ v: p2.map(p => V(p[0], y0, p[1])), col });
+  for (let i = 0; i < n; i++) { const a = p2[i], b = p2[(i + 1) % n];
+    f.push({ v: [V(a[0], y0, a[1]), V(b[0], y0, b[1]), V(b[0], y1, b[1]), V(a[0], y1, a[1])].reverse(), col }); }
+  return f;
+}
+function frame(outer, inner, y0, y1, col) {
+  const f = [], n = outer.length;
+  for (let i = 0; i < n; i++) {
+    const a = outer[i], b = outer[(i + 1) % n], c = inner[(i + 1) % n], d = inner[i];
+    f.push({ v: [V(a[0], y0, a[1]), V(b[0], y0, b[1]), V(b[0], y1, b[1]), V(a[0], y1, a[1])].reverse(), col });
+    f.push({ v: [V(d[0], y0, d[1]), V(d[0], y1, d[1]), V(c[0], y1, c[1]), V(c[0], y0, c[1])].reverse(), col });
+    f.push({ v: [V(a[0], y1, a[1]), V(b[0], y1, b[1]), V(c[0], y1, c[1]), V(d[0], y1, d[1])].reverse(), col });
+    f.push({ v: [V(a[0], y0, a[1]), V(b[0], y0, b[1]), V(c[0], y0, c[1]), V(d[0], y0, d[1])], col });
+  }
+  return f;
+}
+function pyramid(p2, y0, y1, col) {
+  const f = [{ v: p2.map(p => V(p[0], y0, p[1])), col }], n = p2.length, apex = V(0, y1, 0);
+  for (let i = 0; i < n; i++) { const a = p2[i], b = p2[(i + 1) % n]; f.push({ v: [V(a[0], y0, a[1]), V(b[0], y0, b[1]), apex].reverse(), col }); }
+  return f;
+}
+function bipyramid(n, r, h, col) {
+  const f = [], top = V(0, h, 0), bot = V(0, -h, 0), p = poly(n, r);
+  for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n];
+    f.push({ v: [V(a[0], 0, a[1]), V(b[0], 0, b[1]), top].reverse(), col });
+    f.push({ v: [V(a[0], 0, a[1]), V(b[0], 0, b[1]), bot], col }); }
+  return f;
+}
+function ball(r, col, seg = 8, rings = 5) {
+  const f = [], P = (i, j) => { const t = Math.PI * j / rings, a = 2 * Math.PI * i / seg; return V(Math.sin(t) * Math.cos(a) * r, Math.cos(t) * r, Math.sin(t) * Math.sin(a) * r); };
+  for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) {
+    const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
+    f.push({ v: j === 0 ? [a, c, d] : j === rings - 1 ? [a, b, c] : [a, b, c, d], col }); }
+  return f;
+}
+function ring(r, w, h, col, n = 20) { return frame(poly(n, r), poly(n, r - w), -h / 2, h / 2, col); }
+function arc(r, w, h, a0, a1, col, n = 6) {
+  const f = [], y0 = -h / 2, y1 = h / 2, P = (rr, a, y) => V(Math.cos(a) * rr, y, Math.sin(a) * rr);
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n;
+    f.push({ v: [P(r, a, y0), P(r, b, y0), P(r, b, y1), P(r, a, y1)].reverse(), col });
+    f.push({ v: [P(r - w, a, y0), P(r - w, a, y1), P(r - w, b, y1), P(r - w, b, y0)].reverse(), col });
+    f.push({ v: [P(r, a, y1), P(r, b, y1), P(r - w, b, y1), P(r - w, a, y1)].reverse(), col });
+    f.push({ v: [P(r, a, y0), P(r, b, y0), P(r - w, b, y0), P(r - w, a, y0)], col });
+  }
+  for (const a of [a0, a1]) { const q = [P(r, a, y0), P(r - w, a, y0), P(r - w, a, y1), P(r, a, y1)]; f.push({ v: q, col }, { v: q.slice().reverse(), col }); }
+  return f;
+}
+function plate(p2, y, col, alpha) { return [{ v: p2.map(p => V(p[0], y, p[1])).reverse(), col, alpha, flat: true }]; }
+// transforms
+function xf(faces, fn) { return faces.map(f => ({ ...f, v: f.v.map(fn) })); }
+const rotY = a => p => [p[0] * Math.cos(a) - p[2] * Math.sin(a), p[1], p[0] * Math.sin(a) + p[2] * Math.cos(a)];
+const rotX = a => p => [p[0], p[1] * Math.cos(a) - p[2] * Math.sin(a), p[1] * Math.sin(a) + p[2] * Math.cos(a)];
+const rotZ = a => p => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a), p[2]];
+const move = (x, y, z) => p => [p[0] + x, p[1] + y, p[2] + z];
+const scl = (x, y, z) => p => [p[0] * x, p[1] * y, p[2] * z];
+
+// ---------------------------------------------------------------- palette (the game's colors, not the page's)
+const SCENES = {
+  dark:  { stage: "#2b2a28", grid: "rgba(255,255,255,0.035)", shadow: "rgba(0,0,0,0.3)" },
+  light: { stage: "#d9cfb4", grid: "rgba(60,45,20,0.06)", shadow: "rgba(70,55,25,0.25)" },
+};
+const C = {
+  hero: [61, 143, 232], heroCore: [196, 228, 255],
+  red: [229, 72, 77], redCore: [255, 205, 206],
+  orange: [242, 135, 58], orangeCore: [255, 222, 190],
+  purple: [177, 91, 224], purpleCore: [236, 210, 252],
+  white: [244, 241, 234],
+};
+
+// ---------------------------------------------------------------- the eight units
+// each build(t, k) returns faces; t — seconds, k — attack phase info {tele 0..1, strike 0..1, recover 0..1}
+const UNITS = [
+  { name: "Ромб-сердце", role: "герой", parts: "ромб-рамка · сфера-ядро · ореол",
+    trait: "ядро круглое — у всех врагов ядро их формы, у героя нет", anim: "ядро парит и пульсирует; перед ударом рамка вдыхает, ядро поднимается",
+    crowd: "читается: синяя рамка с белой точкой", build(t, k) {
+      const breathe = 1 + 0.04 * Math.sin(t * 3), inhale = 1 - 0.12 * k.tele + 0.22 * k.strike * (1 - k.recover);
+      const r = poly(4, 1.05, 0, 1, 0.78), ri = poly(4, 0.62, 0, 1, 0.78);
+      let f = xf(frame(r, ri, 0.05, 0.38, C.hero), scl(inhale * breathe, 1, inhale * breathe));
+      const lift = 0.55 + 0.08 * Math.sin(t * 2) + 0.45 * k.tele * (1 - k.strike), pulse = 0.27 * (1 + 0.12 * Math.sin(t * 5) + 0.3 * k.strike * (1 - k.recover));
+      f = f.concat(xf(ball(pulse, C.heroCore), move(0, lift, 0)));
+      f = f.concat(plate(poly(4, 1.5 + 0.6 * k.strike, 0, 1, 0.78), 0.01, C.hero, 0.16 * (1 - k.recover * 0.7) + 0.05));
+      return f;
+    } },
+  { name: "Гироскоп", role: "герой", parts: "ромб-ядро · два кольца-ромба",
+    trait: "кольца крутятся по наклонным осям — настоящее 3D, сбоку видно иначе, чем сверху", anim: "перед ударом кольца ложатся горизонтально и распахиваются, как прицел",
+    crowd: "читается: синий ромб в мерцающем ореоле", build(t, k) {
+      const align = k.tele * (1 - k.recover);
+      let f = xf(bipyramid(4, 0.34, 0.42, C.heroCore), p => move(0, 0.75, 0)(rotY(t * 1.2)(p)));
+      for (let i = 0; i < 2; i++) {
+        const ring = frame(poly(4, 1.0), poly(4, 0.86), -0.05, 0.05, C.hero);
+        const tilt = (1 - align) * (i ? 1.1 : -0.9), spin = t * (i ? 1.7 : -1.3), grow = 1 + 0.35 * k.strike * (1 - k.recover);
+        f = f.concat(xf(ring, p => move(0, 0.75, 0)(rotY(spin * 0.5)(rotX(tilt)(rotY(spin)(scl(grow, 1, grow)(p)))))));
+      }
+      return f;
+    } },
+  { name: "Роза ветров", role: "герой", parts: "ромб-рамка · ромб-ядро · четыре стрелки",
+    trait: "стрелки по сторонам света — фигура «смотрит» во все стороны, читается как компас", anim: "стрелки медленно ходят по кругу; в ударе вылетают наружу и возвращаются",
+    crowd: "читается: крест с синим центром", build(t, k) {
+      let f = frame(poly(4, 0.8, Math.PI / 4), poly(4, 0.5, Math.PI / 4), 0.05, 0.32, C.hero);
+      f = f.concat(xf(prism(poly(4, 0.28, Math.PI / 4), 0.05, 0.5, C.heroCore), p => rotY(-t * 1.5)(p)));
+      const out = 1.15 + 0.9 * ease(k.strike * 3) * (1 - k.recover) - 0.12 * k.tele;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + t * 0.4, arrow = [[0.32, 0], [-0.08, 0.17], [-0.08, -0.17]];
+        f = f.concat(xf(prism(arrow, 0.12, 0.3, C.hero), p => rotY(a)(move(out, 0, 0)(p))));
+      }
+      return f;
+    } },
+  { name: "Корона", role: "элита · босс", parts: "гекс-рамка · куб-ядро · шесть зубцов",
+    trait: "венец зубцов — сразу видно «главного» в толпе", anim: "в покое ядро медленно крутится; телеграф — зубцы поднимаются, ядро разгоняется",
+    crowd: "читается: кольцо-шестерёнка", col: "purple", build(t, k) {
+      const c = C[this.col], cc = C[this.col + "Core"], spin = t * (0.8 + 6 * k.tele * (1 - k.recover));
+      let f = frame(poly(6, 1.0), poly(6, 0.68), 0.05, 0.45, c);
+      f = f.concat(xf(prism(poly(4, 0.36, Math.PI / 4), 0.05, 0.6, cc), rotY(spin)));
+      const rise = 0.45 + 0.35 * k.tele * (1 - k.recover * 0.8);
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6;
+        f = f.concat(xf(pyramid(poly(4, 0.16, Math.PI / 4), 0, 0.32, c), p => move(Math.cos(a) * 0.84, rise, Math.sin(a) * 0.84)(p))); }
+      return f;
+    } },
+  { name: "Пешка-прыгун", role: "враг · мили", parts: "квадрат-рамка · куб-ядро",
+    trait: "ядро живёт внутри рамки отдельно — подпрыгивает, как сердце в клетке", anim: "телеграф — ядро вжимается в рамку; удар — выпрыгивает вверх и плюётся",
+    crowd: "читается: красная клетка с точкой — дешёвая массовка, 2 части", col: "red", build(t, k) {
+      const c = C[this.col], cc = C[this.col + "Core"];
+      let f = frame(poly(4, 0.85, Math.PI / 4), poly(4, 0.55, Math.PI / 4), 0, 0.42, c);
+      const squash = 1 - 0.45 * k.tele * (1 - k.strike), hop = Math.abs(Math.sin(t * 4)) * 0.12 * (1 - k.tele) + 0.6 * k.strike * (1 - k.recover);
+      f = f.concat(xf(prism(poly(4, 0.3, Math.PI / 4), 0, 0.5, cc), p => move(0, 0.06 + hop, 0)(scl(1 + (1 - squash) * 0.5, squash, 1 + (1 - squash) * 0.5)(rotY(t * 0.6)(p)))));
+      return f;
+    } },
+  { name: "Бутон-мортира", role: "враг · дальник", parts: "треугольная база · три лепестка · ядро-снаряд",
+    trait: "лепестки раскрываются — видно издалека, что сейчас прилетит", anim: "телеграф — бутон раскрывается, ядро поднимается; удар — ядро уходит навесом, лепестки схлопываются",
+    crowd: "читается: треугольник, который «цветёт» перед выстрелом", col: "orange", build(t, k) {
+      const c = C[this.col], cc = C[this.col + "Core"], open = ease(k.tele) * (1 - ease(k.recover * 1.5));
+      let f = prism(poly(3, 0.75, -Math.PI / 2), 0, 0.22, c);
+      for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3 - Math.PI / 2;
+        const petal = [[0, 0, 0], [0.42, 0, 0], [0.21, 0.75, 0]].map(p => V(p[0] - 0.21, p[1], p[2]));
+        f = f.concat(xf([{ v: petal, col: c }, { v: petal.slice().reverse(), col: c }], p => move(Math.cos(a) * 0.34, 0.22, Math.sin(a) * 0.34)(rotY(-a + Math.PI / 2)(rotX(-0.15 - open * 0.9)(p))))); }
+      const shot = k.strike > 0 && k.recover < 1;
+      const coreY = shot ? 0.6 + 3 * k.strike - 2.6 * k.recover : 0.32 + 0.4 * open + 0.03 * Math.sin(t * 3);
+      const coreX = shot ? 2.2 * (k.strike * 0.5 + k.recover) : 0;
+      if (!(k.recover > 0.6)) f = f.concat(xf(ball(0.2, cc, 6, 4), move(coreX, coreY, 0)));
+      return f;
+    } },
+  { name: "Щитоносец", role: "враг · толстый", parts: "гекс-рамка · гекс-ядро · щит-пластина · купол",
+    trait: "щит всегда к герою, купол-ореол — место для «щитов-куполов» из замысла", anim: "телеграф — щит уходит назад; удар — щит толкает вперёд, купол вспыхивает",
+    crowd: "читается: гекс с белой дугой спереди", col: "red", build(t, k) {
+      const c = C[this.col], cc = C[this.col + "Core"];
+      let f = frame(poly(6, 1.0), poly(6, 0.62), 0, 0.55, c);
+      f = f.concat(xf(prism(poly(6, 0.4), 0, 0.7, cc), rotY(t * 0.5)));
+      const push = -0.18 * k.tele * (1 - k.strike) + 0.45 * k.strike * (1 - k.recover);
+      const seg = [];
+      for (let i = -1; i <= 1; i++) { const a = i * 0.45;
+        seg.push(...xf(prism([[-0.07, -0.24], [0.07, -0.24], [0.07, 0.24], [-0.07, 0.24]], 0.05, 0.85, C.white), p => rotY(a)(move(1.25 + push, 0, 0)(p)))); }
+      f = f.concat(xf(seg, rotY(Math.sin(t * 0.7) * 0.25)));
+      f = f.concat(plate(poly(24, 1.55), 0.01, c, 0.1 + 0.25 * k.strike * (1 - k.recover)));
+      return f;
+    } },
+  { name: "Орбита", role: "элита · стрелок", parts: "октаэдр-ядро · три кубика-спутника",
+    trait: "спутники — это и есть боезапас: видно, сколько выстрелов осталось", anim: "орбита разгоняется; в ударе один спутник срывается снарядом, новый вырастает из ядра",
+    crowd: "читается: точка в кольце точек", col: "purple", build(t, k) {
+      const c = C[this.col], cc = C[this.col + "Core"], speed = 1.2 + 5 * k.tele * (1 - k.recover);
+      let f = xf(bipyramid(4, 0.38, 0.45, cc), p => move(0, 0.75 + 0.06 * Math.sin(t * 2), 0)(rotY(t * 0.8)(p)));
+      this._a = (this._a || 0) + speed * 0.016;
+      for (let i = 0; i < 3; i++) { const a = this._a + i * 2.094;
+        let r = 0.95, y = 0.75 + 0.15 * Math.sin(a * 2), s = 0.2;
+        if (i === 0 && k.strike > 0) { r = 0.95 + 3 * k.strike * (1 - k.recover); s = 0.2 * (1 - k.recover); }
+        if (s > 0.01) f = f.concat(xf(prism(poly(4, s, Math.PI / 4), -s * 0.7, s * 0.7, c), p => move(Math.cos(a) * r, y, Math.sin(a) * r)(rotY(a * 2)(p)))); }
+      return f;
+    } },
+];
+
+// ---------------------------------------------------------------- hero: gyroscope variations
+const HB = C.hero, HC = C.heroCore, W8 = C.white;
+const around = (cx, cy, cz, fn) => p => move(cx, cy, cz)(fn(move(-cx, -cy, -cz)(p)));
+const GYROS = [
+  { name: "Классика", role: "база", parts: "ромб-ядро · два ромб-кольца · ромб-ореол",
+    trait: "исходник плюс якорь: под героем всегда лежит ромб-ореол, сверху читается ромбом", anim: "кольца на наклонных осях; перед ударом ложатся горизонтально и распахиваются",
+    crowd: "сверху: ромб в ромбе", build(t, k) {
+      const align = k.tele * (1 - k.recover);
+      let f = plate(poly(4, 1.25), 0.01, HB, 0.18);
+      f = f.concat(xf(bipyramid(4, 0.34, 0.42, HC), p => move(0, 0.8, 0)(rotY(t * 1.2)(p))));
+      for (let i = 0; i < 2; i++) { const tilt = (1 - align) * (i ? 1.1 : -0.9), spin = t * (i ? 1.7 : -1.3), g = 1 + 0.35 * k.strike * (1 - k.recover);
+        f = f.concat(xf(frame(poly(4, 1.0), poly(4, 0.86), -0.05, 0.05, HB), p => move(0, 0.8, 0)(rotY(spin * 0.5)(rotX(tilt)(rotY(spin)(scl(g, 1, g)(p))))))); }
+      return f;
+    } },
+  { name: "Армиллярная сфера", role: "герой", parts: "сфера-ядро · экватор · два обруча",
+    trait: "экватор всегда горизонтален и неподвижен — это «лицо» героя сверху", anim: "обручи крутятся по двум осям; удар — обручи раскрываются, экватор вспыхивает белым",
+    crowd: "сверху: круг с пульсирующей точкой", build(t, k) {
+      const g = 1 + 0.3 * k.strike * (1 - k.recover), fast = 1 + 3 * k.tele * (1 - k.recover);
+      let f = xf(ball(0.28 * (1 + 0.15 * k.tele), HC), move(0, 0.85, 0));
+      f = f.concat(xf(ring(1.05, 0.12, 0.08, k.strike > 0 && k.recover < 0.5 ? W8 : HB, 24), move(0, 0.85, 0)));
+      f = f.concat(xf(ring(0.88, 0.07, 0.06, HB), p => move(0, 0.85, 0)(rotX(t * 1.1 * fast)(scl(g, 1, g)(p)))));
+      f = f.concat(xf(ring(0.74, 0.07, 0.06, HB), p => move(0, 0.85, 0)(rotZ(t * 0.8 * fast + 1)(rotY(0.6)(scl(g, 1, g)(p))))));
+      return f;
+    } },
+  { name: "На подставке", role: "герой", parts: "ромб-подставка · вертикальное кольцо · ядро",
+    trait: "подставка стоит на земле — устойчивый силуэт сверху, над ней вертится кольцо", anim: "кольцо вертится вокруг оси; телеграф — разгон и подъём; удар — кольцо падает плашмя волной",
+    crowd: "сверху: ромб с полосой поперёк", build(t, k) {
+      let f = frame(poly(4, 1.0), poly(4, 0.74), 0, 0.14, HB);
+      f = f.concat(xf(bipyramid(4, 0.2, 0.26, HC), p => move(0, 0.9, 0)(rotY(-t * 2)(p))));
+      const flat = ease(k.strike * 2) * (1 - k.recover), lift = 0.85 + 0.25 * k.tele * (1 - k.strike);
+      const spin = t * (1.4 + 5 * k.tele * (1 - k.recover));
+      f = f.concat(xf(ring(0.72, 0.1, 0.1, HB, 22), p => move(0, lift, 0)(rotY(spin)(rotX(Math.PI / 2 * (1 - flat))(scl(1 + flat * 0.6, 1, 1 + flat * 0.6)(p))))));
+      return f;
+    } },
+  { name: "Волчок", role: "герой", parts: "гранёное ядро-волчок · кольцо-юбка",
+    trait: "прецессия: ось героя кивает, как у волчка, — живой и чуть опасный", anim: "в покое медленно кивает; телеграф — разгон и наклон сильнее; удар — юбка срывается кольцом-волной",
+    crowd: "сверху: шестигранник с юбкой", build(t, k) {
+      const spin = t * (5 + 14 * k.tele * (1 - k.recover)), tilt = 0.22 + 0.25 * k.tele * (1 - k.strike);
+      const prec = p => rotZ(Math.cos(t * 1.6) * tilt)(rotX(Math.sin(t * 1.6) * tilt)(p));
+      let f = xf(bipyramid(6, 0.48, 0.62, HB), p => prec(move(0, 0.62, 0)(rotY(spin)(p))));
+      const fly = ease(k.strike * 2) * (1 - k.recover);
+      f = f.concat(xf(ring(0.72 + fly * 1.2, 0.09, 0.07, HC, 24), p => prec(move(0, 0.62 + fly * 0.1, 0)(p))));
+      return f;
+    } },
+  { name: "Матрёшка", role: "герой", parts: "три вложенных ромб-кольца · ядро",
+    trait: "три кольца крутятся по трём осям; перед ударом защёлкиваются в одну плоскость — цельный ромб", anim: "щелчок сборки — главный момент; удар — ромб выбрасывает волну, кольца снова разлетаются",
+    crowd: "сверху: мерцающий ромб, в телеграфе — чёткий", build(t, k) {
+      const snap = ease(k.tele * 1.3) * (1 - ease(k.recover * 1.4));
+      let f = xf(ball(0.2, HC), move(0, 0.85, 0));
+      const radii = [1.05, 0.8, 0.56], axes = [rotX, rotZ, rotY];
+      radii.forEach((r, i) => {
+        const ang = t * (0.9 + i * 0.45) * (i % 2 ? -1 : 1) * (1 - snap), w = 0.1;
+        const pulse = 1 + 0.25 * k.strike * (1 - k.recover) * (3 - i) / 3;
+        f = f.concat(xf(frame(poly(4, r), poly(4, r - w), -0.05, 0.05, i === 1 ? HC : HB), p => move(0, 0.85, 0)(axes[i](ang)(scl(pulse, 1, pulse)(p)))));
+      });
+      return f;
+    } },
+  { name: "Турбина", role: "герой", parts: "кольцо из дуг-сегментов · вертикальные дуги · ядро",
+    trait: "сегменты кольца — это и есть «кулаки»: базовая атака буквально вылетает из героя", anim: "кольцо крутится как лопасти; удар — сегменты разлетаются наружу и возвращаются",
+    crowd: "сверху: прерывистое кольцо-пила", build(t, k) {
+      let f = xf(bipyramid(4, 0.3, 0.38, HC), p => move(0, 0.85, 0)(rotY(t)(p)));
+      const out = 1.2 * ease(k.strike * 3) * (1 - k.recover);
+      for (let i = 0; i < 3; i++) { const a0 = i * 2.094 + t * 2.4, mid = a0 + 0.75;
+        f = f.concat(xf(arc(1.0, 0.13, 0.12, a0, a0 + 1.5, HB, 5), p => move(Math.cos(mid) * out, 0.85, Math.sin(mid) * out)(p))); }
+      for (let i = 0; i < 2; i++) { const a0 = i * Math.PI - t * 1.8;
+        f = f.concat(xf(arc(0.72, 0.1, 0.1, a0, a0 + 2.2, W8, 5), p => move(0, 0.85, 0)(rotX(Math.PI / 2)(p)))); }
+      return f;
+    } },
+  { name: "Прицел", role: "герой", parts: "лимб с рисками · кольцо-прицел · ядро",
+    trait: "вертикальное кольцо всегда смотрит на цель — видно, куда герой ударит", anim: "кольцо ведёт цель; телеграф — кольцо сжимается, как диафрагма; удар — ядро выстреливает",
+    crowd: "сверху: циферблат со стрелкой", build(t, k) {
+      let f = xf(ring(1.05, 0.1, 0.08, HB, 24), move(0, 0.1, 0));
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t * 0.3;
+        f = f.concat(xf(prism(poly(4, 0.07, Math.PI / 4), 0.05, 0.22, i % 2 ? HB : W8), move(Math.cos(a) * 1.18, 0, Math.sin(a) * 1.18))); }
+      const aim = Math.sin(t * 0.6) * 1.4, close = 1 - 0.55 * k.tele * (1 - k.strike);
+      f = f.concat(xf(ring(0.55, 0.08, 0.08, HB, 20), p => move(0, 0.85, 0)(rotY(aim)(rotZ(Math.PI / 2)(scl(close, 1, close)(p))))));
+      const shoot = ease(k.strike * 2) * (1 - k.recover) * 2.2;
+      f = f.concat(xf(ball(0.18, HC), move(Math.cos(-aim) * shoot, 0.85, Math.sin(-aim) * shoot)));
+      return f;
+    } },
+  { name: "Атом", role: "герой", parts: "ядро · три орбиты-эллипса · бусины",
+    trait: "бусины бегут по орбитам — заряды видны, как у «Орбиты», но своей формой", anim: "бусины бегут; телеграф — орбиты сжимаются к ядру; удар — бусины выстреливают наружу",
+    crowd: "сверху: звезда из эллипсов", build(t, k) {
+      let f = xf(ball(0.3, HC), move(0, 0.85, 0));
+      const squeeze = 1 - 0.35 * k.tele * (1 - k.strike), shoot = ease(k.strike * 2) * (1 - k.recover);
+      for (let i = 0; i < 3; i++) {
+        const yaw = i * Math.PI / 3, orb = p => move(0, 0.85, 0)(rotY(yaw)(rotX(1.15)(p)));
+        f = f.concat(xf(ring(1.0 * squeeze, 0.06, 0.05, HB, 24), p => orb(scl(1, 1, 0.5)(p))));
+        const a = t * (2 + i * 0.6) + i * 2, r = 1.0 * squeeze * (1 + shoot * 1.5);
+        f = f.concat(xf(ball(0.11, W8, 6, 4), p => orb(move(Math.cos(a) * r, 0, Math.sin(a) * r * 0.5)(p))));
+      }
+      return f;
+    } },
+];
+
+// ---------------------------------------------------------------- hero: emblem style (halo, triangle legs, medallion)
+// Flat shapes standing in the XY plane with a little thickness: the look of a vector emblem, given depth.
+function slab(pts, d, col) {
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  if (area < 0) pts = pts.slice().reverse();
+  const h = d / 2, f = [{ v: pts.map(p => V(p[0], p[1], h)), col }, { v: pts.map(p => V(p[0], p[1], -h)).reverse(), col }];
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length];
+    f.push({ v: [V(a[0], a[1], h), V(a[0], a[1], -h), V(b[0], b[1], -h), V(b[0], b[1], h)], col }); }
+  return f;
+}
+const disc = (r, d, col, n = 28) => slab(poly(n, r), d, col);
+function arcXY(r, w, a0, a1, d, col, n = 6) {
+  let f = [];
+  for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n;
+    f = f.concat(slab([[Math.cos(a) * r, Math.sin(a) * r], [Math.cos(b) * r, Math.sin(b) * r], [Math.cos(b) * (r - w), Math.sin(b) * (r - w)], [Math.cos(a) * (r - w), Math.sin(a) * (r - w)]], d, col)); }
+  return f;
+}
+// two-tone shape split along its vertical axis: the left half lit, the right half in shade — the emblem's look
+function splitDiamond(w, h, d, light, dark) {
+  return slab([[0, h], [-w, 0], [0, -h]], d, light).concat(slab([[0, h], [0, -h], [w, 0]], d, dark));
+}
+function splitTri(w, top, bottom, d, light, dark) { // point down: a leg
+  return slab([[-w, top], [0, top], [0, bottom]], d, light).concat(slab([[0, top], [w, top], [0, bottom]], d, dark));
+}
+const shade = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
+function pal() {
+  return state.pal === "ref"
+    ? { main: [240, 128, 128], cream: [246, 233, 220], dark: [58, 54, 66] }
+    : { main: [61, 143, 232], cream: [214, 234, 255], dark: [36, 48, 66] };
+}
+const BB = p => rotY(state.bb ? state.cam + Math.PI : Math.PI)(p);       // turn an emblem group to face the camera
+const lift = (y, faces) => xf(faces, p => move(0, y, 0)(BB(p)));
+const bob = t => 1.45 + 0.07 * Math.sin(t * 2.2);
+
+const EMBLEMS = [
+  { name: "Паладин ветра", role: "герой", parts: "нимб · медальон · ромб-ядро · плиты-наплечники · три ноги",
+    trait: "ровно ваш «Рунный маг»: нимб над головой, ноги-кристаллы, искры-ромбики по кругу", anim: "искры ходят по кругу; телеграф — плиты отходят, ноги поджимаются; удар — ядро вспыхивает кремом",
+    crowd: "сверху: кольцо нимба над точкой", build(t, k) {
+      const P = pal(), y = bob(t), open = 0.25 * k.tele * (1 - k.recover), flash = k.strike * (1 - k.recover);
+      let g = disc(0.62, 0.08, P.dark);
+      g = g.concat(xf(splitDiamond(0.36, 0.42, 0.14, flash > 0.3 ? P.cream : P.main, shade(P.main, 0.72)), move(0, 0, 0.06)));
+      g = g.concat(xf(splitDiamond(0.12, 0.15, 0.16, P.cream, shade(P.cream, 0.8)), move(0, 0, 0.1)));
+      for (const s of [-1, 1]) g = g.concat(xf(slab([[0.86, 0.35], [1.06, 0.48], [1.06, -0.22], [0.86, -0.35]].map(p => [p[0] * s, p[1]]), 0.12, s < 0 ? P.cream : P.main), move(s * open, 0, 0)));
+      for (let i = 0; i < 4; i++) { const a = t * 0.9 + i * Math.PI / 2; g = g.concat(xf(splitDiamond(0.06, 0.09, 0.06, P.cream, shade(P.cream, 0.75)), move(Math.cos(a) * 0.85, Math.sin(a) * 0.85, 0))); }
+      const tuck = 1 - 0.3 * k.tele * (1 - k.strike);
+      g = g.concat(xf(splitTri(0.13, -0.66, -0.66 - 0.6 * tuck, 0.1, P.main, shade(P.main, 0.7)), p => p));
+      for (const s of [-1, 1]) g = g.concat(xf(splitTri(0.09, -0.6, -0.6 - 0.38 * tuck, 0.1, P.cream, shade(P.cream, 0.75)), move(s * 0.26, 0, 0)));
+      g = g.concat(arcXY(0.8, 0.07, -2.6, -0.54, 0.06, P.cream, 8));
+      let f = lift(y, g);
+      f = f.concat(xf(ring(0.48, 0.07, 0.06, P.cream, 24), move(0, y + 0.95 + 0.04 * Math.sin(t * 3), 0)));
+      return f;
+    } },
+  { name: "Маятник", role: "герой", parts: "медальон · ядро-маятник · шкала из сегментов · стрелы · две ноги",
+    trait: "шкала вокруг медальона — это КД навыков: сегменты загораются по одному", anim: "маятник качается; шкала заполняется по кругу; удар — сегменты разлетаются, шкала пустеет",
+    crowd: "сверху: точка в рваном кольце", build(t, k) {
+      const P = pal(), y = bob(t), fill = ((t % 3.2) / 3.2), blast = k.strike * (1 - k.recover);
+      let g = disc(0.6, 0.08, P.dark);
+      g = g.concat(xf(disc(0.22, 0.12, P.main, 20), move(0, 0, 0.05)));
+      const swing = Math.sin(t * 3) * 0.5;
+      g = g.concat(xf(splitTri(0.08, 0.38, 0.0, 0.1, P.cream, shade(P.cream, 0.8)), p => move(0, 0, 0.1)(rotZ(swing)(scl(1, -1, 1)(p)))));
+      for (let i = 0; i < 9; i++) {
+        const a0 = Math.PI / 2 - 0.2 - i * 0.62, on = i / 9 < fill;
+        const r = 0.92 + blast * (0.4 + i * 0.05);
+        g = g.concat(arcXY(r, 0.13, a0 - 0.48, a0, 0.08, on ? P.cream : shade(P.dark, 1.5), 3));
+      }
+      for (const a of [Math.PI / 2, Math.PI * 0.12, Math.PI * 0.88]) {
+        g = g.concat(xf(splitTri(0.1, 0, -0.26, 0.08, P.main, shade(P.main, 0.7)), p => move(Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0)(rotZ(a + Math.PI / 2)(p)))); }
+      for (const s of [-1, 1]) g = g.concat(xf(splitTri(0.12, -0.62, -1.15, 0.1, P.main, shade(P.main, 0.7)), move(s * 0.24, 0, 0)));
+      return lift(y, g);
+    } },
+  { name: "Страж", role: "герой", parts: "корона-нимб из ромбиков · медальон · гекс-ядро · два щита · четыре ноги",
+    trait: "нимб собран из пяти ромбов, как корона; щиты — будущее «щит-отражение»", anim: "нимб вращается; телеграф — щиты сходятся вперёд; удар — щиты распахиваются",
+    crowd: "сверху: венец из точек", build(t, k) {
+      const P = pal(), y = bob(t) - 0.1, close = k.tele * (1 - k.strike), open = k.strike * (1 - k.recover);
+      let g = disc(0.6, 0.08, P.dark);
+      g = g.concat(xf(slab(poly(6, 0.3, Math.PI / 6), 0.14, P.main), move(0, 0, 0.06)));
+      g = g.concat(xf(slab(poly(6, 0.13, Math.PI / 6), 0.16, P.cream), move(0, 0, 0.1)));
+      for (let i = 0; i < 4; i++) { const x = -0.36 + i * 0.24; g = g.concat(xf(splitTri(0.08, -0.6, -0.95 + (i % 3 ? 0 : 0.1), 0.08, P.main, shade(P.main, 0.7)), move(x, 0, 0))); }
+      let f = lift(y, g);
+      for (const s of [-1, 1]) {
+        const shield = slab([[0, 0.55], [0.22, 0.35], [0.22, -0.4], [0, -0.6], [-0.22, -0.4], [-0.22, 0.35]], 0.1, s < 0 ? P.cream : P.main);
+        const ang = s * (1.1 - 0.8 * close + 0.4 * open);
+        f = f.concat(xf(shield, p => move(0, y, 0)(rotY(ang)(move(0, 0, 0.95)(p)))));
+      }
+      for (let i = 0; i < 5; i++) { const a = t * 0.8 + i * 2 * Math.PI / 5;
+        f = f.concat(xf(bipyramid(4, 0.07, 0.13, P.cream), move(Math.cos(a) * 0.42, y + 0.95, Math.sin(a) * 0.42))); }
+      return f;
+    } },
+  { name: "Комета", role: "герой", parts: "медальон · ромб-ядро · хвост из треугольников · полунимб",
+    trait: "ноги стали хвостом: в покое висят, в рывке вытягиваются шлейфом за героем", anim: "хвост покачивается; телеграф — хвост закручивается; удар — вытягивается в линию",
+    crowd: "сверху: точка с хвостом-стрелкой", build(t, k) {
+      const P = pal(), y = bob(t), stretch = k.strike * (1 - k.recover), curl = k.tele * (1 - k.strike);
+      let g = disc(0.55, 0.08, P.dark);
+      g = g.concat(xf(splitDiamond(0.3, 0.36, 0.14, P.main, shade(P.main, 0.7)), move(0, 0, 0.06)));
+      g = g.concat(arcXY(0.78, 0.08, 0.25, Math.PI - 0.25, 0.06, P.cream, 8));
+      const tail = [[0.16, 0.5], [0.13, 0.42], [0.1, 0.34], [0.07, 0.28], [0.05, 0.22]];
+      let off = -0.58;
+      tail.forEach(([w, len], i) => {
+        const sway = Math.sin(t * 2.5 - i * 0.6) * 0.15 * (1 - stretch) + curl * i * 0.25;
+        const tri = splitTri(w, 0, -len, 0.08, i % 2 ? P.cream : P.main, shade(i % 2 ? P.cream : P.main, 0.72));
+        g = g.concat(xf(tri, p => move(sway * (i + 1) * 0.3, off * (1 + stretch * 0.6), 0)(rotZ(sway)(p))));
+        off -= len * 0.75;
+      });
+      return lift(y + 0.2, g);
+    } },
+  { name: "Роза", role: "герой", parts: "нимб · медальон · ядро · четыре стрелы по сторонам света",
+    trait: "стрелы — это «кулаки»: базовая атака вылетает стрелой из нужной стороны", anim: "стрелы дышат; телеграф — подтягиваются к медальону; удар — выстреливают и возвращаются",
+    crowd: "сверху: крест под нимбом", build(t, k) {
+      const P = pal(), y = bob(t), shot = ease(k.strike * 3) * (1 - k.recover), pull = 0.15 * k.tele * (1 - k.strike);
+      let g = disc(0.52, 0.08, P.dark);
+      g = g.concat(xf(disc(0.2, 0.12, P.cream, 20), move(0, 0, 0.05)));
+      g = g.concat(xf(splitDiamond(0.09, 0.09, 0.14, P.main, shade(P.main, 0.7)), move(0, 0, 0.1)));
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, r = 0.82 - pull + shot * 0.9 + 0.03 * Math.sin(t * 3 + i);
+        g = g.concat(xf(splitTri(0.16, 0.3, 0, 0.1, P.main, shade(P.main, 0.7)), p => move(Math.cos(a) * r, Math.sin(a) * r, 0)(rotZ(a - Math.PI / 2)(scl(1, -1, 1)(p))))); }
+      let f = lift(y, g);
+      f = f.concat(xf(ring(0.42, 0.07, 0.06, P.cream, 24), move(0, y + 1.25, 0)));
+      return f;
+    } },
+  { name: "Колокол", role: "герой", parts: "нимб · медальон · юбка из шести лепестков · ядро-язычок",
+    trait: "юбка — настоящий 3D: лепестки висят по кругу, сверху читаются звездой", anim: "язычок качается; телеграф — юбка сжимается; удар — распахивается цветком",
+    crowd: "сверху: звезда под нимбом", build(t, k) {
+      const P = pal(), y = bob(t) + 0.15, open = 0.3 + 0.9 * k.strike * (1 - k.recover) - 0.2 * k.tele * (1 - k.strike);
+      let f = lift(y, disc(0.5, 0.08, P.dark).concat(xf(splitDiamond(0.22, 0.28, 0.14, P.main, shade(P.main, 0.7)), move(0, 0, 0.06))));
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + t * 0.3;
+        const petal = splitTri(0.17, 0, -0.7, 0.06, i % 2 ? P.cream : P.main, shade(i % 2 ? P.cream : P.main, 0.72));
+        f = f.concat(xf(petal, p => move(0, y - 0.45, 0)(rotY(a)(move(0, 0, 0.32)(rotX(open)(p)))))); }
+      const swing = Math.sin(t * 2.6) * 0.3;
+      f = f.concat(xf(ball(0.11, P.cream, 6, 4), move(Math.sin(swing) * 0.25, y - 0.95, 0)));
+      f = f.concat(xf(ring(0.4, 0.07, 0.06, P.cream, 24), move(0, y + 0.85, 0)));
+      return f;
+    } },
+  { name: "Крылатый", role: "герой", parts: "тонкий нимб · медальон · ромб · два крыла из плит · одна нога-шип",
+    trait: "асимметричный ритм: крылья лесенкой, одна длинная нога — парит, как на острие", anim: "крылья мерно дышат; телеграф — крылья складываются; удар — взмах",
+    crowd: "сверху: широкая «чайка»", build(t, k) {
+      const P = pal(), y = bob(t), fold = k.tele * (1 - k.strike), flap = k.strike * (1 - k.recover);
+      let g = disc(0.5, 0.08, P.dark);
+      g = g.concat(xf(splitDiamond(0.26, 0.32, 0.14, P.main, shade(P.main, 0.7)), move(0, 0, 0.06)));
+      g = g.concat(xf(splitDiamond(0.08, 0.1, 0.16, P.cream, shade(P.cream, 0.8)), move(0, 0, 0.1)));
+      g = g.concat(xf(splitTri(0.12, -0.55, -1.35, 0.1, P.main, shade(P.main, 0.7)), p => p));
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+        const plate = slab([[0, 0.2], [0.34 - i * 0.06, 0.32], [0.34 - i * 0.06, -0.12], [0, -0.2]], 0.08, i % 2 ? P.cream : P.main);
+        const base = 0.25 + 0.18 * Math.sin(t * 1.8) - 0.5 * fold + 0.6 * flap;
+        g = g.concat(xf(plate, p => rotZ(s * (base - i * 0.3))(move(s * 0.6, 0, 0)(scl(s, 1, 1)(move(i * 0.3, 0, 0)(p)))))); }
+      let f = lift(y, g);
+      f = f.concat(xf(ring(0.36, 0.05, 0.04, P.cream, 24), move(0, y + 0.78, 0)));
+      return f;
+    } },
+  { name: "Солнечный трон", role: "герой", parts: "веер-ореол из сегментов · медальон · ядро · две ступени-ноги",
+    trait: "большой разомкнутый веер за спиной — самый «иконописный» силуэт, как у Хрономанта", anim: "сегменты веера пробегают волной; телеграф — веер раскрывается шире; удар — сегменты вспыхивают по очереди",
+    crowd: "сверху: полукруг-гребень", build(t, k) {
+      const P = pal(), y = bob(t), spread = 1 + 0.25 * k.tele * (1 - k.recover), wave = k.strike * (1 - k.recover);
+      let g = [];
+      for (let i = 0; i < 9; i++) {
+        const a = Math.PI * (0.08 + i * 0.105) * spread - (spread - 1) * 0.7, lit = Math.sin(t * 3 - i * 0.7) > 0.4 || (wave > 0 && i / 9 < wave);
+        g = g.concat(xf(arcXY(1.15 + (i % 2) * 0.12, 0.22, a, a + 0.25, 0.06, lit ? P.cream : shade(P.dark, 1.6), 3), move(0, 0, -0.08)));
+      }
+      g = g.concat(disc(0.55, 0.08, P.dark));
+      g = g.concat(xf(disc(0.24, 0.12, P.main, 20), move(0, 0, 0.05)));
+      g = g.concat(xf(splitDiamond(0.08, 0.11, 0.14, P.cream, shade(P.cream, 0.8)), move(0, 0, 0.1)));
+      for (let i = 0; i < 12; i++) { const a = -2.2 - i * 0.16; g = g.concat(xf(disc(0.03, 0.04, P.cream, 6), move(Math.cos(a) * 0.82, Math.sin(a) * 0.82, 0.02))); }
+      for (const s of [-1, 1]) g = g.concat(xf(splitTri(0.16, -0.55, -1.0, 0.1, P.main, shade(P.main, 0.7)), move(s * 0.2, 0, 0)));
+      return lift(y, g);
+    } },
+];
+
+// ---------------------------------------------------------------- hero: characters built from separate solids, posed
+// Facing +x. Parts float with small gaps (no joints), like a figure assembled from a toy box of primitives.
+const T = (...fns) => p => fns.reduceRight((q, f) => f(q), p);
+const part = (faces, ...fns) => xf(faces, T(...fns));
+function orientFrom(faces, centerOf) {
+  return faces.map(f => {
+    const v = f.v, n = cross(sub(v[1], v[0]), sub(v[2], v[0]));
+    const c = v.reduce((s, p) => add(s, p), [0, 0, 0]).map(x => x / v.length);
+    return dot(n, sub(c, centerOf(c))) < 0 ? { ...f, v: v.slice().reverse() } : f;
+  });
+}
+const box = (w, h, d, col) => prism([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], -h / 2, h / 2, col);
+const cyl = (r, h, col, n = 12) => prism(poly(n, r), -h / 2, h / 2, col);
+const cone = (r, h, col, n = 12) => pyramid(poly(n, r), -h / 2, h / 2, col);           // apex up
+const spike = (r, h, col, n = 12) => xf(cone(r, h, col, n), rotX(Math.PI));             // apex down
+const sph = (r, col) => ball(r, col, 12, 8);
+const octa = (rx, ry, col) => bipyramid(4, rx, ry, col);
+function frustum(r0, r1, h, col, n = 12) {
+  const b = poly(n, r0), t = poly(n, r1), f = [{ v: t.map(p => V(p[0], h / 2, p[1])).reverse(), col }, { v: b.map(p => V(p[0], -h / 2, p[1])), col }];
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n;
+    f.push({ v: [V(b[i][0], -h / 2, b[i][1]), V(b[j][0], -h / 2, b[j][1]), V(t[j][0], h / 2, t[j][1]), V(t[i][0], h / 2, t[i][1])].reverse(), col }); }
+  return f;
+}
+function torus(R, r, col, n = 20, m = 7) {
+  const P = (i, j) => { const u = 2 * Math.PI * i / n, v = 2 * Math.PI * j / m; return V((R + r * Math.cos(v)) * Math.cos(u), r * Math.sin(v), (R + r * Math.cos(v)) * Math.sin(u)); };
+  const f = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) f.push({ v: [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], col });
+  return orientFrom(f, c => { const l = Math.hypot(c[0], c[2]) || 1; return [c[0] / l * R, 0, c[2] / l * R]; });
+}
+function hpal() {
+  return state.pal === "ref"
+    ? { main: [240, 128, 128], light: [246, 233, 220], dark: [178, 82, 92] }
+    : { main: [61, 143, 232], light: [222, 238, 255], dark: [34, 92, 160] };
+}
+const wave = (t, s = 2.2) => Math.sin(t * s);
+// pose drive: 0 idle → wind-up (tele) → lunge (strike) → settle (recover)
+const pose = k => ({ wind: k.tele * (1 - k.strike), hit: k.strike * (1 - k.recover) });
+
+const POSES = [
+  { name: "Монах-кинетик", role: "герой", parts: "сфера-голова · торс-конус острием вниз · парящие кубы-кулаки · ноги-конусы · нимб-тор",
+    trait: "кулаков-«рук» нет — кубы висят сами, как у Rayman; удар кулаком и есть снаряд", anim: "боевая стойка 3/4; замах — корпус уходит назад, ведущий кулак к плечу; выпад — кулак вылетает снарядом",
+    crowd: "сверху: нимб над широкими плечами", build(t, k) {
+      const P = hpal(), { wind, hit } = pose(k), y = 0.95 + 0.05 * wave(t), yaw = -0.35 - 0.55 * wind + 0.6 * hit, lean = -0.12 * wind + 0.28 * hit;
+      const body = p => move(0, y, 0)(rotY(yaw)(rotZ(-lean)(p)));
+      let f = [];
+      f = f.concat(part(spike(0.42, 0.85, P.main, 6), move(0, 0.42, 0), body));
+      f = f.concat(part(octa(0.11, 0.15, P.light), move(0.36, 0.42, 0), body));
+      f = f.concat(part(sph(0.2, P.light), move(0.05, 1.08, 0), body));
+      f = f.concat(part(torus(0.2, 0.035, P.light), rotZ(0.25), move(-0.02, 1.4 + 0.03 * wave(t, 3), 0), body));
+      for (const s of [-1, 1]) f = f.concat(part(sph(0.12, P.dark), move(0, 0.72, s * 0.46), body));
+      const lead = [0.55 + 0.05 * wave(t, 3) - 0.4 * wind + 1.4 * hit, 0.62, 0.2], guard = [0.32, 0.5 + 0.04 * wave(t, 2.8), -0.26];
+      f = f.concat(part(box(0.22, 0.22, 0.22, P.light), rotY(t), move(...lead), body));
+      f = f.concat(part(box(0.2, 0.2, 0.2, P.main), rotX(0.5), move(...guard), body));
+      f = f.concat(part(spike(0.15, 0.7, P.dark, 3), rotZ(-0.35 - 0.2 * hit), move(0.12, -0.3, 0.2), move(0, y, 0)));
+      f = f.concat(part(spike(0.15, 0.7, P.dark, 3), rotZ(0.4 + 0.15 * wind), move(-0.2, -0.32, -0.2), move(0, y, 0)));
+      return f;
+    } },
+  { name: "Ромб-воин", role: "герой", parts: "вытянутый октаэдр-торс · ромб-голова · наплечники · руки-цилиндры · ноги-треугольники",
+    trait: "ромб в теле: торс — большой ромб, в груди светится маленький", anim: "широкая стойка, контрапост; замах — присед, кулаки назад; выпад — прыжок вперёд, обе руки бьют",
+    crowd: "сверху: ромб с плечами", build(t, k) {
+      const P = hpal(), { wind, hit } = pose(k), y = 1.05 - 0.18 * wind + 0.12 * hit + 0.03 * wave(t), x = 0.5 * hit, tilt = 0.08 * wave(t, 1.2);
+      const body = p => move(x, y, 0)(rotZ(-0.35 * hit + 0.15 * wind)(rotX(tilt)(rotY(-0.25)(p))));
+      let f = part(octa(0.34, 0.56, P.main), move(0, 0.35, 0), body);
+      f = f.concat(part(octa(0.09, 0.13, P.light), move(0.31, 0.38, 0), body));
+      f = f.concat(part(octa(0.13, 0.19, P.light), rotY(t * 0.8), move(0, 1.12, 0), body));
+      for (const s of [-1, 1]) {
+        f = f.concat(part(cone(0.16, 0.26, P.dark, 3), rotX(s * 1.2), move(0, 0.78, s * 0.42), body));
+        const reach = s > 0 ? 0.25 - 0.45 * wind + 0.9 * hit : 0.1 - 0.35 * wind + 0.8 * hit;
+        f = f.concat(part(cyl(0.06, 0.42, P.main, 8), rotZ(Math.PI / 2 - 0.4 - 0.6 * hit), move(0.12 + reach * 0.4, 0.55, s * 0.5), body));
+        f = f.concat(part(octa(0.13, 0.13, P.light), move(0.3 + reach, 0.45 + (s > 0 ? 0.15 : -0.05), s * 0.5), body));
+        f = f.concat(part(spike(0.14, 0.95, P.dark, 3), rotX(s * 0.32), rotZ(s * 0.12), move(s * 0.08, -0.45, s * 0.3), move(x, y, 0)));
+      }
+      return f;
+    } },
+  { name: "Паладин", role: "герой", parts: "тело-колокол · голова-сфера · гекс-щит · ромб-булава · нимб",
+    trait: "щит всегда к врагу, булава над головой — силуэт «святой силы» без единой эмблемы", anim: "в покое булава покачивается над плечом; замах — выше и назад; удар — булава врезается вперёд-вниз",
+    crowd: "сверху: колокол с полумесяцем щита", build(t, k) {
+      const P = hpal(), { wind, hit } = pose(k), y = 0.9 + 0.04 * wave(t), yaw = -0.2 - 0.3 * wind + 0.3 * hit;
+      const body = p => move(0, y, 0)(rotY(yaw)(p));
+      let f = part(frustum(0.5, 0.22, 0.95, P.main), move(0, 0.2, 0), body);
+      f = f.concat(part(sph(0.22, P.light), move(0.02, 0.92, 0), body));
+      f = f.concat(part(torus(0.24, 0.035, P.light), rotZ(0.2), move(-0.04, 1.3, 0), body));
+      f = f.concat(part(cyl(0.42, 0.07, P.light, 6), rotZ(Math.PI / 2), move(0.62, 0.32, -0.3), rotY(0.35), body));
+      f = f.concat(part(cyl(0.3, 0.09, P.main, 6), rotZ(Math.PI / 2), move(0.67, 0.32, -0.3), rotY(0.35), body));
+      const swing = -0.9 - 0.7 * wind + 2.6 * hit + 0.1 * wave(t, 1.6);
+      const mace = p => body(move(-0.05, 0.75, 0.45)(rotZ(swing)(p)));
+      f = f.concat(part(cyl(0.04, 0.8, P.dark, 6), move(0, 0.4, 0), mace));
+      f = f.concat(part(octa(0.2, 0.26, P.light), move(0, 0.85, 0), mace));
+      for (const s of [-1, 1]) f = f.concat(part(spike(0.11, 0.42, P.dark, 3), move(0.05 * s, -0.55, s * 0.22), body));
+      return f;
+    } },
+  { name: "Танцор-вихрь", role: "герой", parts: "тонкий торс · голова · руки-конусы · одна нога-игла · шарф из треугольников",
+    trait: "поза на носке: вихрь — это его пируэт, навык и характер совпадают", anim: "медленно кружится; замах — руки к груди, разгон; удар — руки раскидываются, шарф встаёт кольцом",
+    crowd: "сверху: крест с хвостом", build(t, k) {
+      const P = hpal(), { wind, hit } = pose(k);
+      this._spin = (this._spin || 0) + 0.016 * (0.6 + 8 * wind + 4 * hit);
+      const spin = this._spin, y = 0.85 + 0.05 * wave(t), body = p => move(0, y, 0)(rotY(spin)(rotZ(0.12)(p)));
+      let f = part(cyl(0.12, 0.75, P.main, 8), move(0, 0.55, 0), body);
+      f = f.concat(part(sph(0.16, P.light), move(0.04, 1.08, 0), body));
+      const spread = 1.1 - 0.9 * wind + 0.5 * hit;
+      for (const s of [-1, 1]) f = f.concat(part(cone(0.08, 0.7, P.main, 6), rotX(-s * Math.PI / 2), rotZ(s * 0.25 * (1 - spread)), move(0, 0.75, s * (0.1 + 0.4 * spread)), body));
+      for (const s of [-1, 1]) f = f.concat(part(octa(0.08, 0.08, P.light), move(0, 0.75, s * (0.2 + 0.78 * spread)), body));
+      f = f.concat(part(spike(0.09, 0.95, P.dark, 4), move(0, -0.25, 0), body));
+      f = f.concat(part(spike(0.08, 0.6, P.dark, 4), rotZ(1.3), move(-0.3, 0.05, 0.08), body));
+      for (let i = 0; i < 5; i++) { const lag = spin - 0.45 * (i + 1) * (1 - hit * 0.6), r = 0.22 + i * 0.16, yy = y + 0.95 - i * 0.07 * (1 - hit);
+        f = f.concat(part(cone(0.08 - i * 0.008, 0.2, i % 2 ? P.light : P.main, 3), rotZ(Math.PI / 2), move(-r, 0, 0), rotY(lag), move(0, yy, 0))); }
+      return f;
+    } },
+  { name: "Великан-кулак", role: "герой", parts: "сфера-тело · крошечная голова · огромные кубы-кулаки · кольца-плечи · ноги-пирамидки",
+    trait: "пропорции решают всё: кулаки больше головы — сразу понятно, чем он бьёт", anim: "в покое опирается на кулаки и покачивается; замах — оба кулака взлетают над головой; удар — вбивает их в землю",
+    crowd: "сверху: два квадрата и точка", build(t, k) {
+      const P = hpal(), { wind, hit } = pose(k), y = 0.75 + 0.04 * wave(t, 1.8), sway = 0.08 * wave(t, 1.8);
+      const body = p => move(0, y, 0)(rotZ(-0.35 + 0.25 * wind - 0.35 * hit)(rotX(sway)(p)));
+      let f = part(sph(0.34, P.main), move(0, 0.25, 0), body);
+      f = f.concat(part(sph(0.13, P.light), move(0.34, 0.55, 0), body));
+      for (const s of [-1, 1]) {
+        f = f.concat(part(torus(0.14, 0.045, P.dark), rotX(Math.PI / 2), move(0.05, 0.42, s * 0.4), body));
+        const up = 1.25 * wind - 0.3 * hit, fwd = 0.35 - 0.15 * wind + 0.35 * hit;
+        f = f.concat(part(box(0.44, 0.44, 0.44, P.light), rotY(s * 0.3 + 0.2 * wave(t, 2 + s)), move(fwd + 0.1, 0.24 + up + (1 - wind) * 0.04 * wave(t, 3 + s), s * 0.6), move(0, 0, 0)));
+        f = f.concat(part(cone(0.12, 0.3, P.dark, 4), rotX(Math.PI), move(-0.15, 0.25, s * 0.18), move(0, 0, 0)));
+      }
+      if (hit > 0) f = f.concat(plate(poly(24, 0.6 + 1.6 * hit), 0.01, P.light, 0.35 * (1 - hit)));
+      return f;
+    } },
+  { name: "Ниндзя-кристалл", role: "герой", parts: "треугольный торс-клин · голова-куб на ребре · клинки-кристаллы · шарф",
+    trait: "низкая стойка и клинки обратным хватом — опасный даже стоя на месте", anim: "присед с покачиванием; замах — ниже, клинки крест-накрест; удар — рывок вперёд, клинки чертят дугу",
+    crowd: "сверху: клин со стрелками", build(t, k) {
+      const P = hpal(), { wind, hit } = pose(k), dash = 1.1 * Math.sin(Math.PI * Math.min(1, k.strike * 1.3)) * (1 - k.recover);
+      const y = 0.62 - 0.12 * wind + 0.03 * wave(t, 2.6), body = p => move(dash, y, 0)(rotZ(-0.6 - 0.15 * wind)(p));
+      let f = part(cyl(0.3, 0.7, P.main, 3), rotY(Math.PI / 6), move(0, 0.3, 0), body);
+      f = f.concat(part(box(0.24, 0.24, 0.24, P.light), rotX(Math.PI / 4), rotZ(Math.PI / 4), move(0.08, 0.86, 0), body));
+      for (const s of [-1, 1]) {
+        const cross = 0.6 * wind, swipe = 2.2 * hit;
+        f = f.concat(part(sph(0.09, P.light), move(0.25, 0.4, s * 0.32), body));
+        f = f.concat(part(octa(0.05, 0.42, P.light), rotX(s * (0.6 + cross) - s * swipe), move(0.25, 0.4, s * 0.32), body));
+        f = f.concat(part(spike(0.12, 0.62, P.dark, 3), rotX(s * 0.7), move(-0.1, 0.25, s * 0.32), move(dash, 0, 0)));
+      }
+      for (let i = 0; i < 4; i++) f = f.concat(part(cone(0.07, 0.2, P.main, 3), rotZ(Math.PI / 2 + 0.3), move(-0.25 - i * 0.18 - dash * 0.25, 0.85 - i * 0.05 + 0.04 * Math.sin(t * 6 - i), 0.05 * Math.sin(t * 4 - i)), body));
+      return f;
+    } },
+  { name: "Медитирующий", role: "герой", parts: "ноги лотосом · торс-конус · сфера-голова · сферы-ладони · нимб · орбиты",
+    trait: "парит сидя — самый спокойный силуэт; сила видна по кольцам вокруг", anim: "кольца медленно ходят; замах — ладони разводятся, кольца разгоняются; удар — кольца уходят волной",
+    crowd: "сверху: точка в кольцах", build(t, k) {
+      const P = hpal(), { wind, hit } = pose(k), y = 0.85 + 0.08 * wave(t, 1.4), body = p => move(0, y, 0)(p);
+      let f = [];
+      for (const s of [-1, 1]) f = f.concat(part(cone(0.14, 0.75, P.dark, 6), rotX(-s * Math.PI / 2), rotY(s * 0.55), move(0.05, 0, s * 0.18), body));
+      f = f.concat(part(cone(0.36, 0.75, P.main, 8), move(0, 0.4, 0), body));
+      f = f.concat(part(sph(0.19, P.light), move(0, 0.95, 0), body));
+      f = f.concat(part(torus(0.22, 0.035, P.light), move(-0.02, 1.27, 0), body));
+      const apart = 0.12 + 0.5 * wind + 0.2 * hit;
+      for (const s of [-1, 1]) f = f.concat(part(sph(0.1, P.light), move(0.3 + 0.3 * hit, 0.48 + 0.15 * wind, s * apart), body));
+      const grow = 1 + 1.6 * hit, fast = 1 + 4 * wind;
+      f = f.concat(part(torus(0.7 * grow, 0.03, P.main, 28), rotX(t * 0.9 * fast), move(0, 0.5, 0), body));
+      f = f.concat(part(torus(0.8 * grow, 0.03, P.light, 28), rotZ(1 + t * 0.6 * fast), rotY(0.7), move(0, 0.5, 0), body));
+      return f;
+    } },
+  { name: "Гироскоп-человек", role: "герой", parts: "сфера-торс в кольцах · голова · сферы-кулаки на орбите · ноги-треугольники",
+    trait: "ваш «Гироскоп», но с позой: кольца вокруг груди, кулаки — спутники", anim: "кулаки облетают корпус; замах — кольца ложатся в плоскость, кулак отходит; удар — кулак летит снарядом",
+    crowd: "сверху: сфера в кольце с точками", build(t, k) {
+      const P = hpal(), { wind, hit } = pose(k), y = 0.95 + 0.05 * wave(t), body = p => move(0, y, 0)(rotY(-0.3)(rotZ(-0.12 - 0.2 * hit)(p)));
+      let f = part(sph(0.3, P.main), move(0, 0.45, 0), body);
+      f = f.concat(part(sph(0.15, P.light), move(0.05, 0.98, 0), body));
+      const align = wind;
+      f = f.concat(part(torus(0.48, 0.035, P.light, 24), rotX((1 - align) * (1.1 + t * 1.3)), move(0, 0.45, 0), body));
+      f = f.concat(part(torus(0.56, 0.035, P.dark, 24), rotZ((1 - align) * (0.8 - t * 1.1)), move(0, 0.45, 0), body));
+      for (let i = 0; i < 2; i++) { const a = t * 1.6 + i * Math.PI, shot = i === 0 ? 1.4 * hit - 0.25 * wind : 0;
+        f = f.concat(part(sph(0.12, P.light), move(0.25 + Math.cos(a) * 0.15 + shot, 0.45 + 0.1 * Math.sin(a * 2), (i ? -1 : 1) * 0.62 + Math.sin(a) * 0.1), body)); }
+      for (const s of [-1, 1]) f = f.concat(part(spike(0.13, 0.75, P.dark, 3), rotX(s * 0.2), move(0.05 * s, -0.28, s * 0.17), move(0, y, 0)));
+      return f;
+    } },
+];
+POSES.forEach(u => { u.tall = true; u.castShadow = true; });
+
+// ---------------------------------------------------------------- rendering
+const state = { crowd: false, turn: true, scene: "dark", t: 0, cam: 0.6, top: false, bb: true, pal: "blue" };
+const CYCLE = 3.2;
+function phase(t) {
+  const u = ((t % CYCLE) + CYCLE) % CYCLE;
+  return { tele: ease((u - 1.5) / 0.75), strike: ease((u - 2.25) / 0.15), recover: ease((u - 2.45) / 0.6) };
+}
+function draw(ctx, W, H, unit, t) {
+  const S = SCENES[state.scene];
+  ctx.fillStyle = S.stage; ctx.fillRect(0, 0, W, H);
+  const pitch = state.top ? 1.45 : 0.95, a = state.cam, ca = Math.cos(a), sa = Math.sin(a), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const viewToCam = [sa * sp, cp, -ca * sp]; // direction from scene toward the viewer: screen up is y·sin + z′·cos, so the viewer sits on −z′
+  const tall = unit.tall, scale = state.crowd ? W / 15 : W / (tall ? 5.6 : 3.7), cx = W / 2, cy = H * (state.crowd ? 0.52 : tall ? 0.86 : 0.6);
+  const project = p => { const x = p[0] * ca + p[2] * sa, z = -p[0] * sa + p[2] * ca; return [cx + x * scale, cy - (p[1] * sp + z * cp) * scale, -z * sp + p[1] * cp]; };
+  // ground grid
+  ctx.strokeStyle = S.grid; ctx.lineWidth = 1;
+  for (let g = -10; g <= 10; g++) { for (const [p1, p2] of [[[g, 0, -10], [g, 0, 10]], [[-10, 0, g], [10, 0, g]]]) {
+    const a1 = project(p1), a2 = project(p2); ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke(); } }
+  const instances = [];
+  if (state.crowd) { for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) instances.push({ x: i * 2.1 + (j % 2) * 1.05, z: j * 2.1, dt: (i * 0.37 + j * 0.61) }); }
+  else instances.push({ x: 0, z: 0, dt: 0 });
+  const faces = [];
+  for (const ins of instances) {
+    const tt = t + ins.dt * (state.crowd ? 1 : 0), k = phase(tt);
+    const s0 = state.crowd ? 0.75 : 1;
+    const f = xf(unit.build(tt, k), p => move(ins.x, 0, ins.z)(scl(s0, s0, s0)(p)));
+    ctx.fillStyle = S.shadow; ctx.beginPath();
+    if (unit.castShadow) {
+      // cast shadow: every lit face projected along the light onto the ground, filled once as one union
+      const kx = -LIGHT[0] / LIGHT[1], kz = -LIGHT[2] / LIGHT[1];
+      for (const face of f) {
+        if (face.flat) continue;
+        const n = cross(sub(face.v[1], face.v[0]), sub(face.v[2], face.v[0]));
+        if (dot(n, LIGHT) <= 0) continue;
+        let pts = face.v.map(p => project([p[0] + kx * p[1], 0, p[2] + kz * p[1]]));
+        let area = 0; for (let i = 0; i < pts.length; i++) { const a2 = pts[i], b2 = pts[(i + 1) % pts.length]; area += a2[0] * b2[1] - b2[0] * a2[1]; }
+        if (area < 0) pts = pts.reverse();
+        ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath();
+      }
+    } else {
+      const sh = project([ins.x + 0.15, 0, ins.z + 0.1]);
+      ctx.ellipse(sh[0], sh[1], (unit.tall ? 0.55 : 0.85) * s0 * scale, (unit.tall ? 0.55 : 0.85) * s0 * scale * sp, 0, 0, 6.283);
+    }
+    ctx.fill("nonzero");
+    for (const face of f) faces.push(face);
+  }
+  const drawn = [];
+  for (const f of faces) {
+    const v = f.v; if (v.length < 3) continue;
+    const n = norm(cross(sub(v[1], v[0]), sub(v[2], v[0])));
+    const facing = dot(n, viewToCam);
+    if (!f.flat && facing <= 0) continue;
+    const pts = v.map(project), depth = pts.reduce((s, p) => s + p[2], 0) / pts.length;
+    const lit = f.flat ? 1 : 0.4 + 0.72 * Math.max(0, dot(n, LIGHT)) + 0.1 * Math.max(0, n[1]);
+    drawn.push({ pts, depth: f.flat ? -1e9 : depth, col: f.col, lit, alpha: f.alpha ?? 1 });
+  }
+  drawn.sort((p, q) => p.depth - q.depth);
+  for (const d of drawn) {
+    ctx.globalAlpha = d.alpha;
+    ctx.fillStyle = `rgb(${Math.min(255, d.col[0] * d.lit) | 0},${Math.min(255, d.col[1] * d.lit) | 0},${Math.min(255, d.col[2] * d.lit) | 0})`;
+    ctx.beginPath(); ctx.moveTo(d.pts[0][0], d.pts[0][1]); for (let i = 1; i < d.pts.length; i++) ctx.lineTo(d.pts[i][0], d.pts[i][1]); ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- page
+const cards = [];
+function addCards(list, gridId, prefix) { const grid = document.getElementById(gridId); list.forEach((u, i) => {
+  const el = document.createElement("article"); el.className = "card";
+  el.innerHTML = `<canvas width="640" height="480" aria-label="${u.name}"></canvas>
+    <div class="body"><div class="head"><span class="no">${prefix}${String(i + 1).padStart(2, "0")}</span><span class="name">${u.name}</span><span class="role">${u.role}</span></div>
+    <dl><dt>Из чего</dt><dd>${u.parts}</dd><dt>Особенность</dt><dd>${u.trait}</dd><dt>Движение</dt><dd>${u.anim}</dd><dt>В массе</dt><dd>${u.crowd}</dd></dl></div>`;
+  grid.appendChild(el);
+  const canvas = el.querySelector("canvas");
+  cards.push({ unit: u, ctx: canvas.getContext("2d"), W: canvas.width, H: canvas.height });
+}); }
+addCards(POSES, "grid-pose", "П");
+addCards(GYROS, "grid-gyro", "Г");
+addCards(UNITS, "grid", "");
+function seg(onId, offId, fn) {
+  const on = document.getElementById(onId), off = document.getElementById(offId);
+  on.addEventListener("click", () => { on.setAttribute("aria-pressed", "true"); off.setAttribute("aria-pressed", "false"); fn(true); });
+  off.addEventListener("click", () => { off.setAttribute("aria-pressed", "true"); on.setAttribute("aria-pressed", "false"); fn(false); });
+}
+seg("v-crowd", "v-close", v => state.crowd = v);
+seg("c-turn", "c-hold", v => state.turn = v);
+seg("s-dark", "s-light", v => state.scene = v ? "dark" : "light");
+seg("p-top", "p-tilt", v => state.top = v);
+seg("h-blue", "h-ref", v => state.pal = v ? "blue" : "ref");
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduced) state.turn = false;
+let last = performance.now();
+function frameLoop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  state.t += dt; if (state.turn) state.cam += dt * 0.25;
+  for (const c of cards) draw(c.ctx, c.W, c.H, c.unit, state.t);
+  requestAnimationFrame(frameLoop);
+}
+for (const c of cards) draw(c.ctx, c.W, c.H, c.unit, 2.0);
+if (!location.search.includes("shot")) requestAnimationFrame(frameLoop);
+</script>
