@@ -274,10 +274,13 @@
           <mxGeometry height="60" width="460" x="1170" y="389" as="geometry" />
         </mxCell>
         <mxCell id="ELtIPkaZjEkec1ViEz_z-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Описание" vertex="1">
-          <mxGeometry height="170" width="460" x="1170" y="460" as="geometry" />
+          <mxGeometry height="117" width="460" x="1170" y="513" as="geometry" />
         </mxCell>
         <mxCell id="ELtIPkaZjEkec1ViEz_z-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="курсор" vertex="1">
           <mxGeometry height="100" width="100" x="1100" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="tooltip-price" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Ур. II / V · Цена 120&lt;br&gt;&lt;i&gt;закрыт: нужна победа на ур. 4&lt;/i&gt;" vertex="1">
+          <mxGeometry x="1170" y="459" width="460" height="44" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -471,7 +474,7 @@
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram name="7 Меню паузы (Esc)" id="sb-wf-7">
+  <diagram name="7 Меню паузы (Esc)" id="sb-wf-8">
     <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1920" pageHeight="1080" background="#1e1e1e" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -500,10 +503,10 @@
         <mxCell id="p8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Настройки" vertex="1">
           <mxGeometry x="660" y="472" width="600" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="p9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Отступить в хаб&lt;br&gt;&lt;i&gt;золото за убийства сохранится&lt;/i&gt;" vertex="1">
+        <mxCell id="p9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Отступить в хаб&lt;br&gt;&lt;i&gt;с подтверждением: золото за убийства сохранится&lt;/i&gt;" vertex="1">
           <mxGeometry x="660" y="560" width="600" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="p10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Выйти в главное меню&lt;br&gt;&lt;i&gt;тоже отступление&lt;/i&gt;" vertex="1">
+        <mxCell id="p10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=22;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="Выйти в главное меню&lt;br&gt;&lt;i&gt;тоже отступление, с подтверждением&lt;/i&gt;" vertex="1">
           <mxGeometry x="660" y="648" width="600" height="72" as="geometry" />
         </mxCell>
         <mxCell id="p11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;align=left;spacingLeft=16;fillColor=#121212;strokeColor=#cfcfcf;fontColor=#f2f2f2;" value="[ESC] ПРОДОЛЖИТЬ     [↑ ↓] ВЫБОР     [ENTER] ОК  (хоткей-бар)" vertex="1">
