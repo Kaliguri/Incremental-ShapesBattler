@@ -19,10 +19,6 @@ MonoBehaviour:
     m_Key: menu.title
     m_Metadata:
       m_Items: []
-  - m_Id: 812707840
-    m_Key: menu.play
-    m_Metadata:
-      m_Items: []
   - m_Id: 812707841
     m_Key: menu.levels
     m_Metadata:
@@ -83,20 +79,8 @@ MonoBehaviour:
     m_Key: meta.back
     m_Metadata:
       m_Items: []
-  - m_Id: 816902148
-    m_Key: tree.menu
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902149
-    m_Key: tree.battle
-    m_Metadata:
-      m_Items: []
   - m_Id: 816902150
     m_Key: meta.gold
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902151
-    m_Key: tree.buy
     m_Metadata:
       m_Items: []
   - m_Id: 816902152
@@ -117,18 +101,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 816902156
     m_Key: tree.needs_clear
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902157
-    m_Key: tree.needs_gold
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902158
-    m_Key: tree.level
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902159
-    m_Key: tree.hint
     m_Metadata:
       m_Items: []
   - m_Id: 816902160
@@ -157,10 +129,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 816902166
     m_Key: results.total
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902167
-    m_Key: results.to_tree
     m_Metadata:
       m_Items: []
   - m_Id: 238970356166656
@@ -255,16 +223,8 @@ MonoBehaviour:
     m_Key: dialog.confirm
     m_Metadata:
       m_Items: []
-  - m_Id: 240340417179648
-    m_Key: hotkey.buy
-    m_Metadata:
-      m_Items: []
   - m_Id: 240340501065728
     m_Key: hotkey.level
-    m_Metadata:
-      m_Items: []
-  - m_Id: 240340501065729
-    m_Key: hotkey.fight
     m_Metadata:
       m_Items: []
   - m_Id: 240340501065730

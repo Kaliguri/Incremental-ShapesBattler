@@ -22,10 +22,6 @@ MonoBehaviour:
     m_Localized: Shapes Battler
     m_Metadata:
       m_Items: []
-  - m_Id: 812707840
-    m_Localized: Play
-    m_Metadata:
-      m_Items: []
   - m_Id: 812707841
     m_Localized: Levels
     m_Metadata:
@@ -88,20 +84,8 @@ MonoBehaviour:
     m_Localized: Back
     m_Metadata:
       m_Items: []
-  - m_Id: 816902148
-    m_Localized: Menu
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902149
-    m_Localized: "Fight \xB7 Level {0}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 816902150
     m_Localized: 'Gold: {0}'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902151
-    m_Localized: "Buy \xB7 {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 816902152
@@ -122,18 +106,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 816902156
     m_Localized: Unlocks after a win on level {0}
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902157
-    m_Localized: 'Not enough gold: {0} needed'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902158
-    m_Localized: Level {0} of {1}
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902159
-    m_Localized: "Drag to move \xB7 scroll to zoom"
     m_Metadata:
       m_Items: []
   - m_Id: 816902160
@@ -162,10 +134,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 816902166
     m_Localized: Total
-    m_Metadata:
-      m_Items: []
-  - m_Id: 816902167
-    m_Localized: Upgrades
     m_Metadata:
       m_Items: []
   - m_Id: 238970356166656
@@ -261,16 +229,8 @@ MonoBehaviour:
     m_Localized: Confirm
     m_Metadata:
       m_Items: []
-  - m_Id: 240340417179648
-    m_Localized: Buy
-    m_Metadata:
-      m_Items: []
   - m_Id: 240340501065728
     m_Localized: Level
-    m_Metadata:
-      m_Items: []
-  - m_Id: 240340501065729
-    m_Localized: Fight
     m_Metadata:
       m_Items: []
   - m_Id: 240340501065730

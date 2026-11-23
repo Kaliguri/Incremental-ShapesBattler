@@ -22,7 +22,6 @@ namespace ShapesBattler.Presentation.Game
         public const string UpgradesTable = "Upgrades";
 
         public const string MenuTitle = "menu.title";
-        public const string MenuPlay = "menu.play";
         public const string MenuLevels = "menu.levels";
         public const string MenuSettings = "menu.settings";
         public const string MenuQuit = "menu.quit";
@@ -64,9 +63,7 @@ namespace ShapesBattler.Presentation.Game
         public const string Off = "meta.off";
         public const string On = "meta.on";
         public const string HotkeyTabs = "hotkey.tabs";
-        public const string HotkeyBuy = "hotkey.buy";
         public const string HotkeyLevel = "hotkey.level";
-        public const string HotkeyFight = "hotkey.fight";
         public const string TreeTitle = "tree.title";
 
         public const string DialogQuitTitle = "dialog.quit_title";
@@ -74,18 +71,12 @@ namespace ShapesBattler.Presentation.Game
         public const string DialogCancel = "dialog.cancel";
         public const string DialogConfirm = "dialog.confirm";
 
-        public const string TreeMenu = "tree.menu";
-        public const string TreeBattle = "tree.battle";
         public const string Gold = "meta.gold";
-        public const string TreeBuy = "tree.buy";
         public const string TreeMaxed = "tree.maxed";
         public const string TreeComingSoon = "tree.coming_soon";
         public const string TreeNeedsParent = "tree.needs_parent";
         public const string TreeNeedsParentMax = "tree.needs_parent_max";
         public const string TreeNeedsClear = "tree.needs_clear";
-        public const string TreeNeedsGold = "tree.needs_gold";
-        public const string TreeLevel = "tree.level";
-        public const string TreeHint = "tree.hint";
 
         public const string SlotsTitle = "slots.title";
         public const string SlotsSlot = "slots.slot";
@@ -151,27 +142,30 @@ namespace ShapesBattler.Presentation.Game
         public const string ResultAttempt = "results.attempt";
         public const string ResultFirstClear = "results.first_clear";
         public const string ResultTotal = "results.total";
-        public const string ResultToTree = "results.to_tree";
 
         /// <summary>Все ключи экранов меты: по этому списку тест сверяет таблицу.</summary>
         public static readonly string[] AllKeys =
         {
-            MenuTitle, MenuPlay, MenuLevels, MenuSettings, MenuQuit, SaveRestored, SaveCorrupted, SaveTooNew,
-            SettingsTitle, SettingsLanguage, SettingsWindow, SettingsFullscreen, SettingsResolution,
-            SettingsMaster, SettingsMusic, SettingsEffects, SettingsTheme, SettingsThemeDark, SettingsThemeLight,
-            SettingsAccent, SettingsAccentDescription, SettingsAccentAzure, SettingsAccentAmber, SettingsAccentJade, SettingsAccentAmethyst,
-            SettingsTabGeneral, SettingsTabScreen, SettingsTabAudio, SettingsSectionInterface, SettingsSectionVolume,
-            SettingsDescription, SettingsLanguageDescription, SettingsThemeDescription, SettingsFullscreenDescription,
-            SettingsResolutionDescription, SettingsMasterDescription, SettingsMusicDescription, SettingsEffectsDescription,
-            Back, Off, On, HotkeyTabs, HotkeyBuy, HotkeyLevel, HotkeyFight, TreeTitle,
-            DialogQuitTitle, DialogQuitBody, DialogCancel, DialogConfirm,
-            TreeMenu, TreeBattle, Gold, TreeBuy, TreeMaxed, TreeComingSoon, TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear,
-            TreeNeedsGold, TreeLevel, TreeHint,
-            ResultVictory, ResultDefeat, ResultRetreat, ResultKills, ResultAttempt, ResultFirstClear, ResultTotal, ResultToTree,
-MenuNewGame, MenuContinue, MenuContinueCaption, MenuFeedback, MenuFeedbackCaption, MenuNews, MenuNewsCaption, MenuWishlist, MenuWishlistCaption, MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, HubCleared, HubLocked,
-TreeBack, TreeReadOnly, TreeAffordable, TreeNoImage, TreeTooltipLevel, TreeTooltipCost,
-SettingsTabControls, SettingsSectionSkills, SettingsCastMode, SettingsCastModeDescription, SettingsCastOnRelease, SettingsCastOnPress, SettingsCastKeyThenClick, PauseResume, PauseSurrender, PauseSurrenderCaption, PauseTree, HotkeyOk, HotkeyMenu, ResultAgain, DialogSurrenderTitle, DialogSurrenderBody, DialogLeaveTitle, DialogLeaveBody, DialogQuitBattleBody,
-            SlotsTitle, SlotsSlot, SlotsEmpty, SlotsEmptyHint, SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle, DialogDeleteBody, HotkeySelect, HotkeyNavigate,
+            MenuTitle, MenuLevels, MenuSettings, MenuQuit, SaveRestored, SaveCorrupted, SaveTooNew, SettingsTitle,
+            SettingsLanguage, SettingsWindow, SettingsFullscreen, SettingsResolution, SettingsMaster, SettingsMusic,
+            SettingsEffects, SettingsTheme, SettingsThemeDark, SettingsThemeLight, SettingsAccent,
+            SettingsAccentDescription, SettingsAccentAzure, SettingsAccentAmber, SettingsAccentJade,
+            SettingsAccentAmethyst, SettingsTabGeneral, SettingsTabScreen, SettingsTabAudio, SettingsSectionInterface,
+            SettingsSectionVolume, SettingsDescription, SettingsLanguageDescription, SettingsThemeDescription,
+            SettingsFullscreenDescription, SettingsResolutionDescription, SettingsMasterDescription,
+            SettingsMusicDescription, SettingsEffectsDescription, Back, Off, On, HotkeyTabs, HotkeyLevel, TreeTitle,
+            DialogQuitTitle, DialogQuitBody, DialogCancel, DialogConfirm, Gold, TreeMaxed, TreeComingSoon,
+            TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear, SlotsTitle, SlotsSlot, SlotsEmpty, SlotsEmptyHint,
+            SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle,
+            DialogDeleteBody, HotkeySelect, HotkeyNavigate, MenuNewGame, MenuContinue, MenuContinueCaption,
+            MenuFeedback, MenuFeedbackCaption, MenuNews, MenuNewsCaption, MenuWishlist, MenuWishlistCaption,
+            MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, HubCleared, HubLocked, TreeBack,
+            TreeReadOnly, TreeAffordable, TreeNoImage, TreeTooltipLevel, TreeTooltipCost, SettingsTabControls,
+            SettingsSectionSkills, SettingsCastMode, SettingsCastModeDescription, SettingsCastOnRelease,
+            SettingsCastOnPress, SettingsCastKeyThenClick, PauseResume, PauseSurrender, PauseSurrenderCaption,
+            PauseTree, HotkeyOk, HotkeyMenu, ResultAgain, DialogSurrenderTitle, DialogSurrenderBody, DialogLeaveTitle,
+            DialogLeaveBody, DialogQuitBattleBody, ResultVictory, ResultDefeat, ResultRetreat, ResultKills,
+            ResultAttempt, ResultFirstClear, ResultTotal,
         };
 
         /// <summary>Префикс ключа описания уровня: <c>level.desc.{N}</c>, строка на каждый игровой уровень.</summary>

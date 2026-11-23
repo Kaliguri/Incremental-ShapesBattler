@@ -20,6 +20,12 @@ namespace ShapesBattler.Presentation.Game
     /// </remarks>
     public sealed class SettingsApplier
     {
+        /// <summary>
+        /// Тестовая версия идёт только на английском (ГД-решение 2026-11-23/35): язык из файла настроек не
+        /// применяется, строка выбора языка спрятана. Ключи EN и RU в таблицах остаются; вернуть выбор — пустая строка.
+        /// </summary>
+        public const string ForcedLocale = "en";
+
         private readonly SettingsStore _store;
         private (FullScreenMode Mode, int Width, int Height) _appliedScreen;
         private bool _screenApplied;
@@ -39,7 +45,8 @@ namespace ShapesBattler.Presentation.Game
         public void ApplyCurrent()
         {
             SettingsData settings = _store.Current;
-            Locale locale = string.IsNullOrEmpty(settings.Locale) ? null : LocalizationSettings.AvailableLocales.GetLocale(settings.Locale);
+            string code = string.IsNullOrEmpty(ForcedLocale) ? settings.Locale : ForcedLocale;
+            Locale locale = string.IsNullOrEmpty(code) ? null : LocalizationSettings.AvailableLocales.GetLocale(code);
             if (locale != null && locale != LocalizationSettings.SelectedLocale) LocalizationSettings.SelectedLocale = locale;
 
             string actual = LocalizationSettings.SelectedLocale.Identifier.Code;
@@ -154,7 +161,11 @@ namespace ShapesBattler.Presentation.Game
             _tabs.TabChanged += ShowPage;
 
             _sectionLanguage = UiKit.Find<Label>(_root, "section-language");
+            bool languageChoice = string.IsNullOrEmpty(SettingsApplier.ForcedLocale);
+            Ui.SetVisible(_sectionLanguage, languageChoice);
+            Ui.SetVisible(UiKit.Find<VisualElement>(_root, "row-language"), languageChoice);
             _sectionInterface = UiKit.Find<Label>(_root, "section-interface");
+            _sectionInterface.EnableInClassList("beam-section--first", !languageChoice);
             _sectionSkills = UiKit.Find<Label>(_root, "section-skills");
             _sectionWindow = UiKit.Find<Label>(_root, "section-window");
             _sectionVolume = UiKit.Find<Label>(_root, "section-volume");
