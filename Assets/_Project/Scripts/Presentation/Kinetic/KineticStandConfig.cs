@@ -331,7 +331,7 @@ namespace ShapesBattler.Presentation.Kinetic
 
         [Header("Skill: Wind Flow (3 / E)")]
         [SerializeField] private float _flowCooldown = 10f;
-        [SerializeField] private float _flowDuration = 4f;
+        [SerializeField] private float _flowDuration = 0.5f;
         [Tooltip("Радиус вокруг героя, на котором снаряды отражаются, м.")]
         [SerializeField] private float _flowRadius = 5f;
 
