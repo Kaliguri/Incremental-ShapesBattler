@@ -14,8 +14,8 @@ namespace ShapesBattler.Presentation.Game
     /// </summary>
     /// <remarks>
     /// Раскладка Макса со страницы «2 Хаб» вайрфреймов (ГД-решения 2026-11-23/27, /29): уровни и всё, что относится к
-    /// прохождению, живут здесь, а не в главном меню. Описания уровней — строки-заглушки с ключами
-    /// <c>level.desc.{N}</c> (/33). Стрелки вверх-вниз листают открытые уровни, Enter начинает выбранный.
+    /// прохождению, живут здесь, а не в главном меню. Уровень выбирается плиткой (/37). Описания уровней — строки-заглушки
+    /// с ключами <c>level.desc.{N}</c> (/33). Стрелки влево-вправо листают открытые уровни, Enter начинает выбранный.
     /// </remarks>
     public sealed class HubScreen
     {
@@ -23,7 +23,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly Progression _progression;
         private readonly UiKit _kit;
         private readonly HotkeyRouter _hotkeys;
-        private readonly List<BeamListItem> _levelItems = new List<BeamListItem>();
+        private readonly List<BeamLevelTile> _levelItems = new List<BeamLevelTile>();
 
         private VisualElement _root;
         private Label _notice;
@@ -32,7 +32,7 @@ namespace ShapesBattler.Presentation.Game
         private BeamTile _settings;
         private BeamTile _menu;
         private BeamTitle _levelsTitle;
-        private ScrollView _levelList;
+        private VisualElement _levelGrid;
         private Label _descriptionTitle;
         private Label _descriptionText;
         private HotkeyBar _bar;
@@ -68,23 +68,24 @@ namespace ShapesBattler.Presentation.Game
             _settings = Tile("hub-settings", () => SettingsRequested?.Invoke());
             _menu = Tile("hub-menu", () => MenuRequested?.Invoke());
             _levelsTitle = UiKit.Find<BeamTitle>(_root, "hub-levels-title");
-            _levelList = UiKit.Find<ScrollView>(_root, "hub-level-list");
+            _levelGrid = UiKit.Find<VisualElement>(_root, "hub-level-grid");
             _descriptionTitle = UiKit.Find<Label>(_root, "hub-description-title");
             _descriptionText = UiKit.Find<Label>(_root, "hub-description-text");
 
             foreach (LevelDefinition level in _progression.Levels)
             {
                 int number = level.Number;
-                var item = new BeamListItem { name = $"hub-level-{number}" };
+                var item = new BeamLevelTile { name = $"hub-level-{number}" };
+                item.SetNumber(number);
                 item.Clicked += () => Select(number);
-                _levelList.Add(item);
+                _levelGrid.Add(item);
                 _levelItems.Add(item);
             }
 
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "hub-hotkeys"))
                 .Add(HotkeyKey.Enter, () => BattleRequested?.Invoke())
                 .Add(HotkeyKey.Escape, () => MenuRequested?.Invoke())
-                .AddPair(HotkeyKey.Up, () => Step(-1), HotkeyKey.Down, () => Step(1));
+                .AddPair(HotkeyKey.Left, () => Step(-1), HotkeyKey.Right, () => Step(1));
 
             _progression.Profile.Changed += RefreshProgress;
             Refresh();
@@ -131,9 +132,7 @@ namespace ShapesBattler.Presentation.Game
                 int number = _progression.Levels[i].Number;
                 bool unlocked = _progression.IsUnlocked(number);
                 bool cleared = _progression.Profile.IsCleared(number);
-                BeamListItem item = _levelItems[i];
-                string state = cleared ? Caps(MetaText.HubCleared) : unlocked ? string.Empty : Caps(MetaText.HubLocked);
-                item.SetText(number.ToString("00"), BeamStyle.Caps(_text.Format(MetaText.HubLevel, number)), state);
+                BeamLevelTile item = _levelItems[i];
                 item.Available = unlocked;
                 item.SetDone(cleared);
                 item.SetCurrent(number == selected);
@@ -148,7 +147,7 @@ namespace ShapesBattler.Presentation.Game
             if (_progression.IsUnlocked(number)) _progression.SelectLevel(number);
         }
 
-        /// <summary>Ближайший открытый уровень вверх (−1) или вниз (+1) по списку.</summary>
+        /// <summary>Ближайший открытый уровень влево (−1) или вправо (+1) по сетке.</summary>
         private void Step(int direction)
         {
             IReadOnlyList<LevelDefinition> levels = _progression.Levels;
@@ -163,7 +162,6 @@ namespace ShapesBattler.Presentation.Game
                 if (!_progression.IsUnlocked(levels[i].Number)) continue;
 
                 _progression.SelectLevel(levels[i].Number);
-                _levelList.ScrollTo(_levelItems[i]);
                 return;
             }
         }

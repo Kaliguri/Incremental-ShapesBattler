@@ -36,8 +36,8 @@ namespace ShapesBattler.Meta.Save
         /// <summary>Тема интерфейса; в файле без этого поля — тёмная, основная.</summary>
         public UiTheme Theme = UiTheme.Dark;
 
-        /// <summary>Акцентный цвет интерфейса; в файле без этого поля — лазурь, прежний акцент.</summary>
-        public UiAccent Accent = UiAccent.Azure;
+        /// <summary>Акцентный цвет интерфейса; в файле без этого поля — янтарь, основной (ГД-решение 2026-11-23/37).</summary>
+        public UiAccent Accent = UiAccent.Amber;
 
         /// <summary>Режим выпуска навыков; в файле без этого поля — по отпусканию, основной (ГД-решение 2026-11-23/19).</summary>
         public CastMode CastMode = CastMode.OnRelease;

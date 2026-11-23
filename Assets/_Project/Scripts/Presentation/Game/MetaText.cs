@@ -104,8 +104,6 @@ namespace ShapesBattler.Presentation.Game
         public const string HubUpgradesCaption = "hub.upgrades_caption";
         public const string HubMenu = "hub.menu";
         public const string HubLevel = "hub.level";
-        public const string HubCleared = "hub.cleared";
-        public const string HubLocked = "hub.locked";
         public const string TreeBack = "tree.back";
         public const string TreeReadOnly = "tree.read_only";
         public const string TreeAffordable = "tree.affordable";
@@ -161,7 +159,7 @@ namespace ShapesBattler.Presentation.Game
             SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle,
             DialogDeleteBody, HotkeySelect, HotkeyNavigate, MenuNewGame, MenuContinue, MenuContinueCaption,
             MenuFeedback, MenuWishlist, MenuWishlistCaption,
-            MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, HubCleared, HubLocked, TreeBack,
+            MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, TreeBack,
             TreeReadOnly, TreeAffordable, TreeTooltipLevel, TreeTooltipCost, SettingsTabControls,
             SettingsSectionSkills, SettingsCastMode, SettingsCastModeDescription, SettingsCastOnRelease,
             SettingsCastOnPress, SettingsCastKeyThenClick, PauseResume, PauseSurrender,

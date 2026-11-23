@@ -98,6 +98,9 @@ namespace ShapesBattler.Presentation.Game
             MetaText.SettingsTabGeneral, MetaText.SettingsTabControls, MetaText.SettingsTabScreen, MetaText.SettingsTabAudio,
         };
 
+        /// <summary>Порядок акцентов в селекторе: янтарь основной, нефрит второй (ГД-решение 2026-11-23/37).</summary>
+        private static readonly UiAccent[] AccentOrder = { UiAccent.Amber, UiAccent.Jade, UiAccent.Azure, UiAccent.Amethyst };
+
         private static readonly string[] PageNames =
         {
             "settings-page-general", "settings-page-controls", "settings-page-screen", "settings-page-audio",
@@ -182,7 +185,7 @@ namespace ShapesBattler.Presentation.Game
             _theme = UiKit.Find<BeamSelector>(_root, "theme");
             _theme.IndexChanged += index => _applier.Change(s => s.Theme = (UiTheme)index);
             _accent = UiKit.Find<BeamSelector>(_root, "accent");
-            _accent.IndexChanged += index => _applier.Change(s => s.Accent = (UiAccent)index);
+            _accent.IndexChanged += index => _applier.Change(s => s.Accent = AccentOrder[index]);
             _castMode = UiKit.Find<BeamSelector>(_root, "cast-mode");
             _castMode.IndexChanged += index => _applier.Change(s => s.CastMode = (CastMode)index);
             _fullscreen = UiKit.Find<BeamToggle>(_root, "fullscreen");
@@ -254,10 +257,10 @@ namespace ShapesBattler.Presentation.Game
             _theme.SetIndexWithoutNotify((int)settings.Theme);
             _accent.SetChoices(new[]
             {
-                Caps(MetaText.SettingsAccentAzure), Caps(MetaText.SettingsAccentAmber),
-                Caps(MetaText.SettingsAccentJade), Caps(MetaText.SettingsAccentAmethyst),
+                Caps(MetaText.SettingsAccentAmber), Caps(MetaText.SettingsAccentJade),
+                Caps(MetaText.SettingsAccentAzure), Caps(MetaText.SettingsAccentAmethyst),
             });
-            _accent.SetIndexWithoutNotify((int)settings.Accent);
+            _accent.SetIndexWithoutNotify(Array.IndexOf(AccentOrder, settings.Accent));
             _castMode.SetChoices(new[]
             {
                 Caps(MetaText.SettingsCastOnRelease), Caps(MetaText.SettingsCastOnPress), Caps(MetaText.SettingsCastKeyThenClick),

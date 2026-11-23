@@ -1156,51 +1156,44 @@
     bottom: 0;
 }
 
-.beam-list-item {
-    flex-direction: row;
+/* ---------- Плитка уровня (BeamLevelTile), ГД 2026-11-23/37 ---------- */
+
+.beam-level {
+    width: 96px;
+    height: 96px;
+    margin: 0 14px 14px 0;
     align-items: center;
-    height: 56px;
-    margin-bottom: 6px;
-    padding: 0 18px;
+    justify-content: center;
     background-color: var(--panel);
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
+    border-width: 3px;
+    border-color: var(--frame-idle);
 }
 
-.beam-list-item:hover {
-    border-color: var(--frame);
+.beam-level:hover,
+.beam-level.beam-pressable--selected {
+    border-color: var(--accent);
 }
 
-.beam-list-item__number {
-    width: 56px;
+.beam-level__number {
     -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
-    font-size: 24px;
-    color: var(--text-dim);
+    font-size: 36px;
+    color: var(--text);
 }
 
-.beam-list-item__title {
-    flex-grow: 1;
-    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-Medium.ttf");
-    font-size: 20px;
-    letter-spacing: 2px;
-}
-
-.beam-list-item__state {
-    font-size: 17px;
-    letter-spacing: 1px;
-    color: var(--text-dim);
-}
-
-.beam-list-item--done .beam-list-item__state {
+.beam-level--done .beam-level__number {
     color: var(--accent);
 }
 
-.beam-list-item--current {
+.beam-level--current {
     background-color: var(--accent);
+    border-color: var(--accent);
 }
 
-.beam-list-item--current .beam-list-item__number,
-.beam-list-item--current .beam-list-item__title,
-.beam-list-item--current .beam-list-item__state {
+.beam-level--current .beam-level__number {
     color: var(--accent-text);
+}
+
+.beam-level.beam-pressable--disabled {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: var(--line);
 }

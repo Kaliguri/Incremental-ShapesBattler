@@ -377,14 +377,6 @@ MonoBehaviour:
     m_Localized: Level {0}
     m_Metadata:
       m_Items: []
-  - m_Id: 312802987274249
-    m_Localized: Cleared
-    m_Metadata:
-      m_Items: []
-  - m_Id: 312802987274250
-    m_Localized: Locked
-    m_Metadata:
-      m_Items: []
   - m_Id: 312802987274251
     m_Localized: Level 1. The story of this level will be written later.
     m_Metadata:

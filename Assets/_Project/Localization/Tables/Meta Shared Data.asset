@@ -355,14 +355,6 @@ MonoBehaviour:
     m_Key: hub.level
     m_Metadata:
       m_Items: []
-  - m_Id: 312802987274249
-    m_Key: hub.cleared
-    m_Metadata:
-      m_Items: []
-  - m_Id: 312802987274250
-    m_Key: hub.locked
-    m_Metadata:
-      m_Items: []
   - m_Id: 312802987274251
     m_Key: level.desc.1
     m_Metadata:

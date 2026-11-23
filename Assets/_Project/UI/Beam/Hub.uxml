@@ -19,7 +19,7 @@
                 <ui:VisualElement class="hub-column hub-column--right">
                     <ui:VisualElement class="hub-levels">
                         <beam:BeamTitle name="hub-levels-title" class="hub-levels__title" />
-                        <ui:ScrollView name="hub-level-list" class="hub-level-list" />
+                        <ui:VisualElement name="hub-level-grid" class="hub-level-grid" />
                     </ui:VisualElement>
                     <ui:VisualElement class="hub-description">
                         <ui:Label name="hub-description-title" class="hub-description__title" />

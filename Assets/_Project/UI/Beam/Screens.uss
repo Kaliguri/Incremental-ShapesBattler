@@ -226,8 +226,11 @@
     margin-bottom: 16px;
 }
 
-.hub-level-list {
-    flex-grow: 1;
+/* Уровни плитками (ГД 2026-11-23/37): квадраты с номером, как в карточке уровней прежнего меню. */
+.hub-level-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
 }
 
 .hub-description {
