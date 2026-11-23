@@ -58,6 +58,12 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Потолок кинетического урона за один удар.</summary>
         public float KineticDamageCap;
 
+        /// <summary>
+        /// Разброс кинетического урона, доля, 0..1: 0.25 — от 75 до 125 % расчётного. Падение с той же высоты убивает
+        /// не всех (ГД-решение 2026-11-23/16).
+        /// </summary>
+        public float KineticDamageSpread;
+
         /// <summary>Радиус короткого снаряда врага, м.</summary>
         public float ShotRadius;
 
@@ -92,6 +98,8 @@ namespace ShapesBattler.Sim.Kinetic
             NonNegative(KineticMinSpeed, nameof(KineticMinSpeed));
             NonNegative(KineticDamagePerSpeed, nameof(KineticDamagePerSpeed));
             NonNegative(KineticDamageCap, nameof(KineticDamageCap));
+            if (!(KineticDamageSpread >= 0f && KineticDamageSpread < 1f))
+                throw new ArgumentException($"{nameof(KineticDamageSpread)} must be in [0, 1), got {KineticDamageSpread}.");
             Positive(ShotRadius, nameof(ShotRadius));
             NonNegative(ShotHeight, nameof(ShotHeight));
             Positive(LobRadius, nameof(LobRadius));

@@ -23,17 +23,17 @@ MonoBehaviour:
     _size: {x: 0.55, y: 0.55}
     _bodyRadius: 0.32
     _moveSpeed: 1.6
-    _stopDistance: 9
+    _stopDistance: 24
     _retreatDistance: 0
     _mass: 1
     _hp: 10
     _attack: 0
-    _attackRange: 10
+    _attackRange: 25
     _attackInterval: 1.4
     _telegraph: 0.35
     _shotDamage: 3
-    _shotSpeed: 9
-    _shotRange: 11
+    _shotSpeed: 6
+    _shotRange: 27
     _lobFlightTime: 1.1
     _share: 0.7
     _backLine: 0
@@ -43,18 +43,18 @@ MonoBehaviour:
     _size: {x: 0.6, y: 0.6}
     _bodyRadius: 0.32
     _moveSpeed: 1.4
-    _stopDistance: 28
-    _retreatDistance: 24
+    _stopDistance: 43
+    _retreatDistance: 38
     _mass: 0.8
     _hp: 8
     _attack: 1
-    _attackRange: 30
+    _attackRange: 45
     _attackInterval: 3
     _telegraph: 0.5
     _shotDamage: 5
     _shotSpeed: 6
     _shotRange: 2.2
-    _lobFlightTime: 1.8
+    _lobFlightTime: 2.7
     _share: 0.3
     _backLine: 1
     _frontOrder: 2
@@ -96,20 +96,21 @@ MonoBehaviour:
   _heroMaxHp: 300
   _dodgeChance: 0.15
   _punchInterval: 0.25
-  _punchReach: 5
-  _punchSpeed: 12
-  _punchRange: 6
+  _punchReach: 30
+  _punchSpeed: 8
+  _punchRange: 32
   _punchRadius: 0.3
   _punchDamage: 12
   _punchImpulse: 3.5
   _punchLift: 0
   _kineticMinSpeed: 3
-  _kineticDamagePerSpeed: 2
-  _kineticDamageCap: 15
+  _kineticDamagePerSpeed: 0.6
+  _kineticDamageCap: 20
+  _kineticDamageSpread: 0.25
   _shotRadius: 0.2
   _shotHeight: 0.35
   _lobRadius: 0.6
-  _lobApex: 6
+  _lobApex: 10
   _fistCooldown: 4
   _fistRange: 12
   _fistSpeed: 22
@@ -134,19 +135,20 @@ MonoBehaviour:
   _flowDuration: 4
   _flowRadius: 2.6
   _telekinesisCooldown: 12
-  _returnSpeed: 18
-  _returnRange: 40
+  _returnSpeed: 12
+  _returnRange: 60
   _returnDamageMultiplier: 3
   _returnImpulse: 5
   _debris:
-    _shatterOverkill: 0.6
-    _shatterSpeed: 8
-    _corpseLie: 1.2
-    _corpseMelt: 1.5
-    _shardLife: 1.6
+    _shatterOverkill: 2
+    _shatterSpeed: 20
+    _chipSpeed: 4
+    _corpseLie: 6
+    _corpseMelt: 3
+    _shardLife: 3
     _gravity: 25
-    _maxCorpses: 800
-    _maxShards: 6000
+    _maxCorpses: 1500
+    _maxShards: 4000
   _cameraPitch: 72
   _cameraFov: 30
   _cameraDistance: 60

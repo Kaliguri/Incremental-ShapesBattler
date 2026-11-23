@@ -157,10 +157,29 @@ namespace ShapesBattler.Sim.Kinetic
         Flung = 5,
     }
 
+    /// <summary>
+    /// Чем снаряд выглядит. Задаётся при выстреле и не меняется: отбитый, отражённый или возвращённый снаряд
+    /// остаётся той же фигурой, меняется только сторона (ГД-решение 2026-11-23/16).
+    /// </summary>
+    public enum ShotShape : byte
+    {
+        /// <summary>Удар героя — кубик.</summary>
+        Cube = 0,
+
+        /// <summary>Плевок ближника — мелкий ромбик.</summary>
+        Diamond = 1,
+
+        /// <summary>Стрела лучника — тонкая игла носом по полёту.</summary>
+        Arrow = 2,
+    }
+
     /// <summary>Один снаряд в полёте. Высоту сим ведёт сам: показ только рисует.</summary>
     public struct KineticShot
     {
         public ShotKind Kind;
+
+        /// <summary>Фигура снаряда: с ней он вылетел и с ней долетит, чей бы он ни стал.</summary>
+        public ShotShape Shape;
 
         /// <summary>Летит в героя; иначе — во врагов.</summary>
         public bool Hostile;

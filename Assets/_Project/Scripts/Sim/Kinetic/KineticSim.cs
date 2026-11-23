@@ -233,6 +233,7 @@ namespace ShapesBattler.Sim.Kinetic
                 KineticMinSpeed = _rules.KineticMinSpeed,
                 KineticDamagePerSpeed = _rules.KineticDamagePerSpeed,
                 KineticDamageCap = _rules.KineticDamageCap,
+                KineticDamageSpread = _rules.KineticDamageSpread,
                 Shooters = _shooters,
             }.Run();
 
@@ -274,6 +275,7 @@ namespace ShapesBattler.Sim.Kinetic
             _shots.Add(new KineticShot
             {
                 Kind = ShotKind.Punch,
+                Shape = ShotShape.Cube,
                 Position = _hero.Position + direction * _rules.HeroRadius,
                 PreviousPosition = _hero.Position,
                 Height = _rules.ShotHeight,
@@ -310,6 +312,7 @@ namespace ShapesBattler.Sim.Kinetic
             if (stats.Attack == KineticAttack.ShortShot)
             {
                 shot.Kind = ShotKind.Short;
+                shot.Shape = ShotShape.Diamond;
                 shot.Height = shot.PreviousHeight = _rules.ShotHeight;
                 shot.Velocity = direction * stats.ShotSpeed;
                 shot.RangeLeft = stats.ShotRange;
@@ -318,6 +321,7 @@ namespace ShapesBattler.Sim.Kinetic
             else
             {
                 shot.Kind = ShotKind.Lob;
+                shot.Shape = ShotShape.Arrow;
                 shot.Origin = shot.Position;
                 shot.Target = _hero.Position;
                 shot.Duration = stats.LobFlightTime;

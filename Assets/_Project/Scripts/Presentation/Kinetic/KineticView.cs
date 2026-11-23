@@ -99,8 +99,10 @@ namespace ShapesBattler.Presentation.Kinetic
                 Color color = shot.Hostile ? _theme.EnemyShot : Color.Lerp(_theme.Hero, _theme.HeroAccent, 0.35f);
                 Quaternion spin = Quaternion.Euler(_spin * 40f, _spin * 57f, 0f);
 
+                if (shot.Kind == ShotKind.Punch) color = _theme.Hero;
+
                 // Тень каждого снаряда на земле: по ней видно, куда и как высоко он летит.
-                float shadow = ShotSize * (shot.Kind == ShotKind.Lob ? 1.6f : 1.1f) / (1f + height * 0.25f);
+                float shadow = (shot.Shape == ShotShape.Cube ? ShotSize : ShotSize * 0.5f) / (1f + height * 0.25f);
                 _discs.Add(Matrix4x4.TRS(new Vector3(ground.x + 0.1f + height * 0.12f, 0.012f, ground.y + 0.08f + height * 0.08f),
                     Quaternion.identity, new Vector3(shadow, 1f, shadow)), new Color(0f, 0f, 0f, 0.42f));
 
@@ -110,27 +112,32 @@ namespace ShapesBattler.Presentation.Kinetic
                 if (motion.sqrMagnitude < 1e-8f) motion = new Vector3(shot.Velocity.x, 0f, shot.Velocity.y);
                 Quaternion facing = Quaternion.LookRotation(motion + Vector3.forward * 1e-5f);
 
-                if (shot.Hostile && shot.Kind == ShotKind.Lob)
+                // Фигура снаряда — та, с которой он вылетел; сторона меняет только цвет (ГД-решение 2026-11-23/16).
+                switch (shot.Shape)
                 {
-                    // Стрела лучника: тонкая игла, носом по полёту (ГД-решение 2026-11-23/15).
-                    _solids.Add(Matrix4x4.TRS(at, facing, new Vector3(0.06f, 0.06f, 0.5f)), color);
+                    case ShotShape.Arrow:
+                        // Стрела лучника: тонкая игла, носом по полёту (ГД-решение 2026-11-23/15).
+                        _solids.Add(Matrix4x4.TRS(at, facing, new Vector3(0.06f, 0.06f, 0.5f)), color);
+                        if (shot.Hostile && shot.Kind == ShotKind.Lob)
+                        {
+                            // Метка падения читает, куда воткнётся стрела (карточка стиля, «Пространство»).
+                            float landing = shot.Radius * 1.4f;
+                            _discs.Add(Matrix4x4.TRS(new Vector3(shot.Target.x, 0.015f, shot.Target.y), Quaternion.identity,
+                                new Vector3(landing, 1f, landing)), new Color(0f, 0f, 0f, 0.3f));
+                        }
 
-                    // Метка падения читает, куда воткнётся стрела (карточка стиля, «Пространство»).
-                    float landing = shot.Radius * 1.4f;
-                    _discs.Add(Matrix4x4.TRS(new Vector3(shot.Target.x, 0.015f, shot.Target.y), Quaternion.identity,
-                        new Vector3(landing, 1f, landing)), new Color(0f, 0f, 0f, 0.3f));
-                }
-                else if (shot.Hostile)
-                {
-                    // Плевок ближника — ромбик, как в мокапе.
-                    _solids.Add(Matrix4x4.TRS(at, facing * Quaternion.Euler(0f, 0f, 45f),
-                        new Vector3(ShotSize * 0.75f, ShotSize * 0.75f, ShotSize * 1.3f)), color);
-                }
-                else
-                {
-                    // Снаряд героя — крутящийся кубик его цвета; отбитый, возвращённый и выкинутый торнадо — светлее.
-                    if (shot.Kind == ShotKind.Punch) color = _theme.Hero;
-                    _solids.Add(Matrix4x4.TRS(at, spin, Vector3.one * (shot.Kind == ShotKind.Punch ? ShotSize : ShotSize * 0.7f)), color);
+                        break;
+
+                    case ShotShape.Diamond:
+                        // Плевок ближника — мелкий ромбик, как в мокапе.
+                        _solids.Add(Matrix4x4.TRS(at, facing * Quaternion.Euler(0f, 0f, 45f),
+                            new Vector3(ShotSize * 0.33f, ShotSize * 0.33f, ShotSize * 0.6f)), color);
+                        break;
+
+                    default:
+                        // Удар героя — крутящийся кубик его цвета.
+                        _solids.Add(Matrix4x4.TRS(at, spin, Vector3.one * (ShotSize * 0.75f)), color);
+                        break;
                 }
             }
         }

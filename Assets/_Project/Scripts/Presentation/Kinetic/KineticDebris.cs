@@ -8,36 +8,40 @@ using Random = Unity.Mathematics.Random;
 
 namespace ShapesBattler.Presentation.Kinetic
 {
-    /// <summary>Числа разрушения тел: когда труп, когда осколки, сколько живут и сколько их влезает.</summary>
+    /// <summary>Числа разрушения тел: когда тело распадается, когда откалывается, сколько всё живёт и сколько влезает.</summary>
     [Serializable]
     public sealed class KineticDebrisSettings
     {
-        [Tooltip("Перебор урона в долях HP, начиная с которого тело разлетается, а не падает трупом.")]
-        [SerializeField] private float _shatterOverkill = 0.6f;
+        [Tooltip("Перебор урона в долях HP, начиная с которого тело распадается на куски, а не отлетает трупом.")]
+        [SerializeField] private float _shatterOverkill = 2f;
 
-        [Tooltip("Скорость удара, м/с, начиная с которой тело разлетается, а не падает трупом.")]
-        [SerializeField] private float _shatterSpeed = 8f;
+        [Tooltip("Скорость удара, м/с, начиная с которой тело распадается на куски, а не отлетает трупом.")]
+        [SerializeField] private float _shatterSpeed = 20f;
+
+        [Tooltip("Скорость удара, м/с, начиная с которой от отлетающего трупа откалываются небольшие куски.")]
+        [SerializeField] private float _chipSpeed = 4f;
 
         [Tooltip("Сколько секунд труп лежит целым, прежде чем начать таять.")]
-        [SerializeField] private float _corpseLie = 1.2f;
+        [SerializeField] private float _corpseLie = 6f;
 
         [Tooltip("За сколько секунд труп тает в землю.")]
-        [SerializeField] private float _corpseMelt = 1.5f;
+        [SerializeField] private float _corpseMelt = 3f;
 
         [Tooltip("Сколько секунд живёт осколок.")]
-        [SerializeField] private float _shardLife = 1.6f;
+        [SerializeField] private float _shardLife = 3f;
 
-        [Tooltip("Гравитация осколков, м/с².")]
+        [Tooltip("Гравитация трупов и осколков, м/с².")]
         [SerializeField] private float _gravity = 25f;
 
         [Tooltip("Потолок трупов на арене: новый вытесняет самый старый.")]
-        [SerializeField] private int _maxCorpses = 800;
+        [SerializeField] private int _maxCorpses = 1500;
 
         [Tooltip("Потолок осколков на арене: новый вытесняет самый старый.")]
-        [SerializeField] private int _maxShards = 6000;
+        [SerializeField] private int _maxShards = 4000;
 
         public float ShatterOverkill => _shatterOverkill;
         public float ShatterSpeed => _shatterSpeed;
+        public float ChipSpeed => _chipSpeed;
         public float CorpseLie => _corpseLie;
         public float CorpseMelt => _corpseMelt;
         public float ShardLife => _shardLife;
@@ -47,7 +51,8 @@ namespace ShapesBattler.Presentation.Kinetic
 
         public void Validate()
         {
-            if (!(_shatterOverkill >= 0f && _shatterSpeed > 0f)) throw new InvalidOperationException("Debris: broken shatter thresholds.");
+            if (!(_shatterOverkill >= 0f && _shatterSpeed > 0f && _chipSpeed >= 0f))
+                throw new InvalidOperationException("Debris: broken shatter or chip thresholds.");
             if (!(_corpseLie >= 0f && _corpseMelt > 0f && _shardLife > 0f && _gravity > 0f))
                 throw new InvalidOperationException("Debris: broken lifetimes or gravity.");
             if (_maxCorpses <= 0 || _maxShards <= 0) throw new InvalidOperationException("Debris: pool caps must be positive.");
@@ -55,22 +60,24 @@ namespace ShapesBattler.Presentation.Kinetic
     }
 
     /// <summary>
-    /// Разрушение тел целиком в показе: слабое добивание — труп, который лежит и тает; сильный удар или удар по
-    /// трупу — предрезанные осколки по типу удара. Осколки урона не наносят, оба пула с потолком.
+    /// Разрушение тел целиком в показе. Обычно убитое тело отлетает по импульсу удара целым трупом, кувыркается, а
+    /// от сильного удара от него откалываются небольшие куски; ложится тёмным плоским трупом и долго лежит. Только
+    /// очень сильный удар или большой перебор урона разносит тело на несколько крупных кусков по типу удара.
+    /// Осколки урона не наносят, оба пула с потолком.
     /// </summary>
     /// <remarks>
-    /// Замысел — ГД-решение 2026-11-23/5: ветер режет (пластины), вихрь крошит (мелкие кубики), кулак разносит
-    /// (крупные куски), разлёт по импульсу. Сим об этом не знает: он отдаёт событие убийства с импульсом, перебором
-    /// урона и типом удара, а «удар по трупу» показ ловит сам — по волнам, вихрям и попаданиям снарядов этого кадра.
-    /// Осколок — уменьшенная копия той же фигуры: язык фигур сохраняется и без отдельных ассетов раскроя.
+    /// Замысел — ГД-решения 2026-11-23/5 и /16: распад не всегда и не в крошку — «иногда просто отлетать,
+    /// откалываться небольшие куски»; трупы темнее живых и лежат дольше. Сим об этом не знает: он отдаёт убийство с
+    /// импульсом, перебором урона и типом удара, а «удар по трупу» показ ловит сам — по волнам, вихрям и попаданиям
+    /// кадра. Кусок — уменьшенная копия той же фигуры: язык фигур сохраняется без отдельных ассетов раскроя.
     /// </remarks>
     public sealed class KineticDebris
     {
-        /// <summary>Какая доля высоты остаётся у трупа: он лежит плоско.</summary>
+        /// <summary>Какая доля высоты остаётся у лежащего трупа.</summary>
         private const float CorpseFlat = 0.35f;
 
-        /// <summary>Сколько цвета тела остаётся у трупа; остальное — цвет земли.</summary>
-        private const float CorpseKeep = 0.45f;
+        /// <summary>Какая доля цвета тела остаётся у трупа; остальное — цвет земли. Труп заметно темнее живых.</summary>
+        private const float CorpseKeep = 0.4f;
 
         private readonly KineticDebrisSettings _settings;
         private readonly KineticStandConfig _config;
@@ -112,17 +119,17 @@ namespace ShapesBattler.Presentation.Kinetic
             Array.Clear(_shards, 0, _shards.Length);
         }
 
-        /// <summary>Разбирает события тика: убитые становятся трупами или осколками, попадания крошат трупы.</summary>
+        /// <summary>Разбирает события тика: убитые становятся трупами или кусками, удары по трупам их колют и разносят.</summary>
         public void Absorb(NativeArray<KineticEvent> events, NativeArray<WindWave> waves, NativeArray<Vortex> vortices, float vortexRadius)
         {
             foreach (KineticEvent e in events)
             {
                 if (e.Kind == KineticEventKind.Kill) Kill(e);
-                else if (e.Kind == KineticEventKind.ShotHit) HitCorpses(e.Position, 0.7f, KineticHit.Punch, e.Direction * 6f);
+                else if (e.Kind == KineticEventKind.ShotHit) HitCorpses(e.Position, 0.7f, false, e.Direction * 4f);
             }
 
-            for (int i = 0; i < waves.Length; i++) HitCorpses(waves[i].Center, waves[i].Radius, KineticHit.WindFist, waves[i].Direction * 9f);
-            for (int i = 0; i < vortices.Length; i++) HitCorpses(vortices[i].Center, vortexRadius, KineticHit.Vortex, float2.zero);
+            for (int i = 0; i < waves.Length; i++) HitCorpses(waves[i].Center, waves[i].Radius, true, waves[i].Direction * 10f);
+            for (int i = 0; i < vortices.Length; i++) HitCorpses(vortices[i].Center, vortexRadius, true, float2.zero);
         }
 
         /// <summary>Двигает трупы и осколки на <paramref name="dt"/> игрового времени и кладёт их в пачки.</summary>
@@ -135,15 +142,6 @@ namespace ShapesBattler.Presentation.Kinetic
                 if (!corpse.Alive) continue;
 
                 corpse.Age += dt;
-                corpse.Velocity.y -= gravity * dt;
-                corpse.Position += corpse.Velocity * dt;
-                float rest = corpse.Size.y * CorpseFlat * 0.5f;
-                if (corpse.Position.y <= rest)
-                {
-                    corpse.Position.y = rest;
-                    corpse.Velocity = Vector3.Lerp(corpse.Velocity, Vector3.zero, math.saturate(dt * 10f));
-                }
-
                 float melt = math.saturate((corpse.Age - _settings.CorpseLie) / _settings.CorpseMelt);
                 if (melt >= 1f)
                 {
@@ -151,12 +149,28 @@ namespace ShapesBattler.Presentation.Kinetic
                     continue;
                 }
 
-                // Труп — плоская широкая фигура, как в мокапе: оседает, блёкнет к земле и тает.
-                Color color = Color.Lerp(corpse.Color, _theme.Ground, (1f - CorpseKeep) * math.saturate(corpse.Age * 2f));
+                Color dark = Color.Lerp(corpse.Color, _theme.Ground, 1f - CorpseKeep);
+                if (!corpse.Landed)
+                {
+                    // Отлетает целым телом и кувыркается, пока не упадёт.
+                    corpse.Velocity.y -= gravity * dt;
+                    corpse.Position += corpse.Velocity * dt;
+                    corpse.Rotation = Normalized(Quaternion.Euler(corpse.Spin * dt) * corpse.Rotation);
+                    if (corpse.Position.y <= corpse.Size.y * 0.5f)
+                    {
+                        corpse.Landed = true;
+                        corpse.Position.y = 0f;
+                    }
+
+                    _batches[corpse.Type].Add(Matrix4x4.TRS(corpse.Position, corpse.Rotation, corpse.Size),
+                        Color.Lerp(corpse.Color, dark, math.saturate(corpse.Age * 3f)));
+                    continue;
+                }
+
+                // Лежит тёмным плоским трупом, как в мокапе, и в конце тает в землю.
                 var size = new Vector3(corpse.Size.x * 1.15f, corpse.Size.y * CorpseFlat * (1f - melt), corpse.Size.z * 1.15f);
-                Vector3 at = corpse.Position;
-                at.y = size.y * 0.5f + math.max(0f, corpse.Position.y - rest);
-                _batches[corpse.Type].Add(Matrix4x4.TRS(at, Quaternion.Euler(0f, corpse.Yaw, 0f), size), color);
+                var at = new Vector3(corpse.Position.x, size.y * 0.5f, corpse.Position.z);
+                _batches[corpse.Type].Add(Matrix4x4.TRS(at, Quaternion.Euler(0f, corpse.Yaw, 0f), size), dark);
             }
 
             for (int i = 0; i < _shards.Length; i++)
@@ -177,15 +191,15 @@ namespace ShapesBattler.Presentation.Kinetic
                 if (shard.Position.y < floor)
                 {
                     shard.Position.y = floor;
-                    shard.Velocity = new Vector3(shard.Velocity.x * 0.6f, -shard.Velocity.y * 0.25f, shard.Velocity.z * 0.6f);
-                    shard.Spin *= 0.6f;
+                    shard.Velocity = new Vector3(shard.Velocity.x * 0.5f, -shard.Velocity.y * 0.2f, shard.Velocity.z * 0.5f);
+                    shard.Spin *= 0.5f;
                 }
 
-                shard.Rotation = Quaternion.Euler(shard.Spin * dt) * shard.Rotation;
-                // Осколок вылетает белым и остывает в цвет тела, как в мокапе.
-                float fade = 1f - math.saturate((shard.Age - _settings.ShardLife * 0.6f) / (_settings.ShardLife * 0.4f));
-                Color hot = Color.Lerp(_theme.HeroAccent, shard.Color, math.saturate(shard.Age * 1.6f));
-                _batches[shard.Type].Add(Matrix4x4.TRS(shard.Position, shard.Rotation, shard.Scale * fade), hot);
+                // Поворот копится умножением и без нормализации разъезжается: Unity отказывается строить из него матрицу.
+                shard.Rotation = Normalized(Quaternion.Euler(shard.Spin * dt) * shard.Rotation);
+                float fade = 1f - math.saturate((shard.Age - _settings.ShardLife * 0.75f) / (_settings.ShardLife * 0.25f));
+                Color color = Color.Lerp(shard.Color, Color.Lerp(shard.Color, _theme.Ground, 1f - CorpseKeep), math.saturate(shard.Age));
+                _batches[shard.Type].Add(Matrix4x4.TRS(shard.Position, shard.Rotation, shard.Scale * fade), color);
             }
 
             foreach (InstanceBatch batch in _batches) batch.Draw();
@@ -199,82 +213,95 @@ namespace ShapesBattler.Presentation.Kinetic
             var size = new Vector3(enemy.Size.x, enemy.Size.y, enemy.Size.x);
             var center = new Vector3(e.Position.x, e.Height + size.y * 0.5f, e.Position.y);
             float speed = math.length(e.Direction);
+            var push = new Vector3(e.Direction.x, 0f, e.Direction.y);
 
-            if (e.Value < _settings.ShatterOverkill && speed < _settings.ShatterSpeed)
+            if (e.Value >= _settings.ShatterOverkill || speed >= _settings.ShatterSpeed)
             {
-                ref Corpse corpse = ref _corpses[_nextCorpse];
-                _nextCorpse = (_nextCorpse + 1) % _corpses.Length;
-                corpse = new Corpse
-                {
-                    Alive = true,
-                    Type = type,
-                    Color = color,
-                    Position = center,
-                    Velocity = new Vector3(e.Direction.x, 0f, e.Direction.y) * 0.5f,
-                    Yaw = math.degrees(math.atan2(e.Direction.x, e.Direction.y)),
-                    Size = size,
-                };
+                Shatter(type, color, center, size, push, e.Hit);
                 return;
             }
 
-            Shatter(type, color, center, size, e.Direction, e.Hit);
+            ref Corpse corpse = ref _corpses[_nextCorpse];
+            _nextCorpse = (_nextCorpse + 1) % _corpses.Length;
+            corpse = new Corpse
+            {
+                Alive = true,
+                Type = type,
+                Color = color,
+                Position = center,
+                Velocity = push + Vector3.up * (speed * 0.35f + (e.Height > 0.1f ? 0f : 1.5f)),
+                Rotation = Quaternion.Euler(0f, math.degrees(math.atan2(e.Direction.x, e.Direction.y)), 0f),
+                Spin = RandomInBox() * (90f + speed * 40f),
+                Yaw = _random.NextFloat(0f, 360f),
+                Size = size,
+            };
+
+            if (speed >= _settings.ChipSpeed) Chip(type, color, center, size, push, speed >= _settings.ChipSpeed * 2.5f ? 3 : 1);
         }
 
-        /// <summary>Трупы, которых накрыл удар, разлетаются осколками по его типу.</summary>
-        private void HitCorpses(float2 point, float radius, KineticHit hit, float2 push)
+        /// <summary>
+        /// Трупы, которых накрыл удар: снаряд откалывает кусок, навык разносит на крупные куски (ГД-решение
+        /// 2026-11-23/5: удар по трупу — осколки).
+        /// </summary>
+        private void HitCorpses(float2 point, float radius, bool skill, float2 push)
         {
             float reach = radius * radius;
             for (int i = 0; i < _corpses.Length; i++)
             {
                 ref Corpse corpse = ref _corpses[i];
-                if (!corpse.Alive) continue;
+                if (!corpse.Alive || !corpse.Landed) continue;
 
                 var ground = new float2(corpse.Position.x, corpse.Position.z);
                 if (math.distancesq(ground, point) > reach) continue;
 
-                corpse.Alive = false;
-                float2 away = math.normalizesafe(ground - point) * 4f + push;
-                Shatter(corpse.Type, Color.Lerp(corpse.Color, _theme.Corpse, 0.5f), corpse.Position, corpse.Size, away, hit);
+                float2 away = math.normalizesafe(ground - point) * 3f + push;
+                var velocity = new Vector3(away.x, 0f, away.y);
+                Vector3 center = corpse.Position + Vector3.up * (corpse.Size.y * 0.5f);
+                Color color = Color.Lerp(corpse.Color, _theme.Ground, 1f - CorpseKeep);
+                if (skill)
+                {
+                    corpse.Alive = false;
+                    Shatter(corpse.Type, color, center, corpse.Size, velocity, KineticHit.WindFist);
+                }
+                else
+                {
+                    Chip(corpse.Type, color, center, corpse.Size, velocity, 1);
+                }
             }
         }
 
         /// <summary>
-        /// Предрезанный раскрой по типу удара: ветер — три пластины, вихрь — россыпь мелких кубиков, кулак и всё
-        /// остальное — восемь крупных кусков. Разлёт — по импульсу удара плюс разброс от центра.
+        /// Крупный раскрой по типу удара: ветер режет пополам, остальное — на четыре крупных куска. Разлёт — по импульсу
+        /// удара плюс разброс от центра.
         /// </summary>
-        private void Shatter(int type, Color color, Vector3 center, Vector3 size, float2 impulse, KineticHit hit)
+        private void Shatter(int type, Color color, Vector3 center, Vector3 size, Vector3 push, KineticHit hit)
         {
-            var push = new Vector3(impulse.x, 0f, impulse.y);
-            switch (hit)
+            if (hit == KineticHit.WindFist)
             {
-                case KineticHit.WindFist:
-                    for (int i = 0; i < 3; i++)
-                    {
-                        var offset = new Vector3(0f, (i - 1) * size.y / 3f, 0f);
-                        Spawn(type, color, center + offset, new Vector3(size.x, size.y / 3.2f, size.z), push * (1f + 0.2f * i), 3f);
-                    }
+                for (int i = 0; i < 2; i++)
+                {
+                    var offset = new Vector3(0f, (i - 0.5f) * size.y * 0.5f, 0f);
+                    Spawn(type, color, center + offset, new Vector3(size.x, size.y * 0.48f, size.z), push * (1f + 0.25f * i) + Vector3.up * 3f, 2f);
+                }
 
-                    break;
+                return;
+            }
 
-                case KineticHit.Vortex:
-                    for (int i = 0; i < 16; i++)
-                    {
-                        Vector3 offset = Vector3.Scale(RandomInBox(), size) * 0.5f;
-                        Vector3 swirl = new Vector3(-offset.z, 0f, offset.x).normalized * 6f + Vector3.up * 5f;
-                        Spawn(type, color, center + offset, size * 0.28f, push + swirl, 7f);
-                    }
+            for (int i = 0; i < 4; i++)
+            {
+                var corner = new Vector3((i & 1) - 0.5f, 0f, ((i >> 1) & 1) - 0.5f);
+                Vector3 offset = Vector3.Scale(corner, size) * 0.5f;
+                Spawn(type, color, center + offset, size * 0.55f, push + offset.normalized * 3f + Vector3.up * 3.5f, 2.5f);
+            }
+        }
 
-                    break;
-
-                default:
-                    for (int i = 0; i < 8; i++)
-                    {
-                        var corner = new Vector3((i & 1) - 0.5f, ((i >> 1) & 1) - 0.5f, ((i >> 2) & 1) - 0.5f);
-                        Vector3 offset = Vector3.Scale(corner, size) * 0.5f;
-                        Spawn(type, color, center + offset, size * 0.48f, push + offset.normalized * 4f + Vector3.up * 3f, 5f);
-                    }
-
-                    break;
+        /// <summary>Откалывает от тела <paramref name="count"/> небольших кусков; само тело остаётся целым.</summary>
+        private void Chip(int type, Color color, Vector3 center, Vector3 size, Vector3 push, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 offset = Vector3.Scale(RandomInBox(), size) * 0.5f;
+                Spawn(type, color, center + offset, size * 0.25f, push * 0.6f + offset.normalized * 2f + Vector3.up * 3f, 2f);
             }
         }
 
@@ -291,24 +318,33 @@ namespace ShapesBattler.Presentation.Kinetic
                 Position = position,
                 Velocity = velocity + new Vector3(jitter.x, math.abs(jitter.y), jitter.z),
                 Rotation = Quaternion.Euler(RandomInBox() * 180f),
-                Spin = RandomInBox() * 720f,
+                Spin = RandomInBox() * 360f,
                 Scale = scale,
             };
         }
 
         private Vector3 RandomInBox() => _random.NextFloat3(-1f, 1f);
 
+        private static Quaternion Normalized(Quaternion q)
+        {
+            float length = Mathf.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+            return length > 1e-6f ? new Quaternion(q.x / length, q.y / length, q.z / length, q.w / length) : Quaternion.identity;
+        }
+
         private struct Corpse
         {
             public bool Alive;
+            public bool Landed;
             public int Type;
             public Color Color;
             public Vector3 Position;
             public Vector3 Velocity;
+            public Quaternion Rotation;
+            public Vector3 Spin;
             public float Yaw;
             public float Age;
 
-            /// <summary>Габарит фигуры стоя; труп рисуется из него плоским.</summary>
+            /// <summary>Габарит фигуры стоя; лежащий труп рисуется из него плоским.</summary>
             public Vector3 Size;
         }
 

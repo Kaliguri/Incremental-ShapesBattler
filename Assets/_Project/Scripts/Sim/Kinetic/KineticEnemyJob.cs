@@ -32,6 +32,7 @@ namespace ShapesBattler.Sim.Kinetic
         public float KineticMinSpeed;
         public float KineticDamagePerSpeed;
         public float KineticDamageCap;
+        public float KineticDamageSpread;
 
         /// <summary>Сколько секунд длится вспышка попадания.</summary>
         public const float HitFlashSeconds = 0.12f;
@@ -51,7 +52,11 @@ namespace ShapesBattler.Sim.Kinetic
 
                 if (agent.Impact > KineticMinSpeed)
                 {
-                    enemy.Hp -= math.min(KineticDamageCap, (agent.Impact - KineticMinSpeed) * KineticDamagePerSpeed);
+                    // Урон растёт с силой удара — с высотой падения, — с разбросом, который зависит только от тела и
+                    // силы удара: падение с той же высоты убивает не всех, а сим остаётся детерминированным.
+                    uint hash = math.hash(new uint2(enemy.Id, math.asuint(agent.Impact)));
+                    float spread = 1f + KineticDamageSpread * ((hash & 0xFFFF) / 65535f * 2f - 1f);
+                    enemy.Hp -= math.min(KineticDamageCap, (agent.Impact - KineticMinSpeed) * KineticDamagePerSpeed * spread);
                     if (enemy.LastHit != KineticHit.Vortex) enemy.LastHit = KineticHit.Kinetic;
                     enemy.HitFlash = HitFlashSeconds;
                     enemy.LastImpulse = agent.Velocity;
