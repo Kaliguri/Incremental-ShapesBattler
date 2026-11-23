@@ -261,6 +261,22 @@ MonoBehaviour:
     m_Localized: Confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 240340417179648
+    m_Localized: Buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 240340501065728
+    m_Localized: Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 240340501065729
+    m_Localized: Fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 240340501065730
+    m_Localized: Upgrades
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

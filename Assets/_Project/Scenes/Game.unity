@@ -161,7 +161,6 @@ MonoBehaviour:
   _hudStyles:
   - {fileID: 7433441132597879392, guid: abab3385e5734c640a106b785146178f, type: 3}
   - {fileID: 7433441132597879392, guid: b631e69be91d5524a8c30d78ebe2caa7, type: 3}
-  - {fileID: 7433441132597879392, guid: 4022b61671111594797a6f6752712a9e, type: 3}
   _uiKit: {fileID: 11400000, guid: 2376bc4e6289b384eae15b1c33b2bbdb, type: 2}
 --- !u!4 &249560453
 Transform:

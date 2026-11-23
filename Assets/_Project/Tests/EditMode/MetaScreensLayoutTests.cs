@@ -59,6 +59,20 @@ namespace ShapesBattler.Tests
         }
 
         [Test]
+        public void TreeBuildsFromItsLayout()
+        {
+            var screen = new TreeScreen(new MetaText(), NewProgression(), Kit(), _hotkeys);
+            Assert.DoesNotThrow(() => screen.Build(new VisualElement()));
+        }
+
+        [Test]
+        public void ResultsBuildFromTheirLayout()
+        {
+            var screen = new ResultsScreen(new MetaText(), NewProgression(), Kit(), _hotkeys);
+            Assert.DoesNotThrow(() => screen.Build(new VisualElement()));
+        }
+
+        [Test]
         public void DialogBuildsFromItsLayout()
         {
             var dialog = new ConfirmDialog(new MetaText(), Kit(), _hotkeys);

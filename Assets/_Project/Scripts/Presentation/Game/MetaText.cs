@@ -58,6 +58,10 @@ namespace ShapesBattler.Presentation.Game
         public const string Off = "meta.off";
         public const string On = "meta.on";
         public const string HotkeyTabs = "hotkey.tabs";
+        public const string HotkeyBuy = "hotkey.buy";
+        public const string HotkeyLevel = "hotkey.level";
+        public const string HotkeyFight = "hotkey.fight";
+        public const string TreeTitle = "tree.title";
 
         public const string DialogQuitTitle = "dialog.quit_title";
         public const string DialogQuitBody = "dialog.quit_body";
@@ -95,7 +99,7 @@ namespace ShapesBattler.Presentation.Game
             SettingsTabGeneral, SettingsTabScreen, SettingsTabAudio, SettingsSectionInterface, SettingsSectionVolume,
             SettingsDescription, SettingsLanguageDescription, SettingsThemeDescription, SettingsFullscreenDescription,
             SettingsResolutionDescription, SettingsMasterDescription, SettingsMusicDescription, SettingsEffectsDescription,
-            Back, Off, On, HotkeyTabs,
+            Back, Off, On, HotkeyTabs, HotkeyBuy, HotkeyLevel, HotkeyFight, TreeTitle,
             DialogQuitTitle, DialogQuitBody, DialogCancel, DialogConfirm,
             TreeMenu, TreeBattle, Gold, TreeBuy, TreeMaxed, TreeComingSoon, TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear,
             TreeNeedsGold, TreeLevel, TreeHint,

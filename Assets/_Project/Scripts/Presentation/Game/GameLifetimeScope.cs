@@ -41,7 +41,7 @@ namespace ShapesBattler.Presentation.Game
         [Tooltip("Документ UI Toolkit, на котором строятся все экраны.")]
         [SerializeField] private UIDocument _hudDocument;
 
-        [Tooltip("Стили экранов: бой, общие кнопки dev-панели (CrowdStandHud.uss), мета.")]
+        [Tooltip("Стили HUD боя и общих кнопок dev-панели (BattleHud.uss, CrowdStandHud.uss); стили меты — в UI kit.")]
         [SerializeField] private StyleSheet[] _hudStyles = Array.Empty<StyleSheet>();
 
         [Tooltip("Набор UI на языке Beam: темы, компоненты и раскладки экранов меты.")]

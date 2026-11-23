@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:beam="ShapesBattler.Presentation.Beam">
+    <!-- Дерево прокачки на языке Beam: холст во весь экран под рейлом и панелями, справа панель узла со слотом
+         превью (живой мини-сим, ГД-решение 2026-11-23/4), снизу хоткеи и «в бой» с выбором уровня.
+         Состав узлов — данные ProgressionConfig (фаза 8), не эта раскладка (ГД-решение 2026-11-23/25). -->
+    <ui:VisualElement name="tree-screen" class="beam-screen">
+        <ui:VisualElement class="beam-fill beam-page" />
+        <ui:VisualElement name="tree-viewport" class="tree-viewport">
+            <ui:VisualElement name="tree-content" class="tree-content">
+                <ui:VisualElement name="tree-edges" class="tree-edges" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="tree-rail" class="beam-rail" />
+        <ui:VisualElement class="tree-overlay" picking-mode="Ignore">
+            <ui:VisualElement class="beam-head" picking-mode="Ignore">
+                <ui:Label name="tree-title" class="beam-title" picking-mode="Ignore" />
+                <ui:Label name="tree-gold" class="beam-badge" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="tree-main" picking-mode="Ignore">
+                <ui:Label name="tree-hint" class="tree-hint" picking-mode="Ignore" />
+                <ui:VisualElement name="tree-panel" class="beam-preview tree-panel">
+                    <ui:VisualElement name="tree-preview" class="beam-preview__frame">
+                        <beam:ShapeIcon name="tree-preview-icon" shape="Diamond" thickness="6" class="beam-preview__icon" />
+                    </ui:VisualElement>
+                    <ui:Label name="tree-detail-name" class="beam-preview__name" />
+                    <ui:Label name="tree-detail-level" class="tree-panel__level" />
+                    <ui:Label name="tree-detail-description" class="beam-preview__desc" />
+                    <ui:Label name="tree-detail-status" class="tree-panel__status" />
+                    <ui:Button name="tree-buy" class="beam-button beam-button--primary tree-panel__buy" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="tree-foot" picking-mode="Ignore">
+                <ui:VisualElement name="tree-hotkeys" class="beam-hotkeys" />
+                <ui:VisualElement class="tree-battle">
+                    <ui:Button name="tree-level-prev" text="‹" class="beam-selector__arrow" />
+                    <ui:Button name="tree-battle" class="beam-button beam-button--primary tree-battle__go" />
+                    <ui:Button name="tree-level-next" text="›" class="beam-selector__arrow" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

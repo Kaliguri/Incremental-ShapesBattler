@@ -164,6 +164,7 @@ namespace ShapesBattler.Presentation.Game
             _settings.Navigated += Navigate;
 
             _tree.MenuRequested += () => Enter(GameMode.Menu);
+            _tree.Navigated += Navigate;
             _tree.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
 
             _hud.ExitRequested += Retreat;

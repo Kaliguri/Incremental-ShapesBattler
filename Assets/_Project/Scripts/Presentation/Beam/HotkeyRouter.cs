@@ -12,7 +12,6 @@ namespace ShapesBattler.Presentation.Beam
         Enter = 1,
         Q = 2,
         E = 3,
-        Space = 4,
     }
 
     /// <summary>
@@ -21,7 +20,8 @@ namespace ShapesBattler.Presentation.Beam
     /// <remarks>
     /// Экраны лежат стопкой (меню → настройки → диалог), и один Esc не должен закрыть сразу два слоя: поэтому
     /// клавиши живут здесь в одном экземпляре, а бары только встают в стопку и уходят из неё вместе со своим
-    /// экраном. Бой хоткеев меты не слышит: в бою открытых баров нет.
+    /// экраном. Бой хоткеев меты не слышит: в бою открытых баров нет. Пробела здесь нет намеренно: это пауза боя,
+    /// и нажатие, начавшее бой с экрана меты, тут же поставило бы его на паузу.
     /// </remarks>
     public sealed class HotkeyRouter : IDisposable
     {
@@ -52,7 +52,6 @@ namespace ShapesBattler.Presentation.Beam
                 case HotkeyKey.Enter: return "ENTER";
                 case HotkeyKey.Q: return "Q";
                 case HotkeyKey.E: return "E";
-                case HotkeyKey.Space: return "SPACE";
                 default: throw new ArgumentOutOfRangeException(nameof(key), key, "No caption for this key.");
             }
         }
@@ -96,9 +95,6 @@ namespace ShapesBattler.Presentation.Beam
                     break;
                 case HotkeyKey.E:
                     yield return "<Keyboard>/e";
-                    break;
-                case HotkeyKey.Space:
-                    yield return "<Keyboard>/space";
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(key), key, "No binding for this key.");

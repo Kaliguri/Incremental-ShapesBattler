@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Итоги попытки: карточка Beam поверх замершей арены, плашка исхода, золото строками через тонкую линию,
+         «к дереву» и «снова в бой», хоткеи. -->
+    <ui:VisualElement name="results-screen" class="beam-screen beam-scrim beam-dialog">
+        <ui:VisualElement class="beam-card results-box">
+            <ui:Label name="results-title" class="beam-title results-title" />
+            <ui:VisualElement name="results-kills-line" class="beam-line">
+                <ui:Label name="results-kills" />
+                <ui:Label name="results-kills-value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="results-attempt-line" class="beam-line">
+                <ui:Label name="results-attempt" />
+                <ui:Label name="results-attempt-value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="results-first-clear-line" class="beam-line">
+                <ui:Label name="results-first-clear" />
+                <ui:Label name="results-first-clear-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="beam-line results-line--total">
+                <ui:Label name="results-total" />
+                <ui:Label name="results-total-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="results-buttons">
+                <ui:Button name="results-to-tree" class="beam-button" />
+                <ui:Button name="results-again" class="beam-button beam-button--primary" />
+            </ui:VisualElement>
+            <ui:VisualElement name="results-hotkeys" class="beam-hotkeys results-hotkeys" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -255,6 +255,22 @@ MonoBehaviour:
     m_Key: dialog.confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 240340417179648
+    m_Key: hotkey.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 240340501065728
+    m_Key: hotkey.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 240340501065729
+    m_Key: hotkey.fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 240340501065730
+    m_Key: tree.title
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

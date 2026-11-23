@@ -303,6 +303,16 @@
     justify-content: space-between;
 }
 
+.tree-battle {
+    flex-direction: row;
+    align-items: center;
+}
+
+.tree-battle__go {
+    min-width: 300px;
+    margin: 0 10px;
+}
+
 .tree-node {
     position: absolute;
     padding: 6px 8px;
