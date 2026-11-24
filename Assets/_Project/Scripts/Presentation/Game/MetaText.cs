@@ -205,6 +205,13 @@ namespace ShapesBattler.Presentation.Game
             return LocalizationSettings.StringDatabase.GetLocalizedString(UpgradesTable, node.DescriptionKey, new object[] { value });
         }
 
+        /// <summary>Строка бонуса за максимальный уровень с его вкладом в <c>{0}</c>.</summary>
+        public string NodeBonus(UpgradeNode node)
+        {
+            string value = UpgradeFormat.Value(node.BonusStat, node.BonusValue);
+            return LocalizationSettings.StringDatabase.GetLocalizedString(UpgradesTable, node.BonusKey, new object[] { value });
+        }
+
         /// <summary>Описание узла с суммарным вкладом <paramref name="value"/>, подставленным в <c>{0}</c>.</summary>
         public string NodeDescriptionFor(UpgradeNode node, float value)
         {
@@ -230,6 +237,9 @@ namespace ShapesBattler.Presentation.Game
                 case UpgradeStat.HailUnlock:
                 case UpgradeStat.RailgunUnlock:
                 case UpgradeStat.HasteUnlock:
+                case UpgradeStat.VortexUnlock:
+                case UpgradeStat.FlowUnlock:
+                case UpgradeStat.TelekinesisUnlock:
                     return string.Empty;
 
                 case UpgradeStat.FireballCooldown:
@@ -237,6 +247,11 @@ namespace ShapesBattler.Presentation.Game
                 case UpgradeStat.HailCooldown:
                 case UpgradeStat.RailgunCooldown:
                 case UpgradeStat.HasteCooldown:
+                case UpgradeStat.PunchTempo:
+                case UpgradeStat.FistCooldown:
+                case UpgradeStat.VortexCooldown:
+                case UpgradeStat.FlowCooldown:
+                case UpgradeStat.TelekinesisCooldown:
                     return "−" + Percent(value);
 
                 case UpgradeStat.DodgeChance:
@@ -261,6 +276,20 @@ namespace ShapesBattler.Presentation.Game
                 case UpgradeStat.RailgunWidth:
                 case UpgradeStat.RailgunDamage:
                 case UpgradeStat.HasteDuration:
+                case UpgradeStat.PunchDamage:
+                case UpgradeStat.PunchImpulse:
+                case UpgradeStat.MaxShield:
+                case UpgradeStat.ShieldRegen:
+                case UpgradeStat.MaxMana:
+                case UpgradeStat.ManaRegen:
+                case UpgradeStat.FistDamage:
+                case UpgradeStat.FistWidth:
+                case UpgradeStat.VortexDuration:
+                case UpgradeStat.VortexRadius:
+                case UpgradeStat.FlowDuration:
+                case UpgradeStat.FlowRadius:
+                case UpgradeStat.TelekinesisRadius:
+                case UpgradeStat.ReturnDamage:
                     return "+" + value.ToString("0.##", CultureInfo.InvariantCulture);
 
                 default:

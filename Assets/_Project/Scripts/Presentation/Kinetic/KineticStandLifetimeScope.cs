@@ -1,4 +1,5 @@
 using System;
+using ShapesBattler.Content;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -42,7 +43,7 @@ namespace ShapesBattler.Presentation.Kinetic
             builder.RegisterInstance(_config);
             builder.RegisterComponent(_hudDocument);
             builder.RegisterInstance(_hudStyle);
-            builder.RegisterInstance(new KineticStandScene(_camera, _cameraFollow, _cameraAnchor, _floor));
+            builder.RegisterInstance(new KineticScene(_camera, _cameraFollow, _cameraAnchor, _floor));
             builder.Register<KineticStandHud>(Lifetime.Singleton);
             builder.RegisterEntryPoint<KineticStandLoop>();
         }

@@ -207,8 +207,9 @@ namespace ShapesBattler.Presentation.Game
             NodeInfo info = _progression.Inspect(node);
             _tooltip.SetMedia(null);
             _tooltip.SetText(BeamStyle.Caps(_text.NodeName(node)), MetaLine(node, info), Description(node, info.Level));
-            // Бонус за максимальный уровень — данные узла фазы 8; пока их нет ни у одного узла, строка спрятана.
-            _tooltip.SetBonus(string.Empty, false);
+            // Бонус за максимальный уровень — данные узла (ГД-решение 2026-11-23/32): звёздочка горит, когда узел прокачан
+            // до конца; у узла без бонуса строка спрятана.
+            _tooltip.SetBonus(node.HasBonus ? _text.NodeBonus(node) : string.Empty, node.HasBonus && info.Level >= node.MaxLevel);
         }
 
         private string MetaLine(UpgradeNode node, NodeInfo info)

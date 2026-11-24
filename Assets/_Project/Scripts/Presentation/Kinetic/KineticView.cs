@@ -1,4 +1,5 @@
 using System;
+using ShapesBattler.Content;
 using ShapesBattler.Presentation.Battle;
 using ShapesBattler.Presentation.Vfx;
 using ShapesBattler.Sim.Kinetic;

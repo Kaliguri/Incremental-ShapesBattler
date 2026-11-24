@@ -14,43 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShapesBattler.Content::ShapesBattler.Content.LevelDefinition
   _number: 6
   _devOnly: 0
-  _hpMultiplier: 1.27
-  _goldMultiplier: 1.2762816
-  _firstClearGold: 45
-  _waves:
-  - _maxDelay: 12
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 6
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 1
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 2
-      _tier: 1
-  - _maxDelay: 12
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 10
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 2
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 3
-      _tier: 1
-  - _maxDelay: 12
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 14
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 1
-      _tier: 2
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 2
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 4
-      _tier: 1
+  _hpMultiplier: 1.2762812
+  _goldMultiplier: 1.2762812
+  _firstClearGold: 116
+  _armySize: 45
+  _typeWeights:
+  - 0.8
+  - 0.2
+  _tierWeights:
+  - 0
+  - 0.29999995
+  - 0.70000005
+  - 0

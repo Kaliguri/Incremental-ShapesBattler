@@ -13,8 +13,8 @@ namespace ShapesBattler.Sim.Kinetic
     /// </summary>
     /// <remarks>
     /// Замысел — карточка <c>gdd/20-combat/combat.md</c>, раздел «Кинетик и снаряды» (ГД-решения 2026-11-23/1–/3,
-    /// /6, /12, /13). Стоит рядом с <see cref="BattleSim"/> мага и делит с ним толпу, но не код боя: маг остаётся
-    /// нетронутым, пока кинетик не принят на стенде.
+    /// /6, /12, /13). Попытка уровня: армия встаёт строем, исход — победа, когда она
+    /// разбита, или поражение, когда пал герой (ГД-решение 2026-11-24/1).
     ///
     /// Порядок тика фиксирован: чувство героя → ход и удар героя → толчки навыков → шаг толпы (физика) →
     /// кинетический урон, откаты и выстрелы врагов → снаряды → уборка убитых. Толпа шагается по одному тику:
@@ -631,7 +631,8 @@ namespace ShapesBattler.Sim.Kinetic
                 KineticEnemyStats stats = _stats[agent.Kind];
                 float maxHp = stats.MaxHp * _scale.Hp;
                 Kills++;
-                Gold += stats.Gold * (double)_scale.Gold * _goldMultiplier;
+                float gold = stats.Gold * _scale.Gold * _goldMultiplier;
+                Gold += gold;
                 _events.Add(new KineticEvent
                 {
                     Kind = KineticEventKind.Kill,
@@ -641,6 +642,7 @@ namespace ShapesBattler.Sim.Kinetic
                     Value = -enemy.Hp / maxHp,
                     EnemyKind = agent.Kind,
                     Hit = enemy.LastHit,
+                    Gold = gold,
                 });
 
                 int moved = _crowd.RemoveSwapBack(i);

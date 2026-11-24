@@ -14,55 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: ShapesBattler.Content::ShapesBattler.Content.LevelDefinition
   _number: 4
   _devOnly: 0
-  _hpMultiplier: 1.15
-  _goldMultiplier: 1.157625
-  _firstClearGold: 25
-  _waves:
-  - _maxDelay: 12
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 3
-      _tier: 0
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 1
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 1
-      _tier: 0
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 1
-      _tier: 0
-  - _maxDelay: 12
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 5
-      _tier: 0
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 2
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 1
-      _tier: 0
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 1
-      _tier: 0
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 1
-      _tier: 1
-  - _maxDelay: 12
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 6
-      _tier: 0
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 4
-      _tier: 1
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 1
-      _tier: 0
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 2
-      _tier: 0
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 1
-      _tier: 1
+  _hpMultiplier: 1.1576248
+  _goldMultiplier: 1.1576248
+  _firstClearGold: 39
+  _armySize: 30
+  _typeWeights:
+  - 0.8
+  - 0.2
+  _tierWeights:
+  - 0.100000024
+  - 0.9
+  - 0
+  - 0

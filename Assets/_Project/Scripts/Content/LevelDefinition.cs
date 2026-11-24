@@ -1,17 +1,20 @@
 using System;
-using System.Collections.Generic;
-using ShapesBattler.Sim.Battle;
+using ShapesBattler.Sim.Kinetic;
 using UnityEngine;
 
 namespace ShapesBattler.Content
 {
     /// <summary>
-    /// Один уровень: волны врагов и множители силы и награды.
+    /// Один уровень: армия, которая стоит строем против героя, и множители силы и награды.
     /// </summary>
     /// <remarks>
-    /// Замысел — карточка <c>gdd/50-levels/levels.md</c>: HP растёт ≈ ×1.075 за уровень, золото за убийство —
-    /// ×1.05 (<c>gdd/40-progression/economy.md</c>). Уровни 1–3 со всеми тремя типами врагов — ГД-решение
-    /// 2026-11-22/12.
+    /// Замысел — карточка <c>gdd/50-levels/levels.md</c>: число врагов растёт ≈ ×1.25 за уровень, HP мягко, сложность
+    /// держит доля старших ступеней цвета (ГД-решение 2026-11-22/19). Вся армия уровня стоит строем с первого кадра,
+    /// волн нет (ГД-решение 2026-11-24/1).
+    ///
+    /// Армия задана числом и долями, а не списком полков: бот подбирает ритм, сдвигая три числа уровня, а не
+    /// переписывая состав по фигуре. Раскладка долей детерминирована (наибольший остаток), поэтому один уровень —
+    /// одна и та же армия.
     /// </remarks>
     [CreateAssetMenu(fileName = "Level", menuName = "ShapesBattler/Level")]
     public sealed class LevelDefinition : ScriptableObject
@@ -31,8 +34,14 @@ namespace ShapesBattler.Content
         [Tooltip("Разовый бонус золотом за первую победу на уровне; у dev-полигона ноль.")]
         [SerializeField] private double _firstClearGold;
 
-        [Tooltip("Волны по порядку выхода.")]
-        [SerializeField] private Wave[] _waves = Array.Empty<Wave>();
+        [Tooltip("Сколько врагов в армии.")]
+        [SerializeField] private int _armySize = 6;
+
+        [Tooltip("Веса типов врагов по порядку типов конфига боя: ближники, лучники. Нормируются.")]
+        [SerializeField] private float[] _typeWeights = { 0.8f, 0.2f };
+
+        [Tooltip("Веса ступеней HP по порядку: красная, оранжевая, жёлтая, фиолетовая. Нормируются.")]
+        [SerializeField] private float[] _tierWeights = { 1f };
 
         /// <summary>Номер уровня.</summary>
         public int Number => _number;
@@ -43,79 +52,83 @@ namespace ShapesBattler.Content
         /// <summary>Разовый бонус золотом за первую победу (карточка <c>gdd/40-progression/economy.md</c>).</summary>
         public double FirstClearGold => _firstClearGold;
 
-        /// <summary>
-        /// Собирает уровень для боя. <paramref name="enemyOrder"/> — враги в порядке типов; враг волны, которого нет в
-        /// этом списке, или ступень за пределами <paramref name="tierCount"/> — ошибка авторинга. Вид толпы —
-        /// тип × <paramref name="tierCount"/> + ступень.
-        /// </summary>
-        public LevelPlan ToPlan(IReadOnlyList<EnemyDefinition> enemyOrder, int tierCount)
-        {
-            if (tierCount < 1) throw new ArgumentOutOfRangeException(nameof(tierCount), tierCount, null);
-            if (enemyOrder == null) throw new ArgumentNullException(nameof(enemyOrder));
-            if (_waves == null || _waves.Length == 0) throw new InvalidOperationException($"{name}: level has no waves.");
-            if (!(_firstClearGold >= 0d)) throw new InvalidOperationException($"{name}: first clear gold must be non-negative, got {_firstClearGold}.");
+        /// <summary>Сколько врагов в армии.</summary>
+        public int ArmySize => _armySize;
 
-            var waves = new WavePlan[_waves.Length];
-            for (int w = 0; w < _waves.Length; w++)
+        /// <summary>Множители уровня поверх видов толпы.</summary>
+        public KineticLevelScale Scale => new KineticLevelScale { Hp = _hpMultiplier, Gold = _goldMultiplier };
+
+        /// <summary>
+        /// Число врагов каждого вида толпы (тип × <paramref name="tierCount"/> + ступень). Доли — произведение весов типа
+        /// и ступени, целые — наибольшим остатком, сумма ровно <see cref="ArmySize"/>.
+        /// </summary>
+        public int[] KindCounts(int typeCount, int tierCount)
+        {
+            Validate(typeCount, tierCount);
+
+            int kinds = typeCount * tierCount;
+            var shares = new double[kinds];
+            double total = 0d;
+            for (int kind = 0; kind < kinds; kind++)
             {
-                var counts = new int[enemyOrder.Count * tierCount];
-                foreach (EnemyCount entry in _waves[w].Enemies)
+                shares[kind] = Weight(_typeWeights, kind / tierCount) * Weight(_tierWeights, kind % tierCount);
+                total += shares[kind];
+            }
+
+            var counts = new int[kinds];
+            var remainders = new double[kinds];
+            int placed = 0;
+            for (int kind = 0; kind < kinds; kind++)
+            {
+                double exact = _armySize * shares[kind] / total;
+                counts[kind] = (int)Math.Floor(exact);
+                remainders[kind] = exact - counts[kind];
+                placed += counts[kind];
+            }
+
+            // Остаток по одному — видам с наибольшей дробью; при равенстве меньший индекс, раскладка детерминирована.
+            for (; placed < _armySize; placed++)
+            {
+                int best = 0;
+                for (int kind = 1; kind < kinds; kind++)
                 {
-                    int type = IndexOf(enemyOrder, entry.Enemy);
-                    if (type < 0)
-                        throw new InvalidOperationException($"{name}: wave {w + 1} lists an enemy that the battle config does not know.");
-                    if (entry.Tier < 0 || entry.Tier >= tierCount)
-                        throw new InvalidOperationException($"{name}: wave {w + 1} asks for tier {entry.Tier + 1}, the battle has {tierCount}.");
-                    counts[type * tierCount + entry.Tier] += entry.Count;
+                    if (remainders[kind] > remainders[best]) best = kind;
                 }
 
-                waves[w] = new WavePlan(counts, _waves[w].MaxDelay);
+                counts[best]++;
+                remainders[best] = -1d;
             }
 
-            return new LevelPlan(_number, _hpMultiplier, _goldMultiplier, waves);
+            return counts;
         }
 
-        private static int IndexOf(IReadOnlyList<EnemyDefinition> enemies, EnemyDefinition enemy)
+        /// <summary>Бросает, если уровень собран неверно под конфиг с этим числом типов и ступеней.</summary>
+        public void Validate(int typeCount, int tierCount)
         {
-            if (enemy == null) return -1;
-            for (int i = 0; i < enemies.Count; i++)
+            if (_number <= 0) throw new InvalidOperationException($"{name}: level numbers start at 1, got {_number}.");
+            if (_armySize <= 0) throw new InvalidOperationException($"{name}: the army must have soldiers, got {_armySize}.");
+            if (!(_hpMultiplier > 0f)) throw new InvalidOperationException($"{name}: HP multiplier must be positive.");
+            if (!(_goldMultiplier >= 0f)) throw new InvalidOperationException($"{name}: gold multiplier must be non-negative.");
+            if (!(_firstClearGold >= 0d)) throw new InvalidOperationException($"{name}: first clear gold must be non-negative.");
+            CheckWeights(_typeWeights, typeCount, "type");
+            CheckWeights(_tierWeights, tierCount, "tier");
+        }
+
+        private void CheckWeights(float[] weights, int limit, string what)
+        {
+            if (weights == null || weights.Length == 0) throw new InvalidOperationException($"{name}: no {what} weights.");
+            if (weights.Length > limit) throw new InvalidOperationException($"{name}: {weights.Length} {what} weights, the battle has {limit}.");
+            float sum = 0f;
+            foreach (float weight in weights)
             {
-                if (enemies[i] == enemy) return i;
+                if (!(weight >= 0f)) throw new InvalidOperationException($"{name}: a {what} weight is negative or broken.");
+                sum += weight;
             }
 
-            return -1;
+            if (!(sum > 0f)) throw new InvalidOperationException($"{name}: {what} weights sum to zero.");
         }
 
-        /// <summary>Одна волна: состав и наибольшая пауза после прошлой.</summary>
-        [Serializable]
-        public sealed class Wave
-        {
-            [Tooltip("Через сколько секунд после прошлой волны эта выходит, даже если арена не зачищена. Зачистка выпускает её сразу.")]
-            [SerializeField] private float _maxDelay = 12f;
-
-            [Tooltip("Кто и сколько в волне.")]
-            [SerializeField] private EnemyCount[] _enemies = Array.Empty<EnemyCount>();
-
-            public float MaxDelay => _maxDelay;
-            public EnemyCount[] Enemies => _enemies;
-        }
-
-        /// <summary>Сколько врагов одного типа в волне.</summary>
-        [Serializable]
-        public sealed class EnemyCount
-        {
-            [Tooltip("Тип врага.")]
-            [SerializeField] private EnemyDefinition _enemy;
-
-            [Tooltip("Сколько их.")]
-            [SerializeField] private int _count = 1;
-
-            [Tooltip("Ступень HP с нуля: 0 — младшая. Читается цветом фигуры.")]
-            [SerializeField] private int _tier;
-
-            public EnemyDefinition Enemy => _enemy;
-            public int Count => _count;
-            public int Tier => _tier;
-        }
+        /// <summary>Вес по индексу; за концом списка — ноль: короткий список весов значит «старших нет».</summary>
+        private static double Weight(float[] weights, int index) => index < weights.Length ? weights[index] : 0d;
     }
 }

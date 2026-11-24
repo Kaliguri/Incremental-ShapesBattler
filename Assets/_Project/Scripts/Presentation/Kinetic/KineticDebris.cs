@@ -1,4 +1,5 @@
 using System;
+using ShapesBattler.Content;
 using ShapesBattler.Presentation.Vfx;
 using ShapesBattler.Sim.Kinetic;
 using Unity.Collections;
@@ -8,57 +9,6 @@ using Random = Unity.Mathematics.Random;
 
 namespace ShapesBattler.Presentation.Kinetic
 {
-    /// <summary>Числа разрушения тел: когда тело распадается, когда откалывается, сколько всё живёт и сколько влезает.</summary>
-    [Serializable]
-    public sealed class KineticDebrisSettings
-    {
-        [Tooltip("Перебор урона в долях HP, начиная с которого тело распадается на куски, а не отлетает трупом.")]
-        [SerializeField] private float _shatterOverkill = 2f;
-
-        [Tooltip("Скорость удара, м/с, начиная с которой тело распадается на куски, а не отлетает трупом.")]
-        [SerializeField] private float _shatterSpeed = 20f;
-
-        [Tooltip("Скорость удара, м/с, начиная с которой от отлетающего трупа откалываются небольшие куски.")]
-        [SerializeField] private float _chipSpeed = 4f;
-
-        [Tooltip("Сколько секунд труп лежит целым, прежде чем начать таять.")]
-        [SerializeField] private float _corpseLie = 6f;
-
-        [Tooltip("За сколько секунд труп тает в землю.")]
-        [SerializeField] private float _corpseMelt = 3f;
-
-        [Tooltip("Сколько секунд живёт осколок.")]
-        [SerializeField] private float _shardLife = 3f;
-
-        [Tooltip("Гравитация трупов и осколков, м/с².")]
-        [SerializeField] private float _gravity = 25f;
-
-        [Tooltip("Потолок трупов на арене: новый вытесняет самый старый.")]
-        [SerializeField] private int _maxCorpses = 1500;
-
-        [Tooltip("Потолок осколков на арене: новый вытесняет самый старый.")]
-        [SerializeField] private int _maxShards = 4000;
-
-        public float ShatterOverkill => _shatterOverkill;
-        public float ShatterSpeed => _shatterSpeed;
-        public float ChipSpeed => _chipSpeed;
-        public float CorpseLie => _corpseLie;
-        public float CorpseMelt => _corpseMelt;
-        public float ShardLife => _shardLife;
-        public float Gravity => _gravity;
-        public int MaxCorpses => _maxCorpses;
-        public int MaxShards => _maxShards;
-
-        public void Validate()
-        {
-            if (!(_shatterOverkill >= 0f && _shatterSpeed > 0f && _chipSpeed >= 0f))
-                throw new InvalidOperationException("Debris: broken shatter or chip thresholds.");
-            if (!(_corpseLie >= 0f && _corpseMelt > 0f && _shardLife > 0f && _gravity > 0f))
-                throw new InvalidOperationException("Debris: broken lifetimes or gravity.");
-            if (_maxCorpses <= 0 || _maxShards <= 0) throw new InvalidOperationException("Debris: pool caps must be positive.");
-        }
-    }
-
     /// <summary>
     /// Разрушение тел целиком в показе. Обычно убитое тело отлетает по импульсу удара целым трупом, кувыркается, а
     /// от сильного удара от него откалываются небольшие куски; ложится тёмным плоским трупом и долго лежит. Только
@@ -80,7 +30,7 @@ namespace ShapesBattler.Presentation.Kinetic
         private const float CorpseKeep = 0.4f;
 
         private readonly KineticDebrisSettings _settings;
-        private readonly KineticStandConfig _config;
+        private readonly IKineticArmyLook _kinds;
         private readonly KineticTheme _theme;
         private readonly InstanceBatch[] _batches;
         private readonly Corpse[] _corpses;
@@ -89,11 +39,15 @@ namespace ShapesBattler.Presentation.Kinetic
         private int _nextShard;
         private Random _random = new Random(0x5EEDu);
 
-        public KineticDebris(KineticStandConfig config, Mesh[] typeMeshes, Material material, Bounds bounds)
+        /// <param name="settings">Числа разрушения.</param>
+        /// <param name="theme">Цвета: земля, в которую темнеют трупы.</param>
+        /// <param name="kinds">Как выглядит каждый вид толпы.</param>
+        /// <param name="typeMeshes">Сетка каждого типа по номеру типа.</param>
+        public KineticDebris(KineticDebrisSettings settings, KineticTheme theme, IKineticArmyLook kinds, Mesh[] typeMeshes, Material material, Bounds bounds)
         {
-            _config = config;
-            _settings = config.Debris;
-            _theme = config.Theme;
+            _kinds = kinds;
+            _settings = settings;
+            _theme = theme;
             _batches = new InstanceBatch[typeMeshes.Length];
             for (int i = 0; i < typeMeshes.Length; i++) _batches[i] = new InstanceBatch(typeMeshes[i], material, true, bounds);
             _corpses = new Corpse[_settings.MaxCorpses];
@@ -207,9 +161,9 @@ namespace ShapesBattler.Presentation.Kinetic
 
         private void Kill(KineticEvent e)
         {
-            int type = e.EnemyKind / _config.TierCount;
-            KineticEnemyType enemy = _config.TypeOf(e.EnemyKind);
-            Color color = _theme.Tier(_config.TierOf(e.EnemyKind));
+            int type = e.EnemyKind / _kinds.TierCount;
+            KineticEnemyType enemy = _kinds.TypeOf(e.EnemyKind);
+            Color color = _kinds.TierColor(_kinds.TierOf(e.EnemyKind));
             var size = new Vector3(enemy.Size.x, enemy.Size.y, enemy.Size.x);
             var center = new Vector3(e.Position.x, e.Height + size.y * 0.5f, e.Position.y);
             float speed = math.length(e.Direction);

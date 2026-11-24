@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace ShapesBattler.Presentation.Kinetic
+namespace ShapesBattler.Content
 {
     /// <summary>
     /// Цвета мира боя кинетика: земля, герой, ступени врагов, снаряды и эффекты. Одна тема — один ассет: тёмную и

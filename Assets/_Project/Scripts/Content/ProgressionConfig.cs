@@ -131,7 +131,7 @@ namespace ShapesBattler.Content
         [Tooltip("Позиция на холсте в шагах сетки; ось Y смотрит вниз, корень в (0, 0).")]
         [SerializeField] private Vector2 _position;
 
-        [Tooltip("Какую величину мага двигает узел.")]
+        [Tooltip("Какую величину героя двигает узел.")]
         [SerializeField] private UpgradeStat _stat;
 
         [Tooltip("Механики узла в бою ещё нет: виден на холсте, но не покупается.")]
@@ -139,6 +139,12 @@ namespace ShapesBattler.Content
 
         [Tooltip("Уровни по порядку: цена и вклад каждого. У корня уровней нет.")]
         [SerializeField] private UpgradeLevel[] _levels = Array.Empty<UpgradeLevel>();
+
+        [Tooltip("Бонус за максимальный уровень (ГД-решение 2026-11-23/32): какой стат он двигает; None — бонуса нет.")]
+        [SerializeField] private UpgradeStat _bonusStat;
+
+        [Tooltip("Вклад бонуса по правилу его стата; действует, только пока узел прокачан до конца.")]
+        [SerializeField] private float _bonusValue;
 
         /// <summary>Строковый id узла.</summary>
         public string Id => _id;
@@ -164,6 +170,18 @@ namespace ShapesBattler.Content
         /// <summary>Уровни узла по порядку.</summary>
         public IReadOnlyList<UpgradeLevel> Levels => _levels;
 
+        /// <summary>Есть ли у узла бонус за максимальный уровень.</summary>
+        public bool HasBonus => _bonusStat != UpgradeStat.None;
+
+        /// <summary>Стат бонуса за максимальный уровень; <see cref="UpgradeStat.None"/> — бонуса нет.</summary>
+        public UpgradeStat BonusStat => _bonusStat;
+
+        /// <summary>Вклад бонуса за максимальный уровень по правилу его стата.</summary>
+        public float BonusValue => _bonusValue;
+
+        /// <summary>Лок-ключ строки бонуса; <c>{0}</c> — вклад бонуса.</summary>
+        public string BonusKey => _id + ".bonus";
+
         /// <summary>Сколько уровней можно купить.</summary>
         public int MaxLevel => _levels.Length;
 
@@ -186,8 +204,8 @@ namespace ShapesBattler.Content
 
             if (IsRoot)
             {
-                if (_levels.Length != 0 || _stat != UpgradeStat.None)
-                    throw new InvalidOperationException($"{owner}: the root '{_id}' must have no levels and no stat.");
+                if (_levels.Length != 0 || _stat != UpgradeStat.None || HasBonus)
+                    throw new InvalidOperationException($"{owner}: the root '{_id}' must have no levels, no stat and no bonus.");
                 return;
             }
 
@@ -201,6 +219,9 @@ namespace ShapesBattler.Content
                 if (float.IsNaN(level.Value) || float.IsInfinity(level.Value))
                     throw new InvalidOperationException($"{owner}: '{_id}' level {i + 1} has a broken value.");
             }
+
+            if (HasBonus && (float.IsNaN(_bonusValue) || float.IsInfinity(_bonusValue)))
+                throw new InvalidOperationException($"{owner}: '{_id}' has a broken max-level bonus.");
         }
     }
 

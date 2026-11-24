@@ -6,6 +6,7 @@ using ShapesBattler.Core.Timing;
 using ShapesBattler.Meta;
 using ShapesBattler.Meta.Save;
 using ShapesBattler.Sim.Battle;
+using ShapesBattler.Sim.Kinetic;
 
 namespace ShapesBattler.Balance
 {
@@ -92,7 +93,7 @@ namespace ShapesBattler.Balance
     /// конца отпущенного времени. Отвечает на вопрос «минута → уровень».
     /// </summary>
     /// <remarks>
-    /// Роадмап фазы 6, ритм — карточка <c>gdd/40-progression/economy.md</c>. Бот гоняет те же <see cref="BattleSim"/>
+    /// Роадмап фаз 6 и 8, ритм — карточка <c>gdd/40-progression/economy.md</c>. Бот гоняет те же <see cref="KineticSim"/>
     /// и <see cref="Progression"/>, что игра: другого пути от покупки к силе нет, и расхождение «бот видит одно,
     /// игрок другое» невозможно. Сейв пишется во временную папку, сейв игрока не трогается. Политика жадная и
     /// глупая нарочно: если ритм держится у неё, игрок с головой его не сломает, а кривую, где бот застревает,
@@ -112,7 +113,7 @@ namespace ShapesBattler.Balance
             var progression = new Progression(battle, tree, profile, new ProfileStore(directory, "bot"));
             progression.Load();
 
-            using var sim = new BattleSim(battle.Capacity, battle.ToCrowdParams(SimTime.TickDuration), battle.ToKinds(), battle.ToEnemyStats(), battle.ToRules());
+            using KineticSim sim = MakeSim(battle);
             try
             {
                 float time = 0f;
@@ -122,11 +123,10 @@ namespace ShapesBattler.Balance
                 {
                     LevelDefinition level = Frontier(progression);
                     progression.SelectLevel(level.Number);
-                    sim.Begin(battle.Plan(level), progression.Snapshot().Loadout, seed++);
-                    for (int tick = 0; tick < capTicks && sim.Outcome == BattleOutcome.None; tick += 30) sim.Step(30);
+                    Fight(sim, battle, level, progression.Snapshot().Loadout, seed++, capTicks);
 
                     AttemptEnd end = sim.Outcome == BattleOutcome.Victory ? AttemptEnd.Victory : AttemptEnd.Defeat;
-                    AttemptResult result = progression.Settle(level, end, sim.Total.Gold);
+                    AttemptResult result = progression.Settle(level, end, sim.Gold);
                     float start = time;
                     time += sim.Elapsed + options.OverheadPerAttempt;
                     if (end == AttemptEnd.Victory && !run.FirstClears.ContainsKey(level.Number)) run.FirstClears[level.Number] = time;
@@ -155,12 +155,26 @@ namespace ShapesBattler.Balance
         }
 
         /// <summary>Доход в минуту на уровне со снимком: для проверки анти-гринда (передовой должен платить больше).</summary>
-        public static double GoldPerMinute(BattleConfig battle, LevelDefinition level, HeroLoadout loadout, double attemptGold, float overhead, uint seed)
+        public static double GoldPerMinute(BattleConfig battle, LevelDefinition level, KineticLoadout loadout, double attemptGold, float overhead, uint seed)
         {
-            using var sim = new BattleSim(battle.Capacity, battle.ToCrowdParams(SimTime.TickDuration), battle.ToKinds(), battle.ToEnemyStats(), battle.ToRules());
-            sim.Begin(battle.Plan(level), loadout, seed);
-            for (int tick = 0; tick < SimTime.TickRate * 300 && sim.Outcome == BattleOutcome.None; tick += 30) sim.Step(30);
-            return (sim.Total.Gold + attemptGold) / ((sim.Elapsed + overhead) / 60.0);
+            using KineticSim sim = MakeSim(battle);
+            Fight(sim, battle, level, loadout, seed, SimTime.TickRate * 300);
+            return (sim.Gold + attemptGold) / ((sim.Elapsed + overhead) / 60.0);
+        }
+
+        /// <summary>Сим боя игры: тот же конфиг и та же арена, что у <c>Presentation/Battle/BattleLoop</c>.</summary>
+        public static KineticSim MakeSim(BattleConfig battle) =>
+            new KineticSim(battle.Capacity, battle.ToCrowdParams(SimTime.TickDuration), battle.ToKinds(), battle.ToStats(), battle.ToPhysics(), battle.ToRules());
+
+        /// <summary>Одна попытка: армия уровня в строю, бот жмёт навыки, пока не будет исхода или потолка тиков.</summary>
+        public static void Fight(KineticSim sim, BattleConfig battle, LevelDefinition level, KineticLoadout loadout, uint seed, int capTicks)
+        {
+            sim.Deploy(battle.DeployArmy(level), Unity.Mathematics.float2.zero, BattleConfig.HeroFacing, loadout, level.Scale, seed);
+            for (int tick = 0; tick < capTicks && sim.Outcome == BattleOutcome.None; tick += BotPilot.TicksPerDecision)
+            {
+                BotPilot.Cast(sim);
+                sim.Step(BotPilot.TicksPerDecision);
+            }
         }
 
         /// <summary>Наибольший открытый уровень.</summary>

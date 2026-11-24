@@ -19,11 +19,11 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 1232138240
-    m_Localized: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C {0}"
+    m_Localized: "\u0423\u0420\u041E\u0412\u0415\u041D\u042C {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 1307635712
-    m_Localized: "\u041F\u043E\u043B\u0438\u0433\u043E\u043D"
+    m_Localized: "\u041F\u041E\u041B\u0418\u0413\u041E\u041D"
     m_Metadata:
       m_Items: []
   - m_Id: 1307635713
@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1307635714
-    m_Localized: "\u0417\u043E\u043B\u043E\u0442\u043E: {0}"
+    m_Localized: "+{0} \u0437\u043E\u043B\u043E\u0442\u0430"
     m_Metadata:
       m_Items: []
   - m_Id: 162756467683328
@@ -40,6 +40,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 162756538986496
     m_Localized: "\u0412\u044B\u0439\u0442\u0438"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615163366535168
+    m_Localized: "1 \u041F\u0420\u041E\u0422\u0418\u0412 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615163437838336
+    m_Localized: "\u041C\u0435\u043D\u044E"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615163437838337
+    m_Localized: "\u041E\u0434\u0438\u043D \u043F\u0440\u043E\u0442\u0438\u0432 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 615163437838338
+    m_Localized: "\u0412 \u0431\u043E\u0439"
     m_Metadata:
       m_Items: []
   references:

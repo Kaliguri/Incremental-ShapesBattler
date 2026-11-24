@@ -147,6 +147,7 @@ namespace ShapesBattler.Presentation.Game
             _slots.Build(meta);
             _dialog.Build(meta);
             _battle.Initialize();
+            _battle.SetCastMode(_settingsApplier.Current.CastMode);
 
             _devLevels.AddRange(_battleConfig.Levels);
             _devLevels.Add(_battleConfig.ProvingGround);
@@ -170,6 +171,7 @@ namespace ShapesBattler.Presentation.Game
             if (_slotOpen) _progression.SaveNow();
             LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
             _settingsApplier.Applied -= ApplyTheme;
+            _settingsApplier.Applied -= ApplyCastMode;
             _battle.AttemptEnded -= OnAttemptEnded;
             _battle.StatsMeasured -= _dev.ShowStats;
         }
@@ -178,6 +180,7 @@ namespace ShapesBattler.Presentation.Game
         {
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             _settingsApplier.Applied += ApplyTheme;
+            _settingsApplier.Applied += ApplyCastMode;
 
             _menu.ContinueRequested += OpenSlot;
             _menu.NewGameRequested += () => Enter(GameMode.Slots);
@@ -197,7 +200,7 @@ namespace ShapesBattler.Presentation.Game
 
             _tree.BackRequested += OnTreeBack;
 
-            _hud.ExitRequested += OpenPause;
+            _hud.MenuRequested += OpenPause;
             _pause.OpenRequested += OpenPause;
             _pause.ResumeRequested += ClosePause;
             _pause.SurrenderRequested += () => _dialog.Show(MetaText.DialogSurrenderTitle, MetaText.DialogSurrenderBody, Retreat);
@@ -322,10 +325,14 @@ namespace ShapesBattler.Presentation.Game
             Quit();
         }
 
-        /// <summary>Esc или кнопка меню в бою: бой держится, открывается меню паузы.</summary>
+        /// <summary>
+        /// Esc или кнопка меню в бою: бой держится, открывается меню паузы. Взведённый навык классического режима Esc
+        /// сперва снимает — пауза открывается вторым нажатием (ГД-решение 2026-11-24/1).
+        /// </summary>
         private void OpenPause()
         {
             if (_mode != GameMode.Battle || !_battle.Running || _pause.Visible) return;
+            if (_battle.CancelArmedCast()) return;
 
             _battle.SetHeld(true);
             _pause.SetVisible(true);
@@ -359,6 +366,8 @@ namespace ShapesBattler.Presentation.Game
         }
 
         private void AskQuit() => _dialog.Show(MetaText.DialogQuitTitle, MetaText.DialogQuitBody, Quit);
+
+        private void ApplyCastMode() => _battle.SetCastMode(_settingsApplier.Current.CastMode);
 
         private void ApplyTheme() => BeamStyle.ApplyTheme(_document.rootVisualElement, _settingsApplier.Current.Theme, _settingsApplier.Current.Accent);
 

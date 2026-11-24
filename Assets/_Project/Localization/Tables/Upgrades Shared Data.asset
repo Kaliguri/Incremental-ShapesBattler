@@ -15,14 +15,6 @@ MonoBehaviour:
   m_TableCollectionName: Upgrades
   m_TableCollectionNameGuidString: 0b4577395534e0b49b53f0adb7381610
   m_Entries:
-  - m_Id: 342945792
-    m_Key: upgrade.fireball.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 376500224
-    m_Key: upgrade.fireball.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 376500225
     m_Key: upgrade.damage.name
     m_Metadata:
@@ -39,30 +31,6 @@ MonoBehaviour:
     m_Key: upgrade.tempo.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694531
-    m_Key: upgrade.pierce.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694532
-    m_Key: upgrade.pierce.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694533
-    m_Key: upgrade.explosion.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694534
-    m_Key: upgrade.explosion.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694535
-    m_Key: upgrade.multishot.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694536
-    m_Key: upgrade.multishot.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 380694537
     m_Key: upgrade.hp.name
     m_Metadata:
@@ -71,36 +39,12 @@ MonoBehaviour:
     m_Key: upgrade.hp.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694539
-    m_Key: upgrade.regen.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694540
-    m_Key: upgrade.regen.desc
-    m_Metadata:
-      m_Items: []
   - m_Id: 380694541
     m_Key: upgrade.dodge.name
     m_Metadata:
       m_Items: []
   - m_Id: 380694542
     m_Key: upgrade.dodge.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694543
-    m_Key: upgrade.dash.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694544
-    m_Key: upgrade.dash.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694545
-    m_Key: upgrade.counter_shot.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380694546
-    m_Key: upgrade.counter_shot.desc
     m_Metadata:
       m_Items: []
   - m_Id: 380694547
@@ -119,148 +63,264 @@ MonoBehaviour:
     m_Key: upgrade.attempt_gold.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694551
-    m_Key: upgrade.cone.name
+  - m_Id: 452405861871616
+    m_Key: upgrade.kinetic.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694552
-    m_Key: upgrade.cone.desc
+  - m_Id: 452405945757696
+    m_Key: upgrade.kinetic.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694553
-    m_Key: upgrade.cone_damage.name
+  - m_Id: 452405945757697
+    m_Key: upgrade.knockback.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694554
-    m_Key: upgrade.cone_damage.desc
+  - m_Id: 452405945757698
+    m_Key: upgrade.knockback.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694555
-    m_Key: upgrade.cone_range.name
+  - m_Id: 452405945757699
+    m_Key: upgrade.fist.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694556
-    m_Key: upgrade.cone_range.desc
+  - m_Id: 452405945757700
+    m_Key: upgrade.fist.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694557
-    m_Key: upgrade.cone_angle.name
+  - m_Id: 452405945757701
+    m_Key: upgrade.fist_width.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694558
-    m_Key: upgrade.cone_angle.desc
+  - m_Id: 452405945757702
+    m_Key: upgrade.fist_width.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694559
-    m_Key: upgrade.cone_cooldown.name
+  - m_Id: 452405945757703
+    m_Key: upgrade.fist_cooldown.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694560
-    m_Key: upgrade.cone_cooldown.desc
+  - m_Id: 452405945757704
+    m_Key: upgrade.fist_cooldown.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694561
-    m_Key: upgrade.hail.name
+  - m_Id: 452405945757705
+    m_Key: upgrade.shield.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694562
-    m_Key: upgrade.hail.desc
+  - m_Id: 452405945757706
+    m_Key: upgrade.shield.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694563
-    m_Key: upgrade.hail_arrows.name
+  - m_Id: 452405945757707
+    m_Key: upgrade.shield_regen.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694564
-    m_Key: upgrade.hail_arrows.desc
+  - m_Id: 452405945757708
+    m_Key: upgrade.shield_regen.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694565
-    m_Key: upgrade.hail_damage.name
+  - m_Id: 452405945757709
+    m_Key: upgrade.mana.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694566
-    m_Key: upgrade.hail_damage.desc
+  - m_Id: 452405945757710
+    m_Key: upgrade.mana.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694567
-    m_Key: upgrade.hail_cooldown.name
+  - m_Id: 452405945757711
+    m_Key: upgrade.mana_regen.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694568
-    m_Key: upgrade.hail_cooldown.desc
+  - m_Id: 452405945757712
+    m_Key: upgrade.mana_regen.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694569
-    m_Key: upgrade.railgun.name
+  - m_Id: 452405945757713
+    m_Key: upgrade.telekinesis.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694570
-    m_Key: upgrade.railgun.desc
+  - m_Id: 452405945757714
+    m_Key: upgrade.telekinesis.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694571
-    m_Key: upgrade.railgun_length.name
+  - m_Id: 452405945757715
+    m_Key: upgrade.telekinesis_radius.name
     m_Metadata:
       m_Items: []
-  - m_Id: 380694572
-    m_Key: upgrade.railgun_length.desc
+  - m_Id: 452405945757716
+    m_Key: upgrade.telekinesis_radius.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 380694573
-    m_Key: upgrade.railgun_width.name
+  - m_Id: 452405945757717
+    m_Key: upgrade.telekinesis_cooldown.name
     m_Metadata:
       m_Items: []
-  - m_Id: 384888832
-    m_Key: upgrade.railgun_width.desc
+  - m_Id: 452405945757718
+    m_Key: upgrade.telekinesis_cooldown.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 384888833
-    m_Key: upgrade.railgun_damage.name
+  - m_Id: 452405945757719
+    m_Key: upgrade.flow.name
     m_Metadata:
       m_Items: []
-  - m_Id: 384888834
-    m_Key: upgrade.railgun_damage.desc
+  - m_Id: 452405945757720
+    m_Key: upgrade.flow.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 384888835
-    m_Key: upgrade.railgun_cooldown.name
+  - m_Id: 452405945757721
+    m_Key: upgrade.flow_duration.name
     m_Metadata:
       m_Items: []
-  - m_Id: 384888836
-    m_Key: upgrade.railgun_cooldown.desc
+  - m_Id: 452405945757722
+    m_Key: upgrade.flow_duration.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 384888837
-    m_Key: upgrade.haste.name
+  - m_Id: 452405945757723
+    m_Key: upgrade.flow_radius.name
     m_Metadata:
       m_Items: []
-  - m_Id: 384888838
-    m_Key: upgrade.haste.desc
+  - m_Id: 452405945757724
+    m_Key: upgrade.flow_radius.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 384888839
-    m_Key: upgrade.haste_duration.name
+  - m_Id: 452405945757725
+    m_Key: upgrade.flow_cooldown.name
     m_Metadata:
       m_Items: []
-  - m_Id: 384888840
-    m_Key: upgrade.haste_duration.desc
+  - m_Id: 452405945757726
+    m_Key: upgrade.flow_cooldown.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 384888841
-    m_Key: upgrade.haste_strength.name
+  - m_Id: 452405945757727
+    m_Key: upgrade.reflect.name
     m_Metadata:
       m_Items: []
-  - m_Id: 384888842
-    m_Key: upgrade.haste_strength.desc
+  - m_Id: 452405945757728
+    m_Key: upgrade.reflect.desc
     m_Metadata:
       m_Items: []
-  - m_Id: 384888843
-    m_Key: upgrade.haste_cooldown.name
+  - m_Id: 452405945757729
+    m_Key: upgrade.vortex.name
     m_Metadata:
       m_Items: []
-  - m_Id: 384888844
-    m_Key: upgrade.haste_cooldown.desc
+  - m_Id: 452405945757730
+    m_Key: upgrade.vortex.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757731
+    m_Key: upgrade.vortex_duration.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757732
+    m_Key: upgrade.vortex_duration.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757733
+    m_Key: upgrade.vortex_radius.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757734
+    m_Key: upgrade.vortex_radius.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757735
+    m_Key: upgrade.vortex_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757736
+    m_Key: upgrade.vortex_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757737
+    m_Key: upgrade.damage.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757738
+    m_Key: upgrade.tempo.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757739
+    m_Key: upgrade.knockback.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757740
+    m_Key: upgrade.fist.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757741
+    m_Key: upgrade.fist_width.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757742
+    m_Key: upgrade.fist_cooldown.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757743
+    m_Key: upgrade.shield.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757744
+    m_Key: upgrade.shield_regen.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757745
+    m_Key: upgrade.hp.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757746
+    m_Key: upgrade.mana.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757747
+    m_Key: upgrade.mana_regen.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757748
+    m_Key: upgrade.dodge.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757749
+    m_Key: upgrade.telekinesis_radius.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757750
+    m_Key: upgrade.telekinesis_cooldown.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757751
+    m_Key: upgrade.flow_duration.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757752
+    m_Key: upgrade.flow_radius.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757753
+    m_Key: upgrade.flow_cooldown.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757754
+    m_Key: upgrade.reflect.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757755
+    m_Key: upgrade.kill_gold.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757756
+    m_Key: upgrade.attempt_gold.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757757
+    m_Key: upgrade.vortex_duration.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757758
+    m_Key: upgrade.vortex_radius.bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757759
+    m_Key: upgrade.vortex_cooldown.bonus
     m_Metadata:
       m_Items: []
   m_Metadata:

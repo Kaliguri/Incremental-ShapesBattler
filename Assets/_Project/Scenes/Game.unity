@@ -156,7 +156,9 @@ MonoBehaviour:
   _progression: {fileID: 11400000, guid: dccc933c1c4271e42bc76f94357853ea, type: 2}
   _vfx: {fileID: 11400000, guid: 9b2fddafc65d8424ab1dcabb30dc92d3, type: 2}
   _mainCamera: {fileID: 366461189}
-  _battleCamera: {fileID: 1755405376}
+  _cameraFollow: {fileID: 1755405377}
+  _cameraAnchor: {fileID: 1969278361}
+  _floor: {fileID: 1806673465}
   _hudDocument: {fileID: 1352392669}
   _hudStyles:
   - {fileID: 7433441132597879392, guid: abab3385e5734c640a106b785146178f, type: 3}
@@ -579,6 +581,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1755405376}
   - component: {fileID: 1755405375}
+  - component: {fileID: 1755405377}
   m_Layer: 0
   m_Name: Battle Camera
   m_TagString: Untagged
@@ -606,7 +609,7 @@ MonoBehaviour:
   m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
-    TrackingTarget: {fileID: 0}
+    TrackingTarget: {fileID: 1969278361}
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
@@ -644,6 +647,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1755405377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1755405374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b617507da6d07e749b7efdb34e1173e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineFollow
+  TrackerSettings:
+    BindingMode: 4
+    PositionDamping: {x: 1, y: 1, z: 1}
+    AngularDampingMode: 0
+    RotationDamping: {x: 1, y: 1, z: 1}
+    QuaternionDamping: 1
+  FollowOffset: {x: 0, y: 57, z: -18.5}
 --- !u!1 &1806673464
 GameObject:
   m_ObjectHideFlags: 0
@@ -734,6 +756,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1969278360
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1969278361}
+  m_Layer: 0
+  m_Name: Camera Anchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1969278361
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1969278360}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -745,3 +798,4 @@ SceneRoots:
   - {fileID: 1352392670}
   - {fileID: 249560453}
   - {fileID: 398404948}
+  - {fileID: 1969278361}

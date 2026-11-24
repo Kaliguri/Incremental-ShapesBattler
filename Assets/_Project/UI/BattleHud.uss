@@ -1,58 +1,9 @@
-/* Экран боя. Палитра — с мейн-сайта Макса: тёплый янтарь на угольном фоне. Кнопки dev-панели — из CrowdStandHud.uss. */
+/* HUD боя кинетика по странице «6 GUI боя» вайрфреймов (ГД 2026-11-23/29, /30, /32, /33). Сейф-зона 64×40 при
+   1920×1080 (ГД /29). Цвета — переменные темы Beam: палитра и акцент переключаются в настройках. Кнопки dev-панели —
+   из CrowdStandHud.uss. */
 
 .battle-hidden {
     display: none;
-}
-
-.battle-top {
-    position: absolute;
-    top: 16px;
-    left: 0;
-    right: 0;
-    align-items: center;
-}
-
-.battle-title {
-    color: rgb(28, 25, 23);
-    font-size: 20px;
-    -unity-font-style: bold;
-    margin-bottom: 6px;
-}
-
-.battle-hp {
-    width: 320px;
-    height: 22px;
-    background-color: rgba(28, 25, 23, 0.85);
-    border-radius: 6px;
-    overflow: hidden;
-    justify-content: center;
-}
-
-.battle-hp-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 100%;
-    background-color: rgb(220, 64, 52);
-}
-
-.battle-hp-label {
-    color: rgb(245, 244, 242);
-    font-size: 13px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-
-.battle-gold {
-    margin-top: 6px;
-    color: rgb(180, 112, 8);
-    font-size: 18px;
-    -unity-font-style: bold;
-}
-
-.battle-dev {
-    top: 120px;
 }
 
 .screen {
@@ -63,15 +14,112 @@
     bottom: 0;
 }
 
-.battle-controls {
+.battle-dev {
+    top: 120px;
+}
+
+/* ---------- Верх: уровень слева, счётчик армии по центру, темп справа ---------- */
+
+.battle-level {
     position: absolute;
-    right: 16px;
-    bottom: 16px;
-    width: 340px;
+    left: 64px;
+    top: 40px;
+}
+
+.battle-army {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.battle-tempo {
+    position: absolute;
+    right: 64px;
+    top: 40px;
     flex-direction: row;
-    padding: 8px;
-    background-color: rgba(28, 25, 23, 0.88);
-    border-radius: 10px;
+    align-items: center;
+}
+
+.battle-tempo .beam-button {
+    min-width: 64px;
+    height: 48px;
+    margin-left: 8px;
+    padding: 0 12px;
+}
+
+.battle-tempo .beam-button__label {
+    font-size: 20px;
+}
+
+.battle-tempo__menu .beam-hotkey__key {
+    margin-left: 8px;
+}
+
+/* ---------- Низ слева: полосы ресурсов и клетки навыков ---------- */
+
+.battle-bottom {
+    position: absolute;
+    left: 64px;
+    bottom: 40px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.battle-bars {
+    width: 380px;
+    margin-right: 26px;
+}
+
+.battle-bars .resource-bar__label {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    -unity-text-align: middle-left;
+}
+
+.battle-skills__row {
+    flex-direction: row;
+}
+
+.battle-skills__row--future .skill-cell {
+    margin-bottom: 0;
+}
+
+.skill-cell--armed {
+    border-color: var(--text);
+    background-color: var(--accent-soft);
+}
+
+.skill-cell--active .skill-cell__icon {
+    --icon-color: var(--text);
+}
+
+/* ---------- Баннер «один против армии» до старта ---------- */
+
+.battle-banner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 34%;
+    align-items: center;
+}
+
+.battle-banner__title {
+    -unity-font-definition: url("../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 56px;
+    letter-spacing: 4px;
+    color: var(--text);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: var(--bg);
+}
+
+.battle-banner__hint {
+    margin-top: 10px;
+    flex-direction: row;
+    align-items: center;
 }
 
 /* Всплывающие цифры боя: центр метки ставится в точку мира, обводка держит цифру на любом фоне. */

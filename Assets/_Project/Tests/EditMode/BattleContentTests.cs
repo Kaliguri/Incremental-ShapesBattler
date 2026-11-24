@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using ShapesBattler.Content;
 using ShapesBattler.Presentation.Battle;
-using ShapesBattler.Sim.Battle;
+using ShapesBattler.Sim.Crowd;
 using UnityEditor;
 using UnityEditor.Localization;
 using UnityEngine.Localization.Tables;
@@ -19,35 +19,41 @@ namespace ShapesBattler.Tests.Battle
         }
 
         [Test]
-        public void FirstThreeLevelsFieldEveryEnemyKindAndLevelOneIsNotCubesOnly()
+        public void EveryLevelArmyHoldsMeleeAndArchersAndGrows()
         {
-            // ГД-решение 2026-11-22/12: первые уровни — не «один, два, три куба», дальник уже на первом.
+            // ГД-решения 2026-11-22/12 и 2026-11-24/1: с первого уровня в армии и ближники, и лучники; армия растёт от
+            // уровня к уровню, и её раскладка по видам даёт ровно её размер.
             BattleConfig config = LoadConfig();
-            var fielded = new bool[config.Enemies.Count];
-            for (int level = 0; level < 3; level++)
+            int previous = 0;
+            foreach (LevelDefinition level in config.Levels)
             {
-                LevelPlan plan = config.Plan(config.Levels[level]);
-                int kindsOnLevel = 0;
-                var onLevel = new bool[fielded.Length];
-                foreach (WavePlan wave in plan.Waves)
+                int[] counts = level.KindCounts(config.TypeCount, config.TierCount);
+                var types = new int[config.TypeCount];
+                int total = 0;
+                for (int kind = 0; kind < counts.Length; kind++)
                 {
-                    for (int kind = 0; kind < wave.Counts.Length; kind++)
-                    {
-                        if (wave.Counts[kind] > 0) onLevel[kind / config.Tiers.Count] = true;
-                    }
+                    types[kind / config.TierCount] += counts[kind];
+                    total += counts[kind];
                 }
 
-                for (int kind = 0; kind < onLevel.Length; kind++)
-                {
-                    fielded[kind] |= onLevel[kind];
-                    if (onLevel[kind]) kindsOnLevel++;
-                }
-
-                Assert.That(kindsOnLevel, Is.GreaterThan(1), $"level {plan.Number} fields a single enemy kind");
+                Assert.AreEqual(level.ArmySize, total, $"level {level.Number}: the army splits into a different number of soldiers");
+                for (int type = 0; type < types.Length; type++)
+                    Assert.That(types[type], Is.GreaterThan(0), $"level {level.Number} has no {config.TypeOf(type * config.TierCount).Name}");
+                Assert.That(level.ArmySize, Is.GreaterThan(previous), $"level {level.Number} is not bigger than the one before");
+                previous = level.ArmySize;
             }
+        }
 
-            for (int kind = 0; kind < fielded.Length; kind++)
-                Assert.IsTrue(fielded[kind], $"levels 1-3 never field {config.Enemies[kind].Id}");
+        [Test]
+        public void ArenaHoldsTheBiggestArmyInFormation()
+        {
+            BattleConfig config = LoadConfig();
+            float radius = config.ArenaRadius;
+            foreach (LevelDefinition level in config.Levels)
+            {
+                foreach (CrowdAgent agent in config.DeployArmy(level))
+                    Assert.That(Unity.Mathematics.math.length(agent.Position), Is.LessThan(radius), $"level {level.Number} stands outside the arena");
+            }
         }
 
         [Test]

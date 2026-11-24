@@ -6,7 +6,7 @@ using Unity.Mathematics;
 
 namespace ShapesBattler.Sim.Battle
 {
-    /// <summary>Что маг «видит» на тике: ближайшего врага, давление толпы и насколько в неё влез.</summary>
+    /// <summary>Что герой «видит» на тике: ближайшего врага, давление толпы и насколько в неё влез.</summary>
     public struct HeroSense
     {
         /// <summary>Индекс ближайшего врага; −1, если арена пуста.</summary>
@@ -18,12 +18,12 @@ namespace ShapesBattler.Sim.Battle
         /// <summary>Куда давит толпа: сумма направлений от врагов в радиусе угрозы, с весом по близости.</summary>
         public float2 Threat;
 
-        /// <summary>Сдвиг, выталкивающий мага из тел врагов, в которые он влез.</summary>
+        /// <summary>Сдвиг, выталкивающий героя из тел врагов, в которые он влез.</summary>
         public float2 Overlap;
     }
 
     /// <summary>
-    /// Обход всей толпы ради одного мага: ближайший враг для фаербола, давление для кайта и выталкивание из тел.
+    /// Обход всей толпы ради одного героя: ближайший враг, давление толпы и выталкивание из тел.
     /// </summary>
     /// <remarks>
     /// Один последовательный проход: на 10 000 фигур это десятки микросекунд под Burst, и порядок обхода
@@ -65,63 +65,6 @@ namespace ShapesBattler.Sim.Battle
             }
 
             Result[0] = sense;
-        }
-    }
-
-    /// <summary>
-    /// Откаты и атаки всех врагов за тик: удары телом складываются в урон мага, броски шипов — в список бросивших.
-    /// </summary>
-    [BurstCompile(CompileSynchronously = true)]
-    public struct EnemyAttackJob : IJob
-    {
-        public NativeArray<CrowdAgent> Agents;
-        [ReadOnly] public NativeArray<EnemyStats> Stats;
-        public NativeArray<EnemyCombat> Combat;
-        public int Count;
-        public float2 HeroPosition;
-        public float TickDuration;
-
-        /// <summary>Урон от ударов телом за этот тик; один элемент.</summary>
-        public NativeArray<float> ContactDamage;
-
-        /// <summary>Индексы врагов, бросивших шип в этот тик.</summary>
-        public NativeList<int> Throwers;
-
-        public void Execute()
-        {
-            float contactDamage = 0f;
-            for (int i = 0; i < Count; i++)
-            {
-                EnemyCombat combat = Combat[i];
-                if (combat.Hp <= 0f) continue;
-
-                CrowdAgent agent = Agents[i];
-                EnemyStats stats = Stats[agent.Kind];
-                combat.AttackCooldown = math.max(0f, combat.AttackCooldown - TickDuration);
-
-                float2 toHero = HeroPosition - agent.Position;
-                float distance = math.length(toHero);
-                if (distance <= stats.AttackRange)
-                {
-                    if (stats.AttackMode == EnemyAttackMode.Lobbed && distance > 1e-5f)
-                    {
-                        // Дальник стоит на месте, и шаг толпы его не доворачивает: смотрит в мага сам.
-                        agent.Heading = math.atan2(toHero.x, toHero.y);
-                        Agents[i] = agent;
-                    }
-
-                    if (combat.AttackCooldown <= 0f)
-                    {
-                        combat.AttackCooldown = stats.AttackInterval;
-                        if (stats.AttackMode == EnemyAttackMode.Contact) contactDamage += stats.Damage;
-                        else Throwers.Add(i);
-                    }
-                }
-
-                Combat[i] = combat;
-            }
-
-            ContactDamage[0] = contactDamage;
         }
     }
 }

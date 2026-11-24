@@ -1,49 +1,27 @@
 using System;
 using System.Diagnostics;
+using ShapesBattler.Content;
 using ShapesBattler.Core.Timing;
-using ShapesBattler.Presentation.Battle;
-using ShapesBattler.Presentation.Crowd;
+using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Stand;
 using ShapesBattler.Sim.Crowd;
 using ShapesBattler.Sim.Kinetic;
-using Unity.Burst;
-using Unity.Cinemachine;
-using Unity.Collections;
-using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 using VContainer.Unity;
-using Object = UnityEngine.Object;
 
 namespace ShapesBattler.Presentation.Kinetic
 {
-    /// <summary>Сцена стенда: камера, её якорь и пол — то, что лоопу нужно из мира.</summary>
-    public readonly struct KineticStandScene
-    {
-        public KineticStandScene(Camera camera, CinemachineFollow follow, Transform anchor, Renderer floor)
-        {
-            Camera = camera != null ? camera : throw new ArgumentNullException(nameof(camera));
-            Follow = follow != null ? follow : throw new ArgumentNullException(nameof(follow));
-            Anchor = anchor != null ? anchor : throw new ArgumentNullException(nameof(anchor));
-            Floor = floor != null ? floor : throw new ArgumentNullException(nameof(floor));
-        }
-
-        public Camera Camera { get; }
-        public CinemachineFollow Follow { get; }
-        public Transform Anchor { get; }
-        public Renderer Floor { get; }
-    }
-
     /// <summary>
-    /// Такт стенда кинетика: ввод → часы → тики боя → показ толпы, героя, снарядов и эффектов → камера → панель.
+    /// Такт стенда кинетика: ввод → часы → тики боя → показ → камера → панель.
     /// </summary>
     /// <remarks>
-    /// Стенд — фаза 7 роадмапа: проверка ощущения кинетика на физике толпы, рядом с первой целью и без её правки.
-    /// Бой стартует картиной «один против армии» (ГД-решение 2026-11-23/13): армия стоит строем, бой на паузе,
-    /// пока игрок не нажмёт пробел. Скорость игры — <c>Tab</c> по кругу и кнопки панели: цифры заняты навыками
-    /// (ГД-решение 2026-11-23/6). Навыки с целью бьют в точку под курсором (ГД-решение 2026-11-23/12).
+    /// Стенд — фаза 7 роадмапа: проверка ощущения кинетика на физике толпы; после фазы 8 — полигон рядом с игрой. Бой
+    /// стартует картиной «один против армии» (ГД-решение 2026-11-23/13): армия стоит строем, бой на паузе, пока игрок
+    /// не нажмёт пробел. Скорость игры — <c>Tab</c> по кругу и кнопки панели: цифры заняты навыками (ГД-решение
+    /// 2026-11-23/6). Показ, ввод навыков и камера — общие с игрой (<see cref="KineticArena"/>,
+    /// <see cref="KineticCastInput"/>, <see cref="KineticCameraRig"/>).
     ///
     /// Скорость игры доходит до сима только числом тиков от <see cref="FixedTickClock"/>; время берётся
     /// немасштабированное.
@@ -51,41 +29,31 @@ namespace ShapesBattler.Presentation.Kinetic
     public sealed partial class KineticStandLoop : IStartable, ITickable, IDisposable
     {
         private const double StatsWindowSeconds = 0.5;
-        private const float CameraFollowRate = 3f;
 
         private readonly KineticStandConfig _config;
         private readonly KineticStandHud _hud;
-        private readonly KineticStandScene _scene;
+        private readonly KineticScene _scene;
         private readonly FrameStats _stats = new FrameStats(StatsWindowSeconds);
         private readonly Stopwatch _stopwatch = new Stopwatch();
 
         private int[] _countSteps;
         private KineticSim _sim;
-        private CrowdRenderer _renderer;
-        private KineticView _view;
-        private KineticDebris _debris;
-        private KineticBursts _bursts;
-        private Mesh[] _typeMeshes;
+        private KineticArena _arena;
+        private KineticCameraRig _camera;
+        private KineticCastInput _cast;
         private FixedTickClock _clock;
-        private Material[] _tierMaterials;
-        private Material _markerMaterial;
-        private Mesh _markerMesh;
-        private NativeArray<float> _squash;
-        private NativeArray<float> _flash;
         private ArmyFormation _formation;
         private float2 _armyCenter;
         private int _countStep;
         private GameSpeed _speed = GameSpeed.X1;
         private bool _paused = true;
         private bool _fightStarted;
-        private float _zoom = 1f;
-        private CinemachineCamera _virtualCamera;
-        private bool _snapCamera;
 
         private InputAction _pauseKey;
         private InputAction _speedKey;
+        private InputAction _cancelKey;
 
-        public KineticStandLoop(KineticStandConfig config, KineticStandHud hud, KineticStandScene scene)
+        public KineticStandLoop(KineticStandConfig config, KineticStandHud hud, KineticScene scene)
         {
             _config = config;
             _hud = hud;
@@ -98,31 +66,18 @@ namespace ShapesBattler.Presentation.Kinetic
             _countSteps = _config.CountSteps;
             _formation = _config.ToFormation();
 
-            KineticEnemyStats[] stats = _config.ToStats();
-            CrowdKind[] kinds = _config.ToKinds();
             int capacity = _config.MaxCount;
             float arenaRadius = ArenaRadiusFor(capacity);
-
-            _sim = new KineticSim(capacity, _config.ToCrowdParams(SimTime.TickDuration), kinds, stats, _config.ToPhysics(),
+            _sim = new KineticSim(capacity, _config.ToCrowdParams(SimTime.TickDuration), _config.ToKinds(), _config.ToStats(), _config.ToPhysics(),
                 _config.ToRules(arenaRadius));
-            _squash = new NativeArray<float>(capacity, Allocator.Persistent);
-            _flash = new NativeArray<float>(capacity, Allocator.Persistent);
-
-            var bounds = new Bounds(Vector3.zero, new Vector3(arenaRadius * 3f, 60f, arenaRadius * 3f));
-            CrowdShape[] shapes = BuildShapes();
-            _markerMesh = ShapeMeshes.Prism(4, "KineticUpMarker");
-            _markerMaterial = new Material(_config.ShapeMaterial) { name = "KineticUpMarker", enableInstancing = true };
-            _markerMaterial.SetColor("_BaseColor", _config.Theme.Marker);
-            _markerMaterial.SetColor("_ShadowTint", _config.Theme.ShadowTint);
-            _renderer = new CrowdRenderer(shapes, capacity, _config.TintVariation, _config.Seed, bounds, _markerMesh, _markerMaterial);
-            _view = new KineticView(_config.Theme, _config.ShapeMaterial, _config.FxMaterial, _config.HeroSize, arenaRadius, bounds);
-            _debris = new KineticDebris(_config, _typeMeshes, _config.ShapeMaterial, bounds);
-            _bursts = new KineticBursts(_config.Theme);
+            _arena = new KineticArena(_config, _config, capacity, arenaRadius);
+            _camera = new KineticCameraRig(_config, _scene);
+            _camera.ApplyWorld(arenaRadius);
+            _cast = new KineticCastInput();
+            _cast.SetMode((CastMode)_config.DefaultCastModeIndex);
             _clock = new FixedTickClock(SimTime.TickRate, _config.MaxTicksPerFrameAtX1);
 
-            ApplyTheme(arenaRadius);
             BindInput();
-            StartSkills();
 
             _hud.Build(_countSteps, SkillSlots, CastModeNames, FutureKeys);
             _hud.CountStepRequested += OnCountStepRequested;
@@ -140,48 +95,39 @@ namespace ShapesBattler.Presentation.Kinetic
         public void Tick()
         {
             double delta = Time.unscaledDeltaTime;
-            ReadSkillInput();
+            bool live = _fightStarted && !_paused;
+            Mouse mouse = Mouse.current;
+            bool overHud = mouse != null && _hud.IsPointerOverHud(mouse.position.ReadValue());
+            _cast.Read(_sim, live, _scene.Camera, overHud);
             int ticks = _paused ? 0 : _clock.Advance(delta, _speed);
 
             _stopwatch.Restart();
             if (ticks > 0)
             {
                 _sim.Step(ticks);
-                _debris.Absorb(_sim.Events, _sim.Waves, _sim.Vortices, _sim.Rules.Skills.VortexRadius);
-                _bursts.Absorb(_sim.Events);
+                _arena.Absorb(_sim);
             }
 
             double simMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
             float alpha = _paused ? 1f : _clock.Alpha;
-            _stopwatch.Restart();
-            CrowdSim crowd = _sim.Crowd;
-            new SquashJob
-            {
-                Agents = crowd.Current,
-                Enemies = _sim.Enemies,
-                Stats = _sim.Stats,
-                Squash = _squash,
-                Flash = _flash,
-            }.Schedule(crowd.Count, 256).Complete();
-            _renderer.Render(crowd.Previous, crowd.Current, crowd.Count, alpha, _squash, _flash);
             float gameDelta = _paused ? 0f : (float)delta * _speed.TickMultiplier();
-            _view.HeroFlash = _bursts.HeroFlash / 0.12f;
-            _view.Show(_sim.Hero, _sim.Rules.HeroRadius, _sim.Shots, alpha, (float)delta);
-            ShowSkills(alpha, (float)delta);
-            _bursts.Draw(_view, gameDelta);
-            _debris.Draw(gameDelta);
-            _view.Draw();
+            _stopwatch.Restart();
+            float2? cursor = KineticCastInput.TryCursorOnGround(_scene.Camera, out float2 point) ? point : (float2?)null;
+            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast.Armed : -1, cursor);
+            ShowSkills();
             double renderMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
-            MoveCamera((float)delta, alpha);
-            KineticHero vitals = _sim.Hero;
-            _hud.ShowVitals(vitals.Shield, _sim.Rules.HeroMaxShield, vitals.Hp, _sim.Rules.HeroMaxHp, vitals.Mana, _sim.Rules.HeroMaxMana);
-            if (!_sim.Hero.Alive) _hud.ShowBanner("The hero fell", "RESPAWN", "AGAIN");
-            else if (_fightStarted && crowd.Count == 0) _hud.ShowBanner("The army is broken");
+            KineticHero hero = _sim.Hero;
+            float2 heroAt = math.lerp(hero.PreviousPosition, hero.Position, alpha);
+            _camera.Tick((float)delta, _fightStarted ? heroAt : math.lerp(heroAt, _armyCenter, 0.5f), true, _hud.PanelShare);
+
+            _hud.ShowVitals(hero.Shield, _sim.Rules.HeroMaxShield, hero.Hp, _sim.Rules.HeroMaxHp, hero.Mana, _sim.Rules.HeroMaxMana);
+            if (!hero.Alive) _hud.ShowBanner("The hero fell", "RESPAWN", "AGAIN");
+            else if (_fightStarted && _sim.Crowd.Count == 0) _hud.ShowBanner("The army is broken");
 
             if (_stats.AddFrame(delta, ticks, simMilliseconds, renderMilliseconds))
-                _hud.ShowStats(_stats, crowd.Count, _sim.Kills, _sim.Shots.Length, _debris.Live, _clock.DroppedTicks);
+                _hud.ShowStats(_stats, _sim.Crowd.Count, _sim.Kills, _sim.Shots.Length, _arena.Debris, _clock.DroppedTicks);
         }
 
         public void Dispose()
@@ -198,23 +144,10 @@ namespace ShapesBattler.Presentation.Kinetic
 
             _pauseKey?.Dispose();
             _speedKey?.Dispose();
-            DisposeSkills();
-            _renderer?.Dispose();
-            _view?.Dispose();
-            if (_typeMeshes != null)
-            {
-                foreach (Mesh mesh in _typeMeshes) Object.Destroy(mesh);
-            }
+            _cancelKey?.Dispose();
+            _cast?.Dispose();
+            _arena?.Dispose();
             _sim?.Dispose();
-            if (_squash.IsCreated) _squash.Dispose();
-            if (_flash.IsCreated) _flash.Dispose();
-            if (_tierMaterials != null)
-            {
-                foreach (Material material in _tierMaterials) Object.Destroy(material);
-            }
-
-            if (_markerMaterial != null) Object.Destroy(_markerMaterial);
-            if (_markerMesh != null) Object.Destroy(_markerMesh);
         }
 
         /// <summary>Радиус арены, в которую встаёт самая большая армия стенда, с запасом на отброс.</summary>
@@ -226,62 +159,6 @@ namespace ShapesBattler.Presentation.Kinetic
             return extent + 20f;
         }
 
-        /// <summary>Вид каждого вида толпы: сетка по типу, материал по ступени — цвет ступени из темы.</summary>
-        private CrowdShape[] BuildShapes()
-        {
-            KineticTheme theme = _config.Theme;
-            _tierMaterials = new Material[_config.TierCount];
-            for (int tier = 0; tier < _tierMaterials.Length; tier++)
-            {
-                var material = new Material(_config.ShapeMaterial) { name = $"KineticTier{tier}", enableInstancing = true };
-                material.SetColor("_BaseColor", theme.Tier(tier));
-                material.SetColor("_ShadowTint", theme.ShadowTint);
-                _tierMaterials[tier] = material;
-            }
-
-            var meshes = new Mesh[_config.TypeCount];
-            _typeMeshes = meshes;
-            var shapes = new CrowdShape[_config.KindCount];
-            for (int kind = 0; kind < shapes.Length; kind++)
-            {
-                KineticEnemyType type = _config.TypeOf(kind);
-                int typeIndex = kind / _config.TierCount;
-                if (meshes[typeIndex] == null) meshes[typeIndex] = ShapeMeshes.ForEnemy(type.Shape);
-                shapes[kind] = new CrowdShape(meshes[typeIndex], _tierMaterials[_config.TierOf(kind)],
-                    new float3(type.Size.x, type.Size.y, type.Size.x));
-            }
-
-            return shapes;
-        }
-
-        private void ApplyTheme(float arenaRadius)
-        {
-            // Камера как в рефе: почти сверху и узким объективом, чтобы толпа читалась ровным ковром.
-            _virtualCamera = _scene.Follow.GetComponent<CinemachineCamera>();
-            if (_virtualCamera == null) throw new InvalidOperationException("Stand camera has no CinemachineCamera next to its Follow.");
-            _virtualCamera.transform.rotation = Quaternion.LookRotation(-_config.CameraOffset, Vector3.up);
-            LensSettings lens = _virtualCamera.Lens;
-            lens.FieldOfView = _config.CameraFov;
-            lens.FarClipPlane = 2000f;
-            _virtualCamera.Lens = lens;
-            ResetCamera();
-
-            KineticTheme theme = _config.Theme;
-            _scene.Camera.clearFlags = CameraClearFlags.SolidColor;
-            _scene.Camera.backgroundColor = theme.Background;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = theme.Ambient;
-
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", theme.Ground);
-            block.SetColor("_ShadowTint", theme.ShadowTint);
-            _scene.Floor.SetPropertyBlock(block);
-
-            // Пол — плоскость Unity 10×10 м: масштаб в десятых долях диаметра арены.
-            float scale = arenaRadius * 2.4f / 10f;
-            _scene.Floor.transform.localScale = new Vector3(scale, 1f, scale);
-        }
-
         private void BindInput()
         {
             _pauseKey = new InputAction("Pause", InputActionType.Button, "<Keyboard>/space");
@@ -291,22 +168,16 @@ namespace ShapesBattler.Presentation.Kinetic
             _speedKey = new InputAction("Speed", InputActionType.Button, "<Keyboard>/tab");
             _speedKey.performed += _ => OnSpeedRequested((GameSpeed)(((int)_speed + 1) % Enum.GetValues(typeof(GameSpeed)).Length));
             _speedKey.Enable();
+
+            _cancelKey = new InputAction("CastCancel", InputActionType.Button, "<Keyboard>/escape");
+            _cancelKey.started += _ => _cast.CancelArmed();
+            _cancelKey.Enable();
         }
 
-        /// <summary>Точка арены под курсором; ложь, если курсор смотрит мимо земли.</summary>
-        private bool TryCursorOnGround(out float2 point)
+        private void OnCastModeRequested(int mode)
         {
-            point = float2.zero;
-            Mouse mouse = Mouse.current;
-            if (mouse == null) return false;
-
-            Ray ray = _scene.Camera.ScreenPointToRay(mouse.position.ReadValue());
-            if (ray.direction.y > -1e-4f) return false;
-
-            float distance = -ray.origin.y / ray.direction.y;
-            Vector3 hit = ray.origin + ray.direction * distance;
-            point = new float2(hit.x, hit.z);
-            return true;
+            _cast.SetMode((CastMode)mode);
+            ShowSelection();
         }
 
         private void OnCountStepRequested(int step)
@@ -357,58 +228,17 @@ namespace ShapesBattler.Presentation.Kinetic
             }
 
             _armyCenter = army.Length > 0 ? sum / army.Length : float2.zero;
-            _zoom = math.clamp(FrameZoom(width * 2f, math.length(_armyCenter) * 2f), _config.ZoomRange.x, _config.ZoomRange.y);
-            _scene.Anchor.position = new Vector3(_armyCenter.x * 0.5f, 0f, _armyCenter.y * 0.5f);
-            _snapCamera = true;
-            ResetCamera();
+            _camera.Frame(width * 2f, math.length(_armyCenter) * 2f, _hud.PanelShare);
 
             _paused = true;
             _fightStarted = false;
             _clock.Reset();
-            ResetSkillView();
-            _debris.Clear();
-            _bursts.Clear();
+            _cast.Reset();
+            _arena.Clear();
             _hud.ShowBanner($"One against {count:N0}", "SPACE", "FIGHT");
             ShowSelection();
         }
 
-        /// <summary>
-        /// Зум, при котором в кадр целиком входят армия шириной <paramref name="width"/> и путь от героя до её тыла
-        /// длиной <paramref name="depth"/> — «один против армии» с первого кадра, с запасом по краям.
-        /// </summary>
-        private float FrameZoom(float width, float depth)
-        {
-            float halfFov = math.radians(_config.CameraFov) * 0.5f;
-            float aspect = math.max(1f, _scene.Camera.aspect);
-            float pitch = math.asin(math.saturate(_config.CameraOffset.y / _config.CameraOffset.magnitude));
-            float free = 1f - _hud.PanelShare;
-            float distanceForWidth = width * 1.2f / (2f * math.tan(halfFov) * aspect * math.max(0.4f, free));
-            float distanceForDepth = depth * 1.25f * math.sin(pitch) / (2f * math.tan(halfFov));
-            return math.max(distanceForWidth, distanceForDepth) / _config.CameraOffset.magnitude;
-        }
-
-        private void ShowSelection() => _hud.ShowSelection(_countStep, _speed, _paused, _sim.Immortal, (int)_castMode);
-
-        /// <summary>
-        /// Сплющивание врагов в телеграфе, 0..1: растёт к выстрелу и сбрасывается в момент выстрела — снаряд
-        /// вылетает на «распрямлении». И вспышка попадания, 0..1: фигура белеет, как в рефе.
-        /// </summary>
-        [BurstCompile(CompileSynchronously = true)]
-        private struct SquashJob : IJobParallelFor
-        {
-            [ReadOnly] public NativeArray<CrowdAgent> Agents;
-            [ReadOnly] public NativeArray<KineticEnemy> Enemies;
-            [ReadOnly] public NativeArray<KineticEnemyStats> Stats;
-            [WriteOnly] public NativeArray<float> Squash;
-            [WriteOnly] public NativeArray<float> Flash;
-
-            public void Execute(int index)
-            {
-                KineticEnemy enemy = Enemies[index];
-                float total = Stats[Agents[index].Kind].TelegraphSeconds;
-                Squash[index] = enemy.Telegraph > 0f && total > 0f ? 1f - enemy.Telegraph / total : 0f;
-                Flash[index] = enemy.HitFlash / KineticEnemyJob.HitFlashSeconds;
-            }
-        }
+        private void ShowSelection() => _hud.ShowSelection(_countStep, _speed, _paused, _sim.Immortal, (int)_cast.Mode);
     }
 }

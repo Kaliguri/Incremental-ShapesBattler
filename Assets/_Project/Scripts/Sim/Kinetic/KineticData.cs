@@ -316,5 +316,8 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Тип удара для убийства.</summary>
         public KineticHit Hit;
+
+        /// <summary>Золото за убийство с множителями уровня и прокачки; иначе ноль.</summary>
+        public float Gold;
     }
 }

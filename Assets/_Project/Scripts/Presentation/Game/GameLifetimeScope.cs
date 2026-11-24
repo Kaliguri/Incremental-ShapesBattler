@@ -6,7 +6,9 @@ using ShapesBattler.Meta;
 using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Battle;
 using ShapesBattler.Presentation.Beam;
+using ShapesBattler.Presentation.Kinetic;
 using ShapesBattler.Presentation.Vfx;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -23,20 +25,26 @@ namespace ShapesBattler.Presentation.Game
     /// </remarks>
     public sealed class GameLifetimeScope : LifetimeScope
     {
-        [Tooltip("Конфиг боя: враги, уровни, сила голого мага, арена и материалы.")]
+        [Tooltip("Конфиг боя: ощущение со стенда, ступени, уровни, сила голого героя.")]
         [SerializeField] private BattleConfig _config;
 
         [Tooltip("Дерево прокачки и плата за попытку.")]
         [SerializeField] private ProgressionConfig _progression;
 
-        [Tooltip("Числа вида боя: дуги, VFX, цифры, камера.")]
+        [Tooltip("Числа всплывающих цифр боя.")]
         [SerializeField] private VfxConfig _vfx;
 
         [Tooltip("Камера, которая рисует сцену: через неё цифры боя встают над миром.")]
         [SerializeField] private Camera _mainCamera;
 
-        [Tooltip("Виртуальная камера боя (Cinemachine): её позицию растягивает отъезд по уровню.")]
-        [SerializeField] private Transform _battleCamera;
+        [Tooltip("Follow виртуальной камеры боя: его смещение — зум и поворот камеры кинетика.")]
+        [SerializeField] private CinemachineFollow _cameraFollow;
+
+        [Tooltip("Якорь, за которым идёт виртуальная камера: бой ведёт его за героем.")]
+        [SerializeField] private Transform _cameraAnchor;
+
+        [Tooltip("Пол арены: цвет и размер задаёт бой по теме и арене.")]
+        [SerializeField] private Renderer _floor;
 
         [Tooltip("Документ UI Toolkit, на котором строятся все экраны.")]
         [SerializeField] private UIDocument _hudDocument;
@@ -53,7 +61,9 @@ namespace ShapesBattler.Presentation.Game
             if (_progression == null) throw new InvalidOperationException($"{name}: progression config is not assigned.");
             if (_vfx == null) throw new InvalidOperationException($"{name}: VFX config is not assigned.");
             if (_mainCamera == null) throw new InvalidOperationException($"{name}: main camera is not assigned.");
-            if (_battleCamera == null) throw new InvalidOperationException($"{name}: battle camera is not assigned.");
+            if (_cameraFollow == null) throw new InvalidOperationException($"{name}: battle camera follow is not assigned.");
+            if (_cameraAnchor == null) throw new InvalidOperationException($"{name}: battle camera anchor is not assigned.");
+            if (_floor == null) throw new InvalidOperationException($"{name}: arena floor is not assigned.");
             if (_hudDocument == null) throw new InvalidOperationException($"{name}: UI document is not assigned.");
             if (_uiKit == null) throw new InvalidOperationException($"{name}: UI kit is not assigned.");
             _uiKit.ValidateStyles();
@@ -71,10 +81,9 @@ namespace ShapesBattler.Presentation.Game
             builder.RegisterComponent(_hudDocument);
 
             MessagePipeOptions pipe = builder.RegisterMessagePipe();
-            builder.RegisterMessageBroker<BattleEventsBatch>(pipe);
-            builder.Register<BattleVfx>(Lifetime.Singleton);
+            builder.RegisterMessageBroker<KineticEventsBatch>(pipe);
             builder.Register<FloatingNumbers>(Lifetime.Singleton);
-            builder.Register<BattleCameraRig>(Lifetime.Singleton).WithParameter(_battleCamera);
+            builder.RegisterInstance(new KineticScene(_mainCamera, _cameraFollow, _cameraAnchor, _floor));
             builder.RegisterInstance<IReadOnlyList<StyleSheet>>(_hudStyles);
 
             var saveSlots = new SaveSlots(GameDataPath.Saves, Application.version);

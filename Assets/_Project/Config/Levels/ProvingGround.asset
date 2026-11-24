@@ -15,29 +15,14 @@ MonoBehaviour:
   _number: 1
   _devOnly: 1
   _hpMultiplier: 1
-  _goldMultiplier: 1
-  _waves:
-  - _maxDelay: 20
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 20
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 3
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 6
-  - _maxDelay: 20
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 30
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 4
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 10
-  - _maxDelay: 20
-    _enemies:
-    - _enemy: {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-      _count: 60
-    - _enemy: {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-      _count: 6
-    - _enemy: {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
-      _count: 14
+  _goldMultiplier: 0
+  _firstClearGold: 0
+  _armySize: 60
+  _typeWeights:
+  - 0.7
+  - 0.3
+  _tierWeights:
+  - 1
+  - 1
+  - 1
+  - 1

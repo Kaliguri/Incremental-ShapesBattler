@@ -27,11 +27,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 376500225
-    m_Localized: Damage
+    m_Localized: Punch
     m_Metadata:
       m_Items: []
   - m_Id: 380694528
-    m_Localized: Fireball damage {0}
+    m_Localized: Punch damage {0}
     m_Metadata:
       m_Items: []
   - m_Id: 380694529
@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 380694530
-    m_Localized: Fireball cooldown {0}
+    m_Localized: Pause between punches {0}
     m_Metadata:
       m_Items: []
   - m_Id: 380694531
@@ -71,7 +71,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 380694538
-    m_Localized: Max HP {0}
+    m_Localized: Health {0}
     m_Metadata:
       m_Items: []
   - m_Id: 380694539
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 380694542
-    m_Localized: Chance to dodge a ranged attack {0}
+    m_Localized: Chance to dodge any shot {0}
     m_Metadata:
       m_Items: []
   - m_Id: 380694543
@@ -264,6 +264,270 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 384888844
     m_Localized: Haste cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405861871616
+    m_Localized: Kinetic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757696
+    m_Localized: Punches the nearest enemy on its own. Wind Fist [1] is ready from
+      the start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757697
+    m_Localized: Knockback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757698
+    m_Localized: Punch knockback {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757699
+    m_Localized: Wind Fist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757700
+    m_Localized: Wind Fist damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757701
+    m_Localized: Fist Width
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757702
+    m_Localized: Wind Fist width {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757703
+    m_Localized: Fist Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757704
+    m_Localized: Wind Fist cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757705
+    m_Localized: Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757706
+    m_Localized: Mage shield {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757707
+    m_Localized: Shield Recharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757708
+    m_Localized: Shield recharge {0} per second
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757709
+    m_Localized: Mana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757710
+    m_Localized: Mana pool {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757711
+    m_Localized: Mana Flow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757712
+    m_Localized: Mana {0} per second
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757713
+    m_Localized: Telekinesis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757714
+    m_Localized: 'Unlocks Telekinesis [4]: a sphere spreads from the hero and pushes
+      enemy shots away'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757715
+    m_Localized: Sphere Reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757716
+    m_Localized: Telekinesis sphere radius {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757717
+    m_Localized: Sphere Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757718
+    m_Localized: Telekinesis cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757719
+    m_Localized: Wind Flow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757720
+    m_Localized: 'Unlocks Wind Flow [3]: for a moment, enemy shots around the hero
+      fly back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757721
+    m_Localized: Flow Duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757722
+    m_Localized: Wind Flow lasts {0} s longer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757723
+    m_Localized: Flow Reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757724
+    m_Localized: Wind Flow radius {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757725
+    m_Localized: Flow Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757726
+    m_Localized: Wind Flow cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757727
+    m_Localized: Reflection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757728
+    m_Localized: "Reflected and returned shots deal {0}\xD7 more damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757729
+    m_Localized: Vortex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757730
+    m_Localized: 'Unlocks Vortex [2]: a tornado at the cursor lifts the army and
+      drops it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757731
+    m_Localized: Vortex Duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757732
+    m_Localized: Vortex lasts {0} s longer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757733
+    m_Localized: Vortex Reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757734
+    m_Localized: Vortex radius {0} m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757735
+    m_Localized: Vortex Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757736
+    m_Localized: Vortex cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757737
+    m_Localized: Knockback {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757738
+    m_Localized: Pause between punches {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757739
+    m_Localized: Punch damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757740
+    m_Localized: Reflected shot damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757741
+    m_Localized: Wind Fist damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757742
+    m_Localized: Wind Fist width {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757743
+    m_Localized: Shield recharge {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757744
+    m_Localized: Shield {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757745
+    m_Localized: Dodge chance {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757746
+    m_Localized: Mana per second {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757747
+    m_Localized: Mana {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757748
+    m_Localized: Shield {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757749
+    m_Localized: Telekinesis cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757750
+    m_Localized: Sphere radius {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757751
+    m_Localized: Wind Flow radius {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757752
+    m_Localized: Wind Flow duration {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757753
+    m_Localized: Reflected shot damage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757754
+    m_Localized: Wind Flow duration {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757755
+    m_Localized: Gold per attempt {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757756
+    m_Localized: Gold per kill {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757757
+    m_Localized: Vortex radius {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757758
+    m_Localized: Vortex cooldown {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452405945757759
+    m_Localized: Vortex duration {0}
     m_Metadata:
       m_Items: []
   references:

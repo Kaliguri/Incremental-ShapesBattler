@@ -5,7 +5,9 @@ using ShapesBattler.Content;
 using ShapesBattler.Meta;
 using ShapesBattler.Meta.Save;
 using ShapesBattler.Presentation.Game;
+using ShapesBattler.Balance;
 using ShapesBattler.Sim.Battle;
+using ShapesBattler.Sim.Kinetic;
 using UnityEditor;
 using UnityEditor.Localization;
 using UnityEngine;
@@ -71,61 +73,89 @@ namespace ShapesBattler.Tests.Meta
             AssertTranslated(MetaText.Table, MetaText.AllKeys);
 
             ProgressionConfig tree = LoadTree();
-            var nodeKeys = new string[tree.Nodes.Count * 2];
-            for (int i = 0; i < tree.Nodes.Count; i++)
+            var nodeKeys = new System.Collections.Generic.List<string>();
+            foreach (UpgradeNode node in tree.Nodes)
             {
-                nodeKeys[i * 2] = tree.Nodes[i].NameKey;
-                nodeKeys[i * 2 + 1] = tree.Nodes[i].DescriptionKey;
+                nodeKeys.Add(node.NameKey);
+                nodeKeys.Add(node.DescriptionKey);
+                if (node.HasBonus) nodeKeys.Add(node.BonusKey);
             }
 
-            AssertTranslated(MetaText.UpgradesTable, nodeKeys);
+            AssertTranslated(MetaText.UpgradesTable, nodeKeys.ToArray());
         }
 
         [Test]
-        public void FullTreeClearsEveryGameLevelAndTheBareMageDoesNotClearThemAll()
+        public void FullTreeClearsEveryGameLevelAndTheBareHeroDoesNotClearThemAll()
         {
-            // Роадмап фазы 4: всё из дерева покупается и работает в бою. Голый маг проходит только начало, иначе
-            // дерево ничего бы не значило.
+            // Всё из дерева покупается и работает в бою; голый кинетик проходит только начало, иначе дерево ничего бы не
+            // значило. Навыки жмёт бот — так же, как в бот-балансе.
             BattleConfig battle = LoadBattle();
             ProgressionConfig tree = LoadTree();
-            HeroLoadout full = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, id => tree.Get(id).MaxLevel, tree.BaseAttemptGold).Loadout;
-            HeroLoadout bare = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, _ => 0, tree.BaseAttemptGold).Loadout;
+            KineticLoadout full = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, id => tree.Get(id).MaxLevel, tree.BaseAttemptGold).Loadout;
+            KineticLoadout bare = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, _ => 0, tree.BaseAttemptGold).Loadout;
 
-            using var sim = new BattleSim(battle.Capacity, battle.ToCrowdParams(ShapesBattler.Core.Timing.SimTime.TickDuration),
-                battle.ToKinds(), battle.ToEnemyStats(), battle.ToRules());
+            using KineticSim sim = BalanceBot.MakeSim(battle);
             int bareWins = 0;
+            int cap = ShapesBattler.Core.Timing.SimTime.TickRate * 300;
             foreach (LevelDefinition level in battle.Levels)
             {
-                Assert.AreEqual(BattleOutcome.Victory, Play(sim, battle.Plan(level), full), $"the full tree loses level {level.Number}");
-                if (Play(sim, battle.Plan(level), bare) == BattleOutcome.Victory) bareWins++;
+                BalanceBot.Fight(sim, battle, level, full, 7u, cap);
+                Assert.AreEqual(BattleOutcome.Victory, sim.Outcome, $"the full tree loses level {level.Number}");
+                BalanceBot.Fight(sim, battle, level, bare, 7u, cap);
+                if (sim.Outcome == BattleOutcome.Victory) bareWins++;
             }
 
-            Assert.That(bareWins, Is.LessThan(battle.Levels.Count), "the bare mage clears every level: the tree buys nothing");
-        }
-
-        private static BattleOutcome Play(BattleSim sim, LevelPlan level, HeroLoadout loadout)
-        {
-            sim.Begin(level, loadout, 7u);
-            for (int tick = 0; tick < ShapesBattler.Core.Timing.SimTime.TickRate * 300 && sim.Outcome == BattleOutcome.None; tick += 30) sim.Step(30);
-            return sim.Outcome;
+            Assert.That(bareWins, Is.LessThan(battle.Levels.Count), "the bare hero clears every level: the tree buys nothing");
         }
 
         [Test]
         public void PurchasesReachTheLoadoutTheBattleReads()
         {
             Progression progression = NewProgression(out ProfileState profile);
-            HeroLoadout bare = progression.Snapshot().Loadout;
+            KineticLoadout bare = progression.Snapshot().Loadout;
+            ProgressionConfig tree = progression.Tree;
 
-            profile.AddGold(1000d);
+            profile.AddGold(100000d);
             Assert.IsTrue(progression.TryBuy("upgrade.damage"));
             Assert.IsTrue(progression.TryBuy("upgrade.damage"));
             Assert.IsTrue(progression.TryBuy("upgrade.tempo"));
-            Assert.IsTrue(progression.TryBuy("upgrade.hp"));
+            Assert.IsTrue(progression.TryBuy("upgrade.shield"));
 
-            HeroLoadout bought = progression.Snapshot().Loadout;
-            Assert.That(bought.FireballDamage, Is.EqualTo(bare.FireballDamage + 2f).Within(1e-4f));
-            Assert.That(bought.FireballCooldown, Is.EqualTo(bare.FireballCooldown * 0.8f).Within(1e-4f));
-            Assert.That(bought.MaxHp, Is.GreaterThan(bare.MaxHp));
+            KineticLoadout bought = progression.Snapshot().Loadout;
+            UpgradeNode damage = tree.Get("upgrade.damage");
+            UpgradeNode tempo = tree.Get("upgrade.tempo");
+            Assert.That(bought.Rules.PunchDamage, Is.EqualTo(bare.Rules.PunchDamage + damage.Levels[0].Value + damage.Levels[1].Value).Within(1e-4f));
+            Assert.That(bought.Rules.PunchInterval, Is.EqualTo(bare.Rules.PunchInterval * (1f - tempo.Levels[0].Value)).Within(1e-4f));
+            Assert.That(bought.Rules.HeroMaxShield, Is.GreaterThan(bare.Rules.HeroMaxShield));
+        }
+
+        [Test]
+        public void SkillsOpenThroughTheTree()
+        {
+            // ГД-решение 2026-11-24/1: Кулак ветра есть сразу, остальные навыки покупаются в дереве.
+            BattleConfig battle = LoadBattle();
+            ProgressionConfig tree = LoadTree();
+            KineticLoadout bare = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, _ => 0, tree.BaseAttemptGold).Loadout;
+            KineticLoadout full = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, id => tree.Get(id).MaxLevel, tree.BaseAttemptGold).Loadout;
+
+            Assert.AreEqual(KineticSkillSet.WindFist, bare.Skills);
+            Assert.AreEqual(KineticSkillSet.All, full.Skills);
+        }
+
+        [Test]
+        public void MaxLevelBonusAppliesOnlyToAMaxedNode()
+        {
+            // ГД-решение 2026-11-23/32: бонус за максимальный уровень — данные узла, работает только у прокачанного до конца.
+            BattleConfig battle = LoadBattle();
+            ProgressionConfig tree = LoadTree();
+            UpgradeNode damage = tree.Get("upgrade.damage");
+            Assume.That(damage.HasBonus && damage.BonusStat == UpgradeStat.PunchImpulse, "the damage node carries a knockback bonus");
+
+            float almost = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, id => id == damage.Id ? damage.MaxLevel - 1 : 0, 0d).Loadout.Rules.PunchImpulse;
+            float maxed = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, id => id == damage.Id ? damage.MaxLevel : 0, 0d).Loadout.Rules.PunchImpulse;
+
+            Assert.AreEqual(battle.BaseLoadout.Rules.PunchImpulse, almost, 1e-4f, "no bonus before the last level");
+            Assert.AreEqual(battle.BaseLoadout.Rules.PunchImpulse + damage.BonusValue, maxed, 1e-4f, "the bonus lands with the last level");
         }
 
         [Test]
@@ -134,6 +164,9 @@ namespace ShapesBattler.Tests.Meta
             Progression progression = NewProgression(out ProfileState profile);
             ProgressionConfig tree = progression.Tree;
             profile.AddGold(100000d);
+
+            UpgradeNode vortex = tree.Get("upgrade.vortex");
+            Assert.AreEqual(NodeStatus.Locked, progression.Inspect(vortex).Status, "the vortex waits for its level to be cleared");
 
             Assert.IsFalse(progression.TryBuy("upgrade.tempo"), "tempo opens only after a level of damage");
             Assert.IsTrue(progression.TryBuy("upgrade.damage"));
@@ -145,8 +178,8 @@ namespace ShapesBattler.Tests.Meta
             profile.MarkCleared(tree.Get("upgrade.kill_gold").RequiredClearedLevel);
             Assert.IsTrue(progression.TryBuy("upgrade.kill_gold"));
 
-            Assert.AreEqual(NodeStatus.ComingSoon, progression.Inspect(tree.Get("upgrade.railgun")).Status);
-            Assert.IsFalse(progression.TryBuy("upgrade.railgun"));
+            profile.MarkCleared(vortex.RequiredClearedLevel);
+            Assert.IsTrue(progression.TryBuy("upgrade.vortex"));
         }
 
         [Test]

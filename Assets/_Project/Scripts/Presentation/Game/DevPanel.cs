@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using ShapesBattler.Sim.Battle;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -71,15 +70,13 @@ namespace ShapesBattler.Presentation.Game
         }
 
         /// <summary>Выводит замер и счётчики попытки.</summary>
-        public void ShowStats(double fps, int enemies, BattleReport total)
+        public void ShowStats(double fps, int enemies, int kills, int shots)
         {
             _stats.text =
                 $"FPS  {fps:0}\n" +
                 $"Enemies  {enemies}\n" +
-                $"Kills  {total.Kills}\n" +
-                $"Spikes  {total.SpikesThrown}   dodged {total.Dodges}\n" +
-                $"Counter-shots  {total.CounterShots}\n" +
-                $"Damage taken  {total.DamageTaken:0.#}";
+                $"Kills  {kills}\n" +
+                $"Shots in flight  {shots}";
         }
 
         public void Dispose()

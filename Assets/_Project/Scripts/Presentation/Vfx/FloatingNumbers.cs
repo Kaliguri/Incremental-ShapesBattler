@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using MessagePipe;
 using System.Globalization;
-using ShapesBattler.Sim.Battle;
+using ShapesBattler.Sim.Kinetic;
 using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine;
@@ -11,12 +11,12 @@ using UnityEngine.UIElements;
 namespace ShapesBattler.Presentation.Vfx
 {
     /// <summary>
-    /// Всплывающие цифры золота за убийства и урона по магу, слитые по клеткам арены и окнам времени.
+    /// Всплывающие цифры золота за убийства и урона по герою, слитые по клеткам арены и окнам времени.
     /// </summary>
     /// <remarks>
     /// Карточка <c>gdd/70-gamefeel-art/style.md</c>: «цифры агрегируются и ограничиваются числом за кадр». Золото всех
     /// убийств в одной клетке арены за окно <see cref="VfxConfig.NumberWindow"/> встаёт одной цифрой «+N» там, где
-    /// погибли враги; урон по магу — одной красной «−N» над ним. Цифры — метки UI Toolkit из пула, позиция берётся
+    /// погибли враги; урон по герою — одной красной «−N» над ним. Цифры — метки UI Toolkit из пула, позиция берётся
     /// из мира через камеру. Время цифр — время боя, как у VFX.
     /// </remarks>
     public sealed class FloatingNumbers : IDisposable
@@ -34,7 +34,7 @@ namespace ShapesBattler.Presentation.Vfx
 
         private readonly IDisposable _subscription;
 
-        public FloatingNumbers(VfxConfig config, ISubscriber<BattleEventsBatch> events)
+        public FloatingNumbers(VfxConfig config, ISubscriber<KineticEventsBatch> events)
         {
             _config = config;
             _subscription = events.Subscribe(batch => OnEvents(batch.Events));
@@ -62,21 +62,21 @@ namespace ShapesBattler.Presentation.Vfx
         }
 
         /// <summary>Копит золото и урон кадра в клетки окна.</summary>
-        private void OnEvents(NativeArray<BattleEvent> events)
+        private void OnEvents(NativeArray<KineticEvent> events)
         {
             for (int i = 0; i < events.Length; i++)
             {
-                BattleEvent e = events[i];
-                if (e.Kind == BattleEventKind.Kill)
+                KineticEvent e = events[i];
+                if (e.Kind == KineticEventKind.Kill)
                 {
                     var cell = (int2)math.floor(e.Position / _config.NumberCell);
                     _gold.TryGetValue(cell, out Pile pile);
-                    pile.Sum += e.Value;
+                    pile.Sum += e.Gold;
                     pile.Position += e.Position;
                     pile.Count++;
                     _gold[cell] = pile;
                 }
-                else if (e.Kind == BattleEventKind.HeroHit)
+                else if (e.Kind == KineticEventKind.HeroHit)
                 {
                     _heroDamage += e.Value;
                     _heroPosition = e.Position;

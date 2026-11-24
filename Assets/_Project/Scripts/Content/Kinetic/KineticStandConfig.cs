@@ -1,11 +1,10 @@
 using System;
-using ShapesBattler.Content;
 using ShapesBattler.Sim.Crowd;
 using ShapesBattler.Sim.Kinetic;
 using Unity.Mathematics;
 using UnityEngine;
 
-namespace ShapesBattler.Presentation.Kinetic
+namespace ShapesBattler.Content
 {
     /// <summary>Один тип врага стенда кинетика: форма, походка, тело и выстрел.</summary>
     [Serializable]
@@ -120,7 +119,7 @@ namespace ShapesBattler.Presentation.Kinetic
     /// индекс вида = тип × число ступеней + ступень.
     /// </remarks>
     [CreateAssetMenu(fileName = "KineticStandConfig", menuName = "ShapesBattler/Dev/Kinetic Stand Config")]
-    public sealed class KineticStandConfig : ScriptableObject
+    public sealed class KineticStandConfig : ScriptableObject, IKineticArmyLook
     {
         [Header("Look")]
         [Tooltip("Тема цветов мира.")]
@@ -397,8 +396,14 @@ namespace ShapesBattler.Presentation.Kinetic
         public int MaxTicksPerFrameAtX1 => _maxTicksPerFrameAtX1;
         public bool StartImmortal => _startImmortal;
 
+        /// <summary>Тип врага по его номеру: порядок типов — порядок весов типов в уровнях игры.</summary>
+        public KineticEnemyType TypeAt(int type) => _types[type];
+
         public KineticEnemyType TypeOf(int kind) => _types[kind / _tiers.Length];
         public int TierOf(int kind) => kind % _tiers.Length;
+
+        /// <summary>Цвет ступени — из темы.</summary>
+        public Color TierColor(int tier) => _theme.Tier(tier);
 
         public CrowdParams ToCrowdParams(float tickDuration) => new CrowdParams
         {

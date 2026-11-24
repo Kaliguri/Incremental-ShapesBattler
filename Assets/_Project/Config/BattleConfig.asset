@@ -12,23 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de421b69185e45358cf0badd0765b5fb, type: 3}
   m_Name: BattleConfig
   m_EditorClassIdentifier: ShapesBattler.Content::ShapesBattler.Content.BattleConfig
-  _enemies:
-  - {fileID: 11400000, guid: 0e05fb558c33fde478b362a8a3de06e3, type: 2}
-  - {fileID: 11400000, guid: a08630be9512b5247b2872e7b9e9bc99, type: 2}
-  - {fileID: 11400000, guid: c150dbc1418a9b94ea97ff6f1846a3b0, type: 2}
+  _arena: {fileID: 11400000, guid: 208cd4d8ed1e21c48af3d0383c5779d9, type: 2}
+  _typeGold:
+  - 1
+  - 2
   _tiers:
   - _hpMultiplier: 1
     _goldMultiplier: 1
-    _color: {r: 0.86, g: 0.22, b: 0.2, a: 1}
-  - _hpMultiplier: 3
-    _goldMultiplier: 2.5
-    _color: {r: 0.55, g: 0.1, b: 0.22, a: 1}
+  - _hpMultiplier: 2
+    _goldMultiplier: 2
+  - _hpMultiplier: 4
+    _goldMultiplier: 4
   - _hpMultiplier: 8
-    _goldMultiplier: 6
-    _color: {r: 0.42, g: 0.22, b: 0.62, a: 1}
-  - _hpMultiplier: 20
-    _goldMultiplier: 14
-    _color: {r: 0.16, g: 0.14, b: 0.17, a: 1}
+    _goldMultiplier: 8
   _levels:
   - {fileID: 11400000, guid: bc49dd808ed8ad74292a5819d986b30f, type: 2}
   - {fileID: 11400000, guid: 2d11c660625f7744aacf7f34f705dd16, type: 2}
@@ -42,51 +38,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dba63cc9d6e6b7a4ca66e7aded4e4324, type: 2}
   - {fileID: 11400000, guid: 4dc2a71526f9c244bbe02768fa19e97c, type: 2}
   _provingGround: {fileID: 11400000, guid: ac7c47af65defc946ae998f53b2b348e, type: 2}
-  _baseLoadout:
-    _maxHp: 10
-    _moveSpeed: 4
-    _bodyRadius: 0.4
-    _fireballDamage: 1
-    _fireballCooldown: 0.6
-    _fireballSpeed: 14
-    _fireballRange: 12
-    _dodgeChance: 0
-    _dashDistance: 2
-    _counterShot: 0
-    _fireballCount: 1
-    _coneDamage: 2
-    _coneRange: 4
-    _coneAngle: 60
-    _coneCooldown: 3
-    _hailArrows: 5
-    _hailDamage: 2
-    _hailCooldown: 4
-  _capacity: 4096
-  _arenaRadius: 18
-  _wallMargin: 4
-  _threatRadius: 5
-  _fullKitePressure: 0.6
-  _dashDuration: 0.15
-  _dodgeLeadTime: 0.2
-  _fireballRadius: 0.3
-  _spikeRadius: 0.4
-  _explosionDamageShare: 0.5
-  _hailRange: 14
-  _hailFlightTime: 0.8
-  _hailScatter: 0.6
-  _arrowRadius: 0.5
-  _spawnArcDegrees: 100
-  _spawnSpacing: 0.9
-  _firstWaveDelay: 1
-  _seed: 20261122
-  _slowDistance: 1
-  _separationStiffness: 0.5
-  _maxPushPerTick: 0.25
-  _maxNeighbors: 24
-  _turnRateDegrees: 540
-  _maxTicksPerFrameAtX1: 4
-  _shapeMaterial: {fileID: 2100000, guid: 44168b58d4a2e994ab45802adbea63f0, type: 2}
-  _tintVariation: 0.06
-  _heroColor: {r: 0.2, g: 0.42, b: 0.9, a: 1}
-  _fireballColor: {r: 1, g: 0.55, b: 0.15, a: 1}
-  _spikeColor: {r: 0.45, g: 0.08, b: 0.1, a: 1}
+  _heroMaxHp: 20
+  _heroMaxShield: 60
+  _shieldRegen: 6
+  _heroMaxMana: 100
+  _manaRegen: 8
+  _dodgeChance: 0
+  _punchDamage: 12
+  _punchInterval: 1.2
+  _punchImpulse: 7
+  _startSkills: 1
+  _arenaMargin: 20
+  _seed: 20261124
