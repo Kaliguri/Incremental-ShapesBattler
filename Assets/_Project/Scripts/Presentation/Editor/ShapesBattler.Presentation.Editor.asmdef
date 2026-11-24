@@ -6,6 +6,8 @@
         "ShapesBattler.Presentation",
         "ShapesBattler.Sim",
         "Unity.Cinemachine",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
         "Unity.Mathematics",
         "VContainer"
     ],

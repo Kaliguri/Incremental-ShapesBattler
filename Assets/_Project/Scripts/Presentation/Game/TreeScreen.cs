@@ -26,11 +26,15 @@ namespace ShapesBattler.Presentation.Game
     /// </remarks>
     public sealed class TreeScreen
     {
+        /// <summary>Сторона плитки узла на холсте при масштабе 1; окно редактора дерева рисует узлы тем же размером.</summary>
+        public const float TileSize = 72f;
+
+        /// <summary>Сторона плитки корня: герой крупнее веток, как на рефе.</summary>
+        public const float RootSize = 108f;
+
         private const float DragThreshold = 6f;
         private const float MinZoom = 0.5f;
         private const float MaxZoom = 1.6f;
-        private const float TileSize = 72f;
-        private const float RootSize = 108f;
         private const float OwnedEdgeWidth = 3f;
         private const float IdleEdgeWidth = 2f;
 
