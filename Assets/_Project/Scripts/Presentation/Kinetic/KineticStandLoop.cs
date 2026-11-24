@@ -118,9 +118,9 @@ namespace ShapesBattler.Presentation.Kinetic
             ShowSkills();
             double renderMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
+            // Камера свободная, как в игре (ГД-решение 2026-11-24/2): кадр «один против армии» стоит, ведёт её игрок.
             KineticHero hero = _sim.Hero;
-            float2 heroAt = math.lerp(hero.PreviousPosition, hero.Position, alpha);
-            _camera.Tick((float)delta, _fightStarted ? heroAt : math.lerp(heroAt, _armyCenter, 0.5f), true, _hud.PanelShare);
+            _camera.Tick((float)delta, math.lerp(float2.zero, _armyCenter, 0.5f), true, _hud.PanelShare);
 
             _hud.ShowVitals(hero.Shield, _sim.Rules.HeroMaxShield, hero.Hp, _sim.Rules.HeroMaxHp, hero.Mana, _sim.Rules.HeroMaxMana);
             if (!hero.Alive) _hud.ShowBanner("The hero fell", "RESPAWN", "AGAIN");
