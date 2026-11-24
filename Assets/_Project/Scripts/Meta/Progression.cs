@@ -198,6 +198,19 @@ namespace ShapesBattler.Meta
             return new NodeInfo(_profile.Gold >= cost ? NodeStatus.Affordable : NodeStatus.TooExpensive, level, cost);
         }
 
+        /// <summary>
+        /// Виден ли узел на холсте: корень, купленные узлы и их прямые дети; остальное скрыто до покупки предка
+        /// (ГД-решение 2026-11-24/4).
+        /// </summary>
+        public bool IsVisible(UpgradeNode node)
+        {
+            if (node == null) throw new ArgumentNullException(nameof(node));
+            if (node.IsRoot || _profile.LevelOf(node.Id) > 0) return true;
+
+            UpgradeNode parent = _tree.Get(node.ParentId);
+            return parent.IsRoot || _profile.LevelOf(parent.Id) > 0;
+        }
+
         /// <summary>Покупает следующий уровень узла, если он открыт и по карману.</summary>
         public bool TryBuy(string nodeId)
         {

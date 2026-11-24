@@ -9,13 +9,14 @@ using UnityEngine.UIElements;
 namespace ShapesBattler.Presentation.Game
 {
     /// <summary>
-    /// Холст дерева прокачки: узлы-плитки на своих позициях, связи тонкими линиями, сверху полоса статистики и
+    /// Холст дерева прокачки: узлы-плитки с глифом на своих позициях, связи линиями, сверху полоса статистики и
     /// валюты, инфа узла — тултип у курсора, покупка — клик по узлу, снизу хоткеи и «Вернуться».
     /// </summary>
     /// <remarks>
-    /// Замысел — <c>gdd/40-progression/upgrade-tree.md</c> §«Холст»: плитка с римской цифрой уровня, купленное
-    /// подсвечено, недоступное блеклое; позиция узла — его данные. Дерево показано целиком (ГД-решение
-    /// 2026-11-22/15). Вид — страница «3 Дерево» вайрфреймов: покупка сразу и без отката, «Вернуться» вместо
+    /// Замысел — <c>gdd/40-progression/upgrade-tree.md</c> §«Холст»: плитка с белым глифом и римской цифрой уровня,
+    /// галочка у купленного, цена под некупленным, связи купленного пути горят акцентом, корень крупнее — по рефу We
+    /// March as One (ГД-решение 2026-11-24/4). Видны только купленные узлы и их прямые дети
+    /// (<see cref="Progression.IsVisible"/>). Вид — страница «3 Дерево» вайрфреймов: покупка сразу и без отката, «Вернуться» вместо
     /// «Применить / Отменить» (ГД-решение 2026-11-23/28), верх целиком под статистику (/29), тултип Макса (/30–/32).
     /// Экран — оболочка, состав узлов приходит данными (фаза 8, /25). Из паузы дерево открывается только для
     /// просмотра (/32): клик по узлу ничего не покупает.
@@ -28,8 +29,10 @@ namespace ShapesBattler.Presentation.Game
         private const float DragThreshold = 6f;
         private const float MinZoom = 0.5f;
         private const float MaxZoom = 1.6f;
-        private const float NodeWidth = 124f;
-        private const float NodeHeight = 64f;
+        private const float TileSize = 72f;
+        private const float RootSize = 108f;
+        private const float OwnedEdgeWidth = 3f;
+        private const float IdleEdgeWidth = 2f;
 
         private static readonly string[] StatusClasses =
         {
@@ -129,7 +132,6 @@ namespace ShapesBattler.Presentation.Game
             _back.Text = Caps(MetaText.TreeBack);
             _modeLabel.text = _readOnly ? Caps(MetaText.TreeReadOnly) : string.Empty;
             _bar.SetLabels();
-            foreach (NodeTile tile in _tiles) tile.Name.text = BeamStyle.Caps(_text.NodeName(tile.Node));
             RefreshState();
         }
 
@@ -143,7 +145,7 @@ namespace ShapesBattler.Presentation.Game
             float extent = 0f;
             foreach (UpgradeNode node in _progression.Tree.Nodes)
                 extent = Mathf.Max(extent, Mathf.Abs(node.Position.x) * spacing, Mathf.Abs(node.Position.y) * spacing);
-            _edgeExtent = extent + NodeWidth;
+            _edgeExtent = extent + RootSize;
 
             _edges = UiKit.Find<VisualElement>(_content, "tree-edges");
             _edges.style.left = -_edgeExtent;
@@ -156,10 +158,11 @@ namespace ShapesBattler.Presentation.Game
             foreach (UpgradeNode node in _progression.Tree.Nodes)
             {
                 var tile = new NodeTile(node);
-                tile.Root.style.left = node.Position.x * spacing - NodeWidth * 0.5f;
-                tile.Root.style.top = node.Position.y * spacing - NodeHeight * 0.5f;
-                tile.Root.style.width = NodeWidth;
-                tile.Root.style.height = NodeHeight;
+                float size = node.IsRoot ? RootSize : TileSize;
+                tile.Root.style.left = node.Position.x * spacing - size * 0.5f;
+                tile.Root.style.top = node.Position.y * spacing - size * 0.5f;
+                tile.Root.style.width = size;
+                tile.Root.style.height = size;
                 tile.Root.RegisterCallback<ClickEvent>(_ => OnNodeClicked(tile));
                 tile.Root.RegisterCallback<PointerEnterEvent>(evt => OnNodeEnter(tile, evt.position));
                 tile.Root.RegisterCallback<PointerMoveEvent>(evt => OnNodeMove(tile, evt.position));
@@ -185,13 +188,22 @@ namespace ShapesBattler.Presentation.Game
 
             foreach (NodeTile tile in _tiles)
             {
+                bool visible = _progression.IsVisible(tile.Node);
+                Ui.SetVisible(tile.Root, visible);
+                if (!visible) continue;
+
                 NodeInfo info = _progression.Inspect(tile.Node);
+                bool owned = info.Level > 0 || tile.Node.IsRoot;
                 for (int i = 0; i < StatusClasses.Length; i++) tile.Root.EnableInClassList(StatusClasses[i], i == (int)info.Status);
-                tile.Root.EnableInClassList("tree-node--owned", info.Level > 0 || tile.Node.IsRoot);
+                tile.Root.EnableInClassList("tree-node--owned", owned);
                 tile.Root.EnableInClassList("tree-node--selected", tile == _hovered);
-                tile.Level.text = tile.Node.MaxLevel == 0
-                    ? string.Empty
-                    : $"{(info.Level > 0 ? UpgradeFormat.Roman(info.Level) : "–")} / {UpgradeFormat.Roman(tile.Node.MaxLevel)}";
+                tile.Level.text = info.Level > 0 ? UpgradeFormat.Roman(info.Level) : string.Empty;
+                tile.Check.EnableInClassList(Ui.Hidden, !owned || tile.Node.IsRoot);
+                // Цена следующего уровня висит под каждым узлом, который ещё можно качать: и некупленным, и купленным
+                // не до конца, — чтобы «что купить дальше» читалось с холста, без наведения.
+                bool priced = info.Status == NodeStatus.Affordable || info.Status == NodeStatus.TooExpensive || info.Status == NodeStatus.Locked;
+                tile.Price.EnableInClassList(Ui.Hidden, !priced);
+                if (priced) tile.PriceText.text = MetaText.GoldAmount(info.NextCost);
             }
 
             _edges.MarkDirtyRepaint();
@@ -298,18 +310,26 @@ namespace ShapesBattler.Presentation.Game
         private void DrawEdges(MeshGenerationContext context)
         {
             Painter2D painter = context.painter2D;
-            painter.lineWidth = 1.5f;
             painter.lineCap = LineCap.Butt;
+            // Сначала приглушённые связи, поверх — купленный путь: акцент не перекрывается серым на перекрёстках.
+            DrawEdges(painter, false);
+            DrawEdges(painter, true);
+        }
+
+        /// <summary>Связи к видимым узлам: купленный путь акцентом и толще, остальное приглушено.</summary>
+        private void DrawEdges(Painter2D painter, bool owned)
+        {
             float spacing = _progression.Tree.CanvasSpacing;
             var offset = new Vector2(_edgeExtent, _edgeExtent);
+            painter.strokeColor = owned ? _edgeOwned : _edgeIdle;
+            painter.lineWidth = owned ? OwnedEdgeWidth : IdleEdgeWidth;
 
             foreach (UpgradeNode node in _progression.Tree.Nodes)
             {
-                if (node.IsRoot) continue;
+                if (node.IsRoot || !_progression.IsVisible(node)) continue;
+                if (_progression.Profile.LevelOf(node.Id) > 0 != owned) continue;
 
                 UpgradeNode parent = _progression.Tree.Get(node.ParentId);
-                bool owned = _progression.Profile.LevelOf(node.Id) > 0;
-                painter.strokeColor = owned ? _edgeOwned : _edgeIdle;
                 painter.BeginPath();
                 painter.MoveTo(parent.Position * spacing + offset);
                 painter.LineTo(node.Position * spacing + offset);
@@ -366,7 +386,10 @@ namespace ShapesBattler.Presentation.Game
 
         private string Caps(string key) => BeamStyle.Caps(_text.Get(key));
 
-        /// <summary>Плитка узла: корень, имя и уровень римской цифрой.</summary>
+        /// <summary>
+        /// Плитка узла: квадрат с глифом, римская цифра купленного уровня слева сверху, галочка купленного справа сверху,
+        /// цена следующего уровня под плиткой.
+        /// </summary>
         private sealed class NodeTile
         {
             public NodeTile(UpgradeNode node)
@@ -374,20 +397,39 @@ namespace ShapesBattler.Presentation.Game
                 Node = node;
                 Root = new VisualElement { name = node.Id };
                 Root.AddToClassList("tree-node");
-                Name = new Label();
-                Name.AddToClassList("tree-node-name");
-                Name.pickingMode = PickingMode.Ignore;
-                Root.Add(Name);
-                Level = new Label();
-                Level.AddToClassList("tree-node-level");
-                Level.pickingMode = PickingMode.Ignore;
+                Root.EnableInClassList("tree-node--root", node.IsRoot);
+
+                var glyph = Part<VisualElement>("tree-node__glyph");
+                glyph.style.backgroundImage = new StyleBackground(node.Icon);
+                Root.Add(glyph);
+
+                Level = Part<Label>("tree-node__level");
                 Root.Add(Level);
+
+                Check = Part<VisualElement>("tree-node__check");
+                Check.Add(new ShapeIcon { Shape = IconShape.Check, Thickness = 2.5f });
+                Root.Add(Check);
+
+                Price = Part<VisualElement>("tree-node__price");
+                Price.Add(new ShapeIcon { Shape = IconShape.Circle, Filled = true });
+                PriceText = Part<Label>("tree-node__price-text");
+                Price.Add(PriceText);
+                Root.Add(Price);
             }
 
             public UpgradeNode Node { get; }
             public VisualElement Root { get; }
-            public Label Name { get; }
             public Label Level { get; }
+            public VisualElement Check { get; }
+            public VisualElement Price { get; }
+            public Label PriceText { get; }
+
+            private static T Part<T>(string className) where T : VisualElement, new()
+            {
+                var part = new T { pickingMode = PickingMode.Ignore };
+                part.AddToClassList(className);
+                return part;
+            }
         }
     }
 }

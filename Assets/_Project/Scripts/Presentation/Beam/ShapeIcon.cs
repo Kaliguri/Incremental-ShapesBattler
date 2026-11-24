@@ -13,6 +13,9 @@ namespace ShapesBattler.Presentation.Beam
         Hexagon = 4,
         Cross = 5,
         Star = 6,
+
+        /// <summary>Галочка: купленный узел дерева.</summary>
+        Check = 7,
     }
 
     /// <summary>
@@ -100,6 +103,18 @@ namespace ShapesBattler.Presentation.Beam
             painter.lineJoin = LineJoin.Miter;
             painter.strokeColor = _color;
             painter.fillColor = _color;
+
+            if (_shape == IconShape.Check)
+            {
+                painter.lineCap = LineCap.Round;
+                painter.lineJoin = LineJoin.Round;
+                painter.BeginPath();
+                painter.MoveTo(center + new Vector2(-r * 0.62f, r * 0.02f));
+                painter.LineTo(center + new Vector2(-r * 0.18f, r * 0.46f));
+                painter.LineTo(center + new Vector2(r * 0.64f, -r * 0.42f));
+                painter.Stroke();
+                return;
+            }
 
             if (_shape == IconShape.Cross)
             {

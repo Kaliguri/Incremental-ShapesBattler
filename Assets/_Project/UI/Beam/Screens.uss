@@ -387,71 +387,144 @@
     flex-shrink: 0;
 }
 
+/* Плитка узла по рефу We March as One (ГД-решение 2026-11-24/4): некупленный узел — светлая плитка с тёмным глифом и
+   ценой под ней, купленный — тёмная плитка с белым глифом, акцентной рамкой, римской цифрой и галочкой; прокачанный до
+   конца красит глиф и галочку акцентом. Нижняя грань толще — плитка «стоит» на холсте, как на рефе. */
 .tree-node {
     position: absolute;
-    padding: 6px 8px;
-    justify-content: space-between;
-    background-color: var(--panel);
-    border-width: 1px;
-    border-color: var(--line);
+    align-items: center;
+    justify-content: center;
+    background-color: var(--tile-open);
+    border-width: 2px;
+    border-bottom-width: 5px;
+    border-color: var(--tile-open-edge);
+    border-radius: 3px;
 }
 
-.tree-node:hover {
-    border-color: var(--text-dim);
+.tree-node--root {
+    border-width: 3px;
+    border-bottom-width: 7px;
+    border-radius: 4px;
 }
 
-.tree-node-name {
+.tree-node__glyph {
+    width: 62%;
+    height: 62%;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--tile-open-glyph);
+}
+
+.tree-node__level {
+    position: absolute;
+    left: 4px;
+    top: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--tile-glyph);
+}
+
+.tree-node__check {
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--tile);
+    border-width: 2px;
+    border-color: var(--accent);
+    border-radius: 10px;
+}
+
+.tree-node__check .shape-icon {
+    width: 12px;
+    height: 12px;
+    --icon-color: var(--accent);
+}
+
+.tree-node__price {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 0;
+    margin-top: 6px;
+    flex-direction: row;
+    align-items: center;
+    padding: 1px 7px;
+    background-color: var(--tile);
+    border-radius: 3px;
+}
+
+.tree-node__price .shape-icon {
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    --icon-color: var(--accent);
+}
+
+.tree-node__price-text {
     font-size: 13px;
-    letter-spacing: 2px;
-    white-space: normal;
-    color: var(--text);
-}
-
-.tree-node-level {
-    font-size: 13px;
-    letter-spacing: 2px;
-    color: var(--text-dim);
-    -unity-text-align: lower-right;
+    letter-spacing: 1px;
+    color: var(--tile-glyph);
 }
 
 .tree-node--owned {
+    background-color: var(--tile);
     border-color: var(--accent);
 }
 
-.tree-node--owned .tree-node-level {
+.tree-node--owned .tree-node__glyph {
+    -unity-background-image-tint-color: var(--tile-glyph);
+}
+
+.tree-node--maxed .tree-node__glyph,
+.tree-node--maxed .tree-node__level {
+    -unity-background-image-tint-color: var(--accent);
     color: var(--accent);
 }
 
-.tree-node--affordable {
-    border-color: var(--text);
+/* Корень «прокачан» с самого начала, но это герой, а не завершённая ветка: глиф остаётся белым. */
+.tree-node--root .tree-node__glyph {
+    -unity-background-image-tint-color: var(--tile-glyph);
 }
 
-.tree-node--expensive .tree-node-name,
-.tree-node--locked .tree-node-name {
-    color: var(--text-dim);
+.tree-node--maxed .tree-node__check {
+    background-color: var(--accent);
+}
+
+.tree-node--maxed .tree-node__check .shape-icon {
+    --icon-color: var(--accent-text);
+}
+
+.tree-node--affordable .tree-node__price {
+    background-color: var(--accent);
+}
+
+.tree-node--affordable .tree-node__price .shape-icon {
+    --icon-color: var(--accent-text);
+}
+
+.tree-node--affordable .tree-node__price-text {
+    color: var(--accent-text);
+}
+
+.tree-node--expensive {
+    opacity: 0.7;
+}
+
+.tree-node--owned.tree-node--expensive {
+    opacity: 1;
 }
 
 .tree-node--locked,
 .tree-node--soon {
-    background-color: var(--panel-edge);
-}
-
-.tree-node--soon .tree-node-name {
-    color: var(--line);
-}
-
-.tree-node--maxed {
-    border-color: var(--accent);
-    background-color: var(--accent-soft);
+    opacity: 0.45;
 }
 
 .tree-node--selected {
-    border-width: 2px;
-    border-color: var(--accent);
-}
-
-.tree-node--selected .tree-node-name {
-    color: var(--accent);
+    border-color: var(--frame);
+    scale: 1.06 1.06;
 }
 
 /* ---------- Выбор сохранения (страница «5 Слоты») ---------- */

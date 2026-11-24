@@ -176,6 +176,25 @@ namespace ShapesBattler.Tests.Meta
         }
 
         [Test]
+        public void OnlyBoughtNodesAndTheirChildrenAreVisible()
+        {
+            Progression progression = NewProgression(out ProfileState profile);
+            ProgressionConfig tree = progression.Tree;
+            profile.AddGold(100000d);
+
+            foreach (UpgradeNode node in tree.Nodes)
+            {
+                bool underRoot = node.IsRoot || tree.Get(node.ParentId).IsRoot;
+                Assert.AreEqual(underRoot, progression.IsVisible(node), $"{node.Id}: a new game shows the root and its children only");
+            }
+
+            Assert.IsFalse(progression.IsVisible(tree.Get("upgrade.knockback")), "a grandchild stays hidden");
+            Assert.IsTrue(progression.TryBuy("upgrade.damage"));
+            Assert.IsTrue(progression.IsVisible(tree.Get("upgrade.tempo")), "buying the parent reveals its children");
+            Assert.IsFalse(progression.IsVisible(tree.Get("upgrade.knockback")), "but not the grandchildren");
+        }
+
+        [Test]
         public void PurchaseNeedsGoldAndSpendsIt()
         {
             Progression progression = NewProgression(out ProfileState profile);
