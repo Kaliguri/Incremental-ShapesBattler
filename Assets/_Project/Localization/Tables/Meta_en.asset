@@ -535,6 +535,14 @@ MonoBehaviour:
       New font and icons\n\u2022 Every picture is a placeholder until real art arrives"
     m_Metadata:
       m_Items: []
+  - m_Id: 539255813238784
+    m_Localized: Next level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 539255838404608
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

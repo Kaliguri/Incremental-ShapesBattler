@@ -83,8 +83,8 @@ namespace ShapesBattler.Presentation.Game
             }
 
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "hub-hotkeys"))
-                .Add(HotkeyKey.Enter, () => BattleRequested?.Invoke())
-                .Add(HotkeyKey.Escape, () => MenuRequested?.Invoke())
+                .Bind(HotkeyKey.Enter, _start)
+                .Bind(HotkeyKey.Escape, _menu)
                 .AddPair(HotkeyKey.Left, () => Step(-1), HotkeyKey.Right, () => Step(1));
 
             _progression.Profile.Changed += RefreshProgress;
@@ -113,7 +113,7 @@ namespace ShapesBattler.Presentation.Game
             _settings.Title = Caps(MetaText.MenuSettings);
             _menu.Title = Caps(MetaText.HubMenu);
             _levelsTitle.text = Caps(MetaText.MenuLevels);
-            _bar.SetLabels(_text.Get(MetaText.HubStart), _text.Get(MetaText.HubMenu), _text.Get(MetaText.HotkeyLevel));
+            _bar.SetLabels(_text.Get(MetaText.HotkeyLevel));
             RefreshProgress();
             RefreshNotice();
         }

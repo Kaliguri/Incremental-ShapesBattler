@@ -321,6 +321,15 @@ namespace ShapesBattler.Meta
 
         private bool HasLevel(int levelNumber) => LevelByNumberOrNull(levelNumber) != null;
 
+        /// <summary>Уровень, следующий за <paramref name="level"/>, если он есть в игре и открыт; иначе <c>null</c>.</summary>
+        public LevelDefinition NextOpenLevel(LevelDefinition level)
+        {
+            if (level == null || level.DevOnly) return null;
+
+            LevelDefinition next = LevelByNumberOrNull(level.Number + 1);
+            return next != null && IsUnlocked(next.Number) ? next : null;
+        }
+
         private LevelDefinition LevelByNumber(int levelNumber)
         {
             return LevelByNumberOrNull(levelNumber) ?? throw new KeyNotFoundException($"No game level number {levelNumber}.");

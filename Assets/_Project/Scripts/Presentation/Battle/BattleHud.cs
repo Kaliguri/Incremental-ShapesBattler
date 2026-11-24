@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using ShapesBattler.Core.Timing;
 using ShapesBattler.Presentation.Beam;
@@ -9,15 +8,17 @@ using UnityEngine.UIElements;
 namespace ShapesBattler.Presentation.Battle
 {
     /// <summary>
-    /// HUD боя кинетика по странице «6 GUI боя»: уровень слева сверху, «1 против N» с золотом попытки по центру, темп
-    /// и меню справа; полосы щита, HP и маны слева снизу, рядом клетки навыков <c>1–4</c> над <c>Q E R F</c>.
+    /// HUD боя кинетика: уровень и «Enemy живые / всего» слева сверху; полосы щита, HP и маны и клетки навыков
+    /// <c>1–4</c> над <c>Q E R F</c> слева снизу, под ними хоткей-бар старта и паузы, темпа и меню.
     /// </summary>
     /// <remarks>
-    /// Раскладка — ГД-решения 2026-11-23/29, /30, /32, /33: щит толще всех, HP тонкая, мана средняя; клетки 72 px;
-    /// <c>Q E R F</c> — слоты будущих навыков (ГД-решение 2026-11-23/19). Собирается из компонентов фазы 9
-    /// (<see cref="ResourceBar"/>, <see cref="SkillCell"/>, <see cref="ArmyCounter"/>), цвета — переменные темы Beam.
-    /// Закрытый деревом навык — пустая клетка с клавишей (ГД-решение 2026-11-24/1). Перерисовывает только то, что
-    /// изменилось: HUD обновляется каждый кадр.
+    /// Раскладка — страница «6 GUI боя» (ГД-решения 2026-11-23/30, /32, /33) с правкой 2026-11-24/3: плашки «1 против N»
+    /// и баннера старта нет, управление — хоткей-баром слева снизу, как на остальных экранах (`/36`), темп — одним
+    /// чипом. Щит толще всех, HP тонкая, мана средняя; клетки 72 px; <c>Q E R F</c> — слоты будущих навыков
+    /// (ГД-решение 2026-11-23/19); закрытый деревом навык — пустая клетка с клавишей (ГД-решение 2026-11-24/1).
+    ///
+    /// Чипы бара — те же классы, что у <see cref="HotkeyBar"/>, но клавиши слушает такт боя, а не роутер меты: пробел и
+    /// <c>Tab</c> работают только в бою. Перерисовывает только то, что изменилось: HUD обновляется каждый кадр.
     /// </remarks>
     public sealed class BattleHud
     {
@@ -30,41 +31,46 @@ namespace ShapesBattler.Presentation.Battle
         private static readonly string[] FutureKeys = { "Q", "E", "R", "F" };
 
         private readonly BattleText _text;
-        private readonly List<BeamButton> _speedButtons = new List<BeamButton>();
         private readonly SkillCell[] _skills = new SkillCell[SkillKeys.Length];
         private readonly bool[] _skillOpen = new bool[SkillKeys.Length];
 
         private VisualElement _root;
         private Label _level;
-        private ArmyCounter _army;
-        private BeamButton _pause;
-        private BeamButton _menu;
+        private Label _enemies;
+        private Label _startLabel;
+        private Label _speedLabel;
         private Label _menuLabel;
         private ResourceBar _shield;
         private ResourceBar _health;
         private ResourceBar _mana;
-        private VisualElement _banner;
-        private Label _bannerTitle;
-        private Label _bannerAction;
 
         private int _levelNumber = -1;
         private bool _proving;
-        private int _armyLeft = -1;
-        private long _gold = -1;
-        private int _bannerArmy = -1;
+        private int _alive = -1;
+        private int _total = -1;
+        private GameSpeed _speed;
+        private TempoState _tempo = (TempoState)(-1);
 
         public BattleHud(BattleText text)
         {
             _text = text;
         }
 
-        /// <summary>Игрок выбрал скорость игры.</summary>
-        public event Action<GameSpeed> SpeedRequested;
+        /// <summary>Чем сейчас станет пробел: начать бой, поставить паузу или снять её.</summary>
+        public enum TempoState
+        {
+            Waiting = 0,
+            Running = 1,
+            Paused = 2,
+        }
 
-        /// <summary>Игрок нажал паузу.</summary>
+        /// <summary>Игрок кликнул чип старта и паузы.</summary>
         public event Action PauseToggled;
 
-        /// <summary>Игрок открыл меню паузы кнопкой.</summary>
+        /// <summary>Игрок кликнул чип темпа: следующая скорость по кругу.</summary>
+        public event Action SpeedCycled;
+
+        /// <summary>Игрок открыл меню паузы чипом.</summary>
         public event Action MenuRequested;
 
         /// <summary>Корень HUD: над ним встают цифры боя.</summary>
@@ -81,10 +87,7 @@ namespace ShapesBattler.Presentation.Battle
 
             BuildTop(_root);
             BuildBottom(_root);
-            BuildBanner(_root);
-
-            var version = new VersionTag();
-            _root.Add(version);
+            _root.Add(new VersionTag());
             Refresh();
         }
 
@@ -93,13 +96,10 @@ namespace ShapesBattler.Presentation.Battle
         /// <summary>Перечитывает тексты: язык сменился.</summary>
         public void Refresh()
         {
-            _pause.Text = _text.Get(BattleText.Pause);
             _menuLabel.text = _text.Get(BattleText.Menu);
-            _bannerAction.text = _text.Get(BattleText.Fight);
             _levelNumber = -1;
-            _armyLeft = -1;
-            _gold = -1;
-            _bannerArmy = -1;
+            _alive = -1;
+            _tempo = (TempoState)(-1);
         }
 
         /// <summary>Номер уровня или полигон.</summary>
@@ -112,21 +112,14 @@ namespace ShapesBattler.Presentation.Battle
             _level.text = provingGround ? _text.Get(BattleText.ProvingGround) : _text.Format(BattleText.Level, number);
         }
 
-        /// <summary>«1 против N», где N — сколько армии ещё стоит, и золото попытки под ним.</summary>
-        public void ShowArmy(int left, double gold)
+        /// <summary>«Enemy живые / всего».</summary>
+        public void ShowEnemies(int alive, int total)
         {
-            if (left != _armyLeft)
-            {
-                _armyLeft = left;
-                _army.SetHeadline(_text.Format(BattleText.Army, left.ToString("N0", CultureInfo.InvariantCulture)));
-            }
+            if (alive == _alive && total == _total) return;
 
-            long whole = (long)Math.Floor(gold);
-            if (whole != _gold)
-            {
-                _gold = whole;
-                _army.SetCaption(_text.Format(BattleText.Gold, whole.ToString("N0", CultureInfo.InvariantCulture)));
-            }
+            _alive = alive;
+            _total = total;
+            _enemies.text = _text.Format(BattleText.Enemies, alive.ToString("N0", CultureInfo.InvariantCulture), total.ToString("N0", CultureInfo.InvariantCulture));
         }
 
         /// <summary>Щит, HP и мана героя.</summary>
@@ -158,25 +151,20 @@ namespace ShapesBattler.Presentation.Battle
             cell.EnableInClassList("skill-cell--active", open && active);
         }
 
-        /// <summary>Подсвечивает скорость и паузу.</summary>
-        public void ShowTempo(GameSpeed speed, bool paused)
+        /// <summary>Подписи чипов старта и паузы и темпа: что сделает пробел и какая скорость сейчас.</summary>
+        public void ShowTempo(GameSpeed speed, TempoState state)
         {
-            for (int i = 0; i < _speedButtons.Count; i++) _speedButtons[i].SetSelected(!paused && i == (int)speed);
-            _pause.SetSelected(paused);
-        }
+            if (speed == _speed && state == _tempo) return;
 
-        /// <summary>Баннер «один против армии» до старта боя; <paramref name="army"/> меньше нуля прячет его.</summary>
-        public void ShowBanner(int army)
-        {
-            _banner.style.display = army < 0 ? DisplayStyle.None : DisplayStyle.Flex;
-            if (army < 0 || army == _bannerArmy) return;
-
-            _bannerArmy = army;
-            _bannerTitle.text = _text.Format(BattleText.Start, army.ToString("N0", CultureInfo.InvariantCulture));
+            _speed = speed;
+            _tempo = state;
+            _speedLabel.text = _text.Format(BattleText.Speed, speed.TickMultiplier());
+            string key = state == TempoState.Waiting ? BattleText.Fight : state == TempoState.Running ? BattleText.Pause : BattleText.Resume;
+            _startLabel.text = _text.Get(key);
         }
 
         /// <summary>
-        /// Лежит ли точка экрана на кнопке или клетке HUD: клик ЛКМ по ней не выпускает навык в классическом режиме.
+        /// Лежит ли точка экрана на чипе или клетке HUD: клик ЛКМ по ней не выпускает навык в классическом режиме.
         /// Координаты — экранные, с нулём внизу, как у Input System.
         /// </summary>
         public bool IsPointerOverHud(Vector2 screen)
@@ -191,43 +179,15 @@ namespace ShapesBattler.Presentation.Battle
 
         private void BuildTop(VisualElement root)
         {
+            var top = new VisualElement { name = "battle-top", pickingMode = PickingMode.Ignore };
+            top.AddToClassList("battle-top");
             _level = new Label { name = "battle-level", pickingMode = PickingMode.Ignore };
             _level.AddToClassList("beam-title");
-            _level.AddToClassList("battle-level");
-            root.Add(_level);
-
-            var armyRow = new VisualElement { name = "battle-army", pickingMode = PickingMode.Ignore };
-            armyRow.AddToClassList("battle-army");
-            _army = new ArmyCounter();
-            armyRow.Add(_army);
-            root.Add(armyRow);
-
-            var tempo = new VisualElement { name = "battle-tempo", pickingMode = PickingMode.Ignore };
-            tempo.AddToClassList("battle-tempo");
-            root.Add(tempo);
-            foreach (GameSpeed speed in (GameSpeed[])Enum.GetValues(typeof(GameSpeed)))
-            {
-                GameSpeed captured = speed;
-                var button = new BeamButton { name = $"speed-{speed}", Text = $"×{speed.TickMultiplier()}" };
-                button.Clicked += () => SpeedRequested?.Invoke(captured);
-                tempo.Add(button);
-                _speedButtons.Add(button);
-            }
-
-            _pause = new BeamButton { name = "pause" };
-            _pause.Clicked += () => PauseToggled?.Invoke();
-            tempo.Add(_pause);
-
-            _menu = new BeamButton { name = "menu" };
-            _menu.AddToClassList("battle-tempo__menu");
-            _menu.Clicked += () => MenuRequested?.Invoke();
-            _menuLabel = _menu.Q<Label>("label");
-            var key = new Label { text = "ESC", pickingMode = PickingMode.Ignore };
-            key.AddToClassList("beam-hotkey__key");
-            _menu.style.flexDirection = FlexDirection.Row;
-            _menu.style.alignItems = Align.Center;
-            _menu.Add(key);
-            tempo.Add(_menu);
+            top.Add(_level);
+            _enemies = new Label { name = "battle-enemies", pickingMode = PickingMode.Ignore };
+            _enemies.AddToClassList("battle-enemies");
+            top.Add(_enemies);
+            root.Add(top);
         }
 
         private void BuildBottom(VisualElement root)
@@ -235,6 +195,10 @@ namespace ShapesBattler.Presentation.Battle
             var bottom = new VisualElement { name = "battle-bottom", pickingMode = PickingMode.Ignore };
             bottom.AddToClassList("battle-bottom");
             root.Add(bottom);
+
+            var fight = new VisualElement { name = "battle-fight", pickingMode = PickingMode.Ignore };
+            fight.AddToClassList("battle-fight");
+            bottom.Add(fight);
 
             var bars = new VisualElement { name = "battle-bars", pickingMode = PickingMode.Ignore };
             bars.AddToClassList("battle-bars");
@@ -244,7 +208,7 @@ namespace ShapesBattler.Presentation.Battle
             bars.Add(_shield);
             bars.Add(_health);
             bars.Add(_mana);
-            bottom.Add(bars);
+            fight.Add(bars);
 
             var skills = new VisualElement { name = "battle-skills", pickingMode = PickingMode.Ignore };
             var top = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -269,28 +233,30 @@ namespace ShapesBattler.Presentation.Battle
 
             skills.Add(top);
             skills.Add(future);
-            bottom.Add(skills);
+            fight.Add(skills);
+
+            var keys = new VisualElement { name = "battle-hotkeys", pickingMode = PickingMode.Ignore };
+            keys.AddToClassList("beam-hotkeys");
+            bottom.Add(keys);
+            _startLabel = Chip(keys, "SPACE", () => PauseToggled?.Invoke());
+            _speedLabel = Chip(keys, "TAB", () => SpeedCycled?.Invoke());
+            _menuLabel = Chip(keys, "ESC", () => MenuRequested?.Invoke());
         }
 
-        private void BuildBanner(VisualElement root)
+        /// <summary>Чип хоткея в языке хоткей-бара меты: клавиша в плашке и подпись; клик делает то же, что клавиша.</summary>
+        private static Label Chip(VisualElement bar, string key, Action click)
         {
-            _banner = new VisualElement { name = "battle-banner", pickingMode = PickingMode.Ignore };
-            _banner.AddToClassList("battle-banner");
-            _bannerTitle = new Label { name = "title", pickingMode = PickingMode.Ignore };
-            _bannerTitle.AddToClassList("battle-banner__title");
-            _banner.Add(_bannerTitle);
-
-            var hint = new VisualElement { pickingMode = PickingMode.Ignore };
-            hint.AddToClassList("battle-banner__hint");
-            hint.AddToClassList("beam-hotkey");
-            var key = new Label { text = "SPACE", pickingMode = PickingMode.Ignore };
-            key.AddToClassList("beam-hotkey__key");
-            _bannerAction = new Label { pickingMode = PickingMode.Ignore };
-            _bannerAction.AddToClassList("beam-hotkey__label");
-            hint.Add(key);
-            hint.Add(_bannerAction);
-            _banner.Add(hint);
-            root.Add(_banner);
+            var chip = new VisualElement();
+            chip.AddToClassList("beam-hotkey");
+            var caption = new Label(key) { pickingMode = PickingMode.Ignore };
+            caption.AddToClassList("beam-hotkey__key");
+            chip.Add(caption);
+            var label = new Label { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("beam-hotkey__label");
+            chip.Add(label);
+            chip.RegisterCallback<ClickEvent>(_ => click());
+            bar.Add(chip);
+            return label;
         }
     }
 }

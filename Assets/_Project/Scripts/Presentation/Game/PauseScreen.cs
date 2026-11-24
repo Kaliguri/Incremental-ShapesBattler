@@ -65,7 +65,7 @@ namespace ShapesBattler.Presentation.Game
             _quit = Item("pause-quit", () => QuitRequested?.Invoke());
 
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "pause-hotkeys"))
-                .Add(HotkeyKey.Escape, () => ResumeRequested?.Invoke())
+                .Bind(HotkeyKey.Escape, _resume)
                 .AddPair(HotkeyKey.Up, () => _navigation.Move(UnityEngine.Vector2.down), HotkeyKey.Down, () => _navigation.Move(UnityEngine.Vector2.up))
                 .Add(HotkeyKey.Enter, _navigation.PressSelected);
 
@@ -96,7 +96,7 @@ namespace ShapesBattler.Presentation.Game
             _settings.Title = Caps(MetaText.MenuSettings);
             _mainMenu.Title = Caps(MetaText.HubMenu);
             _quit.Title = Caps(MetaText.MenuQuit);
-            _bar.SetLabels(_text.Get(MetaText.PauseResume), _text.Get(MetaText.HotkeySelect), _text.Get(MetaText.HotkeyOk));
+            _bar.SetLabels(_text.Get(MetaText.HotkeySelect), _text.Get(MetaText.HotkeyOk));
             _battleBar.SetLabels(_text.Get(MetaText.HotkeyMenu));
         }
 

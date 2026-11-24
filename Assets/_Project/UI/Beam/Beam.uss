@@ -664,30 +664,31 @@
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
-    height: 44px;
+    height: 32px;
 }
 
 /* Хоткей-бар — слева снизу (ГД 2026-11-23/29, /36): отступ справа от каждого чипа. */
 .beam-hotkey {
     flex-direction: row;
     align-items: center;
-    margin-right: 34px;
+    margin-right: 24px;
 }
 
+/* Чипы мельче (ГД 2026-11-24/3). */
 .beam-hotkey__key {
-    min-width: 30px;
-    margin-right: 4px;
-    padding: 2px 8px;
+    min-width: 22px;
+    margin-right: 3px;
+    padding: 1px 6px;
     -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
-    font-size: 18px;
+    font-size: 13px;
     color: var(--bg);
     background-color: var(--frame);
     -unity-text-align: middle-center;
 }
 
 .beam-hotkey__label {
-    margin-left: 6px;
-    font-size: 21px;
+    margin-left: 4px;
+    font-size: 16px;
     color: var(--text);
 }
 
@@ -698,12 +699,12 @@
 .beam-hotkey__arrows {
     flex-direction: row;
     align-items: center;
-    height: 28px;
+    height: 20px;
 }
 
 .beam-hotkey__arrow {
-    width: 11px;
-    height: 11px;
+    width: 8px;
+    height: 8px;
     margin: 0 2px;
     --icon-color: var(--bg);
 }
@@ -1196,4 +1197,34 @@
 .beam-level.beam-pressable--disabled {
     background-color: rgba(0, 0, 0, 0);
     border-color: var(--line);
+}
+
+/* ---------- Клавиша внутри кнопки (ГД 2026-11-24/3): у кнопки со своей клавишей отдельного чипа нет ---------- */
+
+.beam-key {
+    min-width: 22px;
+    margin-right: 10px;
+    padding: 1px 6px;
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 13px;
+    color: var(--bg);
+    background-color: var(--frame);
+    -unity-text-align: middle-center;
+}
+
+.beam-button--primary .beam-key {
+    color: var(--frame);
+    background-color: var(--bg);
+}
+
+.beam-pressable--disabled .beam-key {
+    background-color: var(--text-dim);
+}
+
+/* В плитке клавиша — в правом верхнем углу, поверх картинки. */
+.beam-tile > .beam-key {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    margin-right: 0;
 }

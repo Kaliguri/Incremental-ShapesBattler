@@ -17,6 +17,7 @@ namespace ShapesBattler.Presentation.Beam
         Left = 6,
         Right = 7,
         Delete = 8,
+        R = 9,
     }
 
     /// <summary>
@@ -63,6 +64,7 @@ namespace ShapesBattler.Presentation.Beam
                 case HotkeyKey.Left: return "‹";
                 case HotkeyKey.Right: return "›";
                 case HotkeyKey.Delete: return "DEL";
+                case HotkeyKey.R: return "R";
                 default: throw new ArgumentOutOfRangeException(nameof(key), key, "No caption for this key.");
             }
         }
@@ -122,6 +124,9 @@ namespace ShapesBattler.Presentation.Beam
                 case HotkeyKey.Delete:
                     yield return "<Keyboard>/delete";
                     break;
+                case HotkeyKey.R:
+                    yield return "<Keyboard>/r";
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(key), key, "No binding for this key.");
             }
@@ -155,6 +160,25 @@ namespace ShapesBattler.Presentation.Beam
         }
 
         /// <summary>Чип пары клавиш под одной подписью: «Q E — вкладки»; клик по чипу — действие второй клавиши.</summary>
+        /// <summary>
+        /// Клавиша со своей кнопкой (ГД-решение 2026-11-24/3): подпись клавиши встаёт внутрь кнопки, отдельного чипа в
+        /// баре нет. Клавиша нажимает кнопку — недоступная кнопка клавишу не слушает.
+        /// </summary>
+        public HotkeyBar Bind(HotkeyKey key, BeamPressable button)
+        {
+            if (button == null) throw new ArgumentNullException(nameof(button));
+
+            var badge = new Label(HotkeyRouter.Caption(key)) { name = "key", pickingMode = PickingMode.Ignore };
+            badge.AddToClassList("beam-key");
+            button.AddToClassList("beam-pressable--keyed");
+            // В кнопке клавиша стоит перед подписью; в плитке — поверх картинки, поэтому последним ребёнком.
+            if (button is BeamTile) button.Add(badge);
+            else button.Insert(0, badge);
+            var chip = new Chip(button, null) { InButton = true };
+            _bindings.Add(new Binding(key, button.Press, chip));
+            return this;
+        }
+
         public HotkeyBar AddPair(HotkeyKey first, Action firstAction, HotkeyKey second, Action secondAction)
         {
             Chip chip = MakeChip(secondAction, first, second);
@@ -197,7 +221,7 @@ namespace ShapesBattler.Presentation.Beam
                 if (binding.Key != key) continue;
 
                 binding.Chip.Available = available;
-                binding.Chip.Root.style.display = available ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!binding.Chip.InButton) binding.Chip.Root.style.display = available ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 
@@ -290,6 +314,9 @@ namespace ShapesBattler.Presentation.Beam
             public VisualElement Root { get; }
             public Label Label { get; }
             public bool Available { get; set; } = true;
+
+            /// <summary>Чип — это сама кнопка с вписанной клавишей: её видимостью бар не управляет.</summary>
+            public bool InButton { get; set; }
         }
 
         private readonly struct Binding

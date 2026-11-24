@@ -17,15 +17,15 @@ namespace ShapesBattler.Presentation.Battle
 
         public const string Level = "battle.level";
         public const string ProvingGround = "battle.proving_ground";
-        public const string Army = "battle.army";
-        public const string Gold = "battle.gold";
-        public const string Pause = "battle.pause";
-        public const string Menu = "battle.menu";
-        public const string Start = "battle.start";
+        public const string Enemies = "battle.enemies";
         public const string Fight = "battle.fight";
+        public const string Pause = "battle.pause";
+        public const string Resume = "battle.resume";
+        public const string Speed = "battle.speed";
+        public const string Menu = "battle.menu";
 
         /// <summary>Все ключи экрана: по этому списку тест сверяет таблицу.</summary>
-        public static readonly string[] AllKeys = { Level, ProvingGround, Army, Gold, Pause, Menu, Start, Fight };
+        public static readonly string[] AllKeys = { Level, ProvingGround, Enemies, Fight, Pause, Resume, Speed, Menu };
 
         /// <summary>Строка по ключу на текущем языке.</summary>
         public string Get(string key)

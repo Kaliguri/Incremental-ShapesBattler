@@ -41,7 +41,6 @@ namespace ShapesBattler.Presentation.Kinetic
         /// <summary>Скорость перемещения камеры на WASD в долях дистанции камеры в секунду.</summary>
         private const float PanShare = 0.6f;
 
-        private const float FollowRate = 3f;
         private const float MinPitch = 25f;
         private const float MaxPitch = 88f;
 
@@ -52,7 +51,6 @@ namespace ShapesBattler.Presentation.Kinetic
         private float _pitch;
         private float2 _pan;
         private float _zoom = 1f;
-        private bool _snap;
 
         public KineticCameraRig(KineticStandConfig feel, KineticScene scene)
         {
@@ -76,6 +74,14 @@ namespace ShapesBattler.Presentation.Kinetic
             lens.FieldOfView = _feel.CameraFov;
             lens.FarClipPlane = 2000f;
             _virtualCamera.Lens = lens;
+
+            // Без затухания (ГД-решение 2026-11-24/3): камера кинетика — инструмент игрока, а не оператор; любая
+            // плавность читается как задержка ввода.
+            Unity.Cinemachine.TargetTracking.TrackerSettings tracker = _scene.Follow.TrackerSettings;
+            tracker.PositionDamping = Vector3.zero;
+            tracker.RotationDamping = Vector3.zero;
+            tracker.QuaternionDamping = 0f;
+            _scene.Follow.TrackerSettings = tracker;
             ResetView();
 
             KineticTheme theme = _feel.Theme;
@@ -94,13 +100,12 @@ namespace ShapesBattler.Presentation.Kinetic
             _scene.Floor.transform.localScale = new Vector3(scale, 1f, scale);
         }
 
-        /// <summary>Возвращает камере исходный поворот, снимает сдвиг WASD и в следующем кадре прыгает к цели.</summary>
+        /// <summary>Возвращает камере исходный поворот и снимает сдвиг WASD.</summary>
         public void ResetView()
         {
             _yaw = 0f;
             _pitch = _feel.CameraPitch;
             _pan = float2.zero;
-            _snap = true;
         }
 
         /// <summary>
@@ -163,9 +168,7 @@ namespace ShapesBattler.Presentation.Kinetic
             float visibleWidth = 2f * offset.magnitude * math.tan(math.radians(_feel.CameraFov) * 0.5f) * math.max(1f, _scene.Camera.aspect);
             target -= right * (visibleWidth * panelShare * 0.5f);
 
-            Vector3 current = _snap ? new Vector3(target.x, 0f, target.y) : _scene.Anchor.position;
-            _snap = false;
-            _scene.Anchor.position = Vector3.Lerp(current, new Vector3(target.x, 0f, target.y), 1f - math.exp(-FollowRate * realDt));
+            _scene.Anchor.position = new Vector3(target.x, 0f, target.y);
             _scene.Follow.FollowOffset = offset;
             _virtualCamera.transform.rotation = Quaternion.LookRotation(-offset, Vector3.up);
         }

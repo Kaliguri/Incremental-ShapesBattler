@@ -99,7 +99,7 @@ namespace ShapesBattler.Presentation.Game
 
             BuildViewport();
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "tree-hotkeys"))
-                .Add(HotkeyKey.Escape, () => BackRequested?.Invoke());
+                .Bind(HotkeyKey.Escape, _back);
 
             _progression.Profile.Changed += RefreshState;
             Refresh();
@@ -128,7 +128,7 @@ namespace ShapesBattler.Presentation.Game
             _title.text = Caps(MetaText.TreeTitle);
             _back.Text = Caps(MetaText.TreeBack);
             _modeLabel.text = _readOnly ? Caps(MetaText.TreeReadOnly) : string.Empty;
-            _bar.SetLabels(_text.Get(MetaText.TreeBack));
+            _bar.SetLabels();
             foreach (NodeTile tile in _tiles) tile.Name.text = BeamStyle.Caps(_text.NodeName(tile.Node));
             RefreshState();
         }

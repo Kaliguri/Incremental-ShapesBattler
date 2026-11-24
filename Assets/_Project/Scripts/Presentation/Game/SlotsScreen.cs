@@ -67,7 +67,7 @@ namespace ShapesBattler.Presentation.Game
             }
 
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "slots-hotkeys"))
-                .Add(HotkeyKey.Escape, () => BackRequested?.Invoke())
+                .Bind(HotkeyKey.Escape, _back)
                 .Add(HotkeyKey.Enter, _navigation.PressSelected)
                 .Add(HotkeyKey.Delete, DeleteSelected)
                 .AddNavigation(_navigation, false);
@@ -90,7 +90,7 @@ namespace ShapesBattler.Presentation.Game
             _title.text = Caps(MetaText.SlotsTitle);
             _back.Text = Caps(MetaText.Back);
             for (int i = 0; i < _cards.Length; i++) RefreshCard(i);
-            _bar.SetLabels(_text.Get(MetaText.Back), _text.Get(MetaText.HotkeySelect), _text.Get(MetaText.SlotsDelete), _text.Get(MetaText.HotkeyNavigate));
+            _bar.SetLabels(_text.Get(MetaText.HotkeySelect), _text.Get(MetaText.SlotsDelete), _text.Get(MetaText.HotkeyNavigate));
         }
 
         private void RefreshCard(int index)

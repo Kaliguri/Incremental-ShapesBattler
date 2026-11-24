@@ -23,28 +23,28 @@ MonoBehaviour:
     m_Key: battle.proving_ground
     m_Metadata:
       m_Items: []
-  - m_Id: 1307635714
-    m_Key: battle.gold
-    m_Metadata:
-      m_Items: []
   - m_Id: 162756467683328
     m_Key: battle.pause
-    m_Metadata:
-      m_Items: []
-  - m_Id: 615163366535168
-    m_Key: battle.army
     m_Metadata:
       m_Items: []
   - m_Id: 615163437838336
     m_Key: battle.menu
     m_Metadata:
       m_Items: []
-  - m_Id: 615163437838337
-    m_Key: battle.start
-    m_Metadata:
-      m_Items: []
   - m_Id: 615163437838338
     m_Key: battle.fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 702012344823808
+    m_Key: battle.enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 702012399349760
+    m_Key: battle.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 702012403544064
+    m_Key: battle.speed
     m_Metadata:
       m_Items: []
   m_Metadata:

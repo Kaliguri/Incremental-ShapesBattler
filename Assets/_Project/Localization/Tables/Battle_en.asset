@@ -58,6 +58,18 @@ MonoBehaviour:
     m_Localized: Fight
     m_Metadata:
       m_Items: []
+  - m_Id: 702012344823808
+    m_Localized: Enemy {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 702012399349760
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 702012403544064
+    m_Localized: "Speed \xD7{0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

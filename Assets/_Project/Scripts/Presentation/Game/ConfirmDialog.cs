@@ -46,8 +46,10 @@ namespace ShapesBattler.Presentation.Game
             _confirm = UiKit.Find<BeamButton>(_root, "dialog-confirm");
             _confirm.Clicked += Confirm;
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "dialog-hotkeys"))
-                .Add(HotkeyKey.Escape, Close)
-                .Add(HotkeyKey.Enter, Confirm);
+                .Bind(HotkeyKey.Escape, _cancel)
+                .Bind(HotkeyKey.Enter, _confirm);
+            // Клавиши вписаны в кнопки (ГД-решение 2026-11-24/3): отдельного бара под ними нет.
+            Ui.SetVisible(UiKit.Find<VisualElement>(_root, "dialog-hotkeys"), false);
         }
 
         /// <summary>
@@ -70,7 +72,7 @@ namespace ShapesBattler.Presentation.Game
         {
             _cancel.Text = BeamStyle.Caps(_text.Get(MetaText.DialogCancel));
             _confirm.Text = BeamStyle.Caps(_text.Get(MetaText.DialogConfirm));
-            _bar.SetLabels(_cancel.Text, _confirm.Text);
+            _bar.SetLabels();
             if (_titleKey == null) return;
 
             _title.text = BeamStyle.Caps(_text.Get(_titleKey));

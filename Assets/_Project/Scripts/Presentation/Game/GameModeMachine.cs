@@ -221,7 +221,15 @@ namespace ShapesBattler.Presentation.Game
                 _tree.SetReadOnly(false);
                 Enter(GameMode.Tree);
             };
-            _results.BattleRequested += () => StartAttempt(_progression.SelectedLevel);
+            _results.RetryRequested += () => StartAttempt(_battle.Level);
+            _results.NextRequested += () =>
+            {
+                LevelDefinition next = _progression.NextOpenLevel(_battle.Level);
+                if (next == null) return;
+
+                _progression.SelectLevel(next.Number);
+                StartAttempt(next);
+            };
 
             // Читы правят прогресс открытого слота; без слота им писать некуда.
             _dev.LevelRequested += index =>
@@ -361,7 +369,7 @@ namespace ShapesBattler.Presentation.Game
         private void Settle(AttemptEnd end, double killGold)
         {
             AttemptResult result = _progression.Settle(_battle.Level, end, killGold);
-            _results.Show(result);
+            _results.Show(result, _progression.NextOpenLevel(_battle.Level) != null);
             Enter(GameMode.Results);
         }
 

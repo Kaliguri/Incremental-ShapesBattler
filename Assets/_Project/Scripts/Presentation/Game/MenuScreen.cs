@@ -99,7 +99,7 @@ namespace ShapesBattler.Presentation.Game
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "menu-hotkeys"))
                 .AddNavigation(_navigation, false)
                 .Add(HotkeyKey.Enter, _navigation.PressSelected)
-                .Add(HotkeyKey.Escape, () => QuitRequested?.Invoke());
+                .Bind(HotkeyKey.Escape, _quit);
             Refresh();
         }
 
@@ -138,7 +138,7 @@ namespace ShapesBattler.Presentation.Game
             foreach ((string title, string body) in NewsKeys) _newsPages.Add((Caps(title), _text.Get(body)));
             _news.SetPages(_newsPages);
 
-            _bar.SetLabels(_text.Get(MetaText.HotkeyNavigate), _text.Get(MetaText.HotkeySelect), _text.Get(MetaText.MenuQuit));
+            _bar.SetLabels(_text.Get(MetaText.HotkeyNavigate), _text.Get(MetaText.HotkeySelect));
             RefreshSlot();
             RefreshNotice();
         }

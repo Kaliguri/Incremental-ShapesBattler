@@ -122,6 +122,8 @@ namespace ShapesBattler.Presentation.Game
         public const string HotkeyOk = "hotkey.ok";
         public const string HotkeyMenu = "hotkey.menu";
         public const string ResultAgain = "results.again";
+        public const string ResultNext = "results.next";
+        public const string ResultRetry = "results.retry";
         public const string DialogSurrenderTitle = "dialog.surrender_title";
         public const string DialogSurrenderBody = "dialog.surrender_body";
         public const string DialogLeaveTitle = "dialog.leave_title";
@@ -165,7 +167,7 @@ namespace ShapesBattler.Presentation.Game
             SettingsCastOnPress, SettingsCastKeyThenClick, PauseResume, PauseSurrender,
             PauseTree, HotkeyOk, HotkeyMenu, ResultAgain, DialogSurrenderTitle, DialogSurrenderBody, DialogLeaveTitle,
             DialogLeaveBody, DialogQuitBattleBody, ResultVictory, ResultDefeat, ResultRetreat, ResultKills,
-            ResultAttempt, ResultFirstClear, ResultTotal,
+            ResultAttempt, ResultFirstClear, ResultTotal, ResultNext, ResultRetry,
         };
 
         /// <summary>Префикс ключа описания уровня: <c>level.desc.{N}</c>, строка на каждый игровой уровень.</summary>

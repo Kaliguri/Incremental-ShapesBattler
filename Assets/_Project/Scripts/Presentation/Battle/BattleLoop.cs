@@ -21,7 +21,7 @@ namespace ShapesBattler.Presentation.Battle
     /// </summary>
     /// <remarks>
     /// Бой — ГД-решения 2026-11-23/2, /6, /12, /13, /19 и 2026-11-24/1: армия уровня стоит строем с первого кадра,
-    /// бой ждёт пробела; автобой героя, навыки <c>1–4</c> прожимает игрок по курсору в режиме из настроек. Скорость
+    /// бой ждёт пробела (чип `SPACE Fight` хоткей-бара, ГД-решение 2026-11-24/3); автобой героя, навыки <c>1–4</c> прожимает игрок по курсору в режиме из настроек. Скорость
     /// игры — <c>Tab</c> по кругу и кнопки HUD, пауза — пробел: цифры заняты навыками. Камера свободная: стоит на
     /// кадре «один против армии» и за героем не ходит, ведёт её игрок (ГД-решение 2026-11-24/2).
     ///
@@ -103,7 +103,7 @@ namespace ShapesBattler.Presentation.Battle
             _cast = new KineticCastInput();
             _clock = new FixedTickClock(SimTime.TickRate, _config.Arena.MaxTicksPerFrameAtX1);
 
-            _hud.SpeedRequested += OnSpeedRequested;
+            _hud.SpeedCycled += CycleSpeed;
             _hud.PauseToggled += TogglePause;
             ShowTempo();
 
@@ -117,7 +117,7 @@ namespace ShapesBattler.Presentation.Battle
             _speedKey = new InputAction("Speed", InputActionType.Button, "<Keyboard>/tab");
             _speedKey.performed += _ =>
             {
-                if (_running && !_held) OnSpeedRequested((GameSpeed)(((int)_speed + 1) % Enum.GetValues(typeof(GameSpeed)).Length));
+                if (_running && !_held) CycleSpeed();
             };
             _speedKey.Enable();
         }
@@ -162,7 +162,6 @@ namespace ShapesBattler.Presentation.Battle
             _numbers.Clear();
             ShowTempo();
             _hud.ShowLevel(level.Number, level.DevOnly);
-            _hud.ShowBanner(_armySize);
         }
 
         /// <summary>Переигрывает текущий уровень с тем же снимком (dev-панель).</summary>
@@ -239,7 +238,7 @@ namespace ShapesBattler.Presentation.Battle
         {
             if (_hud != null)
             {
-                _hud.SpeedRequested -= OnSpeedRequested;
+                _hud.SpeedCycled -= CycleSpeed;
                 _hud.PauseToggled -= TogglePause;
             }
 
@@ -253,7 +252,7 @@ namespace ShapesBattler.Presentation.Battle
         private void ShowHud(in KineticHero hero)
         {
             KineticRules rules = _sim.Rules;
-            _hud.ShowArmy(_sim.Crowd.Count, _sim.Gold);
+            _hud.ShowEnemies(_sim.Crowd.Count, _armySize);
             _hud.ShowVitals(hero.Shield, rules.HeroMaxShield, hero.Hp, rules.HeroMaxHp, hero.Mana, rules.HeroMaxMana);
             for (int i = 0; i < KineticSkillRules.Count; i++)
             {
@@ -264,9 +263,12 @@ namespace ShapesBattler.Presentation.Battle
             }
         }
 
-        private void OnSpeedRequested(GameSpeed speed)
+        /// <summary>Темп по кругу ×1 → ×2 → ×3 (ГД-решение 2026-11-24/3): <c>Tab</c> или клик по чипу.</summary>
+        private void CycleSpeed()
         {
-            _speed = speed;
+            if (!_running || _held) return;
+
+            _speed = (GameSpeed)(((int)_speed + 1) % Enum.GetValues(typeof(GameSpeed)).Length);
             if (_started) _paused = false;
             ShowTempo();
         }
@@ -280,7 +282,6 @@ namespace ShapesBattler.Presentation.Battle
             {
                 _started = true;
                 _paused = false;
-                _hud.ShowBanner(-1);
             }
             else
             {
@@ -291,6 +292,7 @@ namespace ShapesBattler.Presentation.Battle
             ShowTempo();
         }
 
-        private void ShowTempo() => _hud.ShowTempo(_speed, _paused && _started);
+        private void ShowTempo() =>
+            _hud.ShowTempo(_speed, !_started ? BattleHud.TempoState.Waiting : _paused ? BattleHud.TempoState.Paused : BattleHud.TempoState.Running);
     }
 }

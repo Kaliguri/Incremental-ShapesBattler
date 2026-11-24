@@ -27,10 +27,12 @@ namespace ShapesBattler.Presentation.Game
         private GoldLine _attempt;
         private GoldLine _firstClear;
         private GoldLine _total;
+        private BeamButton _next;
+        private BeamButton _retry;
         private BeamButton _toTree;
-        private BeamButton _again;
         private HotkeyBar _bar;
         private AttemptResult _shown;
+        private bool _nextOpen;
 
         public ResultsScreen(MetaText text, Progression progression, UiKit kit, HotkeyRouter hotkeys)
         {
@@ -40,10 +42,14 @@ namespace ShapesBattler.Presentation.Game
             _hotkeys = hotkeys;
         }
 
+        /// <summary>Игрок выбрал прокачку.</summary>
         public event Action TreeRequested;
 
-        /// <summary>Снова в бой на выбранном уровне (после первой победы он уже следующий).</summary>
-        public event Action BattleRequested;
+        /// <summary>Игрок выбрал следующий уровень: кнопка доступна, только когда он открыт.</summary>
+        public event Action NextRequested;
+
+        /// <summary>Игрок переигрывает тот же уровень.</summary>
+        public event Action RetryRequested;
 
         public void Build(VisualElement parent)
         {
@@ -55,20 +61,30 @@ namespace ShapesBattler.Presentation.Game
             _firstClear = new GoldLine(_root, "results-first-clear");
             _total = new GoldLine(_root, "results-total");
 
+            _next = UiKit.Find<BeamButton>(_root, "results-next");
+            _next.Clicked += () => NextRequested?.Invoke();
+            _retry = UiKit.Find<BeamButton>(_root, "results-retry");
+            _retry.Clicked += () => RetryRequested?.Invoke();
             _toTree = UiKit.Find<BeamButton>(_root, "results-to-tree");
             _toTree.Clicked += () => TreeRequested?.Invoke();
-            _again = UiKit.Find<BeamButton>(_root, "results-again");
-            _again.Clicked += () => BattleRequested?.Invoke();
 
+            // Клавиши вписаны в кнопки (ГД-решение 2026-11-24/3): отдельного бара под ними нет.
+            Ui.SetVisible(UiKit.Find<VisualElement>(_root, "results-hotkeys"), false);
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "results-hotkeys"))
-                .Add(HotkeyKey.Escape, () => TreeRequested?.Invoke())
-                .Add(HotkeyKey.Enter, () => BattleRequested?.Invoke());
+                .Bind(HotkeyKey.Enter, _next)
+                .Bind(HotkeyKey.R, _retry)
+                .Bind(HotkeyKey.Escape, _toTree);
         }
 
         /// <summary>Показывает итог.</summary>
-        public void Show(AttemptResult result)
+        /// <summary>
+        /// Показывает итоги. <paramref name="nextOpen"/> — следующий уровень открыт: иначе «Next level» видна, но в стиле
+        /// disabled (ГД-решение 2026-11-24/3).
+        /// </summary>
+        public void Show(AttemptResult result, bool nextOpen)
         {
             _shown = result;
+            _nextOpen = nextOpen;
             Refresh();
         }
 
@@ -94,9 +110,10 @@ namespace ShapesBattler.Presentation.Game
             _firstClear.Set(_text.Get(MetaText.ResultFirstClear), result.FirstClearGold, result.FirstClearGold > 0d);
             _total.Set(_text.Get(MetaText.ResultTotal), result.Total, true);
 
+            _next.Text = BeamStyle.Caps(_text.Get(MetaText.ResultNext));
+            _next.Available = _nextOpen;
+            _retry.Text = BeamStyle.Caps(_text.Get(MetaText.ResultRetry));
             _toTree.Text = BeamStyle.Caps(_text.Get(MetaText.HubUpgrades));
-            _again.Text = BeamStyle.Caps(_text.Get(MetaText.ResultAgain));
-            _bar.SetLabels(_toTree.Text, _again.Text);
         }
 
         /// <summary>Строка золота: подпись слева, «+N» справа, над тонкой линией.</summary>
