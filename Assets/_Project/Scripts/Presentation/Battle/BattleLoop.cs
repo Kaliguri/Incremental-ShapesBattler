@@ -22,7 +22,8 @@ namespace ShapesBattler.Presentation.Battle
     /// <remarks>
     /// Бой — ГД-решения 2026-11-23/2, /6, /12, /13, /19 и 2026-11-24/1: армия уровня стоит строем с первого кадра,
     /// бой ждёт пробела; автобой героя, навыки <c>1–4</c> прожимает игрок по курсору в режиме из настроек. Скорость
-    /// игры — <c>Tab</c> по кругу и кнопки HUD, пауза — пробел: цифры заняты навыками.
+    /// игры — <c>Tab</c> по кругу и кнопки HUD, пауза — пробел: цифры заняты навыками. Камера свободная: стоит на
+    /// кадре «один против армии» и за героем не ходит, ведёт её игрок (ГД-решение 2026-11-24/2).
     ///
     /// Скорость игры доходит до сима только числом тиков от <see cref="FixedTickClock"/>; время берётся
     /// немасштабированное. Бой не знает о дереве (кор «толпа — данные»): <see cref="BeginAttempt"/> получает уже
@@ -52,6 +53,7 @@ namespace ShapesBattler.Presentation.Battle
         private LevelDefinition _level;
         private KineticLoadout _loadout;
         private float2 _armyCenter;
+        private float2 _cameraHome;
         private int _armySize;
         private GameSpeed _speed = GameSpeed.X1;
         private bool _started;
@@ -147,6 +149,7 @@ namespace ShapesBattler.Presentation.Battle
             }
 
             _armyCenter = army.Length > 0 ? sum / army.Length : float2.zero;
+            _cameraHome = math.lerp(float2.zero, _armyCenter, 0.5f);
             _camera.Frame(width * 2f, math.length(_armyCenter) * 2f, 0f);
 
             _clock.Reset();
@@ -209,9 +212,10 @@ namespace ShapesBattler.Presentation.Battle
             _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast.Armed : -1, cursor);
             _numbers.Tick(gameDelta);
 
+            // Камера свободная (ГД-решение 2026-11-24/2): кадр «один против армии» стоит, героя она не ведёт — игрок
+            // двигает её сам.
             KineticHero hero = _sim.Hero;
-            float2 heroAt = math.lerp(hero.PreviousPosition, hero.Position, alpha);
-            _camera.Tick((float)delta, _started ? heroAt : math.lerp(heroAt, _armyCenter, 0.5f), !_held, 0f);
+            _camera.Tick((float)delta, _cameraHome, !_held, 0f);
 
             ShowHud(hero);
 

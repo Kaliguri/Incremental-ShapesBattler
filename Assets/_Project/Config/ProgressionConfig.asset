@@ -235,7 +235,7 @@ MonoBehaviour:
     _stat: 49
     _comingSoon: 0
     _levels:
-    - _cost: 7665
+    - _cost: 8002
       _value: 1
     _bonusStat: 0
     _bonusValue: 0
@@ -247,11 +247,11 @@ MonoBehaviour:
     _stat: 50
     _comingSoon: 0
     _levels:
-    - _cost: 10614
+    - _cost: 12869
       _value: 3
-    - _cost: 21227
+    - _cost: 25738
       _value: 3
-    - _cost: 42454
+    - _cost: 51476
       _value: 3
     _bonusStat: 51
     _bonusValue: 0.1
@@ -263,11 +263,11 @@ MonoBehaviour:
     _stat: 51
     _comingSoon: 0
     _levels:
-    - _cost: 19502
+    - _cost: 23062
       _value: 0.1
-    - _cost: 39005
+    - _cost: 46125
       _value: 0.1
-    - _cost: 78010
+    - _cost: 92249
       _value: 0.1
     _bonusStat: 50
     _bonusValue: 3
@@ -339,11 +339,11 @@ MonoBehaviour:
     _stat: 52
     _comingSoon: 0
     _levels:
-    - _cost: 10614
+    - _cost: 12869
       _value: 0.5
-    - _cost: 21227
+    - _cost: 25738
       _value: 0.5
-    - _cost: 42454
+    - _cost: 51476
       _value: 0.5
     _bonusStat: 46
     _bonusValue: 0.1
@@ -375,11 +375,11 @@ MonoBehaviour:
     _stat: 8
     _comingSoon: 0
     _levels:
-    - _cost: 5110
+    - _cost: 5335
       _value: 3
-    - _cost: 10220
+    - _cost: 10670
       _value: 3
-    - _cost: 20441
+    - _cost: 21339
       _value: 3
     _bonusStat: 7
     _bonusValue: 0.2
@@ -403,11 +403,11 @@ MonoBehaviour:
     _stat: 42
     _comingSoon: 0
     _levels:
-    - _cost: 5110
+    - _cost: 5335
       _value: 1
-    - _cost: 10220
+    - _cost: 10670
       _value: 1
-    - _cost: 20441
+    - _cost: 21339
       _value: 1
     _bonusStat: 43
     _bonusValue: 1
@@ -419,11 +419,11 @@ MonoBehaviour:
     _stat: 43
     _comingSoon: 0
     _levels:
-    - _cost: 5110
+    - _cost: 5335
       _value: 1
-    - _cost: 10220
+    - _cost: 10670
       _value: 1
-    - _cost: 20441
+    - _cost: 21339
       _value: 1
     _bonusStat: 44
     _bonusValue: 0.1
@@ -435,11 +435,11 @@ MonoBehaviour:
     _stat: 44
     _comingSoon: 0
     _levels:
-    - _cost: 10614
+    - _cost: 12869
       _value: 0.1
-    - _cost: 21227
+    - _cost: 25738
       _value: 0.1
-    - _cost: 42454
+    - _cost: 51476
       _value: 0.1
     _bonusStat: 42
     _bonusValue: 1

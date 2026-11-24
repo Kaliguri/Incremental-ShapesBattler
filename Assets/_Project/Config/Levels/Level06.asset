@@ -16,13 +16,13 @@ MonoBehaviour:
   _devOnly: 0
   _hpMultiplier: 1.2762812
   _goldMultiplier: 1.2762812
-  _firstClearGold: 116
+  _firstClearGold: 121
   _armySize: 45
   _typeWeights:
   - 0.8
   - 0.2
   _tierWeights:
   - 0
-  - 0.29999995
-  - 0.70000005
+  - 0.25
+  - 0.75
   - 0
