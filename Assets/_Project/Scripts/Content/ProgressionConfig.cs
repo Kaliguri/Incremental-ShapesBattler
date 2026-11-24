@@ -15,13 +15,13 @@ namespace ShapesBattler.Content
     }
 
     /// <summary>
-    /// Дерево прокачки как данные: узлы, их связи, гейты, цены и вклад каждого уровня; плюс плата за попытку.
+    /// Дерево прокачки как данные: узлы, их связи, гейты предка, цены и вклад каждого уровня; плюс плата за попытку.
     /// </summary>
     /// <remarks>
-    /// Замысел — карточки <c>gdd/40-progression/upgrade-tree.md</c> и <c>gdd/40-progression/economy.md</c>. Дерево
-    /// показывается целиком (ГД-решение 2026-11-22/15): узел, чьей механики в бою ещё нет, помечен
-    /// <see cref="UpgradeNode.ComingSoon"/> и не покупается. Связь — по строковому id предка, а не по ссылке:
-    /// узлы живут массивом в одном ассете, и сейв хранит те же id.
+    /// Замысел — карточки <c>gdd/40-progression/upgrade-tree.md</c> и <c>gdd/40-progression/economy.md</c>. Узел
+    /// открывают только купленный предок и цена, гейтов зачистки уровня нет (ГД-решение 2026-11-24/4). Узел, чьей
+    /// механики в бою ещё нет, помечен <see cref="UpgradeNode.ComingSoon"/> и не покупается. Связь — по строковому id
+    /// предка, а не по ссылке: узлы живут массивом в одном ассете, и сейв хранит те же id.
     /// </remarks>
     [CreateAssetMenu(fileName = "ProgressionConfig", menuName = "ShapesBattler/Progression Config")]
     public sealed class ProgressionConfig : ScriptableObject
@@ -67,8 +67,7 @@ namespace ShapesBattler.Content
         }
 
         /// <summary>
-        /// Бросает, если дерево собрано неверно: id, связи, корень, уровни, позиции. Гейт зачистки может ссылаться и
-        /// на уровень, которого ещё нет в игре: такой узел просто ждёт контента.
+        /// Бросает, если дерево собрано неверно: id, связи, корень, уровни, позиции.
         /// </summary>
         public void Validate()
         {
@@ -125,9 +124,6 @@ namespace ShapesBattler.Content
         [Tooltip("Что нужно от предка: любой уровень или максимум.")]
         [SerializeField] private ParentRule _parentRule;
 
-        [Tooltip("Номер уровня, после первой победы на котором узел открывается; 0 — без этого гейта.")]
-        [SerializeField] private int _requiredClearedLevel;
-
         [Tooltip("Позиция на холсте в шагах сетки; ось Y смотрит вниз, корень в (0, 0).")]
         [SerializeField] private Vector2 _position;
 
@@ -154,9 +150,6 @@ namespace ShapesBattler.Content
 
         /// <summary>Что требуется от предка.</summary>
         public ParentRule ParentRule => _parentRule;
-
-        /// <summary>Номер уровня, первая победа на котором открывает узел; 0 — гейта нет.</summary>
-        public int RequiredClearedLevel => _requiredClearedLevel;
 
         /// <summary>Позиция на холсте в шагах сетки.</summary>
         public Vector2 Position => _position;
@@ -200,7 +193,6 @@ namespace ShapesBattler.Content
             if (string.IsNullOrWhiteSpace(_id) || !_id.StartsWith(ProgressionConfig.IdPrefix, StringComparison.Ordinal))
                 throw new InvalidOperationException($"{owner}: node id '{_id}' must look like {ProgressionConfig.IdPrefix}name.");
             if (_parentId == _id) throw new InvalidOperationException($"{owner}: '{_id}' is its own parent.");
-            if (_requiredClearedLevel < 0) throw new InvalidOperationException($"{owner}: '{_id}' requires a negative level.");
 
             if (IsRoot)
             {

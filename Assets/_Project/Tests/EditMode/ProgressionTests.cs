@@ -159,27 +159,20 @@ namespace ShapesBattler.Tests.Meta
         }
 
         [Test]
-        public void GatesHoldUntilParentAndClearAreMet()
+        public void OnlyTheParentAndThePriceOpenANode()
         {
             Progression progression = NewProgression(out ProfileState profile);
             ProgressionConfig tree = progression.Tree;
             profile.AddGold(100000d);
 
-            UpgradeNode vortex = tree.Get("upgrade.vortex");
-            Assert.AreEqual(NodeStatus.Locked, progression.Inspect(vortex).Status, "the vortex waits for its level to be cleared");
-
-            Assert.IsFalse(progression.TryBuy("upgrade.tempo"), "tempo opens only after a level of damage");
-            Assert.IsTrue(progression.TryBuy("upgrade.damage"));
-            Assert.IsTrue(progression.TryBuy("upgrade.tempo"));
-
-            NodeInfo gold = progression.Inspect(tree.Get("upgrade.kill_gold"));
-            Assert.AreEqual(NodeStatus.Locked, gold.Status);
-            Assert.AreEqual(tree.Get("upgrade.kill_gold").RequiredClearedLevel, gold.MissingClear);
-            profile.MarkCleared(tree.Get("upgrade.kill_gold").RequiredClearedLevel);
+            // Гейтов зачистки уровня нет (ГД-решение 2026-11-24/4): ни один уровень не пройден, а навыки уже покупаются.
+            Assert.IsTrue(progression.TryBuy("upgrade.vortex"), "a skill under the root opens with gold alone");
             Assert.IsTrue(progression.TryBuy("upgrade.kill_gold"));
 
-            profile.MarkCleared(vortex.RequiredClearedLevel);
-            Assert.IsTrue(progression.TryBuy("upgrade.vortex"));
+            Assert.IsFalse(progression.TryBuy("upgrade.tempo"), "tempo opens only after a level of damage");
+            Assert.AreEqual(NodeStatus.Locked, progression.Inspect(tree.Get("upgrade.tempo")).Status);
+            Assert.IsTrue(progression.TryBuy("upgrade.damage"));
+            Assert.IsTrue(progression.TryBuy("upgrade.tempo"));
         }
 
         [Test]

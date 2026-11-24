@@ -99,10 +99,6 @@ MonoBehaviour:
     m_Key: tree.needs_parent_max
     m_Metadata:
       m_Items: []
-  - m_Id: 816902156
-    m_Key: tree.needs_clear
-    m_Metadata:
-      m_Items: []
   - m_Id: 816902160
     m_Key: results.victory
     m_Metadata:

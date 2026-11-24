@@ -76,7 +76,6 @@ namespace ShapesBattler.Presentation.Game
         public const string TreeComingSoon = "tree.coming_soon";
         public const string TreeNeedsParent = "tree.needs_parent";
         public const string TreeNeedsParentMax = "tree.needs_parent_max";
-        public const string TreeNeedsClear = "tree.needs_clear";
 
         public const string SlotsTitle = "slots.title";
         public const string SlotsSlot = "slots.slot";
@@ -157,7 +156,7 @@ namespace ShapesBattler.Presentation.Game
             SettingsFullscreenDescription, SettingsResolutionDescription, SettingsMasterDescription,
             SettingsMusicDescription, SettingsEffectsDescription, Back, Off, On, HotkeyTabs, HotkeyLevel, TreeTitle,
             DialogQuitTitle, DialogQuitBody, DialogCancel, DialogConfirm, Gold, TreeMaxed, TreeComingSoon,
-            TreeNeedsParent, TreeNeedsParentMax, TreeNeedsClear, SlotsTitle, SlotsSlot, SlotsEmptyHint,
+            TreeNeedsParent, TreeNeedsParentMax, SlotsTitle, SlotsSlot, SlotsEmptyHint,
             SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle,
             DialogDeleteBody, HotkeySelect, HotkeyNavigate, MenuNewGame, MenuContinue, MenuContinueCaption,
             MenuFeedback, MenuWishlist, MenuWishlistCaption,

@@ -104,10 +104,6 @@ MonoBehaviour:
     m_Localized: Max out the previous upgrade first
     m_Metadata:
       m_Items: []
-  - m_Id: 816902156
-    m_Localized: Unlocks after a win on level {0}
-    m_Metadata:
-      m_Items: []
   - m_Id: 816902160
     m_Localized: Victory
     m_Metadata:

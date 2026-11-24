@@ -16,7 +16,6 @@ MonoBehaviour:
   - _id: upgrade.kinetic
     _parentId: 
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 0, y: 0}
     _stat: 0
     _comingSoon: 0
@@ -26,7 +25,6 @@ MonoBehaviour:
   - _id: upgrade.damage
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -1, y: 0}
     _stat: 31
     _comingSoon: 0
@@ -46,7 +44,6 @@ MonoBehaviour:
   - _id: upgrade.tempo
     _parentId: upgrade.damage
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -2, y: 0}
     _stat: 32
     _comingSoon: 0
@@ -62,7 +59,6 @@ MonoBehaviour:
   - _id: upgrade.knockback
     _parentId: upgrade.tempo
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -3, y: 0}
     _stat: 33
     _comingSoon: 0
@@ -78,7 +74,6 @@ MonoBehaviour:
   - _id: upgrade.fist
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -1, y: -1}
     _stat: 38
     _comingSoon: 0
@@ -96,7 +91,6 @@ MonoBehaviour:
   - _id: upgrade.fist_width
     _parentId: upgrade.fist
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -2, y: -1}
     _stat: 39
     _comingSoon: 0
@@ -112,7 +106,6 @@ MonoBehaviour:
   - _id: upgrade.fist_cooldown
     _parentId: upgrade.fist
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -2, y: -2}
     _stat: 40
     _comingSoon: 0
@@ -128,7 +121,6 @@ MonoBehaviour:
   - _id: upgrade.shield
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 0, y: -1}
     _stat: 34
     _comingSoon: 0
@@ -148,7 +140,6 @@ MonoBehaviour:
   - _id: upgrade.shield_regen
     _parentId: upgrade.shield
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 0, y: -2}
     _stat: 35
     _comingSoon: 0
@@ -164,7 +155,6 @@ MonoBehaviour:
   - _id: upgrade.hp
     _parentId: upgrade.shield_regen
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 0, y: -3}
     _stat: 3
     _comingSoon: 0
@@ -180,7 +170,6 @@ MonoBehaviour:
   - _id: upgrade.mana
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 1, y: -1}
     _stat: 36
     _comingSoon: 0
@@ -196,7 +185,6 @@ MonoBehaviour:
   - _id: upgrade.mana_regen
     _parentId: upgrade.mana
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 2, y: -1}
     _stat: 37
     _comingSoon: 0
@@ -212,7 +200,6 @@ MonoBehaviour:
   - _id: upgrade.dodge
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 1, y: 0}
     _stat: 4
     _comingSoon: 0
@@ -230,7 +217,6 @@ MonoBehaviour:
   - _id: upgrade.telekinesis
     _parentId: upgrade.dodge
     _parentRule: 0
-    _requiredClearedLevel: 6
     _position: {x: 2, y: 0}
     _stat: 49
     _comingSoon: 0
@@ -242,7 +228,6 @@ MonoBehaviour:
   - _id: upgrade.telekinesis_radius
     _parentId: upgrade.telekinesis
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 3, y: 0}
     _stat: 50
     _comingSoon: 0
@@ -258,7 +243,6 @@ MonoBehaviour:
   - _id: upgrade.telekinesis_cooldown
     _parentId: upgrade.telekinesis
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 3, y: -1}
     _stat: 51
     _comingSoon: 0
@@ -274,7 +258,6 @@ MonoBehaviour:
   - _id: upgrade.flow
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _requiredClearedLevel: 2
     _position: {x: 1, y: 1}
     _stat: 45
     _comingSoon: 0
@@ -286,7 +269,6 @@ MonoBehaviour:
   - _id: upgrade.flow_duration
     _parentId: upgrade.flow
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 2, y: 1}
     _stat: 46
     _comingSoon: 0
@@ -302,7 +284,6 @@ MonoBehaviour:
   - _id: upgrade.flow_radius
     _parentId: upgrade.flow
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 2, y: 2}
     _stat: 47
     _comingSoon: 0
@@ -318,7 +299,6 @@ MonoBehaviour:
   - _id: upgrade.flow_cooldown
     _parentId: upgrade.flow
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 1, y: 2}
     _stat: 48
     _comingSoon: 0
@@ -334,7 +314,6 @@ MonoBehaviour:
   - _id: upgrade.reflect
     _parentId: upgrade.flow_duration
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 3, y: 1}
     _stat: 52
     _comingSoon: 0
@@ -350,7 +329,6 @@ MonoBehaviour:
   - _id: upgrade.kill_gold
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _requiredClearedLevel: 4
     _position: {x: 0, y: 1}
     _stat: 7
     _comingSoon: 0
@@ -370,7 +348,6 @@ MonoBehaviour:
   - _id: upgrade.attempt_gold
     _parentId: upgrade.kill_gold
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: 0, y: 2}
     _stat: 8
     _comingSoon: 0
@@ -386,7 +363,6 @@ MonoBehaviour:
   - _id: upgrade.vortex
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _requiredClearedLevel: 4
     _position: {x: -1, y: 1}
     _stat: 41
     _comingSoon: 0
@@ -398,7 +374,6 @@ MonoBehaviour:
   - _id: upgrade.vortex_duration
     _parentId: upgrade.vortex
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -2, y: 1}
     _stat: 42
     _comingSoon: 0
@@ -414,7 +389,6 @@ MonoBehaviour:
   - _id: upgrade.vortex_radius
     _parentId: upgrade.vortex
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -2, y: 2}
     _stat: 43
     _comingSoon: 0
@@ -430,7 +404,6 @@ MonoBehaviour:
   - _id: upgrade.vortex_cooldown
     _parentId: upgrade.vortex
     _parentRule: 0
-    _requiredClearedLevel: 0
     _position: {x: -1, y: 2}
     _stat: 44
     _comingSoon: 0

@@ -227,9 +227,7 @@ namespace ShapesBattler.Presentation.Game
                     tail = _text.Get(MetaText.TreeMaxed);
                     break;
                 case NodeStatus.Locked:
-                    tail = info.ParentMissing
-                        ? _text.Get(node.ParentRule == ParentRule.MaxLevel ? MetaText.TreeNeedsParentMax : MetaText.TreeNeedsParent)
-                        : _text.Format(MetaText.TreeNeedsClear, info.MissingClear);
+                    tail = _text.Get(node.ParentRule == ParentRule.MaxLevel ? MetaText.TreeNeedsParentMax : MetaText.TreeNeedsParent);
                     break;
                 default:
                     tail = _text.Format(MetaText.TreeTooltipCost, MetaText.GoldAmount(info.NextCost));

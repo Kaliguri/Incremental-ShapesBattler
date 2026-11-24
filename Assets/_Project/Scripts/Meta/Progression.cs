@@ -21,7 +21,7 @@ namespace ShapesBattler.Meta
         /// <summary>Механики нет в бою: виден, но не покупается.</summary>
         ComingSoon = 0,
 
-        /// <summary>Не выполнен гейт: предок или зачистка уровня.</summary>
+        /// <summary>Не выполнен гейт предка: он не куплен или не прокачан до нужного.</summary>
         Locked = 1,
 
         /// <summary>Следующий уровень по карману.</summary>
@@ -37,13 +37,11 @@ namespace ShapesBattler.Meta
     /// <summary>Состояние узла для холста.</summary>
     public readonly struct NodeInfo
     {
-        public NodeInfo(NodeStatus status, int level, double nextCost, bool parentMissing, int missingClear)
+        public NodeInfo(NodeStatus status, int level, double nextCost)
         {
             Status = status;
             Level = level;
             NextCost = nextCost;
-            ParentMissing = parentMissing;
-            MissingClear = missingClear;
         }
 
         public NodeStatus Status { get; }
@@ -53,12 +51,6 @@ namespace ShapesBattler.Meta
 
         /// <summary>Цена следующего уровня; 0 у прокачанного до конца.</summary>
         public double NextCost { get; }
-
-        /// <summary>Запирает предок: не куплен или не прокачан до нужного.</summary>
-        public bool ParentMissing { get; }
-
-        /// <summary>Номер уровня, победа на котором ещё нужна; 0 — этот гейт выполнен.</summary>
-        public int MissingClear { get; }
     }
 
     /// <summary>Итог попытки: из чего сложилось зачисленное золото.</summary>
@@ -196,15 +188,14 @@ namespace ShapesBattler.Meta
             if (node == null) throw new ArgumentNullException(nameof(node));
 
             int level = node.IsRoot ? 0 : Math.Min(_profile.LevelOf(node.Id), node.MaxLevel);
-            if (node.ComingSoon) return new NodeInfo(NodeStatus.ComingSoon, level, node.MaxLevel > 0 ? node.Levels[0].Cost : 0d, false, 0);
-            if (level >= node.MaxLevel) return new NodeInfo(NodeStatus.Maxed, level, 0d, false, 0);
+            if (node.ComingSoon) return new NodeInfo(NodeStatus.ComingSoon, level, node.MaxLevel > 0 ? node.Levels[0].Cost : 0d);
+            if (level >= node.MaxLevel) return new NodeInfo(NodeStatus.Maxed, level, 0d);
 
+            // Узел открывают только предок и цена: гейтов зачистки уровня нет (ГД-решение 2026-11-24/4).
             double cost = node.Levels[level].Cost;
-            bool parentMissing = !ParentSatisfied(node);
-            int missingClear = node.RequiredClearedLevel > 0 && !_profile.IsCleared(node.RequiredClearedLevel) ? node.RequiredClearedLevel : 0;
-            if (parentMissing || missingClear > 0) return new NodeInfo(NodeStatus.Locked, level, cost, parentMissing, missingClear);
+            if (!ParentSatisfied(node)) return new NodeInfo(NodeStatus.Locked, level, cost);
 
-            return new NodeInfo(_profile.Gold >= cost ? NodeStatus.Affordable : NodeStatus.TooExpensive, level, cost, false, 0);
+            return new NodeInfo(_profile.Gold >= cost ? NodeStatus.Affordable : NodeStatus.TooExpensive, level, cost);
         }
 
         /// <summary>Покупает следующий уровень узла, если он открыт и по карману.</summary>
