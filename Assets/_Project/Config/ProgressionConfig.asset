@@ -17,6 +17,7 @@ MonoBehaviour:
     _parentId: 
     _parentRule: 0
     _position: {x: 0, y: 0}
+    _icon: {fileID: 2800000, guid: 14b5f3a714d264449a885c564473b7e8, type: 3}
     _stat: 0
     _comingSoon: 0
     _levels: []
@@ -26,6 +27,7 @@ MonoBehaviour:
     _parentId: upgrade.kinetic
     _parentRule: 0
     _position: {x: -1, y: 0}
+    _icon: {fileID: 2800000, guid: 41592522f72fcbd46bf21682262d8891, type: 3}
     _stat: 31
     _comingSoon: 0
     _levels:
@@ -45,6 +47,7 @@ MonoBehaviour:
     _parentId: upgrade.damage
     _parentRule: 0
     _position: {x: -2, y: 0}
+    _icon: {fileID: 2800000, guid: 92a9d4e576f65fd448faf56ee4954c7f, type: 3}
     _stat: 32
     _comingSoon: 0
     _levels:
@@ -60,6 +63,7 @@ MonoBehaviour:
     _parentId: upgrade.tempo
     _parentRule: 0
     _position: {x: -3, y: 0}
+    _icon: {fileID: 2800000, guid: 21fbc2c227ff9484cbfeb6a7e3f8c2b9, type: 3}
     _stat: 33
     _comingSoon: 0
     _levels:
@@ -75,6 +79,7 @@ MonoBehaviour:
     _parentId: upgrade.kinetic
     _parentRule: 0
     _position: {x: -1, y: -1}
+    _icon: {fileID: 2800000, guid: d8f6b2d134d0aa84cbf186cf220c99c9, type: 3}
     _stat: 38
     _comingSoon: 0
     _levels:
@@ -92,6 +97,7 @@ MonoBehaviour:
     _parentId: upgrade.fist
     _parentRule: 0
     _position: {x: -2, y: -1}
+    _icon: {fileID: 2800000, guid: 13b0bdac1de48ca439042989ade2b08f, type: 3}
     _stat: 39
     _comingSoon: 0
     _levels:
@@ -107,6 +113,7 @@ MonoBehaviour:
     _parentId: upgrade.fist
     _parentRule: 0
     _position: {x: -2, y: -2}
+    _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
     _stat: 40
     _comingSoon: 0
     _levels:
@@ -122,6 +129,7 @@ MonoBehaviour:
     _parentId: upgrade.kinetic
     _parentRule: 0
     _position: {x: 0, y: -1}
+    _icon: {fileID: 2800000, guid: ae1d244b4edb7754991065082b02bc9c, type: 3}
     _stat: 34
     _comingSoon: 0
     _levels:
@@ -141,6 +149,7 @@ MonoBehaviour:
     _parentId: upgrade.shield
     _parentRule: 0
     _position: {x: 0, y: -2}
+    _icon: {fileID: 2800000, guid: ca6dc74768e8bbd4a817ea3e098c38a0, type: 3}
     _stat: 35
     _comingSoon: 0
     _levels:
@@ -156,6 +165,7 @@ MonoBehaviour:
     _parentId: upgrade.shield_regen
     _parentRule: 0
     _position: {x: 0, y: -3}
+    _icon: {fileID: 2800000, guid: c3571c03f0e816b49ae4429fe098e012, type: 3}
     _stat: 3
     _comingSoon: 0
     _levels:
@@ -171,6 +181,7 @@ MonoBehaviour:
     _parentId: upgrade.kinetic
     _parentRule: 0
     _position: {x: 1, y: -1}
+    _icon: {fileID: 2800000, guid: 2c61db5205b781a46ad418392d7ee590, type: 3}
     _stat: 36
     _comingSoon: 0
     _levels:
@@ -186,6 +197,7 @@ MonoBehaviour:
     _parentId: upgrade.mana
     _parentRule: 0
     _position: {x: 2, y: -1}
+    _icon: {fileID: 2800000, guid: d7619cf4b40fe934d917097ea245e12c, type: 3}
     _stat: 37
     _comingSoon: 0
     _levels:
@@ -201,6 +213,7 @@ MonoBehaviour:
     _parentId: upgrade.kinetic
     _parentRule: 0
     _position: {x: 1, y: 0}
+    _icon: {fileID: 2800000, guid: 243bdc4298cda814f97f900103c9b12f, type: 3}
     _stat: 4
     _comingSoon: 0
     _levels:
@@ -218,6 +231,7 @@ MonoBehaviour:
     _parentId: upgrade.dodge
     _parentRule: 0
     _position: {x: 2, y: 0}
+    _icon: {fileID: 2800000, guid: a0ba8bc38a8f94442bb9d83f4231064e, type: 3}
     _stat: 49
     _comingSoon: 0
     _levels:
@@ -229,6 +243,7 @@ MonoBehaviour:
     _parentId: upgrade.telekinesis
     _parentRule: 0
     _position: {x: 3, y: 0}
+    _icon: {fileID: 2800000, guid: f84f755b24387f44d9c17add5b3df5e4, type: 3}
     _stat: 50
     _comingSoon: 0
     _levels:
@@ -244,6 +259,7 @@ MonoBehaviour:
     _parentId: upgrade.telekinesis
     _parentRule: 0
     _position: {x: 3, y: -1}
+    _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
     _stat: 51
     _comingSoon: 0
     _levels:
@@ -259,6 +275,7 @@ MonoBehaviour:
     _parentId: upgrade.kinetic
     _parentRule: 0
     _position: {x: 1, y: 1}
+    _icon: {fileID: 2800000, guid: f670def9e097a8b4494c18d1ee21380c, type: 3}
     _stat: 45
     _comingSoon: 0
     _levels:
@@ -270,6 +287,7 @@ MonoBehaviour:
     _parentId: upgrade.flow
     _parentRule: 0
     _position: {x: 2, y: 1}
+    _icon: {fileID: 2800000, guid: f67a896f283108947ae11429ae519c3b, type: 3}
     _stat: 46
     _comingSoon: 0
     _levels:
@@ -285,6 +303,7 @@ MonoBehaviour:
     _parentId: upgrade.flow
     _parentRule: 0
     _position: {x: 2, y: 2}
+    _icon: {fileID: 2800000, guid: f84f755b24387f44d9c17add5b3df5e4, type: 3}
     _stat: 47
     _comingSoon: 0
     _levels:
@@ -300,6 +319,7 @@ MonoBehaviour:
     _parentId: upgrade.flow
     _parentRule: 0
     _position: {x: 1, y: 2}
+    _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
     _stat: 48
     _comingSoon: 0
     _levels:
@@ -315,6 +335,7 @@ MonoBehaviour:
     _parentId: upgrade.flow_duration
     _parentRule: 0
     _position: {x: 3, y: 1}
+    _icon: {fileID: 2800000, guid: ddaf3af1dd011624bbfe585063990949, type: 3}
     _stat: 52
     _comingSoon: 0
     _levels:
@@ -330,6 +351,7 @@ MonoBehaviour:
     _parentId: upgrade.kinetic
     _parentRule: 0
     _position: {x: 0, y: 1}
+    _icon: {fileID: 2800000, guid: 0ba28bf829a95664290492edab658088, type: 3}
     _stat: 7
     _comingSoon: 0
     _levels:
@@ -349,6 +371,7 @@ MonoBehaviour:
     _parentId: upgrade.kill_gold
     _parentRule: 0
     _position: {x: 0, y: 2}
+    _icon: {fileID: 2800000, guid: 7881f5a55641edb4a92d07e08b6c8464, type: 3}
     _stat: 8
     _comingSoon: 0
     _levels:
@@ -364,6 +387,7 @@ MonoBehaviour:
     _parentId: upgrade.kinetic
     _parentRule: 0
     _position: {x: -1, y: 1}
+    _icon: {fileID: 2800000, guid: 912d635f91ef88d48bdd59d612b29cbf, type: 3}
     _stat: 41
     _comingSoon: 0
     _levels:
@@ -375,6 +399,7 @@ MonoBehaviour:
     _parentId: upgrade.vortex
     _parentRule: 0
     _position: {x: -2, y: 1}
+    _icon: {fileID: 2800000, guid: f67a896f283108947ae11429ae519c3b, type: 3}
     _stat: 42
     _comingSoon: 0
     _levels:
@@ -390,6 +415,7 @@ MonoBehaviour:
     _parentId: upgrade.vortex
     _parentRule: 0
     _position: {x: -2, y: 2}
+    _icon: {fileID: 2800000, guid: f84f755b24387f44d9c17add5b3df5e4, type: 3}
     _stat: 43
     _comingSoon: 0
     _levels:
@@ -405,6 +431,7 @@ MonoBehaviour:
     _parentId: upgrade.vortex
     _parentRule: 0
     _position: {x: -1, y: 2}
+    _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
     _stat: 44
     _comingSoon: 0
     _levels:

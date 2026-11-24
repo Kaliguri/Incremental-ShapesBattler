@@ -110,7 +110,7 @@ namespace ShapesBattler.Content
     }
 
     /// <summary>
-    /// Один узел дерева: место на холсте, предок и гейт, стат и уровни I, II, III… с ценой и вкладом каждого.
+    /// Один узел дерева: место и глиф на холсте, предок и гейт, стат и уровни I, II, III… с ценой и вкладом каждого.
     /// </summary>
     [Serializable]
     public sealed class UpgradeNode
@@ -126,6 +126,9 @@ namespace ShapesBattler.Content
 
         [Tooltip("Позиция на холсте в шагах сетки; ось Y смотрит вниз, корень в (0, 0).")]
         [SerializeField] private Vector2 _position;
+
+        [Tooltip("Белый глиф на прозрачном фоне для плитки узла; библиотека — Art/UI/GameIcons (ГД-решение 2026-11-24/4).")]
+        [SerializeField] private Texture2D _icon;
 
         [Tooltip("Какую величину героя двигает узел.")]
         [SerializeField] private UpgradeStat _stat;
@@ -153,6 +156,9 @@ namespace ShapesBattler.Content
 
         /// <summary>Позиция на холсте в шагах сетки.</summary>
         public Vector2 Position => _position;
+
+        /// <summary>Глиф плитки: белый на прозрачном, цвет даёт тема.</summary>
+        public Texture2D Icon => _icon;
 
         /// <summary>Какую величину двигает узел.</summary>
         public UpgradeStat Stat => _stat;
@@ -193,6 +199,7 @@ namespace ShapesBattler.Content
             if (string.IsNullOrWhiteSpace(_id) || !_id.StartsWith(ProgressionConfig.IdPrefix, StringComparison.Ordinal))
                 throw new InvalidOperationException($"{owner}: node id '{_id}' must look like {ProgressionConfig.IdPrefix}name.");
             if (_parentId == _id) throw new InvalidOperationException($"{owner}: '{_id}' is its own parent.");
+            if (_icon == null) throw new InvalidOperationException($"{owner}: '{_id}' has no icon.");
 
             if (IsRoot)
             {
