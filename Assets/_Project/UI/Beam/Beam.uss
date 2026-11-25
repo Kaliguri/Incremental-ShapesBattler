@@ -875,7 +875,7 @@
 .beam-tooltip {
     width: 420px;
     padding: 14px;
-    background-color: var(--glass);
+    background-color: var(--bg);
     border-width: 3px;
     border-color: var(--frame);
     --tooltip-accent: var(--accent);
@@ -894,8 +894,8 @@
     white-space: normal;
 }
 
-/* Уровень и цена читаются без расшифровки (ГД-решение 2026-11-25/1, рефы refs/skill-trees): «Level 2/5» и деления
-   по числу уровней, цена отдельной строкой с монетой, красным — если золота не хватает. */
+/* Уровень и цена читаются без расшифровки (ГД-решения 2026-11-25/1, /2, рефы refs/skill-trees): «Level 2/5» и
+   деления по числу уровней, цена последней строкой с монетой — янтарём, если хватает, серым, если нет. */
 .beam-tooltip__level {
     flex-direction: row;
     align-items: center;
@@ -971,18 +971,12 @@
     color: var(--accent);
 }
 
-.beam-tooltip--price-short .beam-tooltip__price-value {
-    color: var(--danger);
-}
-
-.beam-tooltip--price-short .beam-tooltip__coin {
-    --icon-color: var(--danger);
-}
-
+.beam-tooltip--price-short .beam-tooltip__price-value,
 .beam-tooltip--price-locked .beam-tooltip__price-value {
     color: var(--text-dim);
 }
 
+.beam-tooltip--price-short .beam-tooltip__coin,
 .beam-tooltip--price-locked .beam-tooltip__coin {
     --icon-color: var(--text-dim);
 }

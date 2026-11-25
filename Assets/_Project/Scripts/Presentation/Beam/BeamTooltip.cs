@@ -13,7 +13,7 @@ namespace ShapesBattler.Presentation.Beam
         /// <summary>Золота хватает: значение акцентом.</summary>
         Affordable = 1,
 
-        /// <summary>Золота не хватает: значение красным.</summary>
+        /// <summary>Золота не хватает: значение приглушено (без красного, ГД-решение 2026-11-25/2).</summary>
         Short = 2,
 
         /// <summary>Узел заперт предком: значение приглушено.</summary>
@@ -25,12 +25,13 @@ namespace ShapesBattler.Presentation.Beam
 
     /// <summary>
     /// Тултип Beam у курсора: медиа, название, строка уровня с делениями, строка статуса, описание «было → станет»,
-    /// строка цены с монетой и строка бонуса за максимальный уровень со звёздочкой.
+    /// строка бонуса за максимальный уровень со звёздочкой и последней — строка цены с монетой.
     /// </summary>
     /// <remarks>
     /// Состав — тултип Макса на странице «3 Дерево» вайрфреймов (ГД-решения 2026-11-23/30–/32), читаемость уровня и
     /// цены — по рефам <c>gdd/70-gamefeel-art/refs/skill-trees/</c> (ГД-решение 2026-11-25/1): «Level 2/5» с
-    /// делениями, цена отдельной строкой «есть / нужно», красным, если не хватает. Медиа показывается, только если
+    /// делениями, цена отдельной строкой «есть / нужно»: янтарём, если хватает, серым — если нет (2026-11-25/2).
+    /// Фон сплошной. Медиа показывается, только если
     /// экран попросил: блок под мини-сим держат узлы, у которых он запланирован; до мини-сима там картинка-алерт.
     /// Новое значение в «было → станет» красится акцентом через rich text: цвет берётся из USS-свойства
     /// <c>--tooltip-accent</c>, поэтому смена палитры перекрашивает и его. Тултип растёт от курсора вверх-вправо и
@@ -93,6 +94,13 @@ namespace ShapesBattler.Presentation.Beam
             _description = Part<Label>("description", "beam-tooltip__description", this);
             _description.enableRichText = true;
 
+            _bonus = Part<VisualElement>("bonus", "beam-tooltip__bonus", this);
+            _star = new ShapeIcon { name = "star", Shape = IconShape.Star, Filled = true };
+            _star.AddToClassList("beam-tooltip__star");
+            _bonus.Add(_star);
+            _bonusText = Part<Label>("bonus-text", "beam-tooltip__bonus-text", _bonus);
+
+            // Цена — всегда последней строкой, бонус за максимум над ней (ГД-решение 2026-11-25/2).
             _price = Part<VisualElement>("price", "beam-tooltip__price", this);
             _priceLabel = Part<Label>("price-label", "beam-tooltip__price-label", _price);
             _coin = new ShapeIcon { name = "coin", Shape = IconShape.Circle, Filled = true };
@@ -100,11 +108,6 @@ namespace ShapesBattler.Presentation.Beam
             _price.Add(_coin);
             _priceValue = Part<Label>("price-value", "beam-tooltip__price-value", _price);
 
-            _bonus = Part<VisualElement>("bonus", "beam-tooltip__bonus", this);
-            _star = new ShapeIcon { name = "star", Shape = IconShape.Star, Filled = true };
-            _star.AddToClassList("beam-tooltip__star");
-            _bonus.Add(_star);
-            _bonusText = Part<Label>("bonus-text", "beam-tooltip__bonus-text", _bonus);
 
             SetMedia(false, null);
             SetLevel(string.Empty, 0, 0);
