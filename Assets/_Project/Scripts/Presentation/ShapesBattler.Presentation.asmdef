@@ -2,6 +2,7 @@
     "name": "ShapesBattler.Presentation",
     "rootNamespace": "ShapesBattler.Presentation",
     "references": [
+        "LitMotion",
         "MessagePipe",
         "MessagePipe.VContainer",
         "ShapesBattler.Content",

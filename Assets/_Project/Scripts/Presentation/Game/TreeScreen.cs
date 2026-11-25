@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LitMotion;
 using ShapesBattler.Content;
 using ShapesBattler.Meta;
 using ShapesBattler.Presentation.Beam;
@@ -22,6 +23,10 @@ namespace ShapesBattler.Presentation.Game
     /// Экран — оболочка, состав узлов приходит данными (фаза 8, /25). Из паузы дерево открывается только для
     /// просмотра (/32): клик по узлу ничего не покупает.
     ///
+    /// Эффекты покупки (2026-11-25/1) — твины LitMotion на независимом от темпа игры такте: ореол «по карману»
+    /// пульсирует, купленная плитка подпрыгивает и пускает кольцо, связь к впервые купленному узлу протекает акцентом от
+    /// предка, золото отщёлкивает сумму. Пульс один на весь холст и живёт, пока экран виден.
+    ///
     /// Холст двигается протяжкой с порогом в несколько пикселей: короче — это клик по узлу, длиннее — сдвиг, и клик
     /// по узлу под отпущенной кнопкой гасится. Колесо меняет масштаб вокруг корня.
     /// </remarks>
@@ -39,6 +44,11 @@ namespace ShapesBattler.Presentation.Game
         private const float MaxZoom = 1.6f;
         private const float OwnedEdgeWidth = 3f;
         private const float IdleEdgeWidth = 2f;
+        private const float PulseSeconds = 0.8f;
+        private const float PopSeconds = 0.3f;
+        private const float RingSeconds = 0.5f;
+        private const float EdgeSeconds = 0.35f;
+        private const float GoldSeconds = 0.35f;
 
         private static readonly string[] StatusClasses =
         {
@@ -53,6 +63,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly UiKit _kit;
         private readonly HotkeyRouter _hotkeys;
         private readonly List<NodeTile> _tiles = new List<NodeTile>();
+        private readonly Dictionary<string, float> _edgeGrowth = new Dictionary<string, float>();
 
         private VisualElement _root;
         private BeamTitle _title;
@@ -77,6 +88,10 @@ namespace ShapesBattler.Presentation.Game
         private bool _dragging;
         private Vector2 _pressPosition;
         private Vector2 _pressPan;
+        private MotionHandle _pulse;
+        private MotionHandle _goldTick;
+        private double _goldTarget = double.NaN;
+        private double _goldShown;
 
         public TreeScreen(MetaText text, Progression progression, UiKit kit, HotkeyRouter hotkeys)
         {
@@ -128,7 +143,16 @@ namespace ShapesBattler.Presentation.Game
             _bar.SetActive(visible);
             _hovered = null;
             _tooltip.Hide();
-            if (visible) RefreshState();
+            _pulse.TryCancel();
+            if (!visible) return;
+
+            RefreshState();
+            // Ореол «по карману» дышит: один твин на все плитки, а не по твину на плитку.
+            _pulse = LMotion.Create(0.3f, 1f, PulseSeconds)
+                .WithEase(Ease.InOutSine)
+                .WithLoops(-1, LoopType.Yoyo)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .Bind(SetGlow);
         }
 
         /// <summary>Пересобирает текст на текущем языке.</summary>
@@ -190,7 +214,7 @@ namespace ShapesBattler.Presentation.Game
         {
             if (_root == null) return;
 
-            _gold.text = BeamStyle.Caps(_text.Format(MetaText.Gold, MetaText.GoldAmount(_progression.Profile.Gold)));
+            ShowGold(_progression.Profile.Gold);
             _share.text = BeamStyle.Caps(_text.Format(MetaText.SlotsTree, Mathf.RoundToInt(_progression.TreeShare() * 100f)));
             _affordable.text = BeamStyle.Caps(_text.Format(MetaText.TreeAffordable, _progression.AffordableCount()));
 
@@ -344,7 +368,88 @@ namespace ShapesBattler.Presentation.Game
         {
             if (_dragging || _readOnly) return;
 
-            if (_progression.TryBuy(tile.Node.Id)) RefreshState();
+            bool first = _progression.Profile.LevelOf(tile.Node.Id) == 0;
+            if (!_progression.TryBuy(tile.Node.Id)) return;
+
+            PlayPurchase(tile, first);
+            RefreshState();
+        }
+
+        /// <summary>Подскок плитки и кольцо от неё; у впервые купленного узла связь протекает акцентом от предка.</summary>
+        private void PlayPurchase(NodeTile tile, bool first)
+        {
+            tile.Pop.TryCancel();
+            tile.Pop = LMotion.Create(1.22f, 1f, PopSeconds)
+                .WithEase(Ease.OutBack)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(() => tile.Root.style.scale = StyleKeyword.Null)
+                .Bind(v => tile.Root.style.scale = new Scale(new Vector3(v, v, 1f)));
+
+            tile.RingMotion.TryCancel();
+            tile.Ring.style.display = DisplayStyle.Flex;
+            tile.RingMotion = LMotion.Create(0f, 1f, RingSeconds)
+                .WithEase(Ease.OutCubic)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(() => tile.Ring.style.display = DisplayStyle.None)
+                .Bind(t =>
+                {
+                    float scale = 1f + 0.9f * t;
+                    tile.Ring.style.scale = new Scale(new Vector3(scale, scale, 1f));
+                    tile.Ring.style.opacity = 1f - t;
+                });
+
+            if (!first || tile.Node.IsRoot) return;
+
+            string id = tile.Node.Id;
+            _edgeGrowth[id] = 0f;
+            LMotion.Create(0f, 1f, EdgeSeconds)
+                .WithEase(Ease.OutCubic)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(() =>
+                {
+                    _edgeGrowth.Remove(id);
+                    _edges.MarkDirtyRepaint();
+                })
+                .Bind(t =>
+                {
+                    _edgeGrowth[id] = t;
+                    _edges.MarkDirtyRepaint();
+                });
+        }
+
+        private void SetGlow(float opacity)
+        {
+            foreach (NodeTile tile in _tiles) tile.Glow.style.opacity = opacity;
+        }
+
+        /// <summary>Золото в полосе статистики: перемена отщёлкивается за доли секунды, скрытый экран ставит сразу.</summary>
+        private void ShowGold(double gold)
+        {
+            if (gold == _goldTarget)
+            {
+                if (!_goldTick.IsActive()) SetGoldText(gold);
+                return;
+            }
+
+            double from = double.IsNaN(_goldTarget) ? gold : _goldShown;
+            _goldTarget = gold;
+            _goldTick.TryCancel();
+            if (from == gold || _root.ClassListContains(Ui.Hidden))
+            {
+                SetGoldText(gold);
+                return;
+            }
+
+            _goldTick = LMotion.Create(0f, 1f, GoldSeconds)
+                .WithEase(Ease.OutCubic)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .Bind(t => SetGoldText(from + (gold - from) * t));
+        }
+
+        private void SetGoldText(double gold)
+        {
+            _goldShown = gold;
+            _gold.text = BeamStyle.Caps(_text.Format(MetaText.Gold, MetaText.GoldAmount(gold)));
         }
 
         private void PlaceContent()
@@ -359,7 +464,8 @@ namespace ShapesBattler.Presentation.Game
         {
             Painter2D painter = context.painter2D;
             painter.lineCap = LineCap.Butt;
-            // Сначала приглушённые связи, поверх — купленный путь: акцент не перекрывается серым на перекрёстках.
+            // Сначала приглушённые связи, поверх — купленный путь: акцент не перекрывается серым на перекрёстках. Связь,
+            // которая ещё протекает, лежит серой целиком, а акцент дорисован до доли пути.
             DrawEdges(painter, false);
             DrawEdges(painter, true);
         }
@@ -375,12 +481,18 @@ namespace ShapesBattler.Presentation.Game
             foreach (UpgradeNode node in _progression.Tree.Nodes)
             {
                 if (node.IsRoot || _progression.Visibility(node) == NodeVisibility.Hidden) continue;
-                if (_progression.Profile.LevelOf(node.Id) > 0 != owned) continue;
+
+                bool bought = _progression.Profile.LevelOf(node.Id) > 0;
+                bool growing = _edgeGrowth.TryGetValue(node.Id, out float growth);
+                if (owned ? !bought : bought && !growing) continue;
 
                 UpgradeNode parent = _progression.Tree.Get(node.ParentId);
+                Vector2 from = parent.Position * spacing + offset;
+                Vector2 to = node.Position * spacing + offset;
+                if (owned && growing) to = Vector2.Lerp(from, to, growth);
                 painter.BeginPath();
-                painter.MoveTo(parent.Position * spacing + offset);
-                painter.LineTo(node.Position * spacing + offset);
+                painter.MoveTo(from);
+                painter.LineTo(to);
                 painter.Stroke();
             }
         }
@@ -453,6 +565,10 @@ namespace ShapesBattler.Presentation.Game
                 Glow = Part<VisualElement>("tree-node__glow");
                 Root.Add(Glow);
 
+                Ring = Part<VisualElement>("tree-node__ring");
+                Ring.style.display = DisplayStyle.None;
+                Root.Add(Ring);
+
                 _icon = new StyleBackground(node.Icon);
                 _glyph = Part<VisualElement>("tree-node__glyph");
                 _glyph.style.backgroundImage = _icon;
@@ -475,6 +591,15 @@ namespace ShapesBattler.Presentation.Game
             public UpgradeNode Node { get; }
             public VisualElement Root { get; }
             public VisualElement Glow { get; }
+
+            /// <summary>Кольцо-вспышка покупки.</summary>
+            public VisualElement Ring { get; }
+
+            /// <summary>Твин подскока плитки.</summary>
+            public MotionHandle Pop { get; set; }
+
+            /// <summary>Твин кольца.</summary>
+            public MotionHandle RingMotion { get; set; }
             public Label Counter { get; }
             public VisualElement Check { get; }
             public VisualElement Price { get; }

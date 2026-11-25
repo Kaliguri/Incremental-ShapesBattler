@@ -434,6 +434,18 @@
     display: flex;
 }
 
+/* Кольцо-вспышка покупки: растёт и гаснет твином (TreeScreen.PlayPurchase). */
+.tree-node__ring {
+    position: absolute;
+    left: -2px;
+    top: -2px;
+    right: -2px;
+    bottom: -5px;
+    border-width: 3px;
+    border-color: var(--accent);
+    border-radius: 4px;
+}
+
 .tree-node__counter {
     position: absolute;
     left: 4px;
