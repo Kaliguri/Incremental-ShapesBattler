@@ -344,8 +344,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757714
-    m_Localized: 'Unlocks Telekinesis [4]: a sphere spreads from the hero and pushes
-      enemy shots away'
+    m_Localized: 'Unlocks Negation Wave [4]: hold to pull enemies and shots in, press
+      again to push them out'
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757715
@@ -353,7 +353,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757716
-    m_Localized: Telekinesis sphere radius {0} m
+    m_Localized: Wave radius {0} m
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757717
@@ -361,7 +361,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757718
-    m_Localized: Telekinesis cooldown {0}
+    m_Localized: Wave cooldown {0}
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757719
@@ -369,8 +369,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757720
-    m_Localized: 'Unlocks Wind Flow [3]: for a moment, enemy shots around the hero
-      fly back'
+    m_Localized: 'Unlocks Perfect Destruction [3]: for a moment, enemy shots around
+      the hero are destroyed'
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757721
@@ -378,7 +378,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757722
-    m_Localized: Wind Flow lasts {0} s longer
+    m_Localized: Destruction lasts {0} s longer
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757723
@@ -386,7 +386,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757724
-    m_Localized: Wind Flow radius {0} m
+    m_Localized: Destruction radius {0} m
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757725
@@ -394,7 +394,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757726
-    m_Localized: Wind Flow cooldown {0}
+    m_Localized: Destruction cooldown {0}
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757727
@@ -402,7 +402,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757728
-    m_Localized: "Reflected and returned shots deal {0}\xD7 more damage"
+    m_Localized: "Reflected shots deal {0}\xD7 more damage"
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757729
