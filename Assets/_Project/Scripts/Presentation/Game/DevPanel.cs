@@ -32,6 +32,9 @@ namespace ShapesBattler.Presentation.Game
         public event Action BuyAllRequested;
         public event Action ResetRequested;
 
+        /// <summary>Показать дерево целиком, минуя видимость и стадии: смотреть итоговый образ (ГД-решение 2026-11-25/10).</summary>
+        public event Action RevealTreeRequested;
+
         /// <summary>Сколько золота даёт чит.</summary>
         public double GoldPerCheat => GoldCheat;
 
@@ -57,6 +60,7 @@ namespace ShapesBattler.Presentation.Game
             AddButton(cheatRow, "dev-gold", $"+{GoldCheat:0} gold", () => GoldRequested?.Invoke());
             AddButton(cheatRow, "dev-buy-all", "Buy all", () => BuyAllRequested?.Invoke());
             AddButton(cheatRow, "dev-reset", "Reset save", () => ResetRequested?.Invoke());
+            AddButton(cheatRow, "dev-reveal-tree", "Reveal tree", () => RevealTreeRequested?.Invoke());
 
             AddText(string.Empty, "stand-caption");
             AddButton(Row(), "dev-restart", "Restart battle", () => RestartRequested?.Invoke());

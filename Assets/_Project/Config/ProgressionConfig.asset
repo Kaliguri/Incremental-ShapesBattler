@@ -17,6 +17,8 @@ MonoBehaviour:
     _parentId: 
     _parentRule: 0
     _position: {x: 0, y: 0}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 14b5f3a714d264449a885c564473b7e8, type: 3}
     _stat: 0
     _comingSoon: 0
@@ -27,7 +29,9 @@ MonoBehaviour:
   - _id: upgrade.damage
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _position: {x: -1.5, y: 0}
+    _position: {x: -2, y: 1}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 41592522f72fcbd46bf21682262d8891, type: 3}
     _stat: 31
     _comingSoon: 0
@@ -48,7 +52,9 @@ MonoBehaviour:
   - _id: upgrade.tempo
     _parentId: upgrade.damage
     _parentRule: 0
-    _position: {x: -2.75, y: 0}
+    _position: {x: -3, y: 2}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 92a9d4e576f65fd448faf56ee4954c7f, type: 3}
     _stat: 32
     _comingSoon: 0
@@ -65,7 +71,9 @@ MonoBehaviour:
   - _id: upgrade.knockback
     _parentId: upgrade.tempo
     _parentRule: 0
-    _position: {x: -4, y: 0}
+    _position: {x: -3, y: 3}
+    _kind: 1
+    _stage: 0
     _icon: {fileID: 2800000, guid: 21fbc2c227ff9484cbfeb6a7e3f8c2b9, type: 3}
     _stat: 33
     _comingSoon: 0
@@ -82,7 +90,9 @@ MonoBehaviour:
   - _id: upgrade.fist
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _position: {x: -1.25, y: -1.25}
+    _position: {x: -2, y: 0}
+    _kind: 3
+    _stage: 0
     _icon: {fileID: 2800000, guid: d8f6b2d134d0aa84cbf186cf220c99c9, type: 3}
     _stat: 38
     _comingSoon: 0
@@ -101,7 +111,9 @@ MonoBehaviour:
   - _id: upgrade.fist_width
     _parentId: upgrade.fist
     _parentRule: 0
-    _position: {x: -2.5, y: -1.5}
+    _position: {x: -3, y: -1}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 13b0bdac1de48ca439042989ade2b08f, type: 3}
     _stat: 39
     _comingSoon: 0
@@ -118,7 +130,9 @@ MonoBehaviour:
   - _id: upgrade.fist_cooldown
     _parentId: upgrade.fist
     _parentRule: 0
-    _position: {x: -1.25, y: -2.5}
+    _position: {x: -2, y: -1}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
     _stat: 40
     _comingSoon: 0
@@ -135,7 +149,9 @@ MonoBehaviour:
   - _id: upgrade.shield
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _position: {x: 0, y: -1.5}
+    _position: {x: -1, y: -2}
+    _kind: 1
+    _stage: 0
     _icon: {fileID: 2800000, guid: ae1d244b4edb7754991065082b02bc9c, type: 3}
     _stat: 34
     _comingSoon: 0
@@ -156,7 +172,9 @@ MonoBehaviour:
   - _id: upgrade.shield_regen
     _parentId: upgrade.shield
     _parentRule: 0
-    _position: {x: 0, y: -2.75}
+    _position: {x: -2, y: -3}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: ca6dc74768e8bbd4a817ea3e098c38a0, type: 3}
     _stat: 35
     _comingSoon: 0
@@ -173,7 +191,9 @@ MonoBehaviour:
   - _id: upgrade.hp
     _parentId: upgrade.shield_regen
     _parentRule: 0
-    _position: {x: 0, y: -4}
+    _position: {x: -3, y: -2}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: c3571c03f0e816b49ae4429fe098e012, type: 3}
     _stat: 3
     _comingSoon: 0
@@ -190,7 +210,9 @@ MonoBehaviour:
   - _id: upgrade.mana
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _position: {x: 1.25, y: -1.25}
+    _position: {x: 0, y: -2}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 2c61db5205b781a46ad418392d7ee590, type: 3}
     _stat: 36
     _comingSoon: 0
@@ -207,7 +229,9 @@ MonoBehaviour:
   - _id: upgrade.mana_regen
     _parentId: upgrade.mana
     _parentRule: 0
-    _position: {x: 2.5, y: -1.5}
+    _position: {x: 0, y: -3}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: d7619cf4b40fe934d917097ea245e12c, type: 3}
     _stat: 37
     _comingSoon: 0
@@ -224,7 +248,9 @@ MonoBehaviour:
   - _id: upgrade.dodge
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _position: {x: 1.5, y: 0}
+    _position: {x: 2, y: -1}
+    _kind: 1
+    _stage: 0
     _icon: {fileID: 2800000, guid: 243bdc4298cda814f97f900103c9b12f, type: 3}
     _stat: 4
     _comingSoon: 0
@@ -243,7 +269,9 @@ MonoBehaviour:
   - _id: upgrade.telekinesis
     _parentId: upgrade.dodge
     _parentRule: 0
-    _position: {x: 2.75, y: 0}
+    _position: {x: 2, y: -3}
+    _kind: 3
+    _stage: 0
     _icon: {fileID: 2800000, guid: a0ba8bc38a8f94442bb9d83f4231064e, type: 3}
     _stat: 49
     _comingSoon: 0
@@ -256,7 +284,9 @@ MonoBehaviour:
   - _id: upgrade.telekinesis_radius
     _parentId: upgrade.telekinesis
     _parentRule: 0
-    _position: {x: 4, y: -0.5}
+    _position: {x: 2, y: -4}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: f84f755b24387f44d9c17add5b3df5e4, type: 3}
     _stat: 50
     _comingSoon: 0
@@ -273,7 +303,9 @@ MonoBehaviour:
   - _id: upgrade.telekinesis_cooldown
     _parentId: upgrade.telekinesis
     _parentRule: 0
-    _position: {x: 4, y: 0.75}
+    _position: {x: 3, y: -3}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
     _stat: 51
     _comingSoon: 0
@@ -290,7 +322,9 @@ MonoBehaviour:
   - _id: upgrade.flow
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _position: {x: 1.25, y: 1.25}
+    _position: {x: 2, y: 0}
+    _kind: 3
+    _stage: 0
     _icon: {fileID: 2800000, guid: f670def9e097a8b4494c18d1ee21380c, type: 3}
     _stat: 45
     _comingSoon: 0
@@ -303,7 +337,9 @@ MonoBehaviour:
   - _id: upgrade.flow_duration
     _parentId: upgrade.flow
     _parentRule: 0
-    _position: {x: 2.5, y: 1.5}
+    _position: {x: 3, y: -1}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: f67a896f283108947ae11429ae519c3b, type: 3}
     _stat: 46
     _comingSoon: 0
@@ -320,7 +356,9 @@ MonoBehaviour:
   - _id: upgrade.flow_radius
     _parentId: upgrade.flow
     _parentRule: 0
-    _position: {x: 2.25, y: 2.75}
+    _position: {x: 3, y: 0}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: f84f755b24387f44d9c17add5b3df5e4, type: 3}
     _stat: 47
     _comingSoon: 0
@@ -337,7 +375,9 @@ MonoBehaviour:
   - _id: upgrade.flow_cooldown
     _parentId: upgrade.flow
     _parentRule: 0
-    _position: {x: 1.25, y: 2.5}
+    _position: {x: 4, y: -1}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
     _stat: 48
     _comingSoon: 0
@@ -354,7 +394,9 @@ MonoBehaviour:
   - _id: upgrade.reflect
     _parentId: upgrade.flow_duration
     _parentRule: 0
-    _position: {x: 3.75, y: 2}
+    _position: {x: 5, y: -1}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: ddaf3af1dd011624bbfe585063990949, type: 3}
     _stat: 52
     _comingSoon: 0
@@ -371,7 +413,9 @@ MonoBehaviour:
   - _id: upgrade.kill_gold
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _position: {x: 0, y: 1.5}
+    _position: {x: 2, y: 1}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 0ba28bf829a95664290492edab658088, type: 3}
     _stat: 7
     _comingSoon: 0
@@ -392,7 +436,9 @@ MonoBehaviour:
   - _id: upgrade.attempt_gold
     _parentId: upgrade.kill_gold
     _parentRule: 0
-    _position: {x: 0, y: 2.75}
+    _position: {x: 3, y: 1}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 7881f5a55641edb4a92d07e08b6c8464, type: 3}
     _stat: 8
     _comingSoon: 0
@@ -409,7 +455,9 @@ MonoBehaviour:
   - _id: upgrade.vortex
     _parentId: upgrade.kinetic
     _parentRule: 0
-    _position: {x: -1.25, y: 1.25}
+    _position: {x: 1, y: 2}
+    _kind: 3
+    _stage: 0
     _icon: {fileID: 2800000, guid: 912d635f91ef88d48bdd59d612b29cbf, type: 3}
     _stat: 41
     _comingSoon: 0
@@ -422,7 +470,9 @@ MonoBehaviour:
   - _id: upgrade.vortex_duration
     _parentId: upgrade.vortex
     _parentRule: 0
-    _position: {x: -2.5, y: 1.5}
+    _position: {x: 2, y: 3}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: f67a896f283108947ae11429ae519c3b, type: 3}
     _stat: 42
     _comingSoon: 0
@@ -439,7 +489,9 @@ MonoBehaviour:
   - _id: upgrade.vortex_radius
     _parentId: upgrade.vortex
     _parentRule: 0
-    _position: {x: -2.25, y: 2.75}
+    _position: {x: 2, y: 2}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: f84f755b24387f44d9c17add5b3df5e4, type: 3}
     _stat: 43
     _comingSoon: 0
@@ -456,7 +508,9 @@ MonoBehaviour:
   - _id: upgrade.vortex_cooldown
     _parentId: upgrade.vortex
     _parentRule: 0
-    _position: {x: -1.25, y: 2.5}
+    _position: {x: 3, y: 3}
+    _kind: 0
+    _stage: 0
     _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
     _stat: 44
     _comingSoon: 0
@@ -470,5 +524,2013 @@ MonoBehaviour:
       _value: 0.1
     _bonusStat: 42
     _bonusValue: 1
+  - _id: upgrade.pierce
+    _parentId: upgrade.damage
+    _parentRule: 0
+    _position: {x: -5, y: 2}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: b2f61dc242b9e5e4f8dddcb996e354dd, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.crit
+    _parentId: upgrade.tempo
+    _parentRule: 0
+    _position: {x: -4, y: 3}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: d4b2df01663286d4f8af9683169157ac, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.range
+    _parentId: upgrade.pierce
+    _parentRule: 0
+    _position: {x: -6, y: 1}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: a681e0c1515e48e4f85cb8028906dffd, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.damage_2
+    _parentId: upgrade.knockback
+    _parentRule: 0
+    _position: {x: -5, y: 4}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: d8f6b2d134d0aa84cbf186cf220c99c9, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    - _cost: 100000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.multishot
+    _parentId: upgrade.damage_2
+    _parentRule: 0
+    _position: {x: -7, y: 2}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 791566f70d9b2874bb96b7ca960e0939, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.crit_pierce
+    _parentId: upgrade.crit
+    _parentRule: 0
+    _position: {x: -6, y: 3}
+    _kind: 1
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 943b79abd8c09bf4ba33715edf68459e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aa_lance
+    _parentId: upgrade.damage_2
+    _parentRule: 0
+    _position: {x: -8, y: 2}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: f32b0f112b5b8ec42bb17f7b6635075c, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aa_scatter
+    _parentId: upgrade.aa_lance
+    _parentRule: 0
+    _position: {x: -9, y: 3}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: e46e810948b8c014fa5c49109269925a, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aa_cannon
+    _parentId: upgrade.aa_scatter
+    _parentRule: 0
+    _position: {x: -10, y: 2}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: f6952b056029a5f4ea2858d57cebcb1e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aa_ricochet
+    _parentId: upgrade.aa_cannon
+    _parentRule: 0
+    _position: {x: -10, y: 3}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: ddaf3af1dd011624bbfe585063990949, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aa_boomerang
+    _parentId: upgrade.aa_ricochet
+    _parentRule: 0
+    _position: {x: -11, y: 2}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: 7760bd9c49f9fbb4586f20ed55a16ece, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.gigantism_1
+    _parentId: upgrade.knockback
+    _parentRule: 0
+    _position: {x: -3, y: 5}
+    _kind: 6
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 429f972bd6bedf34480fda788f76bf15, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.mana_shot
+    _parentId: upgrade.mana
+    _parentRule: 0
+    _position: {x: 2, y: -5}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 367805933a9e0d84395d0f7cf8ccc69d, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.mana_overflow
+    _parentId: upgrade.mana_regen
+    _parentRule: 0
+    _position: {x: -3, y: -6}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 021696f1a3da1284e97ae6472eecc48e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.mana_harvest
+    _parentId: upgrade.mana_overflow
+    _parentRule: 0
+    _position: {x: -3, y: -8}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: b795d1c2754fdae42bf167921332ad98, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.mana_blood
+    _parentId: upgrade.mana_harvest
+    _parentRule: 0
+    _position: {x: -2, y: -9}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 2abe0d6f37d5c8a4eafdd30e2d3db372, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.mana_resonance
+    _parentId: upgrade.mana_blood
+    _parentRule: 0
+    _position: {x: -3, y: -10}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: f3e04984dc95d57479080d46d9fbc716, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shield_calm
+    _parentId: upgrade.shield_regen
+    _parentRule: 0
+    _position: {x: -3, y: -4}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 14b5f3a714d264449a885c564473b7e8, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shield_burst
+    _parentId: upgrade.shield_calm
+    _parentRule: 0
+    _position: {x: -4, y: -5}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: d160f63d55b666a40a614779dcc14846, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shield_mirror
+    _parentId: upgrade.shield_burst
+    _parentRule: 0
+    _position: {x: -5, y: -6}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: dcd28e389bef9364ba520df21acf384e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shield_bastion
+    _parentId: upgrade.shield_mirror
+    _parentRule: 0
+    _position: {x: -6, y: -6}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 4302de22dc3d3fe4db00277cfc4982c4, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shield_facets
+    _parentId: upgrade.shield_bastion
+    _parentRule: 0
+    _position: {x: -6, y: -7}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: fa59a99bcbee031469969d48a9d81c37, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shield_pulse
+    _parentId: upgrade.shield_facets
+    _parentRule: 0
+    _position: {x: -5, y: -8}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: 1da0e483555ab5f4386785d8065ed093, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aura_chance
+    _parentId: upgrade.dodge
+    _parentRule: 0
+    _position: {x: 4, y: -3}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: f0908e770e7f31947a5f8d37ee29b956, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aura_sixty
+    _parentId: upgrade.aura_chance
+    _parentRule: 0
+    _position: {x: 6, y: -5}
+    _kind: 0
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 9a7ad66fd35a555468a3ba7a823192f6, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.ki_light
+    _parentId: upgrade.aura_sixty
+    _parentRule: 0
+    _position: {x: 7, y: -5}
+    _kind: 2
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 6b099c23ea6e1da479ede83fbe8dd1a1, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aura_orbit
+    _parentId: upgrade.aura_chance
+    _parentRule: 0
+    _position: {x: 5, y: -4}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 2af8060f765efb64faf564867425d31d, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aura_karma
+    _parentId: upgrade.aura_orbit
+    _parentRule: 0
+    _position: {x: 5, y: -6}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aura_bubble
+    _parentId: upgrade.aura_karma
+    _parentRule: 0
+    _position: {x: 5, y: -7}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: fded1a8e78ecf6443a86663fe1012e1a, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aura_answer
+    _parentId: upgrade.aura_bubble
+    _parentRule: 0
+    _position: {x: 6, y: -7}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: 876e78278b9bfe645a5194568f1036fb, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.aura_focus
+    _parentId: upgrade.aura_answer
+    _parentRule: 0
+    _position: {x: 5, y: -8}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: 613cef82bceb4524ea56891619576995, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.body_rage
+    _parentId: upgrade.hp
+    _parentRule: 0
+    _position: {x: -5, y: -4}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: b58be3123f324f74fbe2e77f63460865, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.body_heavy
+    _parentId: upgrade.body_rage
+    _parentRule: 0
+    _position: {x: -7, y: -4}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: ef18f06c3d2f18446b134630c9d9349c, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.body_wind
+    _parentId: upgrade.body_heavy
+    _parentRule: 0
+    _position: {x: -8, y: -4}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 8cd4e8cc0576aee44b2aeed3eb02ac6e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.body_recoil
+    _parentId: upgrade.body_wind
+    _parentRule: 0
+    _position: {x: -8, y: -5}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: 05b6a16f899da4f4ca9f1abc51fcdaae, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.body_vigor
+    _parentId: upgrade.body_recoil
+    _parentRule: 0
+    _position: {x: -9, y: -4}
+    _kind: 4
+    _stage: 4
+    _icon: {fileID: 2800000, guid: c3571c03f0e816b49ae4429fe098e012, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.kinetic_damage
+    _parentId: upgrade.kinetic
+    _parentRule: 0
+    _position: {x: -3, y: 4}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: f2949dc547328c14c877869dff72aea2, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    - _cost: 10000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.chain
+    _parentId: upgrade.kinetic_damage
+    _parentRule: 0
+    _position: {x: -3, y: 6}
+    _kind: 1
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 33d0ecdf85699444483382d2cc984610, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.landing
+    _parentId: upgrade.kinetic_damage
+    _parentRule: 0
+    _position: {x: -4, y: 5}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 0c303013fad044b4e8b883fdaa89e135, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.death_weapon
+    _parentId: upgrade.chain
+    _parentRule: 0
+    _position: {x: -2, y: 7}
+    _kind: 1
+    _stage: 2
+    _icon: {fileID: 2800000, guid: ee4bfd7373704034597a640dab69366e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.empty_hand
+    _parentId: upgrade.death_weapon
+    _parentRule: 0
+    _position: {x: -3, y: 8}
+    _kind: 1
+    _stage: 3
+    _icon: {fileID: 2800000, guid: a0ba8bc38a8f94442bb9d83f4231064e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.trophy
+    _parentId: upgrade.landing
+    _parentRule: 0
+    _position: {x: -5, y: 6}
+    _kind: 1
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 5fb86be259dac7142b3e288cddcf034e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.victory_cry
+    _parentId: upgrade.trophy
+    _parentRule: 0
+    _position: {x: -5, y: 7}
+    _kind: 1
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 21fbc2c227ff9484cbfeb6a7e3f8c2b9, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.heavy_hand
+    _parentId: upgrade.empty_hand
+    _parentRule: 0
+    _position: {x: -3, y: 10}
+    _kind: 2
+    _stage: 4
+    _icon: {fileID: 2800000, guid: 678c3e8cd2c6574458a156e6bb2315e2, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 400000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.gigantism_2
+    _parentId: upgrade.chain
+    _parentRule: 0
+    _position: {x: -3, y: 7}
+    _kind: 6
+    _stage: 2
+    _icon: {fileID: 2800000, guid: d4ad65dede95ddc458269619c32d85ef, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.gigantism_3
+    _parentId: upgrade.empty_hand
+    _parentRule: 0
+    _position: {x: -3, y: 9}
+    _kind: 6
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 8963ec5b8631dd047b72cd4d69f0b311, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.crit_gold
+    _parentId: upgrade.kill_gold
+    _parentRule: 0
+    _position: {x: 6, y: 3}
+    _kind: 1
+    _stage: 2
+    _icon: {fileID: 2800000, guid: eb82a343454f11b41a495c207037a6c3, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.command
+    _parentId: upgrade.kinetic
+    _parentRule: 0
+    _position: {x: 0, y: 2}
+    _kind: 1
+    _stage: 0
+    _icon: {fileID: 2800000, guid: 36637ed4daedba54f8fff3e55672250c, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.auto_walk
+    _parentId: upgrade.command
+    _parentRule: 0
+    _position: {x: 1, y: 3}
+    _kind: 5
+    _stage: 0
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.command_cooldown
+    _parentId: upgrade.command
+    _parentRule: 0
+    _position: {x: 3, y: 4}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    - _cost: 10000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.move_speed
+    _parentId: upgrade.command_cooldown
+    _parentRule: 0
+    _position: {x: 4, y: 3}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 2408614c634d54c4ead30bb6455ef955, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.seal_second_wind
+    _parentId: upgrade.kinetic
+    _parentRule: 0
+    _position: {x: -1, y: -1}
+    _kind: 7
+    _stage: 0
+    _icon: {fileID: 2800000, guid: f2d206b0eaedeed448282c11326d4dcb, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.seal_limit
+    _parentId: upgrade.kinetic
+    _parentRule: 0
+    _position: {x: 1, y: -1}
+    _kind: 7
+    _stage: 0
+    _icon: {fileID: 2800000, guid: 4cc30d2e8e716de4c944f92ffd2e8b31, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.seal_echo
+    _parentId: upgrade.kinetic
+    _parentRule: 0
+    _position: {x: 1, y: 1}
+    _kind: 7
+    _stage: 0
+    _icon: {fileID: 2800000, guid: ca6dc74768e8bbd4a817ea3e098c38a0, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.seal_juggler
+    _parentId: upgrade.kinetic
+    _parentRule: 0
+    _position: {x: -1, y: 1}
+    _kind: 7
+    _stage: 0
+    _icon: {fileID: 2800000, guid: b27354bf7eb4f3f41889b29e377073a3, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.fist_auto
+    _parentId: upgrade.fist
+    _parentRule: 0
+    _position: {x: -3, y: 0}
+    _kind: 5
+    _stage: 0
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.fist_fan
+    _parentId: upgrade.fist_width
+    _parentRule: 1
+    _position: {x: -4, y: -1}
+    _kind: 4
+    _stage: 0
+    _icon: {fileID: 2800000, guid: d8f6b2d134d0aa84cbf186cf220c99c9, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.fist_double
+    _parentId: upgrade.fist_fan
+    _parentRule: 0
+    _position: {x: -6, y: -3}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: a84d56b77f7002146b44ad68cb31ac45, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.fist_bulldozer
+    _parentId: upgrade.fist_double
+    _parentRule: 0
+    _position: {x: -8, y: -3}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 09ab0ed5f6733f943a538ca70063f6c9, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.vortex_auto
+    _parentId: upgrade.vortex
+    _parentRule: 0
+    _position: {x: 2, y: 4}
+    _kind: 5
+    _stage: 0
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.vortex_wander
+    _parentId: upgrade.vortex_radius
+    _parentRule: 1
+    _position: {x: 3, y: 2}
+    _kind: 4
+    _stage: 0
+    _icon: {fileID: 2800000, guid: fbc6685c724466748a6c4410280756a9, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.vortex_grow
+    _parentId: upgrade.vortex_wander
+    _parentRule: 0
+    _position: {x: 5, y: 4}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 13b0bdac1de48ca439042989ade2b08f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.vortex_throw
+    _parentId: upgrade.vortex_grow
+    _parentRule: 0
+    _position: {x: 6, y: 5}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 668a70da3bb75924f9768a1bb6621514, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.telekinesis_auto
+    _parentId: upgrade.telekinesis
+    _parentRule: 0
+    _position: {x: 1, y: -4}
+    _kind: 5
+    _stage: 0
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.telekinesis_cone
+    _parentId: upgrade.telekinesis_radius
+    _parentRule: 1
+    _position: {x: 1, y: -5}
+    _kind: 4
+    _stage: 0
+    _icon: {fileID: 2800000, guid: 62b31ff104450da47a6be5346014f829, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.telekinesis_focus
+    _parentId: upgrade.telekinesis_cone
+    _parentRule: 0
+    _position: {x: 3, y: -6}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 7be0bce9bb0557c4b91d92390892d3c7, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.telekinesis_turnabout
+    _parentId: upgrade.telekinesis_focus
+    _parentRule: 0
+    _position: {x: 4, y: -7}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 8d32fa7fe516bf64283aeb73b9d12a21, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.flow_auto
+    _parentId: upgrade.flow
+    _parentRule: 0
+    _position: {x: 4, y: 0}
+    _kind: 5
+    _stage: 0
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.flow_mirror
+    _parentId: upgrade.flow_duration
+    _parentRule: 1
+    _position: {x: 4, y: -2}
+    _kind: 4
+    _stage: 0
+    _icon: {fileID: 2800000, guid: 82c97d3713f6b4d4294e0ccacc720a81, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.flow_dome
+    _parentId: upgrade.flow_mirror
+    _parentRule: 0
+    _position: {x: 6, y: -3}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 816ae5b30c968ab4f847043d8463fb29, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.flow_absorb
+    _parentId: upgrade.flow_dome
+    _parentRule: 0
+    _position: {x: 8, y: -3}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 243a09a3e111c3447a10e7bf51dd1271, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.dash
+    _parentId: upgrade.command
+    _parentRule: 0
+    _position: {x: 2, y: 5}
+    _kind: 3
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 0a6bf591af2615e40a40cd3cc169087b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.dash_power
+    _parentId: upgrade.dash
+    _parentRule: 0
+    _position: {x: 3, y: 5}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 31c5fd16e88ddf94fbdd253539352b49, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    - _cost: 10000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.dash_cooldown
+    _parentId: upgrade.dash
+    _parentRule: 0
+    _position: {x: 4, y: 4}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: f858b012c41eb864cad0733527376b9b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    - _cost: 10000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.dash_auto
+    _parentId: upgrade.dash
+    _parentRule: 0
+    _position: {x: 2, y: 6}
+    _kind: 5
+    _stage: 1
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.dash_double
+    _parentId: upgrade.dash_power
+    _parentRule: 1
+    _position: {x: 5, y: 3}
+    _kind: 4
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 557ec88bd83d7a8439cb5857836d8de3, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.dash_meteor
+    _parentId: upgrade.dash_double
+    _parentRule: 0
+    _position: {x: 6, y: 4}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 0afd8deefbc01bd4ca0870d65ba8f95f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.dash_afterimage
+    _parentId: upgrade.dash_meteor
+    _parentRule: 0
+    _position: {x: 7, y: 4}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 243bdc4298cda814f97f900103c9b12f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.impale
+    _parentId: upgrade.range
+    _parentRule: 0
+    _position: {x: -7, y: 1}
+    _kind: 3
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 0228ea2ca5eb2f240a6593b97d1cf814, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.impale_power
+    _parentId: upgrade.impale
+    _parentRule: 0
+    _position: {x: -8, y: 0}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 31c5fd16e88ddf94fbdd253539352b49, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    - _cost: 10000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.impale_cooldown
+    _parentId: upgrade.impale
+    _parentRule: 0
+    _position: {x: -7, y: 0}
+    _kind: 0
+    _stage: 1
+    _icon: {fileID: 2800000, guid: f858b012c41eb864cad0733527376b9b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    - _cost: 5000
+      _value: 1
+    - _cost: 10000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.impale_auto
+    _parentId: upgrade.impale
+    _parentRule: 0
+    _position: {x: -6, y: 2}
+    _kind: 5
+    _stage: 1
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.impale_spear
+    _parentId: upgrade.impale_power
+    _parentRule: 1
+    _position: {x: -7, y: -1}
+    _kind: 4
+    _stage: 1
+    _icon: {fileID: 2800000, guid: 0b9bc432bffe8224792fa1ee3cc6d6c0, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 2500
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.impale_sweep
+    _parentId: upgrade.impale_spear
+    _parentRule: 0
+    _position: {x: -8, y: -1}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 2c269b78f21ef3e4b905274084bd5e16, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.impale_thread
+    _parentId: upgrade.impale_sweep
+    _parentRule: 0
+    _position: {x: -10, y: -1}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 92bf17d45cd8c7841b598370d7d1f6ee, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.collapse
+    _parentId: upgrade.landing
+    _parentRule: 0
+    _position: {x: -5, y: 5}
+    _kind: 3
+    _stage: 2
+    _icon: {fileID: 2800000, guid: c94360586b4b8244b8e8b61500ee5b3c, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.collapse_power
+    _parentId: upgrade.collapse
+    _parentRule: 0
+    _position: {x: -4, y: 6}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 31c5fd16e88ddf94fbdd253539352b49, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    - _cost: 100000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.collapse_cooldown
+    _parentId: upgrade.collapse
+    _parentRule: 0
+    _position: {x: -6, y: 4}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: f858b012c41eb864cad0733527376b9b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    - _cost: 100000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.collapse_auto
+    _parentId: upgrade.collapse
+    _parentRule: 0
+    _position: {x: -7, y: 3}
+    _kind: 5
+    _stage: 2
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.collapse_well
+    _parentId: upgrade.collapse_power
+    _parentRule: 1
+    _position: {x: 1, y: 8}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 89c0835a3dec76443b28e0d6a06baafb, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.collapse_strip
+    _parentId: upgrade.collapse_well
+    _parentRule: 0
+    _position: {x: 1, y: 9}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 8e9110919fa19024cbd7c2897e679f1b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.collapse_rebound
+    _parentId: upgrade.collapse_strip
+    _parentRule: 0
+    _position: {x: 1, y: 10}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 5dc558d66bda65a49a2b2e92f8045a36, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shift
+    _parentId: upgrade.chain
+    _parentRule: 0
+    _position: {x: -2, y: 8}
+    _kind: 3
+    _stage: 2
+    _icon: {fileID: 2800000, guid: f670def9e097a8b4494c18d1ee21380c, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shift_power
+    _parentId: upgrade.shift
+    _parentRule: 0
+    _position: {x: -1, y: 9}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 31c5fd16e88ddf94fbdd253539352b49, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    - _cost: 100000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shift_cooldown
+    _parentId: upgrade.shift
+    _parentRule: 0
+    _position: {x: -1, y: 8}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: f858b012c41eb864cad0733527376b9b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    - _cost: 100000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shift_auto
+    _parentId: upgrade.shift
+    _parentRule: 0
+    _position: {x: 0, y: 9}
+    _kind: 5
+    _stage: 2
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shift_whirl
+    _parentId: upgrade.shift_power
+    _parentRule: 1
+    _position: {x: 0, y: 10}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 3791c7034d6c4fa4687ba2281acce5be, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shift_river
+    _parentId: upgrade.shift_whirl
+    _parentRule: 0
+    _position: {x: 2, y: 8}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 468f50a268e39f547aa90335c05610ea, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.shift_tailwind
+    _parentId: upgrade.shift_river
+    _parentRule: 0
+    _position: {x: 3, y: 8}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 0f2ff0fbb1cc6104391d70965b344181, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.slash
+    _parentId: upgrade.shield_calm
+    _parentRule: 0
+    _position: {x: -5, y: -5}
+    _kind: 3
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 451b0cf31c52b674ead3beb8ab4cd675, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.slash_power
+    _parentId: upgrade.slash
+    _parentRule: 0
+    _position: {x: -4, y: -6}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 31c5fd16e88ddf94fbdd253539352b49, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    - _cost: 100000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.slash_cooldown
+    _parentId: upgrade.slash
+    _parentRule: 0
+    _position: {x: -6, y: -4}
+    _kind: 0
+    _stage: 2
+    _icon: {fileID: 2800000, guid: f858b012c41eb864cad0733527376b9b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    - _cost: 50000
+      _value: 1
+    - _cost: 100000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.slash_auto
+    _parentId: upgrade.slash
+    _parentRule: 0
+    _position: {x: -7, y: -3}
+    _kind: 5
+    _stage: 2
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.slash_circle
+    _parentId: upgrade.slash_power
+    _parentRule: 1
+    _position: {x: -3, y: -7}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 3cfef45609db4c048957751aebea74ee, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.slash_endure
+    _parentId: upgrade.slash_circle
+    _parentRule: 0
+    _position: {x: -2, y: -8}
+    _kind: 4
+    _stage: 2
+    _icon: {fileID: 2800000, guid: 200fe5f3242b208458b4d2d22cf8ef1e, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 25000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.slash_blood
+    _parentId: upgrade.slash_endure
+    _parentRule: 0
+    _position: {x: -1, y: -10}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 7a654f681adba6d4587bd2fd0857b964, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.bullet
+    _parentId: upgrade.multishot
+    _parentRule: 0
+    _position: {x: -7, y: 4}
+    _kind: 3
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 49b754d96e528b949ab476ec7c37f8e7, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.bullet_power
+    _parentId: upgrade.bullet
+    _parentRule: 0
+    _position: {x: -7, y: 5}
+    _kind: 0
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 31c5fd16e88ddf94fbdd253539352b49, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    - _cost: 240000
+      _value: 1
+    - _cost: 480000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.bullet_cooldown
+    _parentId: upgrade.bullet
+    _parentRule: 0
+    _position: {x: -8, y: 4}
+    _kind: 0
+    _stage: 3
+    _icon: {fileID: 2800000, guid: f858b012c41eb864cad0733527376b9b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    - _cost: 240000
+      _value: 1
+    - _cost: 480000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.bullet_auto
+    _parentId: upgrade.bullet
+    _parentRule: 0
+    _position: {x: -6, y: 6}
+    _kind: 5
+    _stage: 3
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.bullet_snowball
+    _parentId: upgrade.bullet_power
+    _parentRule: 1
+    _position: {x: -6, y: 5}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: d7619cf4b40fe934d917097ea245e12c, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.bullet_living_shield
+    _parentId: upgrade.bullet_snowball
+    _parentRule: 0
+    _position: {x: -4, y: 7}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 353f6ccfae6f4aa498b7c230f751b2bf, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.bullet_shards
+    _parentId: upgrade.bullet_living_shield
+    _parentRule: 0
+    _position: {x: -4, y: 8}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: db133a49bccb2c941b7959aa6748e77d, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.parry
+    _parentId: upgrade.aura_sixty
+    _parentRule: 0
+    _position: {x: 7, y: -4}
+    _kind: 3
+    _stage: 3
+    _icon: {fileID: 2800000, guid: f72b753b9aa5e1e43b4fd92ea7a9283d, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.parry_power
+    _parentId: upgrade.parry
+    _parentRule: 0
+    _position: {x: 8, y: -4}
+    _kind: 0
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 31c5fd16e88ddf94fbdd253539352b49, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    - _cost: 240000
+      _value: 1
+    - _cost: 480000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.parry_cooldown
+    _parentId: upgrade.parry
+    _parentRule: 0
+    _position: {x: 9, y: -3}
+    _kind: 0
+    _stage: 3
+    _icon: {fileID: 2800000, guid: f858b012c41eb864cad0733527376b9b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    - _cost: 240000
+      _value: 1
+    - _cost: 480000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.parry_auto
+    _parentId: upgrade.parry
+    _parentRule: 0
+    _position: {x: 6, y: -6}
+    _kind: 5
+    _stage: 3
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.parry_riposte
+    _parentId: upgrade.parry_power
+    _parentRule: 1
+    _position: {x: 9, y: -2}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: b36dd85ea6de86646b7ece6f524bdb66, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.parry_stance
+    _parentId: upgrade.parry_riposte
+    _parentRule: 0
+    _position: {x: 10, y: -2}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 74a6fc2aadfa5f848a438033a2e0ec54, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.parry_ki_burst
+    _parentId: upgrade.parry_stance
+    _parentRule: 0
+    _position: {x: 11, y: -1}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 842ad02f31648e54ca10a4e5d492a538, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.stasis
+    _parentId: upgrade.mana_overflow
+    _parentRule: 0
+    _position: {x: -4, y: -7}
+    _kind: 3
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 290e87b929c46764fbc0d88fa2f51af2, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.stasis_power
+    _parentId: upgrade.stasis
+    _parentRule: 0
+    _position: {x: -4, y: -8}
+    _kind: 0
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 31c5fd16e88ddf94fbdd253539352b49, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    - _cost: 240000
+      _value: 1
+    - _cost: 480000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.stasis_cooldown
+    _parentId: upgrade.stasis
+    _parentRule: 0
+    _position: {x: -5, y: -7}
+    _kind: 0
+    _stage: 3
+    _icon: {fileID: 2800000, guid: f858b012c41eb864cad0733527376b9b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    - _cost: 240000
+      _value: 1
+    - _cost: 480000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.stasis_auto
+    _parentId: upgrade.stasis
+    _parentRule: 0
+    _position: {x: -3, y: -9}
+    _kind: 5
+    _stage: 3
+    _icon: {fileID: 2800000, guid: c954e9f6d6c161842a1b85cfee28ce5f, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.stasis_frozen_volley
+    _parentId: upgrade.stasis_power
+    _parentRule: 1
+    _position: {x: -2, y: -10}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: e1f0d7249a7f63149a1cfc6f348a9355, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.stasis_zero
+    _parentId: upgrade.stasis_frozen_volley
+    _parentRule: 0
+    _position: {x: -1, y: -11}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 875504f9170719f449517c0453ad996b, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
+  - _id: upgrade.stasis_compression
+    _parentId: upgrade.stasis_zero
+    _parentRule: 0
+    _position: {x: 0, y: -12}
+    _kind: 4
+    _stage: 3
+    _icon: {fileID: 2800000, guid: 2deed2619b6a41a49813e477968c34fb, type: 3}
+    _stat: 53
+    _comingSoon: 1
+    _hasMedia: 0
+    _levels:
+    - _cost: 120000
+      _value: 1
+    _bonusStat: 0
+    _bonusValue: 0
   _baseAttemptGold: 2
   _canvasSpacing: 135
+  _stages:
+  - _radius: 6
+    _opensWithGigantism: 0
+  - _radius: 8
+    _opensWithGigantism: 0
+  - _radius: 10
+    _opensWithGigantism: 1
+  - _radius: 12
+    _opensWithGigantism: 1
+  - _radius: 13
+    _opensWithGigantism: 1

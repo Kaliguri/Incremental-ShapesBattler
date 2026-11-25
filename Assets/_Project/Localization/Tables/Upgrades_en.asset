@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 376500225
-    m_Localized: Punch
+    m_Localized: Attack Damage
     m_Metadata:
       m_Items: []
   - m_Id: 380694528
@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 380694529
-    m_Localized: Tempo
+    m_Localized: Attack Speed
     m_Metadata:
       m_Items: []
   - m_Id: 380694530
@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 380694541
-    m_Localized: Dodge
+    m_Localized: Destruction Aura
     m_Metadata:
       m_Items: []
   - m_Id: 380694542
@@ -276,7 +276,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757697
-    m_Localized: Knockback
+    m_Localized: Strong Attack
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757698
@@ -284,7 +284,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757699
-    m_Localized: Wind Fist
+    m_Localized: Energy Fist
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757700
@@ -292,7 +292,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757701
-    m_Localized: Fist Width
+    m_Localized: Fist Power
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757702
@@ -308,7 +308,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757705
-    m_Localized: Shield
+    m_Localized: Energy Shield
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757706
@@ -340,7 +340,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757713
-    m_Localized: Telekinesis
+    m_Localized: Negation Wave
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757714
@@ -349,7 +349,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757715
-    m_Localized: Sphere Reach
+    m_Localized: Wave Power
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757716
@@ -357,7 +357,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757717
-    m_Localized: Sphere Cooldown
+    m_Localized: Wave Cooldown
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757718
@@ -365,7 +365,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757719
-    m_Localized: Wind Flow
+    m_Localized: Perfect Destruction
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757720
@@ -374,7 +374,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757721
-    m_Localized: Flow Duration
+    m_Localized: Destruction Power
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757722
@@ -382,7 +382,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757723
-    m_Localized: Flow Reach
+    m_Localized: Destruction Reach
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757724
@@ -390,7 +390,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757725
-    m_Localized: Flow Cooldown
+    m_Localized: Destruction Cooldown
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757726
@@ -406,7 +406,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757729
-    m_Localized: Vortex
+    m_Localized: Tornado
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757730
@@ -415,7 +415,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757731
-    m_Localized: Vortex Duration
+    m_Localized: Tornado Duration
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757732
@@ -423,7 +423,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757733
-    m_Localized: Vortex Reach
+    m_Localized: Tornado Power
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757734
@@ -431,7 +431,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757735
-    m_Localized: Vortex Cooldown
+    m_Localized: Tornado Cooldown
     m_Metadata:
       m_Items: []
   - m_Id: 452405945757736
@@ -528,6 +528,1037 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 452405945757759
     m_Localized: Vortex duration {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795282096128
+    m_Localized: Pierce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622080
+    m_Localized: The punch pierces one more body.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622081
+    m_Localized: Critical Hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622082
+    m_Localized: 15% chance to double the punch impulse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622083
+    m_Localized: Attack Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622084
+    m_Localized: +2 m punch range.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622085
+    m_Localized: Attack Damage II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622086
+    m_Localized: +5 punch impulse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622087
+    m_Localized: Extra Projectile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622088
+    m_Localized: "+1 projectile in a 15\xB0 fan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622089
+    m_Localized: Piercing Crits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622090
+    m_Localized: A crit adds pierce and enlarges the projectile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622091
+    m_Localized: Lance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622092
+    m_Localized: "Half the rate, impulse \xD72.5, no pierce cap while impulse lasts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622093
+    m_Localized: Scatter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622094
+    m_Localized: "5 pellets in a 40\xB0 fan, 30% impulse each."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622095
+    m_Localized: Cannonball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622096
+    m_Localized: A slow ball bursts on the first body, impulse all around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622097
+    m_Localized: Ricochet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622098
+    m_Localized: Leftover impulse jumps to the nearest body.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622099
+    m_Localized: Boomerang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622100
+    m_Localized: The projectile returns and hits on the way back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622101
+    m_Localized: Gigantism I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622102
+    m_Localized: "Size, HP, damage and mana \xD72, range +20%. Opens the next rhombus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622103
+    m_Localized: Mana per Shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622104
+    m_Localized: +1 mana per attack shot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622105
+    m_Localized: Overflow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622106
+    m_Localized: At full mana the attack spills a mini wave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622107
+    m_Localized: Harvest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622108
+    m_Localized: No passive regen, kills pay mana generously.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622109
+    m_Localized: Blood Mana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622110
+    m_Localized: "Short on mana, a skill pays HP at \xD72."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622111
+    m_Localized: Resonance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622112
+    m_Localized: Each different skill in 5 s makes the next 10% cheaper.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622113
+    m_Localized: Calm Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622114
+    m_Localized: The longer without damage, the faster the shield recharges.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622115
+    m_Localized: Shield Burst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622116
+    m_Localized: A broken shield bursts in a knockback wave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622117
+    m_Localized: Mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622118
+    m_Localized: "While up, the shield reflects common projectiles; capacity \xD70.6."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622119
+    m_Localized: Bastion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622120
+    m_Localized: "Standing: shield and recharge \xD72; moving: no recharge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622121
+    m_Localized: Facets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622122
+    m_Localized: 3 facets, each absorbs one hit whole.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622123
+    m_Localized: Pulse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622124
+    m_Localized: Every N s a full shield spills a wave and refills.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622125
+    m_Localized: Aura Chance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622126
+    m_Localized: +5% / +10% aura chance at every step of the cycle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622127
+    m_Localized: Aura 60%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622128
+    m_Localized: 'A fourth aura cycle step: 60%.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622129
+    m_Localized: Ki Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622130
+    m_Localized: 'Breaker: shadows show near the hero.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622131
+    m_Localized: Orbit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622132
+    m_Localized: Destroyed projectiles orbit the hero (up to 8) and hit on touch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622133
+    m_Localized: Karma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622134
+    m_Localized: "Each destroyed projectile: \u22120.2 s on all cooldowns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622135
+    m_Localized: Ki Bubble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622136
+    m_Localized: Projectiles within 3 m slow to half speed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622137
+    m_Localized: Answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622138
+    m_Localized: A destroyed projectile flies back at its shooter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622139
+    m_Localized: Focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622140
+    m_Localized: Chance builds +10%/s without damage; a hit resets it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622141
+    m_Localized: Wound Rage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622142
+    m_Localized: Less HP, more attack impulse, up to +100%.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622143
+    m_Localized: Heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622144
+    m_Localized: "Mass \xD73: body hits halve and bounce off; \u221220% speed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622145
+    m_Localized: Wind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622146
+    m_Localized: "+40% speed, \u22121 s command cooldown, \u221230% HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622147
+    m_Localized: Recoil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622148
+    m_Localized: The attacker is knocked back with impulse equal to the damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622149
+    m_Localized: Vigor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622150
+    m_Localized: "1% HP/s regen, \u221220% max HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622151
+    m_Localized: Kinetic Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622152
+    m_Localized: +body and fall damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622153
+    m_Localized: Chain Reaction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622154
+    m_Localized: Impulse passes on, halving each time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622155
+    m_Localized: Heavy Landing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622156
+    m_Localized: A fallen body hits its neighbours with a wave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622157
+    m_Localized: Death as a Weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622158
+    m_Localized: Shards of the slain fly as projectiles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622159
+    m_Localized: Empty Hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622160
+    m_Localized: While every skill cools down, the attack has double impulse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622161
+    m_Localized: Trophy Banner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622162
+    m_Localized: Kill a buff bearer, wear the buff for 8 s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622163
+    m_Localized: Victory Cry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622164
+    m_Localized: A finished squad hits its neighbours' morale twice as hard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622165
+    m_Localized: Heavy Hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622166
+    m_Localized: 'Breaker: the attack knocks back grounded squads too.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622167
+    m_Localized: Gigantism II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622168
+    m_Localized: "Another \xD72 to size, HP, damage and mana. Opens the next rhombus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622169
+    m_Localized: Gigantism III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622170
+    m_Localized: "Another \xD72 to size, HP, damage and mana. Opens the last rhombus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622171
+    m_Localized: Golden Crits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622172
+    m_Localized: A crit kill doubles the gold chance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622173
+    m_Localized: Command
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622174
+    m_Localized: "RMB \u2014 move to a point or an enemy, once per 7 s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622175
+    m_Localized: Auto Walk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622176
+    m_Localized: 'Lazy mode: the AI walks the hero.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622177
+    m_Localized: Command Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622178
+    m_Localized: "\u22121 s command cooldown (down to 4 s)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622179
+    m_Localized: Move Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622180
+    m_Localized: +10% move speed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622181
+    m_Localized: Second Wind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622182
+    m_Localized: 'Seal: Health + Shield. Once per battle rise at 0 HP with 25% and
+      a blast.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622183
+    m_Localized: Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622184
+    m_Localized: 'Seal: Aura + Slash. Once per battle below 30% HP: all skills ready,
+      0.5 s invulnerable.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622185
+    m_Localized: Echo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622186
+    m_Localized: 'Seal: Fist + Strong Attack. Every third skill repeats at 50%.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622187
+    m_Localized: Air Juggler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622188
+    m_Localized: 'Seal: Tornado + Collapse. Airborne bodies take +50%, the attack
+      hits them first.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622189
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622190
+    m_Localized: 'Lazy mode: Fist casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622191
+    m_Localized: Fan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622192
+    m_Localized: "Fist ascension: +2 bars at 15\xB0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622193
+    m_Localized: Double Charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622194
+    m_Localized: 'Fist ascension: 2 charges, shorter cooldown, narrower bar.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622195
+    m_Localized: Bulldozer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622196
+    m_Localized: 'Fist ascension: at full charge pushes the line as a wall to max
+      range.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622197
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622198
+    m_Localized: 'Lazy mode: Tornado casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622199
+    m_Localized: Wander
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622200
+    m_Localized: 'Tornado ascension: the tornado drifts slowly at random.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622201
+    m_Localized: Grow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622202
+    m_Localized: 'Tornado ascension: starts small, grows and lasts longer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622203
+    m_Localized: Throw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622204
+    m_Localized: 'Tornado ascension: recast hurls the funnel to the cursor, contents
+      and all.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622205
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622206
+    m_Localized: 'Lazy mode: Wave casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622207
+    m_Localized: Cone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622208
+    m_Localized: "Wave ascension: pulls and pushes in a 90\xB0 cone, force \xD72."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622209
+    m_Localized: Focus Point
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622210
+    m_Localized: 'Wave ascension: pulls to the cursor point, not to the hero.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622211
+    m_Localized: Turnabout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622212
+    m_Localized: "Wave ascension: the push turns projectiles around \u2014 they become
+      ours."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622213
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622214
+    m_Localized: 'Lazy mode: Destruction casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622215
+    m_Localized: Mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622216
+    m_Localized: 'Destruction ascension: destroyed shots fly back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622217
+    m_Localized: Dome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622218
+    m_Localized: 'Destruction ascension: placed at the cursor for 3 s instead of
+      around the hero.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622219
+    m_Localized: Absorption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622220
+    m_Localized: 'Destruction ascension: each destroyed shot: +1 impulse to the next
+      attack.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622221
+    m_Localized: Energy Dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622222
+    m_Localized: 'Charge: a dash, farther and stronger when charged.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622223
+    m_Localized: Energy Dash Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622224
+    m_Localized: The skill grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622225
+    m_Localized: Energy Dash Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622226
+    m_Localized: Shorter cooldown and mana cost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622227
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622228
+    m_Localized: 'Lazy mode: Energy Dash casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622229
+    m_Localized: Double Dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622230
+    m_Localized: 'Energy Dash ascension: two dashes, each 40% shorter.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622231
+    m_Localized: Meteor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622232
+    m_Localized: 'Energy Dash ascension: a leap over heads, landing in a lifting
+      wave.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622233
+    m_Localized: Afterimage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622234
+    m_Localized: 'Energy Dash ascension: a shadow at the start repeats the dash after
+      1 s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622235
+    m_Localized: Impale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622236
+    m_Localized: '0.25 s cast: a cone impales and suspends airborne bodies.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622237
+    m_Localized: Impale Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622238
+    m_Localized: The skill grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622239
+    m_Localized: Impale Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622240
+    m_Localized: Shorter cooldown and mana cost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622241
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622242
+    m_Localized: 'Lazy mode: Impale casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622243
+    m_Localized: Spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622244
+    m_Localized: "Impale ascension: a 15\xB0 cone, range \xD72."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622245
+    m_Localized: Sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622246
+    m_Localized: 'Impale ascension: hits the ground too: lifts and suspends.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622247
+    m_Localized: Thread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622248
+    m_Localized: 'Impale ascension: bodies impaled together share every hit.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622249
+    m_Localized: Collapse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622250
+    m_Localized: 'A square: slow, then a slam down; drops flyers.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622251
+    m_Localized: Collapse Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622252
+    m_Localized: The skill grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622253
+    m_Localized: Collapse Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622254
+    m_Localized: Shorter cooldown and mana cost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622255
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622256
+    m_Localized: 'Lazy mode: Collapse casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622257
+    m_Localized: Well
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622258
+    m_Localized: 'Collapse ascension: draws everything to the centre.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622259
+    m_Localized: Strip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622260
+    m_Localized: "Collapse ascension: a 3\xD715 m zone along a vector."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622261
+    m_Localized: Rebound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622262
+    m_Localized: 'Collapse ascension: a third stage: bodies bounce back up.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622263
+    m_Localized: Shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622264
+    m_Localized: 'Vector: a round zone shifts everyone along it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622265
+    m_Localized: Shift Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622266
+    m_Localized: The skill grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622267
+    m_Localized: Shift Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622268
+    m_Localized: Shorter cooldown and mana cost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622269
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622270
+    m_Localized: 'Lazy mode: Shift casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622271
+    m_Localized: Whirl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622272
+    m_Localized: "Shift ascension: a circular current \u2014 a trap."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622273
+    m_Localized: River
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622274
+    m_Localized: 'Shift ascension: a ribbon twice as long and a third as wide.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622275
+    m_Localized: Tailwind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622276
+    m_Localized: 'Shift ascension: our projectiles in the zone fly twice as fast
+      with impulse.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622277
+    m_Localized: Vengeance Slash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622278
+    m_Localized: Hold to block 50%, then a wave from the damage taken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622279
+    m_Localized: Vengeance Slash Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622280
+    m_Localized: The skill grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622281
+    m_Localized: Vengeance Slash Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622282
+    m_Localized: Shorter cooldown and mana cost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622283
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622284
+    m_Localized: 'Lazy mode: Vengeance Slash casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622285
+    m_Localized: Circle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622286
+    m_Localized: "Vengeance Slash ascension: a wave all around, force \xD70.6."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622287
+    m_Localized: Endurance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622288
+    m_Localized: 'Vengeance Slash ascension: hold up to 4 s, block 70%.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622289
+    m_Localized: Blood for Blood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622290
+    m_Localized: 'Vengeance Slash ascension: 30% of the absorbed heals, the wave
+      is weaker.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622291
+    m_Localized: Telekinetic Bullet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622292
+    m_Localized: Grab a small area and hurl it to the cursor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622293
+    m_Localized: Telekinetic Bullet Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622294
+    m_Localized: The skill grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622295
+    m_Localized: Telekinetic Bullet Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622296
+    m_Localized: Shorter cooldown and mana cost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622297
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622298
+    m_Localized: 'Lazy mode: Telekinetic Bullet casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622299
+    m_Localized: Snowball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622300
+    m_Localized: 'Telekinetic Bullet ascension: grabs twice as wide, rolls and gathers
+      everyone.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622301
+    m_Localized: Living Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622302
+    m_Localized: 'Telekinetic Bullet ascension: the clump hangs before the hero up
+      to 4 s and catches shots.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622303
+    m_Localized: Shards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622304
+    m_Localized: 'Telekinetic Bullet ascension: the clump bursts at the end of its
+      path.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622305
+    m_Localized: Parry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622306
+    m_Localized: 'Timing: blue attacks only, 0.75 s + 1 s after success.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622307
+    m_Localized: Parry Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622308
+    m_Localized: The skill grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622309
+    m_Localized: Parry Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622310
+    m_Localized: Shorter cooldown and mana cost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622311
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622312
+    m_Localized: 'Lazy mode: Parry casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622313
+    m_Localized: Riposte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622314
+    m_Localized: "Parry ascension: a parried blue shot flies back \xD72."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622315
+    m_Localized: Stance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622316
+    m_Localized: "Parry ascension: a 1.5 s window, cooldown \xD71.5."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622317
+    m_Localized: Ki Burst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622318
+    m_Localized: 'Parry ascension: a successful parry knocks back everyone around.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622319
+    m_Localized: Stasis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622320
+    m_Localized: "A sphere freezes bodies and shots for 2 s, releasing hits \xD72."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622321
+    m_Localized: Stasis Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622322
+    m_Localized: The skill grows stronger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622323
+    m_Localized: Stasis Cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622324
+    m_Localized: Shorter cooldown and mana cost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622325
+    m_Localized: Autocast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622326
+    m_Localized: 'Lazy mode: Stasis casts itself with a tap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622327
+    m_Localized: Frozen Volley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622328
+    m_Localized: 'Stasis ascension: caught projectiles are released as ours.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622329
+    m_Localized: Zero Velocity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622330
+    m_Localized: 'Stasis ascension: bodies leave stasis without impulse, but slowed.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622331
+    m_Localized: Compression
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622332
+    m_Localized: 'Stasis ascension: at the end the sphere collapses to a point.'
     m_Metadata:
       m_Items: []
   references:

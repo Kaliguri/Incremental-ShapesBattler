@@ -252,6 +252,7 @@ namespace ShapesBattler.Presentation.Game
             {
                 if (_slotOpen) _progression.ResetProfile();
             };
+            _dev.RevealTreeRequested += () => _tree.SetRevealAll(!_tree.RevealAll);
         }
 
         private void Enter(GameMode mode)

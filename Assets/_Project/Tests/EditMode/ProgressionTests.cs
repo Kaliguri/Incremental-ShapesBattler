@@ -186,7 +186,9 @@ namespace ShapesBattler.Tests.Meta
             {
                 int depth = 0;
                 for (UpgradeNode walker = node; !walker.IsRoot; walker = tree.Get(walker.ParentId)) depth++;
-                NodeVisibility expected = depth <= 1 ? NodeVisibility.Open : depth == 2 ? NodeVisibility.Sealed : NodeVisibility.Hidden;
+                // Закрытая стадия прячет узлы целиком, сколько бы шагов до них ни было (ГД-решение 2026-11-25/9).
+                NodeVisibility expected = !progression.IsStageOpen(node.Stage) ? NodeVisibility.Hidden
+                    : depth <= 1 ? NodeVisibility.Open : depth == 2 ? NodeVisibility.Sealed : NodeVisibility.Hidden;
                 Assert.AreEqual(expected, progression.Visibility(node), $"{node.Id} at depth {depth} in a new game");
             }
 
@@ -194,6 +196,40 @@ namespace ShapesBattler.Tests.Meta
             Assert.IsTrue(progression.TryBuy("upgrade.damage"));
             Assert.AreEqual(NodeVisibility.Open, progression.Visibility(tree.Get("upgrade.tempo")), "buying the parent opens its children");
             Assert.AreEqual(NodeVisibility.Sealed, progression.Visibility(tree.Get("upgrade.knockback")), "and seals the next step");
+        }
+
+        [Test]
+        public void StageBehindGigantismStaysClosedUntilItsGigantismIsOwned()
+        {
+            // «Ромб героя» (ГД-решение 2026-11-25/9): стадию за Гигантизмом открывает купленная ступень с предыдущей,
+            // до того её узлы скрыты и не покупаются, а контур дальше ближайшего закрытого не рисуется.
+            Progression progression = NewProgression(out ProfileState profile);
+            ProgressionConfig tree = progression.Tree;
+            int gated = -1;
+            for (int i = 1; i < tree.Stages.Count && gated < 0; i++)
+            {
+                if (tree.Stages[i].OpensWithGigantism) gated = i;
+            }
+
+            Assume.That(gated, Is.GreaterThan(0), "the tree has a stage behind Gigantism");
+            Assert.IsFalse(progression.IsStageOpen(gated));
+            Assert.AreEqual(gated, progression.OpenStageCount(), "every stage before the first gate is open");
+
+            UpgradeNode gigantism = null;
+            UpgradeNode behind = null;
+            foreach (UpgradeNode node in tree.Nodes)
+            {
+                if (node.Kind == UpgradeNodeKind.Gigantism && node.Stage == gated - 1) gigantism = node;
+                if (node.Stage == gated && behind == null) behind = node;
+            }
+
+            Assert.IsNotNull(gigantism, "the gate has its Gigantism node");
+            Assert.IsNotNull(behind, "the gated stage has nodes");
+            Assert.AreEqual(NodeVisibility.Hidden, progression.Visibility(behind));
+            if (!behind.ComingSoon) Assert.AreEqual(NodeStatus.Locked, progression.Inspect(behind).Status);
+
+            profile.SetNodeLevel(gigantism.Id, 1);
+            Assert.IsTrue(progression.IsStageOpen(gated), "owning the Gigantism step opens the next rhombus");
         }
 
         [Test]

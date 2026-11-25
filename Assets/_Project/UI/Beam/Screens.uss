@@ -335,6 +335,8 @@
     position: absolute;
     --tree-edge-owned: var(--accent);
     --tree-edge-idle: var(--line);
+    --tree-contour-open: var(--line);
+    --tree-contour-next: var(--accent);
 }
 
 /* Верх целиком под статистику и валюту (ГД-решение 2026-11-23/29). */
@@ -397,11 +399,22 @@
    дышащий ореол; вкачано целиком — плитка янтарная, глиф тёмный, галочка; замочек — сплошной тёмный квадрат с замком,
    связи уходят под него. Частично купленный узел своего цвета не имеет: прогресс — на плашке «2/5» над углом, она же
    не даёт цифрам слипаться с глифом. Ценник — тёмная плашка, сумма янтарём или серым, без красного. Нижняя грань
-   толще — плитка «стоит» на холсте, нажатая — утапливается. */
+   толще — плитка «стоит» на холсте, нажатая — утапливается.
+   Фигуру несёт подложка __plate, а не сама плитка (ГД-решение 2026-11-25/9, «Ромб героя»): ромб поворачивает подложку,
+   поэтому глиф, счётчик и цена стоят ровно. Квадрат — стат, ромб — важная пассивка, ромб в рамке — нарушитель, крупная
+   клетка — навык, малый круг — возвышение, кружок «A» — автокаст, крупный круг — Гигантизм, круг в рамке — Печать. */
 .tree-node {
     position: absolute;
     align-items: center;
     justify-content: center;
+}
+
+.tree-node__plate {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
     background-color: var(--tile);
     border-width: 2px;
     border-bottom-width: 5px;
@@ -409,7 +422,7 @@
     border-radius: 3px;
 }
 
-.tree-node--root {
+.tree-node--root .tree-node__plate {
     border-width: 3px;
     border-bottom-width: 7px;
     border-radius: 4px;
@@ -418,8 +431,18 @@
 .tree-node__glyph {
     width: 56%;
     height: 56%;
+    align-items: center;
+    justify-content: center;
     -unity-background-scale-mode: scale-to-fit;
     -unity-background-image-tint-color: var(--text-dim);
+}
+
+.tree-node__letter {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--text-dim);
+    padding: 0;
+    margin: 0;
 }
 
 .tree-node__glow {
@@ -445,6 +468,126 @@
     border-color: var(--accent);
     border-radius: 4px;
 }
+
+/* ---- Формы по виду узла ---- */
+
+/* Ромб: квадрат в 70.7 % плитки, повёрнутый на 45°, — его диагональ равна стороне плитки. */
+.tree-node--key .tree-node__plate,
+.tree-node--key .tree-node__glow,
+.tree-node--key .tree-node__ring {
+    left: 14.6%;
+    top: 14.6%;
+    right: 14.6%;
+    bottom: 14.6%;
+    rotate: 45deg;
+    border-width: 3px;
+    border-radius: 3px;
+}
+
+/* Нарушитель: ромб поменьше внутри внешней рамки-ромба. */
+.tree-node--breaker .tree-node__plate {
+    left: 21%;
+    top: 21%;
+    right: 21%;
+    bottom: 21%;
+    rotate: 45deg;
+    border-width: 3px;
+    border-radius: 2px;
+}
+
+.tree-node__frame {
+    position: absolute;
+    left: 14.6%;
+    top: 14.6%;
+    right: 14.6%;
+    bottom: 14.6%;
+    rotate: 45deg;
+    border-width: 2px;
+    border-color: var(--frame);
+    border-radius: 3px;
+}
+
+.tree-node--breaker .tree-node__glow,
+.tree-node--breaker .tree-node__ring {
+    left: 10%;
+    top: 10%;
+    right: 10%;
+    bottom: 10%;
+    rotate: 45deg;
+    border-radius: 3px;
+}
+
+.tree-node--key .tree-node__glyph,
+.tree-node--breaker .tree-node__glyph {
+    width: 40%;
+    height: 40%;
+}
+
+/* Навык — крупная клетка, как клетка навыка в HUD. */
+.tree-node--skill .tree-node__plate {
+    border-width: 3px;
+    border-bottom-width: 7px;
+    border-radius: 16px;
+}
+
+.tree-node--skill .tree-node__glow,
+.tree-node--skill .tree-node__ring {
+    border-radius: 20px;
+}
+
+.tree-node--skill .tree-node__glyph {
+    width: 54%;
+    height: 54%;
+}
+
+/* Круглые: возвышение, автокаст, Гигантизм, Печать. */
+.tree-node--ascension .tree-node__plate,
+.tree-node--ascension .tree-node__ring {
+    border-width: 2px;
+    border-radius: 26px;
+}
+
+.tree-node--ascension .tree-node__glow {
+    border-radius: 34px;
+}
+
+.tree-node--ascension .tree-node__glyph {
+    width: 58%;
+    height: 58%;
+}
+
+.tree-node--autocast .tree-node__plate,
+.tree-node--autocast .tree-node__ring {
+    border-width: 2px;
+    border-radius: 22px;
+}
+
+.tree-node--autocast .tree-node__glow {
+    border-radius: 30px;
+}
+
+.tree-node--gigantism .tree-node__plate,
+.tree-node--gigantism .tree-node__ring {
+    border-width: 4px;
+    border-radius: 48px;
+}
+
+.tree-node--gigantism .tree-node__glow {
+    border-radius: 56px;
+}
+
+.tree-node--seal .tree-node__plate {
+    border-width: 2px;
+    border-radius: 30px;
+    border-color: var(--frame);
+}
+
+.tree-node--seal .tree-node__glow,
+.tree-node--seal .tree-node__ring {
+    border-radius: 38px;
+}
+
+/* ---- Части поверх плитки ---- */
 
 .tree-node__counter {
     position: absolute;
@@ -508,13 +651,19 @@
     color: var(--text-dim);
 }
 
+/* ---- Состояния ---- */
+
 /* По карману: белый глиф, янтарная рамка, ореол и янтарная сумма. */
-.tree-node--affordable {
+.tree-node--affordable .tree-node__plate {
     border-color: var(--accent);
 }
 
 .tree-node--affordable .tree-node__glyph {
     -unity-background-image-tint-color: var(--tile-glyph);
+}
+
+.tree-node--affordable .tree-node__letter {
+    color: var(--tile-glyph);
 }
 
 .tree-node--affordable .tree-node__glow {
@@ -537,7 +686,7 @@
 }
 
 /* Вкачано целиком: плитка янтарная, глиф тёмный. */
-.tree-node--maxed {
+.tree-node--maxed .tree-node__plate {
     background-color: var(--accent);
     border-color: var(--accent);
 }
@@ -546,13 +695,17 @@
     -unity-background-image-tint-color: var(--accent-text);
 }
 
+.tree-node--maxed .tree-node__letter {
+    color: var(--accent-text);
+}
+
 .tree-node--maxed .tree-node__counter {
     color: var(--accent);
     background-color: var(--tile);
 }
 
 /* Корень «вкачан» с самого начала, но это герой, а не завершённая ветка: тёмная плитка, белый глиф, янтарная рамка. */
-.tree-node--root {
+.tree-node--root .tree-node__plate {
     background-color: var(--tile);
 }
 
@@ -562,8 +715,8 @@
     -unity-background-image-tint-color: var(--tile-glyph);
 }
 
-/* Замочек: сплошной — связи за ним не видны; замок вместо глифа узла. */
-.tree-node--sealed {
+/* Замочек: сплошной — связи за ним не видны; замок вместо глифа узла; форма вида остаётся. */
+.tree-node--sealed .tree-node__plate {
     background-color: var(--bg);
     border-width: 2px;
     border-color: var(--line);
@@ -576,8 +729,15 @@
     -unity-background-image-tint-color: var(--line);
 }
 
-.tree-node--selected {
+.tree-node--sealed .tree-node__letter {
+    display: none;
+}
+
+.tree-node--selected .tree-node__plate {
     border-color: var(--frame);
+}
+
+.tree-node--selected {
     scale: 1.06 1.06;
 }
 

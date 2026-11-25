@@ -323,6 +323,1022 @@ MonoBehaviour:
     m_Key: upgrade.vortex_cooldown.bonus
     m_Metadata:
       m_Items: []
+  - m_Id: 1027795282096128
+    m_Key: upgrade.pierce.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622080
+    m_Key: upgrade.pierce.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622081
+    m_Key: upgrade.crit.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622082
+    m_Key: upgrade.crit.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622083
+    m_Key: upgrade.range.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622084
+    m_Key: upgrade.range.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622085
+    m_Key: upgrade.damage_2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622086
+    m_Key: upgrade.damage_2.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622087
+    m_Key: upgrade.multishot.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622088
+    m_Key: upgrade.multishot.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622089
+    m_Key: upgrade.crit_pierce.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622090
+    m_Key: upgrade.crit_pierce.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622091
+    m_Key: upgrade.aa_lance.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622092
+    m_Key: upgrade.aa_lance.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622093
+    m_Key: upgrade.aa_scatter.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622094
+    m_Key: upgrade.aa_scatter.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622095
+    m_Key: upgrade.aa_cannon.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622096
+    m_Key: upgrade.aa_cannon.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622097
+    m_Key: upgrade.aa_ricochet.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622098
+    m_Key: upgrade.aa_ricochet.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622099
+    m_Key: upgrade.aa_boomerang.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622100
+    m_Key: upgrade.aa_boomerang.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622101
+    m_Key: upgrade.gigantism_1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622102
+    m_Key: upgrade.gigantism_1.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622103
+    m_Key: upgrade.mana_shot.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622104
+    m_Key: upgrade.mana_shot.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622105
+    m_Key: upgrade.mana_overflow.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622106
+    m_Key: upgrade.mana_overflow.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622107
+    m_Key: upgrade.mana_harvest.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622108
+    m_Key: upgrade.mana_harvest.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622109
+    m_Key: upgrade.mana_blood.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622110
+    m_Key: upgrade.mana_blood.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622111
+    m_Key: upgrade.mana_resonance.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622112
+    m_Key: upgrade.mana_resonance.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622113
+    m_Key: upgrade.shield_calm.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622114
+    m_Key: upgrade.shield_calm.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622115
+    m_Key: upgrade.shield_burst.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622116
+    m_Key: upgrade.shield_burst.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622117
+    m_Key: upgrade.shield_mirror.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622118
+    m_Key: upgrade.shield_mirror.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622119
+    m_Key: upgrade.shield_bastion.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622120
+    m_Key: upgrade.shield_bastion.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622121
+    m_Key: upgrade.shield_facets.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622122
+    m_Key: upgrade.shield_facets.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622123
+    m_Key: upgrade.shield_pulse.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622124
+    m_Key: upgrade.shield_pulse.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622125
+    m_Key: upgrade.aura_chance.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622126
+    m_Key: upgrade.aura_chance.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622127
+    m_Key: upgrade.aura_sixty.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622128
+    m_Key: upgrade.aura_sixty.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622129
+    m_Key: upgrade.ki_light.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622130
+    m_Key: upgrade.ki_light.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622131
+    m_Key: upgrade.aura_orbit.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622132
+    m_Key: upgrade.aura_orbit.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622133
+    m_Key: upgrade.aura_karma.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622134
+    m_Key: upgrade.aura_karma.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622135
+    m_Key: upgrade.aura_bubble.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622136
+    m_Key: upgrade.aura_bubble.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622137
+    m_Key: upgrade.aura_answer.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622138
+    m_Key: upgrade.aura_answer.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622139
+    m_Key: upgrade.aura_focus.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622140
+    m_Key: upgrade.aura_focus.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622141
+    m_Key: upgrade.body_rage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622142
+    m_Key: upgrade.body_rage.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622143
+    m_Key: upgrade.body_heavy.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622144
+    m_Key: upgrade.body_heavy.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622145
+    m_Key: upgrade.body_wind.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622146
+    m_Key: upgrade.body_wind.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622147
+    m_Key: upgrade.body_recoil.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622148
+    m_Key: upgrade.body_recoil.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622149
+    m_Key: upgrade.body_vigor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622150
+    m_Key: upgrade.body_vigor.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622151
+    m_Key: upgrade.kinetic_damage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622152
+    m_Key: upgrade.kinetic_damage.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622153
+    m_Key: upgrade.chain.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622154
+    m_Key: upgrade.chain.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622155
+    m_Key: upgrade.landing.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622156
+    m_Key: upgrade.landing.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622157
+    m_Key: upgrade.death_weapon.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622158
+    m_Key: upgrade.death_weapon.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622159
+    m_Key: upgrade.empty_hand.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622160
+    m_Key: upgrade.empty_hand.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622161
+    m_Key: upgrade.trophy.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622162
+    m_Key: upgrade.trophy.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622163
+    m_Key: upgrade.victory_cry.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622164
+    m_Key: upgrade.victory_cry.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622165
+    m_Key: upgrade.heavy_hand.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622166
+    m_Key: upgrade.heavy_hand.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622167
+    m_Key: upgrade.gigantism_2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622168
+    m_Key: upgrade.gigantism_2.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622169
+    m_Key: upgrade.gigantism_3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622170
+    m_Key: upgrade.gigantism_3.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622171
+    m_Key: upgrade.crit_gold.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622172
+    m_Key: upgrade.crit_gold.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622173
+    m_Key: upgrade.command.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622174
+    m_Key: upgrade.command.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622175
+    m_Key: upgrade.auto_walk.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622176
+    m_Key: upgrade.auto_walk.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622177
+    m_Key: upgrade.command_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622178
+    m_Key: upgrade.command_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622179
+    m_Key: upgrade.move_speed.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622180
+    m_Key: upgrade.move_speed.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622181
+    m_Key: upgrade.seal_second_wind.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622182
+    m_Key: upgrade.seal_second_wind.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622183
+    m_Key: upgrade.seal_limit.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622184
+    m_Key: upgrade.seal_limit.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622185
+    m_Key: upgrade.seal_echo.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622186
+    m_Key: upgrade.seal_echo.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622187
+    m_Key: upgrade.seal_juggler.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622188
+    m_Key: upgrade.seal_juggler.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622189
+    m_Key: upgrade.fist_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622190
+    m_Key: upgrade.fist_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622191
+    m_Key: upgrade.fist_fan.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622192
+    m_Key: upgrade.fist_fan.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622193
+    m_Key: upgrade.fist_double.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622194
+    m_Key: upgrade.fist_double.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622195
+    m_Key: upgrade.fist_bulldozer.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622196
+    m_Key: upgrade.fist_bulldozer.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622197
+    m_Key: upgrade.vortex_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622198
+    m_Key: upgrade.vortex_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622199
+    m_Key: upgrade.vortex_wander.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622200
+    m_Key: upgrade.vortex_wander.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622201
+    m_Key: upgrade.vortex_grow.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622202
+    m_Key: upgrade.vortex_grow.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622203
+    m_Key: upgrade.vortex_throw.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622204
+    m_Key: upgrade.vortex_throw.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622205
+    m_Key: upgrade.telekinesis_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622206
+    m_Key: upgrade.telekinesis_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622207
+    m_Key: upgrade.telekinesis_cone.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622208
+    m_Key: upgrade.telekinesis_cone.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622209
+    m_Key: upgrade.telekinesis_focus.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622210
+    m_Key: upgrade.telekinesis_focus.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622211
+    m_Key: upgrade.telekinesis_turnabout.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622212
+    m_Key: upgrade.telekinesis_turnabout.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622213
+    m_Key: upgrade.flow_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622214
+    m_Key: upgrade.flow_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622215
+    m_Key: upgrade.flow_mirror.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622216
+    m_Key: upgrade.flow_mirror.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622217
+    m_Key: upgrade.flow_dome.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622218
+    m_Key: upgrade.flow_dome.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622219
+    m_Key: upgrade.flow_absorb.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622220
+    m_Key: upgrade.flow_absorb.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622221
+    m_Key: upgrade.dash.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622222
+    m_Key: upgrade.dash.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622223
+    m_Key: upgrade.dash_power.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622224
+    m_Key: upgrade.dash_power.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622225
+    m_Key: upgrade.dash_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622226
+    m_Key: upgrade.dash_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622227
+    m_Key: upgrade.dash_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622228
+    m_Key: upgrade.dash_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622229
+    m_Key: upgrade.dash_double.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622230
+    m_Key: upgrade.dash_double.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622231
+    m_Key: upgrade.dash_meteor.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622232
+    m_Key: upgrade.dash_meteor.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622233
+    m_Key: upgrade.dash_afterimage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622234
+    m_Key: upgrade.dash_afterimage.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622235
+    m_Key: upgrade.impale.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622236
+    m_Key: upgrade.impale.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622237
+    m_Key: upgrade.impale_power.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622238
+    m_Key: upgrade.impale_power.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622239
+    m_Key: upgrade.impale_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622240
+    m_Key: upgrade.impale_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622241
+    m_Key: upgrade.impale_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622242
+    m_Key: upgrade.impale_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622243
+    m_Key: upgrade.impale_spear.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622244
+    m_Key: upgrade.impale_spear.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622245
+    m_Key: upgrade.impale_sweep.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622246
+    m_Key: upgrade.impale_sweep.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622247
+    m_Key: upgrade.impale_thread.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622248
+    m_Key: upgrade.impale_thread.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622249
+    m_Key: upgrade.collapse.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622250
+    m_Key: upgrade.collapse.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622251
+    m_Key: upgrade.collapse_power.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622252
+    m_Key: upgrade.collapse_power.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622253
+    m_Key: upgrade.collapse_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622254
+    m_Key: upgrade.collapse_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622255
+    m_Key: upgrade.collapse_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622256
+    m_Key: upgrade.collapse_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622257
+    m_Key: upgrade.collapse_well.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622258
+    m_Key: upgrade.collapse_well.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622259
+    m_Key: upgrade.collapse_strip.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622260
+    m_Key: upgrade.collapse_strip.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622261
+    m_Key: upgrade.collapse_rebound.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622262
+    m_Key: upgrade.collapse_rebound.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622263
+    m_Key: upgrade.shift.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622264
+    m_Key: upgrade.shift.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622265
+    m_Key: upgrade.shift_power.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622266
+    m_Key: upgrade.shift_power.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622267
+    m_Key: upgrade.shift_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622268
+    m_Key: upgrade.shift_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622269
+    m_Key: upgrade.shift_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622270
+    m_Key: upgrade.shift_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622271
+    m_Key: upgrade.shift_whirl.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622272
+    m_Key: upgrade.shift_whirl.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622273
+    m_Key: upgrade.shift_river.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622274
+    m_Key: upgrade.shift_river.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622275
+    m_Key: upgrade.shift_tailwind.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622276
+    m_Key: upgrade.shift_tailwind.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622277
+    m_Key: upgrade.slash.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622278
+    m_Key: upgrade.slash.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622279
+    m_Key: upgrade.slash_power.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622280
+    m_Key: upgrade.slash_power.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622281
+    m_Key: upgrade.slash_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622282
+    m_Key: upgrade.slash_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622283
+    m_Key: upgrade.slash_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622284
+    m_Key: upgrade.slash_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622285
+    m_Key: upgrade.slash_circle.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622286
+    m_Key: upgrade.slash_circle.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622287
+    m_Key: upgrade.slash_endure.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622288
+    m_Key: upgrade.slash_endure.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622289
+    m_Key: upgrade.slash_blood.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622290
+    m_Key: upgrade.slash_blood.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622291
+    m_Key: upgrade.bullet.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622292
+    m_Key: upgrade.bullet.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622293
+    m_Key: upgrade.bullet_power.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622294
+    m_Key: upgrade.bullet_power.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622295
+    m_Key: upgrade.bullet_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622296
+    m_Key: upgrade.bullet_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622297
+    m_Key: upgrade.bullet_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622298
+    m_Key: upgrade.bullet_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622299
+    m_Key: upgrade.bullet_snowball.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622300
+    m_Key: upgrade.bullet_snowball.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622301
+    m_Key: upgrade.bullet_living_shield.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622302
+    m_Key: upgrade.bullet_living_shield.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622303
+    m_Key: upgrade.bullet_shards.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622304
+    m_Key: upgrade.bullet_shards.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622305
+    m_Key: upgrade.parry.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622306
+    m_Key: upgrade.parry.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622307
+    m_Key: upgrade.parry_power.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622308
+    m_Key: upgrade.parry_power.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622309
+    m_Key: upgrade.parry_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622310
+    m_Key: upgrade.parry_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622311
+    m_Key: upgrade.parry_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622312
+    m_Key: upgrade.parry_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622313
+    m_Key: upgrade.parry_riposte.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622314
+    m_Key: upgrade.parry_riposte.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622315
+    m_Key: upgrade.parry_stance.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622316
+    m_Key: upgrade.parry_stance.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622317
+    m_Key: upgrade.parry_ki_burst.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622318
+    m_Key: upgrade.parry_ki_burst.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622319
+    m_Key: upgrade.stasis.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622320
+    m_Key: upgrade.stasis.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622321
+    m_Key: upgrade.stasis_power.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622322
+    m_Key: upgrade.stasis_power.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622323
+    m_Key: upgrade.stasis_cooldown.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622324
+    m_Key: upgrade.stasis_cooldown.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622325
+    m_Key: upgrade.stasis_auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622326
+    m_Key: upgrade.stasis_auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622327
+    m_Key: upgrade.stasis_frozen_volley.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622328
+    m_Key: upgrade.stasis_frozen_volley.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622329
+    m_Key: upgrade.stasis_zero.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622330
+    m_Key: upgrade.stasis_zero.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622331
+    m_Key: upgrade.stasis_compression.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1027795336622332
+    m_Key: upgrade.stasis_compression.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

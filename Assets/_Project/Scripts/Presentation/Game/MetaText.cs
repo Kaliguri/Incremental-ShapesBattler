@@ -247,6 +247,7 @@ namespace ShapesBattler.Presentation.Game
                 case UpgradeStat.VortexUnlock:
                 case UpgradeStat.FlowUnlock:
                 case UpgradeStat.TelekinesisUnlock:
+                case UpgradeStat.Planned:
                     return string.Empty;
 
                 case UpgradeStat.FireballCooldown:

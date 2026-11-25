@@ -36,6 +36,12 @@ namespace ShapesBattler.Presentation.Game
     ///
     /// Холст двигается протяжкой с порогом в несколько пикселей: короче — это клик по узлу, длиннее — сдвиг, и клик
     /// по узлу под отпущенной кнопкой гасится. Колесо меняет масштаб вокруг корня.
+    ///
+    /// «Ромб героя» (ГД-решение 2026-11-25/9): форма и размер плитки — по виду узла (квадрат — стат, ромб — важная
+    /// пассивка, крупная клетка — навык, малый круг — возвышение), фигуру несёт подложка плитки, а глиф, счётчик и цена
+    /// стоят поверх неё ровно, поэтому ромб не поворачивает подписи. Под связями — контуры стадий: открытые ромбы
+    /// сплошные, ближайший закрытый — пунктиром, дальше ничего. Dev-режим «Показать всё» открывает все узлы и контуры
+    /// без правки сейва — смотреть итоговый образ дерева (/10).
     /// </remarks>
     public sealed class TreeScreen : ITickable, IDisposable
     {
@@ -47,7 +53,12 @@ namespace ShapesBattler.Presentation.Game
 
         private const string PressedClass = "tree-node--pressed";
         private const float DragThreshold = 6f;
-        private const float MinZoom = 0.5f;
+        private const float ContourWidth = 2f;
+        private const float ContourDash = 18f;
+        private const float ContourGap = 12f;
+
+        // Ромб «целиком» помещается на экран: дерево полной версии в несколько раз шире демо.
+        private const float MinZoom = 0.25f;
         private const float MaxZoom = 1.6f;
         private const float OwnedEdgeWidth = 3f;
         private const float IdleEdgeWidth = 2f;
@@ -65,6 +76,8 @@ namespace ShapesBattler.Presentation.Game
 
         private static readonly CustomStyleProperty<Color> EdgeOwnedColor = new CustomStyleProperty<Color>("--tree-edge-owned");
         private static readonly CustomStyleProperty<Color> EdgeIdleColor = new CustomStyleProperty<Color>("--tree-edge-idle");
+        private static readonly CustomStyleProperty<Color> ContourOpenColor = new CustomStyleProperty<Color>("--tree-contour-open");
+        private static readonly CustomStyleProperty<Color> ContourNextColor = new CustomStyleProperty<Color>("--tree-contour-next");
 
         private readonly MetaText _text;
         private readonly Progression _progression;
@@ -95,6 +108,9 @@ namespace ShapesBattler.Presentation.Game
         private float _edgeExtent;
         private Color _edgeOwned = Color.white;
         private Color _edgeIdle = Color.gray;
+        private Color _contourOpen = Color.gray;
+        private Color _contourNext = Color.white;
+        private bool _revealAll;
         private bool _pressed;
         private bool _dragging;
         private bool _swallowClick;
@@ -124,6 +140,50 @@ namespace ShapesBattler.Presentation.Game
 
         /// <summary>Открыто ли дерево только для просмотра.</summary>
         public bool ReadOnly => _readOnly;
+
+        /// <summary>Dev-режим «Показать всё»: видны все узлы и контуры всех стадий.</summary>
+        public bool RevealAll => _revealAll;
+
+        /// <summary>Сторона плитки узла на холсте при масштабе 1 — по виду узла; окно редактора дерева рисует так же.</summary>
+        public static float SizeOf(UpgradeNode node)
+        {
+            if (node == null) throw new ArgumentNullException(nameof(node));
+            return SizeOf(node.Kind, node.IsRoot);
+        }
+
+        /// <summary>Сторона плитки по виду узла; корень крупнее всех.</summary>
+        public static float SizeOf(UpgradeNodeKind kind, bool isRoot)
+        {
+            if (isRoot) return RootSize;
+
+            switch (kind)
+            {
+                case UpgradeNodeKind.Stat:
+                    return TileSize;
+                case UpgradeNodeKind.Key:
+                case UpgradeNodeKind.Breaker:
+                    return 84f;
+                case UpgradeNodeKind.Skill:
+                    return 100f;
+                case UpgradeNodeKind.Ascension:
+                    return 52f;
+                case UpgradeNodeKind.Autocast:
+                    return 44f;
+                case UpgradeNodeKind.Gigantism:
+                    return 96f;
+                case UpgradeNodeKind.Seal:
+                    return 60f;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(kind), kind, "No tile size for this node kind.");
+            }
+        }
+
+        /// <summary>Dev: открыть или спрятать дерево целиком; сейв не меняется.</summary>
+        public void SetRevealAll(bool reveal)
+        {
+            _revealAll = reveal;
+            RefreshState();
+        }
 
         public void Build(VisualElement parent)
         {
@@ -218,6 +278,8 @@ namespace ShapesBattler.Presentation.Game
             float extent = 0f;
             foreach (UpgradeNode node in _progression.Tree.Nodes)
                 extent = Mathf.Max(extent, Mathf.Abs(node.Position.x) * spacing, Mathf.Abs(node.Position.y) * spacing);
+            IReadOnlyList<TreeStage> stages = _progression.Tree.Stages;
+            extent = Mathf.Max(extent, ContourRadius(stages[stages.Count - 1]) * spacing);
             _edgeExtent = extent + RootSize;
 
             _edges = UiKit.Find<VisualElement>(_content, "tree-edges");
@@ -231,7 +293,7 @@ namespace ShapesBattler.Presentation.Game
             foreach (UpgradeNode node in _progression.Tree.Nodes)
             {
                 var tile = new NodeTile(node);
-                float size = node.IsRoot ? RootSize : TileSize;
+                float size = SizeOf(node);
                 tile.Root.style.left = node.Position.x * spacing - size * 0.5f;
                 tile.Root.style.top = node.Position.y * spacing - size * 0.5f;
                 tile.Root.style.width = size;
@@ -266,7 +328,7 @@ namespace ShapesBattler.Presentation.Game
 
             foreach (NodeTile tile in _tiles)
             {
-                NodeVisibility visibility = _progression.Visibility(tile.Node);
+                NodeVisibility visibility = VisibilityOf(tile.Node);
                 Ui.SetVisible(tile.Root, visibility != NodeVisibility.Hidden);
                 tile.SetSealed(visibility == NodeVisibility.Sealed);
                 tile.Root.EnableInClassList("tree-node--selected", tile == _hovered);
@@ -531,10 +593,16 @@ namespace ShapesBattler.Presentation.Game
             _content.style.scale = new Scale(new Vector3(_zoom, _zoom, 1f));
         }
 
+        private NodeVisibility VisibilityOf(UpgradeNode node) => _revealAll ? NodeVisibility.Open : _progression.Visibility(node);
+
+        /// <summary>Контур стадии лежит на полшага снаружи её крайних узлов: плитки не садятся на линию.</summary>
+        private static float ContourRadius(TreeStage stage) => stage.Radius + 0.5f;
+
         private void DrawEdges(MeshGenerationContext context)
         {
             Painter2D painter = context.painter2D;
             painter.lineCap = LineCap.Butt;
+            DrawContours(painter);
             // Сначала приглушённые связи, поверх — купленный путь: акцент не перекрывается серым на перекрёстках. Связь,
             // которая ещё протекает, лежит серой целиком, а акцент дорисован до доли пути.
             DrawEdges(painter, false);
@@ -551,7 +619,7 @@ namespace ShapesBattler.Presentation.Game
 
             foreach (UpgradeNode node in _progression.Tree.Nodes)
             {
-                if (node.IsRoot || _progression.Visibility(node) == NodeVisibility.Hidden) continue;
+                if (node.IsRoot || VisibilityOf(node) == NodeVisibility.Hidden) continue;
 
                 bool bought = _progression.Profile.LevelOf(node.Id) > 0;
                 bool growing = _edgeGrowth.TryGetValue(node.Id, out float growth);
@@ -568,11 +636,67 @@ namespace ShapesBattler.Presentation.Game
             }
         }
 
-        /// <summary>Цвет связей берётся из USS (<c>--tree-edge-owned</c>, <c>--tree-edge-idle</c>): палитра живёт в стилях.</summary>
+        /// <summary>
+        /// Контуры стадий (ГД-решение 2026-11-25/9): открытые ромбы — сплошной линией, ближайший закрытый — пунктиром,
+        /// дальше ничего; в dev-режиме «Показать всё» — все сплошные.
+        /// </summary>
+        private void DrawContours(Painter2D painter)
+        {
+            IReadOnlyList<TreeStage> stages = _progression.Tree.Stages;
+            int open = _revealAll ? stages.Count : _progression.OpenStageCount();
+            float spacing = _progression.Tree.CanvasSpacing;
+            var center = new Vector2(_edgeExtent, _edgeExtent);
+            painter.lineWidth = ContourWidth;
+            for (int i = 0; i < stages.Count && i <= open; i++)
+            {
+                float r = ContourRadius(stages[i]) * spacing;
+                var corners = new[]
+                {
+                    center + new Vector2(0f, -r), center + new Vector2(r, 0f), center + new Vector2(0f, r), center + new Vector2(-r, 0f),
+                };
+
+                bool next = i == open;
+                painter.strokeColor = next ? _contourNext : _contourOpen;
+                for (int side = 0; side < 4; side++)
+                {
+                    Vector2 from = corners[side];
+                    Vector2 to = corners[(side + 1) % 4];
+                    if (next) DashedLine(painter, from, to);
+                    else
+                    {
+                        painter.BeginPath();
+                        painter.MoveTo(from);
+                        painter.LineTo(to);
+                        painter.Stroke();
+                    }
+                }
+            }
+        }
+
+        /// <summary>У Painter2D нет пунктира: сторона ромба режется на штрихи вручную.</summary>
+        private static void DashedLine(Painter2D painter, Vector2 from, Vector2 to)
+        {
+            float length = Vector2.Distance(from, to);
+            Vector2 dir = (to - from) / length;
+            for (float at = 0f; at < length; at += ContourDash + ContourGap)
+            {
+                painter.BeginPath();
+                painter.MoveTo(from + dir * at);
+                painter.LineTo(from + dir * Mathf.Min(at + ContourDash, length));
+                painter.Stroke();
+            }
+        }
+
+        /// <summary>
+        /// Цвета связей и контуров берутся из USS (<c>--tree-edge-owned</c>, <c>--tree-edge-idle</c>,
+        /// <c>--tree-contour-open</c>, <c>--tree-contour-next</c>): палитра живёт в стилях.
+        /// </summary>
         private void OnEdgeStyle(CustomStyleResolvedEvent evt)
         {
             if (evt.customStyle.TryGetValue(EdgeOwnedColor, out Color owned)) _edgeOwned = owned;
             if (evt.customStyle.TryGetValue(EdgeIdleColor, out Color idle)) _edgeIdle = idle;
+            if (evt.customStyle.TryGetValue(ContourOpenColor, out Color contourOpen)) _contourOpen = contourOpen;
+            if (evt.customStyle.TryGetValue(ContourNextColor, out Color contourNext)) _contourNext = contourNext;
             _edges.MarkDirtyRepaint();
         }
 
@@ -628,8 +752,9 @@ namespace ShapesBattler.Presentation.Game
         private string Caps(string key) => BeamStyle.Caps(_text.Get(key));
 
         /// <summary>
-        /// Плитка узла: квадрат с глифом, счётчик «2/5» слева сверху, галочка вкачанного до конца справа сверху, рамка
-        /// «по карману», цена следующего уровня под плиткой. Замочек — та же плитка без глифа узла, счётчика и цены.
+        /// Плитка узла: подложка формы вида узла с глифом поверх, счётчик «2/5» слева сверху, галочка вкачанного до конца
+        /// справа сверху, рамка «по карману», цена следующего уровня под плиткой. Замочек — та же плитка без глифа узла,
+        /// счётчика и цены. У автокаста вместо глифа — буква «A».
         /// </summary>
         private sealed class NodeTile
         {
@@ -642,6 +767,7 @@ namespace ShapesBattler.Presentation.Game
                 Root = new VisualElement { name = node.Id };
                 Root.AddToClassList("tree-node");
                 Root.EnableInClassList("tree-node--root", node.IsRoot);
+                if (!node.IsRoot) Root.AddToClassList(KindClass(node.Kind));
 
                 Glow = Part<VisualElement>("tree-node__glow");
                 Root.Add(Glow);
@@ -650,10 +776,22 @@ namespace ShapesBattler.Presentation.Game
                 Ring.style.display = DisplayStyle.None;
                 Root.Add(Ring);
 
+                // Фигуру несёт подложка: ромб поворачивает её, а не плитку, поэтому глиф и подписи стоят ровно.
+                Root.Add(Part<VisualElement>("tree-node__plate"));
+                if (node.Kind == UpgradeNodeKind.Breaker) Root.Add(Part<VisualElement>("tree-node__frame"));
+
                 _icon = new StyleBackground(node.Icon);
                 _glyph = Part<VisualElement>("tree-node__glyph");
                 _glyph.style.backgroundImage = _icon;
                 Root.Add(_glyph);
+                if (node.Kind == UpgradeNodeKind.Autocast)
+                {
+                    _icon = new StyleBackground(StyleKeyword.Null);
+                    _glyph.style.backgroundImage = _icon;
+                    var letter = Part<Label>("tree-node__letter");
+                    letter.text = "A";
+                    _glyph.Add(letter);
+                }
 
                 Counter = Part<Label>("tree-node__counter");
                 Counter.EnableInClassList(Ui.Hidden, node.MaxLevel == 0);
@@ -706,6 +844,22 @@ namespace ShapesBattler.Presentation.Game
 
                 Price.AddToClassList(Ui.Hidden);
                 Check.AddToClassList(Ui.Hidden);
+            }
+
+            private static string KindClass(UpgradeNodeKind kind)
+            {
+                switch (kind)
+                {
+                    case UpgradeNodeKind.Stat: return "tree-node--stat";
+                    case UpgradeNodeKind.Key: return "tree-node--key";
+                    case UpgradeNodeKind.Breaker: return "tree-node--breaker";
+                    case UpgradeNodeKind.Skill: return "tree-node--skill";
+                    case UpgradeNodeKind.Ascension: return "tree-node--ascension";
+                    case UpgradeNodeKind.Autocast: return "tree-node--autocast";
+                    case UpgradeNodeKind.Gigantism: return "tree-node--gigantism";
+                    case UpgradeNodeKind.Seal: return "tree-node--seal";
+                    default: throw new ArgumentOutOfRangeException(nameof(kind), kind, "No tile class for this node kind.");
+                }
             }
 
             private static T Part<T>(string className) where T : VisualElement, new()

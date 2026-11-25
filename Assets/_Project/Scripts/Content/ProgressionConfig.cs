@@ -22,6 +22,10 @@ namespace ShapesBattler.Content
     /// открывают только купленный предок и цена, гейтов зачистки уровня нет (ГД-решение 2026-11-24/4). Узел, чьей
     /// механики в бою ещё нет, помечен <see cref="UpgradeNode.ComingSoon"/> и не покупается. Связь — по строковому id
     /// предка, а не по ссылке: узлы живут массивом в одном ассете, и сейв хранит те же id.
+    ///
+    /// Стадии — вложенные ромбы «Ромба героя» (ГД-решение 2026-11-25/9): демо у корня, дальше каждая ступень
+    /// Гигантизма распахивает следующий ромб. Ромб — точки с <c>|x| + |y| ≤ радиус</c> в шагах сетки: узел обязан
+    /// лежать внутри ромба своей стадии, иначе контур на холсте врал бы о том, что за ним.
     /// </remarks>
     [CreateAssetMenu(fileName = "ProgressionConfig", menuName = "ShapesBattler/Progression Config")]
     public sealed class ProgressionConfig : ScriptableObject
@@ -38,6 +42,9 @@ namespace ShapesBattler.Content
         [Tooltip("Расстояние между соседними узлами на холсте в пикселях: позиция узла задана в этих шагах.")]
         [SerializeField] private float _canvasSpacing = 130f;
 
+        [Tooltip("Стадии дерева от корня наружу — вложенные ромбы. Первая открыта всегда.")]
+        [SerializeField] private TreeStage[] _stages = { new TreeStage() };
+
         /// <summary>Все узлы дерева.</summary>
         public IReadOnlyList<UpgradeNode> Nodes => _nodes;
 
@@ -46,6 +53,12 @@ namespace ShapesBattler.Content
 
         /// <summary>Пикселей холста на единицу позиции узла.</summary>
         public float CanvasSpacing => _canvasSpacing;
+
+        /// <summary>Стадии дерева по порядку от корня.</summary>
+        public IReadOnlyList<TreeStage> Stages => _stages;
+
+        /// <summary>«Ромбовое» расстояние от корня в шагах сетки: точка лежит в ромбе радиуса r, если оно не больше r.</summary>
+        public static float RhombusDistance(Vector2 position) => Mathf.Abs(position.x) + Mathf.Abs(position.y);
 
         /// <summary>Узел по id; бросает, если такого нет — id приходит из нашего же авторинга или сейва.</summary>
         public UpgradeNode Get(string id)
@@ -74,6 +87,7 @@ namespace ShapesBattler.Content
             if (_nodes == null || _nodes.Length == 0) throw new InvalidOperationException($"{name}: no nodes.");
             if (!(_baseAttemptGold >= 0d)) throw new InvalidOperationException($"{name}: base attempt gold must be non-negative.");
             if (!(_canvasSpacing > 0f)) throw new InvalidOperationException($"{name}: canvas spacing must be positive.");
+            ValidateStages();
 
             var ids = new HashSet<string>();
             var positions = new HashSet<Vector2>();
@@ -85,6 +99,9 @@ namespace ShapesBattler.Content
                 if (!ids.Add(node.Id)) throw new InvalidOperationException($"{name}: duplicate node id '{node.Id}'.");
                 if (!positions.Add(node.Position)) throw new InvalidOperationException($"{name}: two nodes sit at {node.Position}.");
                 if (node.IsRoot) roots++;
+                if (node.Stage >= _stages.Length) throw new InvalidOperationException($"{name}: '{node.Id}' sits in a missing stage {node.Stage}.");
+                if (RhombusDistance(node.Position) > _stages[node.Stage].Radius + 1e-3f)
+                    throw new InvalidOperationException($"{name}: '{node.Id}' at {node.Position} lies outside the rhombus of its stage {node.Stage}.");
             }
 
             if (roots != 1) throw new InvalidOperationException($"{name}: the tree needs exactly one root, found {roots}.");
@@ -97,6 +114,8 @@ namespace ShapesBattler.Content
                 if (parent == null) throw new InvalidOperationException($"{name}: '{node.Id}' names a missing parent '{node.ParentId}'.");
                 if (parent.ComingSoon && !node.ComingSoon)
                     throw new InvalidOperationException($"{name}: '{node.Id}' is buyable under the coming-soon parent '{parent.Id}'.");
+                if (node.Stage < parent.Stage)
+                    throw new InvalidOperationException($"{name}: '{node.Id}' sits in stage {node.Stage}, inside its parent's stage {parent.Stage}.");
 
                 // Подъём к корню длиннее числа узлов — значит, связи замкнулись в цикл.
                 UpgradeNode walker = node;
@@ -106,7 +125,51 @@ namespace ShapesBattler.Content
                     walker = Find(walker.ParentId);
                 }
             }
+
+            // Стадия за Гигантизмом без узла Гигантизма на предыдущей не открылась бы никогда.
+            for (int stage = 1; stage < _stages.Length; stage++)
+            {
+                if (!_stages[stage].OpensWithGigantism) continue;
+
+                bool gate = false;
+                foreach (UpgradeNode node in _nodes) gate |= node.Kind == UpgradeNodeKind.Gigantism && node.Stage == stage - 1;
+                if (!gate) throw new InvalidOperationException($"{name}: stage {stage} opens with Gigantism, but stage {stage - 1} has no Gigantism node.");
+            }
         }
+
+        private void ValidateStages()
+        {
+            if (_stages == null || _stages.Length == 0) throw new InvalidOperationException($"{name}: the tree needs at least one stage.");
+            if (_stages[0] == null || _stages[0].OpensWithGigantism) throw new InvalidOperationException($"{name}: the first stage is always open.");
+
+            float previous = 0f;
+            for (int i = 0; i < _stages.Length; i++)
+            {
+                TreeStage stage = _stages[i];
+                if (stage == null) throw new InvalidOperationException($"{name}: stage {i} is empty.");
+                if (!(stage.Radius > previous)) throw new InvalidOperationException($"{name}: stage {i} must be wider than the one inside it.");
+                previous = stage.Radius;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Стадия дерева — один ромб «Ромба героя»: до какого ромбового радиуса лежат её узлы и что её открывает.
+    /// </summary>
+    [Serializable]
+    public sealed class TreeStage
+    {
+        [Tooltip("Ромбовый радиус стадии в шагах сетки: |x| + |y| её узлов не больше него; по нему же рисуется контур.")]
+        [SerializeField] private float _radius = 4f;
+
+        [Tooltip("Стадию открывает купленная ступень Гигантизма с предыдущей стадии; иначе она открыта вместе с предыдущей.")]
+        [SerializeField] private bool _opensWithGigantism;
+
+        /// <summary>Ромбовый радиус в шагах сетки.</summary>
+        public float Radius => _radius;
+
+        /// <summary>Открывается ли стадия ступенью Гигантизма с предыдущей.</summary>
+        public bool OpensWithGigantism => _opensWithGigantism;
     }
 
     /// <summary>
@@ -126,6 +189,12 @@ namespace ShapesBattler.Content
 
         [Tooltip("Позиция на холсте в шагах сетки; ось Y смотрит вниз, корень в (0, 0).")]
         [SerializeField] private Vector2 _position;
+
+        [Tooltip("Чем узел служит: от вида зависят форма и размер плитки (ГД-решение 2026-11-25/9).")]
+        [SerializeField] private UpgradeNodeKind _kind;
+
+        [Tooltip("Номер стадии — ромба, в котором лежит узел; 0 — демо у корня.")]
+        [SerializeField] private int _stage;
 
         [Tooltip("Белый глиф на прозрачном фоне для плитки узла; библиотека — Art/UI/GameIcons (ГД-решение 2026-11-24/4).")]
         [SerializeField] private Texture2D _icon;
@@ -159,6 +228,12 @@ namespace ShapesBattler.Content
 
         /// <summary>Позиция на холсте в шагах сетки.</summary>
         public Vector2 Position => _position;
+
+        /// <summary>Вид узла: форма и размер плитки.</summary>
+        public UpgradeNodeKind Kind => _kind;
+
+        /// <summary>Стадия — ромб, в котором лежит узел.</summary>
+        public int Stage => _stage;
 
         /// <summary>Глиф плитки: белый на прозрачном, цвет даёт тема.</summary>
         public Texture2D Icon => _icon;
@@ -206,6 +281,7 @@ namespace ShapesBattler.Content
                 throw new InvalidOperationException($"{owner}: node id '{_id}' must look like {ProgressionConfig.IdPrefix}name.");
             if (_parentId == _id) throw new InvalidOperationException($"{owner}: '{_id}' is its own parent.");
             if (_icon == null) throw new InvalidOperationException($"{owner}: '{_id}' has no icon.");
+            if (_stage < 0) throw new InvalidOperationException($"{owner}: '{_id}' has a negative stage.");
 
             if (IsRoot)
             {
@@ -215,6 +291,8 @@ namespace ShapesBattler.Content
             }
 
             if (_stat == UpgradeStat.None) throw new InvalidOperationException($"{owner}: '{_id}' moves no stat.");
+            if (_stat == UpgradeStat.Planned && !_comingSoon)
+                throw new InvalidOperationException($"{owner}: '{_id}' is buyable, but its stat is only planned.");
             if (_levels == null || _levels.Length == 0) throw new InvalidOperationException($"{owner}: '{_id}' has no levels.");
             for (int i = 0; i < _levels.Length; i++)
             {

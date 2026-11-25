@@ -37,6 +37,7 @@ namespace ShapesBattler.Presentation.Editor
         private static readonly Color GridMinor = new Color(1f, 1f, 1f, 0.035f);
         private static readonly Color GridMajor = new Color(1f, 1f, 1f, 0.09f);
         private static readonly Color CanvasColor = new Color(0.15f, 0.145f, 0.135f);
+        private static readonly Color Contour = new Color(0.91f, 0.64f, 0.24f, 0.35f);
 
         private enum DragMode
         {
@@ -244,6 +245,8 @@ namespace ShapesBattler.Presentation.Editor
             node.FindPropertyRelative("_parentId").stringValue = IdOf(parent);
             node.FindPropertyRelative("_parentRule").intValue = (int)ParentRule.AnyLevel;
             node.FindPropertyRelative("_position").vector2Value = spot;
+            node.FindPropertyRelative("_kind").intValue = (int)UpgradeNodeKind.Stat;
+            node.FindPropertyRelative("_stage").intValue = from.FindPropertyRelative("_stage").intValue;
             node.FindPropertyRelative("_icon").objectReferenceValue = icon;
             node.FindPropertyRelative("_stat").intValue = stat != (int)UpgradeStat.None ? stat : (int)UpgradeStat.PunchDamage;
             node.FindPropertyRelative("_comingSoon").boolValue = false;
@@ -390,7 +393,8 @@ namespace ShapesBattler.Presentation.Editor
 
         private Rect RectOf(int index)
         {
-            float size = (IsRoot(index) ? TreeScreen.RootSize : TreeScreen.TileSize) * _zoom;
+            var kind = (UpgradeNodeKind)Node(index).FindPropertyRelative("_kind").intValue;
+            float size = TreeScreen.SizeOf(kind, IsRoot(index)) * _zoom;
             Vector2 center = ToScreen(PositionOf(index));
             return new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
         }
@@ -541,6 +545,7 @@ namespace ShapesBattler.Presentation.Editor
         {
             EditorGUI.DrawRect(_canvas, CanvasColor);
             DrawGrid();
+            DrawContours();
 
             for (int i = 0; i < _nodes.arraySize; i++)
             {
@@ -576,6 +581,23 @@ namespace ShapesBattler.Presentation.Editor
             float snap = Snap;
             if (snap > 0f && snap * ppu >= 8f) GridLines(min, max, snap, GridMinor);
             GridLines(min, max, 1f, GridMajor);
+        }
+
+        /// <summary>Контуры стадий — ромбы «Ромба героя»: узел стадии должен лежать внутри своего (ГД-решение 2026-11-25/9).</summary>
+        private void DrawContours()
+        {
+            SerializedProperty stages = _so.FindProperty("_stages");
+            for (int i = 0; i < stages.arraySize; i++)
+            {
+                float r = stages.GetArrayElementAtIndex(i).FindPropertyRelative("_radius").floatValue + 0.5f;
+                Vector2 top = ToScreen(new Vector2(0f, -r));
+                Vector2 right = ToScreen(new Vector2(r, 0f));
+                Vector2 bottom = ToScreen(new Vector2(0f, r));
+                Vector2 left = ToScreen(new Vector2(-r, 0f));
+                Handles.color = Contour;
+                Handles.DrawAAPolyLine(2f, top, right, bottom, left, top);
+                GUI.Label(new Rect(top.x + 6f, top.y + 2f, 80f, 16f), $"stage {i}", EditorStyles.miniLabel);
+            }
         }
 
         private void GridLines(Vector2 min, Vector2 max, float step, Color color)
@@ -669,6 +691,7 @@ namespace ShapesBattler.Presentation.Editor
                 EditorGUILayout.HelpBox("Select a node on the canvas. Spacing and attempt gold live on the asset itself.", MessageType.Info);
                 EditorGUILayout.PropertyField(_so.FindProperty("_canvasSpacing"));
                 EditorGUILayout.PropertyField(_so.FindProperty("_baseAttemptGold"));
+                EditorGUILayout.PropertyField(_so.FindProperty("_stages"), true);
             }
             else
             {
@@ -693,6 +716,12 @@ namespace ShapesBattler.Presentation.Editor
             using (new EditorGUI.DisabledScope(root)) EditorGUILayout.PropertyField(node.FindPropertyRelative("_parentRule"));
 
             EditorGUILayout.PropertyField(node.FindPropertyRelative("_position"));
+            using (new EditorGUI.DisabledScope(root))
+            {
+                EditorGUILayout.PropertyField(node.FindPropertyRelative("_kind"));
+                EditorGUILayout.PropertyField(node.FindPropertyRelative("_stage"));
+            }
+
             SerializedProperty icon = node.FindPropertyRelative("_icon");
             icon.objectReferenceValue = EditorGUILayout.ObjectField("Icon", icon.objectReferenceValue, typeof(Texture2D), false, GUILayout.Height(64f));
 

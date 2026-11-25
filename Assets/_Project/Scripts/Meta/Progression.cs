@@ -206,21 +206,57 @@ namespace ShapesBattler.Meta
 
             // Узел открывают только предок и цена: гейтов зачистки уровня нет (ГД-решение 2026-11-24/4).
             double cost = node.Levels[level].Cost;
-            if (!ParentSatisfied(node)) return new NodeInfo(NodeStatus.Locked, level, cost);
+            if (!ParentSatisfied(node) || !IsStageOpen(node.Stage)) return new NodeInfo(NodeStatus.Locked, level, cost);
 
             return new NodeInfo(_profile.Gold >= cost ? NodeStatus.Affordable : NodeStatus.TooExpensive, level, cost);
         }
 
         /// <summary>
         /// Как узел виден на холсте: корень, купленные узлы и их прямые дети — целиком; дети тех, что видны целиком, но не
-        /// куплены, — замочком на шаг вперёд; остальное скрыто (ГД-решения 2026-11-24/4, 2026-11-25/1).
+        /// куплены, — замочком на шаг вперёд; остальное скрыто (ГД-решения 2026-11-24/4, 2026-11-25/1). Узлы закрытой
+        /// стадии скрыты целиком: за ней виден только контур ромба (ГД-решение 2026-11-25/9).
         /// </summary>
         public NodeVisibility Visibility(UpgradeNode node)
         {
             if (node == null) throw new ArgumentNullException(nameof(node));
+            if (!IsStageOpen(node.Stage)) return NodeVisibility.Hidden;
             if (IsOpen(node)) return NodeVisibility.Open;
 
             return IsOpen(_tree.Get(node.ParentId)) ? NodeVisibility.Sealed : NodeVisibility.Hidden;
+        }
+
+        /// <summary>
+        /// Открыта ли стадия — ромб дерева: первая всегда, следующая — вместе с предыдущей или, если она за Гигантизмом,
+        /// когда куплена ступень Гигантизма с предыдущей стадии (ГД-решение 2026-11-25/9).
+        /// </summary>
+        public bool IsStageOpen(int stage)
+        {
+            if (stage < 0 || stage >= _tree.Stages.Count) throw new ArgumentOutOfRangeException(nameof(stage), stage, "No such tree stage.");
+
+            for (int i = 1; i <= stage; i++)
+            {
+                if (_tree.Stages[i].OpensWithGigantism && !OwnsGigantism(i - 1)) return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Сколько стадий открыто подряд от корня: контуры до этой — сплошные, следующий — пунктиром.</summary>
+        public int OpenStageCount()
+        {
+            int count = 1;
+            while (count < _tree.Stages.Count && IsStageOpen(count)) count++;
+            return count;
+        }
+
+        private bool OwnsGigantism(int stage)
+        {
+            foreach (UpgradeNode node in _tree.Nodes)
+            {
+                if (node.Kind == UpgradeNodeKind.Gigantism && node.Stage == stage && _profile.LevelOf(node.Id) > 0) return true;
+            }
+
+            return false;
         }
 
         /// <summary>Покупает следующий уровень узла, если он открыт и по карману.</summary>
