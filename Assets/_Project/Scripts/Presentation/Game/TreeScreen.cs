@@ -70,6 +70,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly Progression _progression;
         private readonly UiKit _kit;
         private readonly HotkeyRouter _hotkeys;
+        private readonly ConfirmDialog _dialog;
         private readonly List<NodeTile> _tiles = new List<NodeTile>();
         private readonly Dictionary<string, float> _edgeGrowth = new Dictionary<string, float>();
         private readonly InputAction _panKeys = new InputAction("TreePan", InputActionType.Value);
@@ -81,6 +82,7 @@ namespace ShapesBattler.Presentation.Game
         private Label _affordable;
         private Label _modeLabel;
         private BeamBackButton _back;
+        private BeamButton _forget;
         private BeamTooltip _tooltip;
         private HotkeyBar _bar;
         private VisualElement _viewport;
@@ -103,8 +105,9 @@ namespace ShapesBattler.Presentation.Game
         private double _goldTarget = double.NaN;
         private double _goldShown;
 
-        public TreeScreen(MetaText text, Progression progression, UiKit kit, HotkeyRouter hotkeys)
+        public TreeScreen(MetaText text, Progression progression, UiKit kit, HotkeyRouter hotkeys, ConfirmDialog dialog)
         {
+            _dialog = dialog;
             _text = text;
             _progression = progression;
             _kit = kit;
@@ -134,11 +137,14 @@ namespace ShapesBattler.Presentation.Game
             _modeLabel = UiKit.Find<Label>(_root, "tree-mode");
             _back = UiKit.Find<BeamBackButton>(_root, "tree-back");
             _back.Clicked += () => BackRequested?.Invoke();
+            _forget = UiKit.Find<BeamButton>(_root, "tree-forget");
+            _forget.Clicked += AskForget;
             _tooltip = UiKit.Find<BeamTooltip>(_root, "tree-tooltip");
 
             BuildViewport();
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "tree-hotkeys"))
                 .AddHint("WASD")
+                .Bind(HotkeyKey.R, _forget)
                 .Bind(HotkeyKey.Escape, _back);
 
             _progression.Profile.Changed += RefreshState;
@@ -196,6 +202,7 @@ namespace ShapesBattler.Presentation.Game
         {
             _title.text = Caps(MetaText.TreeTitle);
             _back.Text = Caps(MetaText.TreeBack);
+            _forget.Text = Caps(MetaText.TreeForget);
             _modeLabel.text = _readOnly ? Caps(MetaText.TreeReadOnly) : string.Empty;
             _bar.SetLabels(Caps(MetaText.TreeMove));
             RefreshState();
@@ -251,6 +258,9 @@ namespace ShapesBattler.Presentation.Game
             if (_root == null) return;
 
             ShowGold(_progression.Profile.Gold);
+            // «Забыть всё» — только в своём дереве и только когда есть что забывать; из паузы кнопки нет (2026-11-25/2).
+            Ui.SetVisible(_forget, !_readOnly);
+            _forget.Available = !_readOnly && _progression.SpentGold() > 0d;
             _share.text = BeamStyle.Caps(_text.Format(MetaText.SlotsTree, Mathf.RoundToInt(_progression.TreeShare() * 100f)));
             _affordable.text = BeamStyle.Caps(_text.Format(MetaText.TreeAffordable, _progression.AffordableCount()));
 
@@ -418,6 +428,21 @@ namespace ShapesBattler.Presentation.Game
             if (!_progression.TryBuy(tile.Node.Id)) return;
 
             PlayPurchase(tile, first);
+            RefreshState();
+        }
+
+        /// <summary>«Забыть всё» через подтверждение: в вопросе — сколько золота вернётся.</summary>
+        private void AskForget()
+        {
+            if (_readOnly) return;
+
+            _dialog.Show(MetaText.DialogForgetTitle, MetaText.DialogForgetBody, Forget, MetaText.GoldAmount(_progression.SpentGold()));
+        }
+
+        private void Forget()
+        {
+            _progression.ForgetAll();
+            _edgeGrowth.Clear();
             RefreshState();
         }
 

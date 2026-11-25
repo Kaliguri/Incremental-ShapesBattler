@@ -535,6 +535,18 @@ MonoBehaviour:
     m_Key: tree.move
     m_Metadata:
       m_Items: []
+  - m_Id: 952940260028416
+    m_Key: tree.forget
+    m_Metadata:
+      m_Items: []
+  - m_Id: 952940314554368
+    m_Key: dialog.forget_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 952940314554369
+    m_Key: dialog.forget_body
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

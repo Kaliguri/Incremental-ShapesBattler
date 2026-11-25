@@ -87,8 +87,10 @@ namespace ShapesBattler.Tests
         [Test]
         public void TreeBuildsFromItsLayout()
         {
-            var screen = new TreeScreen(new MetaText(), NewProgression(), Kit(), _hotkeys);
+            var dialog = new ConfirmDialog(new MetaText(), Kit(), _hotkeys);
+            var screen = new TreeScreen(new MetaText(), NewProgression(), Kit(), _hotkeys, dialog);
             Assert.DoesNotThrow(() => screen.Build(new VisualElement()));
+            screen.Dispose();
         }
 
         [Test]

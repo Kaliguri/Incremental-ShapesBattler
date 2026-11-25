@@ -236,6 +236,36 @@ namespace ShapesBattler.Meta
             return true;
         }
 
+        /// <summary>Золото, потраченное на купленные уровни: ровно столько вернёт <see cref="ForgetAll"/>.</summary>
+        public double SpentGold()
+        {
+            double spent = 0d;
+            foreach (UpgradeNode node in _tree.Nodes)
+            {
+                int level = node.IsRoot ? 0 : Math.Min(_profile.LevelOf(node.Id), node.MaxLevel);
+                for (int i = 0; i < level; i++) spent += node.Levels[i].Cost;
+            }
+
+            return spent;
+        }
+
+        /// <summary>
+        /// «Забыть всё» (ГД-решение 2026-11-25/2): все узлы дерева в 0, потраченное на них золото возвращается целиком.
+        /// Пишет сейв и возвращает сумму возврата.
+        /// </summary>
+        public double ForgetAll()
+        {
+            double refund = SpentGold();
+            foreach (UpgradeNode node in _tree.Nodes)
+            {
+                if (!node.IsRoot && _profile.LevelOf(node.Id) > 0) _profile.SetNodeLevel(node.Id, 0);
+            }
+
+            _profile.AddGold(refund);
+            _store.Save(_profile);
+            return refund;
+        }
+
         /// <summary>Что дерево даёт следующей попытке.</summary>
         public ProgressionSnapshot Snapshot()
         {

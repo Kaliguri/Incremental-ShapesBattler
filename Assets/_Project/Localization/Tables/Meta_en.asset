@@ -551,6 +551,19 @@ MonoBehaviour:
     m_Localized: Move
     m_Metadata:
       m_Items: []
+  - m_Id: 952940260028416
+    m_Localized: Forget all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 952940314554368
+    m_Localized: Forget all upgrades?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 952940314554369
+    m_Localized: 'Every node goes back to zero and the gold spent comes back in full:
+      {0}.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

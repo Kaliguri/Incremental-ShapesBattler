@@ -197,6 +197,24 @@ namespace ShapesBattler.Tests.Meta
         }
 
         [Test]
+        public void ForgetAllResetsEveryNodeAndRefundsEverySpentCoin()
+        {
+            Progression progression = NewProgression(out ProfileState profile);
+            profile.AddGold(100000d);
+            Assert.IsTrue(progression.TryBuy("upgrade.damage"));
+            Assert.IsTrue(progression.TryBuy("upgrade.damage"));
+            Assert.IsTrue(progression.TryBuy("upgrade.tempo"));
+            Assert.IsTrue(progression.TryBuy("upgrade.shield"));
+
+            double refund = progression.ForgetAll();
+
+            Assert.AreEqual(100000d, profile.Gold, 1e-6, "every coin spent comes back");
+            Assert.That(refund, Is.GreaterThan(0d));
+            foreach (UpgradeNode node in progression.Tree.Nodes) Assert.AreEqual(0, profile.LevelOf(node.Id), node.Id);
+            Assert.AreEqual(0d, progression.SpentGold());
+        }
+
+        [Test]
         public void PurchaseNeedsGoldAndSpendsIt()
         {
             Progression progression = NewProgression(out ProfileState profile);

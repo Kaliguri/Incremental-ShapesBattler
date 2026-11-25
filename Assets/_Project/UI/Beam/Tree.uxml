@@ -21,7 +21,11 @@
             <ui:VisualElement class="tree-spacer" picking-mode="Ignore" />
             <ui:VisualElement class="tree-foot" picking-mode="Ignore">
                 <ui:VisualElement name="tree-hotkeys" class="beam-hotkeys tree-hotkeys" />
-                <beam:BeamBackButton name="tree-back" />
+                <!-- «Забыть всё» (ГД-решение 2026-11-25/2): полный возврат золота через подтверждение. -->
+                <ui:VisualElement class="tree-foot__actions" picking-mode="Ignore">
+                    <beam:BeamButton name="tree-forget" />
+                    <beam:BeamBackButton name="tree-back" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <beam:BeamTooltip name="tree-tooltip" />
