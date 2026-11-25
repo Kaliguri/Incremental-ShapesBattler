@@ -136,6 +136,9 @@ namespace ShapesBattler.Content
         [Tooltip("Механики узла в бою ещё нет: виден на холсте, но не покупается.")]
         [SerializeField] private bool _comingSoon;
 
+        [Tooltip("У узла запланирован мини-сим (ГД-решение 2026-11-25/1): тултип держит под него место с заглушкой. Без флага блока медиа нет.")]
+        [SerializeField] private bool _hasMedia;
+
         [Tooltip("Уровни по порядку: цена и вклад каждого. У корня уровней нет.")]
         [SerializeField] private UpgradeLevel[] _levels = Array.Empty<UpgradeLevel>();
 
@@ -165,6 +168,9 @@ namespace ShapesBattler.Content
 
         /// <summary>Механики нет в бою: виден, но заперт.</summary>
         public bool ComingSoon => _comingSoon;
+
+        /// <summary>Тултип показывает медиа узла: мини-сим запланирован.</summary>
+        public bool HasMedia => _hasMedia;
 
         /// <summary>Уровни узла по порядку.</summary>
         public IReadOnlyList<UpgradeLevel> Levels => _levels;

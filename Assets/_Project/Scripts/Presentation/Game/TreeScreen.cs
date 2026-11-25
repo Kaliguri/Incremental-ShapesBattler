@@ -14,9 +14,10 @@ namespace ShapesBattler.Presentation.Game
     /// </summary>
     /// <remarks>
     /// Замысел — <c>gdd/40-progression/upgrade-tree.md</c> §«Холст»: плитка с белым глифом и римской цифрой уровня,
-    /// галочка у купленного, цена под некупленным, связи купленного пути горят акцентом, корень крупнее — по рефу We
-    /// March as One (ГД-решение 2026-11-24/4). Видны только купленные узлы и их прямые дети
-    /// (<see cref="Progression.IsVisible"/>). Вид — страница «3 Дерево» вайрфреймов: покупка сразу и без отката, «Вернуться» вместо
+    /// цена под некупленным, связи купленного пути горят акцентом, корень крупнее — по рефу We March as One (ГД-решение
+    /// 2026-11-24/4). Читается без наведения (ГД-решение 2026-11-25/1, рефы <c>refs/skill-trees</c>): счётчик «2/5» в
+    /// углу, галочка только у вкачанного до конца, по карману — акцентная рамка, не хватает — красный ценник. Видны
+    /// купленные узлы и их дети, на шаг дальше — замочки (<see cref="Progression.Visibility"/>). Вид — страница «3 Дерево» вайрфреймов: покупка сразу и без отката, «Вернуться» вместо
     /// «Применить / Отменить» (ГД-решение 2026-11-23/28), верх целиком под статистику (/29), тултип Макса (/30–/32).
     /// Экран — оболочка, состав узлов приходит данными (фаза 8, /25). Из паузы дерево открывается только для
     /// просмотра (/32): клик по узлу ничего не покупает.
@@ -32,6 +33,7 @@ namespace ShapesBattler.Presentation.Game
         /// <summary>Сторона плитки корня: герой крупнее веток, как на рефе.</summary>
         public const float RootSize = 108f;
 
+        private const string PressedClass = "tree-node--pressed";
         private const float DragThreshold = 6f;
         private const float MinZoom = 0.5f;
         private const float MaxZoom = 1.6f;
@@ -171,6 +173,8 @@ namespace ShapesBattler.Presentation.Game
                 tile.Root.RegisterCallback<PointerEnterEvent>(evt => OnNodeEnter(tile, evt.position));
                 tile.Root.RegisterCallback<PointerMoveEvent>(evt => OnNodeMove(tile, evt.position));
                 tile.Root.RegisterCallback<PointerLeaveEvent>(_ => OnNodeLeave(tile));
+                tile.Root.RegisterCallback<PointerDownEvent>(_ => tile.Root.AddToClassList(PressedClass));
+                tile.Root.RegisterCallback<PointerUpEvent>(_ => tile.Root.RemoveFromClassList(PressedClass));
                 _content.Add(tile.Root);
                 _tiles.Add(tile);
             }
@@ -192,17 +196,24 @@ namespace ShapesBattler.Presentation.Game
 
             foreach (NodeTile tile in _tiles)
             {
-                bool visible = _progression.IsVisible(tile.Node);
-                Ui.SetVisible(tile.Root, visible);
-                if (!visible) continue;
+                NodeVisibility visibility = _progression.Visibility(tile.Node);
+                Ui.SetVisible(tile.Root, visibility != NodeVisibility.Hidden);
+                tile.SetSealed(visibility == NodeVisibility.Sealed);
+                tile.Root.EnableInClassList("tree-node--selected", tile == _hovered);
+                if (visibility != NodeVisibility.Open)
+                {
+                    for (int i = 0; i < StatusClasses.Length; i++) tile.Root.RemoveFromClassList(StatusClasses[i]);
+                    tile.Root.RemoveFromClassList("tree-node--owned");
+                    continue;
+                }
 
                 NodeInfo info = _progression.Inspect(tile.Node);
                 bool owned = info.Level > 0 || tile.Node.IsRoot;
                 for (int i = 0; i < StatusClasses.Length; i++) tile.Root.EnableInClassList(StatusClasses[i], i == (int)info.Status);
                 tile.Root.EnableInClassList("tree-node--owned", owned);
-                tile.Root.EnableInClassList("tree-node--selected", tile == _hovered);
-                tile.Level.text = info.Level > 0 ? UpgradeFormat.Roman(info.Level) : string.Empty;
-                tile.Check.EnableInClassList(Ui.Hidden, !owned || tile.Node.IsRoot);
+                tile.Counter.text = tile.Node.MaxLevel > 0 ? $"{info.Level}/{tile.Node.MaxLevel}" : string.Empty;
+                // Галочка — только у вкачанного до конца: у частично купленного она читалась как «готово» (2026-11-25/1).
+                tile.Check.EnableInClassList(Ui.Hidden, tile.Node.IsRoot || info.Status != NodeStatus.Maxed);
                 // Цена следующего уровня висит под каждым узлом, который ещё можно качать: и некупленным, и купленным
                 // не до конца, — чтобы «что купить дальше» читалось с холста, без наведения.
                 bool priced = info.Status == NodeStatus.Affordable || info.Status == NodeStatus.TooExpensive || info.Status == NodeStatus.Locked;
@@ -211,64 +222,96 @@ namespace ShapesBattler.Presentation.Game
             }
 
             _edges.MarkDirtyRepaint();
-            if (_hovered != null) FillTooltip(_hovered.Node);
+            if (_hovered != null) FillTooltip(_hovered);
         }
 
         /// <summary>
-        /// Тултип узла: картинка-алерт до мини-сима, название, «Ур. II / V · Цена 120» или условие открытия,
-        /// описание «было → станет (+дельта)» (ГД-решения 2026-11-23/30–/32).
+        /// Тултип узла (ГД-решения 2026-11-23/30–/32, 2026-11-25/1): медиа — только у узла с запланированным мини-симом,
+        /// название, «Level 2/5» с делениями, статус, «было → станет», цена «есть / нужно» с монетой, бонус за максимум.
+        /// Замочек раскрывает только то, что он заперт.
         /// </summary>
-        private void FillTooltip(UpgradeNode node)
+        private void FillTooltip(NodeTile tile)
         {
+            UpgradeNode node = tile.Node;
+            if (tile.Sealed)
+            {
+                _tooltip.SetMedia(false, null);
+                _tooltip.SetText(Caps(MetaText.TreeLocked), _text.Get(MetaText.TreeNeedsParent));
+                _tooltip.SetLevel(string.Empty, 0, 0);
+                _tooltip.SetChange(null, null, null);
+                _tooltip.SetPrice(null, null, TooltipPrice.Hidden);
+                _tooltip.SetBonus(string.Empty, false);
+                return;
+            }
+
             NodeInfo info = _progression.Inspect(node);
-            _tooltip.SetMedia(null);
-            _tooltip.SetText(BeamStyle.Caps(_text.NodeName(node)), MetaLine(node, info), Description(node, info.Level));
+            _tooltip.SetMedia(node.HasMedia, null);
+            _tooltip.SetText(BeamStyle.Caps(_text.NodeName(node)), Status(node, info));
+            string level = node.MaxLevel == 0 ? string.Empty : BeamStyle.Caps(_text.Format(MetaText.TreeTooltipLevel, info.Level, node.MaxLevel));
+            _tooltip.SetLevel(level, info.Level, node.MaxLevel);
+            FillChange(node, info.Level);
+            FillPrice(node, info);
             // Бонус за максимальный уровень — данные узла (ГД-решение 2026-11-23/32): звёздочка горит, когда узел прокачан
             // до конца; у узла без бонуса строка спрятана.
             _tooltip.SetBonus(node.HasBonus ? _text.NodeBonus(node) : string.Empty, node.HasBonus && info.Level >= node.MaxLevel);
         }
 
-        private string MetaLine(UpgradeNode node, NodeInfo info)
+        private string Status(UpgradeNode node, NodeInfo info)
         {
-            if (node.MaxLevel == 0) return string.Empty;
-
-            string levels = _text.Format(MetaText.TreeTooltipLevel, info.Level > 0 ? UpgradeFormat.Roman(info.Level) : "–", UpgradeFormat.Roman(node.MaxLevel));
-            string tail;
             switch (info.Status)
             {
                 case NodeStatus.ComingSoon:
-                    tail = _text.Get(MetaText.TreeComingSoon);
-                    break;
-                case NodeStatus.Maxed:
-                    tail = _text.Get(MetaText.TreeMaxed);
-                    break;
+                    return _text.Get(MetaText.TreeComingSoon);
                 case NodeStatus.Locked:
-                    tail = _text.Get(node.ParentRule == ParentRule.MaxLevel ? MetaText.TreeNeedsParentMax : MetaText.TreeNeedsParent);
-                    break;
+                    return _text.Get(node.ParentRule == ParentRule.MaxLevel ? MetaText.TreeNeedsParentMax : MetaText.TreeNeedsParent);
                 default:
-                    tail = _text.Format(MetaText.TreeTooltipCost, MetaText.GoldAmount(info.NextCost));
-                    break;
+                    return string.Empty;
             }
-
-            return BeamStyle.Caps(levels + " · " + tail);
         }
 
         /// <summary>«+30 дальности → +45 дальности (+15)»: сумма купленных уровней и сумма после следующего.</summary>
-        private string Description(UpgradeNode node, int level)
+        private void FillChange(UpgradeNode node, int level)
         {
-            if (node.MaxLevel == 0) return _text.NodeDescriptionFor(node, 0f);
+            if (node.MaxLevel == 0)
+            {
+                _tooltip.SetChange(_text.NodeDescriptionFor(node, 0f), null, null);
+                return;
+            }
 
             float before = 0f;
             for (int i = 0; i < level && i < node.MaxLevel; i++) before += node.Levels[i].Value;
-            if (level >= node.MaxLevel) return _text.NodeDescriptionFor(node, before);
+            if (level >= node.MaxLevel)
+            {
+                _tooltip.SetChange(_text.NodeDescriptionFor(node, before), null, null);
+                return;
+            }
 
             float step = node.Levels[level].Value;
             string after = _text.NodeDescriptionFor(node, before + step);
-            if (level == 0) return after;
+            if (level == 0) _tooltip.SetChange(null, after, null);
+            else _tooltip.SetChange(_text.NodeDescriptionFor(node, before), after, UpgradeFormat.Value(node.Stat, step));
+        }
 
-            string delta = UpgradeFormat.Value(node.Stat, step);
-            string change = _text.NodeDescriptionFor(node, before) + " → " + after;
-            return delta.Length == 0 ? change : $"{change} ({delta})";
+        /// <summary>Цена «есть / нужно» (ГД-решение 2026-11-25/1): акцентом — по карману, красным — не хватает, «MAX» — вкачан.</summary>
+        private void FillPrice(UpgradeNode node, NodeInfo info)
+        {
+            string label = Caps(MetaText.TreeTooltipCost);
+            switch (info.Status)
+            {
+                case NodeStatus.ComingSoon:
+                    _tooltip.SetPrice(null, null, TooltipPrice.Hidden);
+                    break;
+                case NodeStatus.Maxed:
+                    _tooltip.SetPrice(label, Caps(MetaText.TreeTooltipMax), node.MaxLevel == 0 ? TooltipPrice.Hidden : TooltipPrice.Max);
+                    break;
+                case NodeStatus.Locked:
+                    _tooltip.SetPrice(label, MetaText.GoldAmount(info.NextCost), TooltipPrice.Locked);
+                    break;
+                default:
+                    string value = $"{MetaText.GoldAmount(_progression.Profile.Gold)} / {MetaText.GoldAmount(info.NextCost)}";
+                    _tooltip.SetPrice(label, value, info.Status == NodeStatus.Affordable ? TooltipPrice.Affordable : TooltipPrice.Short);
+                    break;
+            }
         }
 
         private void OnNodeEnter(NodeTile tile, Vector2 panelPosition)
@@ -276,7 +319,7 @@ namespace ShapesBattler.Presentation.Game
             if (_dragging) return;
 
             _hovered = tile;
-            FillTooltip(tile.Node);
+            FillTooltip(tile);
             _tooltip.ShowAt(_root.WorldToLocal(panelPosition));
             RefreshState();
         }
@@ -288,6 +331,7 @@ namespace ShapesBattler.Presentation.Game
 
         private void OnNodeLeave(NodeTile tile)
         {
+            tile.Root.RemoveFromClassList(PressedClass);
             if (_hovered != tile) return;
 
             _hovered = null;
@@ -330,7 +374,7 @@ namespace ShapesBattler.Presentation.Game
 
             foreach (UpgradeNode node in _progression.Tree.Nodes)
             {
-                if (node.IsRoot || !_progression.IsVisible(node)) continue;
+                if (node.IsRoot || _progression.Visibility(node) == NodeVisibility.Hidden) continue;
                 if (_progression.Profile.LevelOf(node.Id) > 0 != owned) continue;
 
                 UpgradeNode parent = _progression.Tree.Get(node.ParentId);
@@ -391,11 +435,14 @@ namespace ShapesBattler.Presentation.Game
         private string Caps(string key) => BeamStyle.Caps(_text.Get(key));
 
         /// <summary>
-        /// Плитка узла: квадрат с глифом, римская цифра купленного уровня слева сверху, галочка купленного справа сверху,
-        /// цена следующего уровня под плиткой.
+        /// Плитка узла: квадрат с глифом, счётчик «2/5» слева сверху, галочка вкачанного до конца справа сверху, рамка
+        /// «по карману», цена следующего уровня под плиткой. Замочек — та же плитка без глифа узла, счётчика и цены.
         /// </summary>
         private sealed class NodeTile
         {
+            private readonly VisualElement _glyph;
+            private readonly StyleBackground _icon;
+
             public NodeTile(UpgradeNode node)
             {
                 Node = node;
@@ -403,12 +450,16 @@ namespace ShapesBattler.Presentation.Game
                 Root.AddToClassList("tree-node");
                 Root.EnableInClassList("tree-node--root", node.IsRoot);
 
-                var glyph = Part<VisualElement>("tree-node__glyph");
-                glyph.style.backgroundImage = new StyleBackground(node.Icon);
-                Root.Add(glyph);
+                Glow = Part<VisualElement>("tree-node__glow");
+                Root.Add(Glow);
 
-                Level = Part<Label>("tree-node__level");
-                Root.Add(Level);
+                _icon = new StyleBackground(node.Icon);
+                _glyph = Part<VisualElement>("tree-node__glyph");
+                _glyph.style.backgroundImage = _icon;
+                Root.Add(_glyph);
+
+                Counter = Part<Label>("tree-node__counter");
+                Root.Add(Counter);
 
                 Check = Part<VisualElement>("tree-node__check");
                 Check.Add(new ShapeIcon { Shape = IconShape.Check, Thickness = 2.5f });
@@ -423,10 +474,32 @@ namespace ShapesBattler.Presentation.Game
 
             public UpgradeNode Node { get; }
             public VisualElement Root { get; }
-            public Label Level { get; }
+            public VisualElement Glow { get; }
+            public Label Counter { get; }
             public VisualElement Check { get; }
             public VisualElement Price { get; }
             public Label PriceText { get; }
+
+            /// <summary>Узел шагом дальше доступного: виден замочком.</summary>
+            public bool Sealed { get; private set; }
+
+            /// <summary>
+            /// Замочек прячет всё, что выдало бы узел: глиф уступает замку из USS (инлайн-фон снимается), счётчик, цена и
+            /// галочка скрыты.
+            /// </summary>
+            public void SetSealed(bool sealedNode)
+            {
+                if (Sealed == sealedNode && Root.ClassListContains("tree-node--sealed") == sealedNode) return;
+
+                Sealed = sealedNode;
+                Root.EnableInClassList("tree-node--sealed", sealedNode);
+                _glyph.style.backgroundImage = sealedNode ? new StyleBackground(StyleKeyword.Null) : _icon;
+                Counter.EnableInClassList(Ui.Hidden, sealedNode);
+                if (!sealedNode) return;
+
+                Price.AddToClassList(Ui.Hidden);
+                Check.AddToClassList(Ui.Hidden);
+            }
 
             private static T Part<T>(string className) where T : VisualElement, new()
             {

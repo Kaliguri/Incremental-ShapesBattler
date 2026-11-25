@@ -176,7 +176,7 @@ namespace ShapesBattler.Tests.Meta
         }
 
         [Test]
-        public void OnlyBoughtNodesAndTheirChildrenAreVisible()
+        public void BoughtNodesAndTheirChildrenAreOpenAndOneStepFurtherIsSealed()
         {
             Progression progression = NewProgression(out ProfileState profile);
             ProgressionConfig tree = progression.Tree;
@@ -184,14 +184,16 @@ namespace ShapesBattler.Tests.Meta
 
             foreach (UpgradeNode node in tree.Nodes)
             {
-                bool underRoot = node.IsRoot || tree.Get(node.ParentId).IsRoot;
-                Assert.AreEqual(underRoot, progression.IsVisible(node), $"{node.Id}: a new game shows the root and its children only");
+                int depth = 0;
+                for (UpgradeNode walker = node; !walker.IsRoot; walker = tree.Get(walker.ParentId)) depth++;
+                NodeVisibility expected = depth <= 1 ? NodeVisibility.Open : depth == 2 ? NodeVisibility.Sealed : NodeVisibility.Hidden;
+                Assert.AreEqual(expected, progression.Visibility(node), $"{node.Id} at depth {depth} in a new game");
             }
 
-            Assert.IsFalse(progression.IsVisible(tree.Get("upgrade.knockback")), "a grandchild stays hidden");
+            Assert.AreEqual(NodeVisibility.Hidden, progression.Visibility(tree.Get("upgrade.knockback")), "two steps away stays hidden");
             Assert.IsTrue(progression.TryBuy("upgrade.damage"));
-            Assert.IsTrue(progression.IsVisible(tree.Get("upgrade.tempo")), "buying the parent reveals its children");
-            Assert.IsFalse(progression.IsVisible(tree.Get("upgrade.knockback")), "but not the grandchildren");
+            Assert.AreEqual(NodeVisibility.Open, progression.Visibility(tree.Get("upgrade.tempo")), "buying the parent opens its children");
+            Assert.AreEqual(NodeVisibility.Sealed, progression.Visibility(tree.Get("upgrade.knockback")), "and seals the next step");
         }
 
         [Test]

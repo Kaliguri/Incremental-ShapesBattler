@@ -861,6 +861,7 @@
     background-color: var(--glass);
     border-width: 3px;
     border-color: var(--frame);
+    --tooltip-accent: var(--accent);
 }
 
 .beam-tooltip__media {
@@ -876,21 +877,97 @@
     white-space: normal;
 }
 
-.beam-tooltip__meta {
+/* Уровень и цена читаются без расшифровки (ГД-решение 2026-11-25/1, рефы refs/skill-trees): «Level 2/5» и деления
+   по числу уровней, цена отдельной строкой с монетой, красным — если золота не хватает. */
+.beam-tooltip__level {
+    flex-direction: row;
+    align-items: center;
     margin-top: 6px;
-    padding-bottom: 8px;
+}
+
+.beam-tooltip__level-text {
+    flex-shrink: 0;
+    margin-right: 12px;
     font-size: 17px;
     letter-spacing: 1px;
-    color: var(--accent);
+    color: var(--text);
+}
+
+.beam-tooltip__segments {
+    flex-direction: row;
+    flex-grow: 1;
+    height: 8px;
+}
+
+.beam-tooltip__segment {
+    flex-grow: 1;
+    margin-left: 3px;
+    background-color: var(--line);
+}
+
+.beam-tooltip__segment--on {
+    background-color: var(--accent);
+}
+
+.beam-tooltip__status {
+    margin-top: 8px;
+    font-size: 16px;
     white-space: normal;
-    border-bottom-width: 1px;
-    border-color: var(--line);
+    color: var(--text-dim);
 }
 
 .beam-tooltip__description {
     margin-top: 10px;
+    padding-top: 10px;
     font-size: 18px;
     white-space: normal;
+    border-top-width: 1px;
+    border-color: var(--line);
+}
+
+.beam-tooltip__price {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top-width: 1px;
+    border-color: var(--line);
+}
+
+.beam-tooltip__price-label {
+    flex-grow: 1;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+}
+
+.beam-tooltip__coin {
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    --icon-color: var(--accent);
+}
+
+.beam-tooltip__price-value {
+    -unity-font-definition: url("../../Art/Fonts/Exo2/Exo2-SemiBold.ttf");
+    font-size: 22px;
+    color: var(--accent);
+}
+
+.beam-tooltip--price-short .beam-tooltip__price-value {
+    color: var(--danger);
+}
+
+.beam-tooltip--price-short .beam-tooltip__coin {
+    --icon-color: var(--danger);
+}
+
+.beam-tooltip--price-locked .beam-tooltip__price-value {
+    color: var(--text-dim);
+}
+
+.beam-tooltip--price-locked .beam-tooltip__coin {
+    --icon-color: var(--text-dim);
 }
 
 .beam-tooltip__bonus {

@@ -1,17 +1,40 @@
+using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace ShapesBattler.Presentation.Beam
 {
+    /// <summary>Как читается строка цены тултипа.</summary>
+    public enum TooltipPrice
+    {
+        /// <summary>Строки цены нет: корень, узел «скоро».</summary>
+        Hidden = 0,
+
+        /// <summary>Золота хватает: значение акцентом.</summary>
+        Affordable = 1,
+
+        /// <summary>Золота не хватает: значение красным.</summary>
+        Short = 2,
+
+        /// <summary>Узел заперт предком: значение приглушено.</summary>
+        Locked = 3,
+
+        /// <summary>Вкачан до конца: вместо цены «MAX».</summary>
+        Max = 4,
+    }
+
     /// <summary>
-    /// Тултип Beam у курсора: медиа, название, строка уровня и цены, описание «было → станет» и строка бонуса за
-    /// максимальный уровень со звёздочкой.
+    /// Тултип Beam у курсора: медиа, название, строка уровня с делениями, строка статуса, описание «было → станет»,
+    /// строка цены с монетой и строка бонуса за максимальный уровень со звёздочкой.
     /// </summary>
     /// <remarks>
-    /// Состав и порядок — тултип Макса на странице «3 Дерево» вайрфреймов (ГД-решения 2026-11-23/30, /31, /32).
-    /// Тултип растёт от курсора вверх-вправо и прижимается к краю родителя, если не влезает. Медиа — живой мини-сим
-    /// после фазы 8 (/26); до тех пор картинка-алерт (/35). Строки бонуса нет, пока у узла нет таких
-    /// данных: пустой текст бонуса прячет строку.
+    /// Состав — тултип Макса на странице «3 Дерево» вайрфреймов (ГД-решения 2026-11-23/30–/32), читаемость уровня и
+    /// цены — по рефам <c>gdd/70-gamefeel-art/refs/skill-trees/</c> (ГД-решение 2026-11-25/1): «Level 2/5» с
+    /// делениями, цена отдельной строкой «есть / нужно», красным, если не хватает. Медиа показывается, только если
+    /// экран попросил: блок под мини-сим держат узлы, у которых он запланирован; до мини-сима там картинка-алерт.
+    /// Новое значение в «было → станет» красится акцентом через rich text: цвет берётся из USS-свойства
+    /// <c>--tooltip-accent</c>, поэтому смена палитры перекрашивает и его. Тултип растёт от курсора вверх-вправо и
+    /// прижимается к краю родителя, если не влезает.
     /// </remarks>
     [UxmlElement]
     public partial class BeamTooltip : VisualElement
@@ -19,15 +42,35 @@ namespace ShapesBattler.Presentation.Beam
         private const float CursorGap = 14f;
         private const string StarOnClass = "beam-tooltip__star--on";
 
+        private static readonly CustomStyleProperty<Color> AccentProperty = new CustomStyleProperty<Color>("--tooltip-accent");
+
+        private static readonly string[] PriceClasses =
+        {
+            "beam-tooltip--price-hidden", "beam-tooltip--price-ok", "beam-tooltip--price-short", "beam-tooltip--price-locked",
+            "beam-tooltip--price-max",
+        };
+
         private readonly VisualElement _media;
         private readonly BeamImage _mediaImage;
         private readonly Label _name;
-        private readonly Label _meta;
+        private readonly VisualElement _level;
+        private readonly Label _levelText;
+        private readonly VisualElement _segments;
+        private readonly Label _status;
         private readonly Label _description;
+        private readonly VisualElement _price;
+        private readonly Label _priceLabel;
+        private readonly ShapeIcon _coin;
+        private readonly Label _priceValue;
         private readonly VisualElement _bonus;
         private readonly ShapeIcon _star;
         private readonly Label _bonusText;
+        private readonly StringBuilder _builder = new StringBuilder();
         private Vector2 _cursor;
+        private Color _accent = Color.white;
+        private string _before;
+        private string _after;
+        private string _delta;
 
         public BeamTooltip()
         {
@@ -35,23 +78,39 @@ namespace ShapesBattler.Presentation.Beam
             pickingMode = PickingMode.Ignore;
             style.position = Position.Absolute;
 
-            _media = Part<VisualElement>("media", "beam-tooltip__media");
+            _media = Part<VisualElement>("media", "beam-tooltip__media", this);
             _mediaImage = new BeamImage { name = "media-image" };
             _mediaImage.AddToClassList("beam-tile__image");
             _media.Add(_mediaImage);
 
-            _name = Part<Label>("name", "beam-tooltip__name");
-            _meta = Part<Label>("meta", "beam-tooltip__meta");
-            _description = Part<Label>("description", "beam-tooltip__description");
-            _bonus = Part<VisualElement>("bonus", "beam-tooltip__bonus");
+            _name = Part<Label>("name", "beam-tooltip__name", this);
+
+            _level = Part<VisualElement>("level", "beam-tooltip__level", this);
+            _levelText = Part<Label>("level-text", "beam-tooltip__level-text", _level);
+            _segments = Part<VisualElement>("segments", "beam-tooltip__segments", _level);
+
+            _status = Part<Label>("status", "beam-tooltip__status", this);
+            _description = Part<Label>("description", "beam-tooltip__description", this);
+            _description.enableRichText = true;
+
+            _price = Part<VisualElement>("price", "beam-tooltip__price", this);
+            _priceLabel = Part<Label>("price-label", "beam-tooltip__price-label", _price);
+            _coin = new ShapeIcon { name = "coin", Shape = IconShape.Circle, Filled = true };
+            _coin.AddToClassList("beam-tooltip__coin");
+            _price.Add(_coin);
+            _priceValue = Part<Label>("price-value", "beam-tooltip__price-value", _price);
+
+            _bonus = Part<VisualElement>("bonus", "beam-tooltip__bonus", this);
             _star = new ShapeIcon { name = "star", Shape = IconShape.Star, Filled = true };
             _star.AddToClassList("beam-tooltip__star");
             _bonus.Add(_star);
-            _bonusText = new Label { name = "bonus-text", pickingMode = PickingMode.Ignore };
-            _bonusText.AddToClassList("beam-tooltip__bonus-text");
-            _bonus.Add(_bonusText);
+            _bonusText = Part<Label>("bonus-text", "beam-tooltip__bonus-text", _bonus);
 
+            SetMedia(false, null);
+            SetLevel(string.Empty, 0, 0);
+            SetPrice(string.Empty, string.Empty, TooltipPrice.Hidden);
             SetBonus(string.Empty, false);
+            RegisterCallback<CustomStyleResolvedEvent>(OnStyleResolved);
             // Размер известен только после раскладки: первый показ ставится заново, когда он посчитан.
             RegisterCallback<GeometryChangedEvent>(_ =>
             {
@@ -63,17 +122,64 @@ namespace ShapesBattler.Presentation.Beam
         /// <summary>Виден ли тултип.</summary>
         public bool Shown => style.display != DisplayStyle.None;
 
-        /// <summary>Медиа узла; <c>null</c> — картинка-алерт (ГД-решение 2026-11-23/35), пока мини-сима нет.</summary>
-        public void SetMedia(Texture2D image) => _mediaImage.SetImage(image);
+        /// <summary>
+        /// Блок медиа: показывается, только если у узла запланирован мини-сим; <c>image</c> <c>null</c> — картинка-алерт
+        /// до мини-сима (ГД-решения 2026-11-23/35, 2026-11-25/1).
+        /// </summary>
+        public void SetMedia(bool shown, Texture2D image)
+        {
+            _media.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+            _mediaImage.SetImage(image);
+        }
 
-        /// <summary>Название, строка «Ур. II / V · Цена 120» и описание (уже в нужном регистре).</summary>
-        public void SetText(string title, string meta, string description)
+        /// <summary>Название и строка статуса («Сначала купите предыдущий узел»); пустой статус прячет строку.</summary>
+        public void SetText(string title, string status)
         {
             _name.text = title;
-            _meta.text = meta ?? string.Empty;
-            _meta.style.display = string.IsNullOrEmpty(meta) ? DisplayStyle.None : DisplayStyle.Flex;
-            _description.text = description ?? string.Empty;
-            _description.style.display = string.IsNullOrEmpty(description) ? DisplayStyle.None : DisplayStyle.Flex;
+            Show(_status, status);
+        }
+
+        /// <summary>Строка уровня «Level 2/5» и деления по числу уровней; <paramref name="max"/> 0 прячет строку.</summary>
+        public void SetLevel(string text, int level, int max)
+        {
+            _level.style.display = max > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _levelText.text = text ?? string.Empty;
+
+            while (_segments.childCount < max)
+            {
+                var segment = new VisualElement { pickingMode = PickingMode.Ignore };
+                segment.AddToClassList("beam-tooltip__segment");
+                _segments.Add(segment);
+            }
+
+            for (int i = 0; i < _segments.childCount; i++)
+            {
+                VisualElement segment = _segments[i];
+                segment.style.display = i < max ? DisplayStyle.Flex : DisplayStyle.None;
+                segment.EnableInClassList("beam-tooltip__segment--on", i < level);
+            }
+        }
+
+        /// <summary>
+        /// Описание «было → станет (+дельта)»: новое значение акцентом. Только <paramref name="after"/> — то, что даст
+        /// первый уровень (акцентом); только <paramref name="before"/> — текущее, без перемены.
+        /// </summary>
+        public void SetChange(string before, string after, string delta)
+        {
+            _before = before;
+            _after = after;
+            _delta = delta;
+            ComposeChange();
+        }
+
+        /// <summary>Строка цены: подпись, значение «есть / нужно» и как его читать.</summary>
+        public void SetPrice(string label, string value, TooltipPrice state)
+        {
+            _price.style.display = state == TooltipPrice.Hidden ? DisplayStyle.None : DisplayStyle.Flex;
+            _priceLabel.text = label ?? string.Empty;
+            _priceValue.text = value ?? string.Empty;
+            _coin.style.display = state == TooltipPrice.Max ? DisplayStyle.None : DisplayStyle.Flex;
+            for (int i = 0; i < PriceClasses.Length; i++) EnableInClassList(PriceClasses[i], i == (int)state);
         }
 
         /// <summary>Строка бонуса за максимальный уровень; пустой текст прячет строку.</summary>
@@ -102,6 +208,32 @@ namespace ShapesBattler.Presentation.Beam
 
         public void Hide() => style.display = DisplayStyle.None;
 
+        private void OnStyleResolved(CustomStyleResolvedEvent evt)
+        {
+            if (!evt.customStyle.TryGetValue(AccentProperty, out Color accent)) return;
+
+            _accent = accent;
+            ComposeChange();
+        }
+
+        private void ComposeChange()
+        {
+            bool hasBefore = !string.IsNullOrEmpty(_before);
+            bool hasAfter = !string.IsNullOrEmpty(_after);
+            _builder.Clear();
+            if (hasBefore) _builder.Append(_before);
+            if (hasBefore && hasAfter) _builder.Append(" → ");
+            if (hasAfter) _builder.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(_accent)).Append('>').Append(_after).Append("</color>");
+            if (hasAfter && !string.IsNullOrEmpty(_delta)) _builder.Append(" (").Append(_delta).Append(')');
+            Show(_description, _builder.ToString());
+        }
+
+        private static void Show(Label label, string text)
+        {
+            label.text = text ?? string.Empty;
+            label.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
         private void Place(Vector2 cursor)
         {
             _cursor = cursor;
@@ -120,11 +252,11 @@ namespace ShapesBattler.Presentation.Beam
             style.top = Mathf.Clamp(y, bounds.yMin, Mathf.Max(bounds.yMin, bounds.yMax - height));
         }
 
-        private T Part<T>(string partName, string className) where T : VisualElement, new()
+        private static T Part<T>(string partName, string className, VisualElement host) where T : VisualElement, new()
         {
             var part = new T { name = partName, pickingMode = PickingMode.Ignore };
             part.AddToClassList(className);
-            Add(part);
+            host.Add(part);
             return part;
         }
     }

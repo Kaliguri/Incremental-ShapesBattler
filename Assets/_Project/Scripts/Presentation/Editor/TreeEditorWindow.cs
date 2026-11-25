@@ -699,6 +699,7 @@ namespace ShapesBattler.Presentation.Editor
             EditorGUILayout.Space();
             EditorGUILayout.PropertyField(node.FindPropertyRelative("_stat"));
             EditorGUILayout.PropertyField(node.FindPropertyRelative("_comingSoon"));
+            EditorGUILayout.PropertyField(node.FindPropertyRelative("_hasMedia"), new GUIContent("Has Media", "Mini-sim planned: the tooltip keeps a media block"));
             EditorGUILayout.PropertyField(node.FindPropertyRelative("_levels"), true);
             EditorGUILayout.PropertyField(node.FindPropertyRelative("_bonusStat"));
             EditorGUILayout.PropertyField(node.FindPropertyRelative("_bonusValue"));

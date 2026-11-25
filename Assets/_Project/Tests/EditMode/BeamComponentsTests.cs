@@ -68,6 +68,36 @@ namespace ShapesBattler.Tests
         }
 
         [Test]
+        public void TooltipShowsLevelSegmentsAndPriceState()
+        {
+            var tooltip = new BeamTooltip();
+
+            tooltip.SetLevel("Level 2/5", 2, 5);
+            VisualElement segments = tooltip.Q("segments");
+            int shown = 0;
+            int lit = 0;
+            foreach (VisualElement segment in segments.Children())
+            {
+                if (segment.style.display.value == DisplayStyle.Flex) shown++;
+                if (segment.ClassListContains("beam-tooltip__segment--on")) lit++;
+            }
+
+            Assert.That(shown, Is.EqualTo(5), "one segment per level");
+            Assert.That(lit, Is.EqualTo(2), "bought levels are lit");
+
+            tooltip.SetLevel(string.Empty, 0, 0);
+            Assert.That(tooltip.Q("level").style.display.value, Is.EqualTo(DisplayStyle.None), "the root has no level row");
+
+            tooltip.SetPrice("Cost", "10 / 591", TooltipPrice.Short);
+            Assert.That(tooltip.ClassListContains("beam-tooltip--price-short"), Is.True);
+            tooltip.SetPrice(null, null, TooltipPrice.Hidden);
+            Assert.That(tooltip.Q("price").style.display.value, Is.EqualTo(DisplayStyle.None));
+
+            tooltip.SetMedia(false, null);
+            Assert.That(tooltip.Q("media").style.display.value, Is.EqualTo(DisplayStyle.None), "no placeholder without a planned mini-sim");
+        }
+
+        [Test]
         public void ResourceBarAndSkillCellClampTheirShares()
         {
             var bar = new ResourceBar { Kind = ResourceKind.Mana };

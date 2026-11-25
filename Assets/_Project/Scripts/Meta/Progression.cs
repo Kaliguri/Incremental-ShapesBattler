@@ -34,6 +34,19 @@ namespace ShapesBattler.Meta
         Maxed = 4,
     }
 
+    /// <summary>Как узел виден на холсте (ГД-решения 2026-11-24/4, 2026-11-25/1).</summary>
+    public enum NodeVisibility
+    {
+        /// <summary>Не виден: до него больше одного шага.</summary>
+        Hidden = 0,
+
+        /// <summary>Шаг вперёд: силуэт с замком, без иконки и цены.</summary>
+        Sealed = 1,
+
+        /// <summary>Виден целиком: корень, купленный узел или ребёнок купленного.</summary>
+        Open = 2,
+    }
+
     /// <summary>Состояние узла для холста.</summary>
     public readonly struct NodeInfo
     {
@@ -199,16 +212,15 @@ namespace ShapesBattler.Meta
         }
 
         /// <summary>
-        /// Виден ли узел на холсте: корень, купленные узлы и их прямые дети; остальное скрыто до покупки предка
-        /// (ГД-решение 2026-11-24/4).
+        /// Как узел виден на холсте: корень, купленные узлы и их прямые дети — целиком; дети тех, что видны целиком, но не
+        /// куплены, — замочком на шаг вперёд; остальное скрыто (ГД-решения 2026-11-24/4, 2026-11-25/1).
         /// </summary>
-        public bool IsVisible(UpgradeNode node)
+        public NodeVisibility Visibility(UpgradeNode node)
         {
             if (node == null) throw new ArgumentNullException(nameof(node));
-            if (node.IsRoot || _profile.LevelOf(node.Id) > 0) return true;
+            if (IsOpen(node)) return NodeVisibility.Open;
 
-            UpgradeNode parent = _tree.Get(node.ParentId);
-            return parent.IsRoot || _profile.LevelOf(parent.Id) > 0;
+            return IsOpen(_tree.Get(node.ParentId)) ? NodeVisibility.Sealed : NodeVisibility.Hidden;
         }
 
         /// <summary>Покупает следующий уровень узла, если он открыт и по карману.</summary>
@@ -310,6 +322,14 @@ namespace ShapesBattler.Meta
             }
 
             return total == 0 ? 0f : (float)owned / total;
+        }
+
+        private bool IsOpen(UpgradeNode node)
+        {
+            if (node.IsRoot || _profile.LevelOf(node.Id) > 0) return true;
+
+            UpgradeNode parent = _tree.Get(node.ParentId);
+            return parent.IsRoot || _profile.LevelOf(parent.Id) > 0;
         }
 
         private bool ParentSatisfied(UpgradeNode node)
