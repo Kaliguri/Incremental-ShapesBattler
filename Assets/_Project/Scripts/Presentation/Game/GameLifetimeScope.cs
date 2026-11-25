@@ -104,7 +104,8 @@ namespace ShapesBattler.Presentation.Game
             builder.Register<BattleHud>(Lifetime.Singleton);
             builder.Register<MenuScreen>(Lifetime.Singleton);
             builder.Register<SettingsScreen>(Lifetime.Singleton);
-            builder.Register<TreeScreen>(Lifetime.Singleton);
+            // Точка входа: WASD по холсту дерева читается в такте (ITickable).
+            builder.RegisterEntryPoint<TreeScreen>().AsSelf();
             builder.Register<ResultsScreen>(Lifetime.Singleton);
             builder.Register<SlotsScreen>(Lifetime.Singleton);
             builder.Register<HubScreen>(Lifetime.Singleton);

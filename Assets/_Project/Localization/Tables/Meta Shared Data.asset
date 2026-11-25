@@ -531,6 +531,10 @@ MonoBehaviour:
     m_Key: tree.locked
     m_Metadata:
       m_Items: []
+  - m_Id: 952351354580992
+    m_Key: tree.move
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

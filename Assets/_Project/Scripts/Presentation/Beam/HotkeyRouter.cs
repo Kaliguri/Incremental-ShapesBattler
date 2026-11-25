@@ -179,6 +179,25 @@ namespace ShapesBattler.Presentation.Beam
             return this;
         }
 
+        /// <summary>
+        /// Чип-подсказка без своей клавиши в роутере: держимые клавиши, которые экран читает сам («WASD — обзор»).
+        /// Не нажимается.
+        /// </summary>
+        public HotkeyBar AddHint(string keys)
+        {
+            var root = new VisualElement { pickingMode = PickingMode.Ignore };
+            root.AddToClassList("beam-hotkey");
+            var caption = new Label(keys) { pickingMode = PickingMode.Ignore };
+            caption.AddToClassList("beam-hotkey__key");
+            root.Add(caption);
+            var label = new Label { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("beam-hotkey__label");
+            root.Add(label);
+            _container.Add(root);
+            _chips.Add(new Chip(root, label));
+            return this;
+        }
+
         public HotkeyBar AddPair(HotkeyKey first, Action firstAction, HotkeyKey second, Action secondAction)
         {
             Chip chip = MakeChip(secondAction, first, second);

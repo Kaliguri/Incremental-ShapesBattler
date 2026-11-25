@@ -641,6 +641,10 @@ MonoBehaviour:
     m_Localized: "\u0417\u0430\u043A\u0440\u044B\u0442\u043E"
     m_Metadata:
       m_Items: []
+  - m_Id: 952351354580992
+    m_Localized: "\u041E\u0431\u0437\u043E\u0440"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

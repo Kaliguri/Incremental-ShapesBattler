@@ -5,7 +5,9 @@ using ShapesBattler.Content;
 using ShapesBattler.Meta;
 using ShapesBattler.Presentation.Beam;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using VContainer.Unity;
 
 namespace ShapesBattler.Presentation.Game
 {
@@ -28,10 +30,14 @@ namespace ShapesBattler.Presentation.Game
     /// пульсирует, купленная плитка подпрыгивает и пускает кольцо, связь к впервые купленному узлу протекает акцентом от
     /// предка, золото отщёлкивает сумму. Пульс один на весь холст и живёт, пока экран виден.
     ///
+    /// WASD двигает холст (ГД-решение 2026-11-25/2): клавиши держатся, поэтому это свой <see cref="InputAction"/> с
+    /// опросом в такте, а не хоткей-бар, который ловит одиночные нажатия. Скорость — в пикселях экрана, от зума не
+    /// зависит.
+    ///
     /// Холст двигается протяжкой с порогом в несколько пикселей: короче — это клик по узлу, длиннее — сдвиг, и клик
     /// по узлу под отпущенной кнопкой гасится. Колесо меняет масштаб вокруг корня.
     /// </remarks>
-    public sealed class TreeScreen
+    public sealed class TreeScreen : ITickable, IDisposable
     {
         /// <summary>Сторона плитки узла на холсте при масштабе 1; окно редактора дерева рисует узлы тем же размером.</summary>
         public const float TileSize = 72f;
@@ -50,6 +56,7 @@ namespace ShapesBattler.Presentation.Game
         private const float RingSeconds = 0.5f;
         private const float EdgeSeconds = 0.35f;
         private const float GoldSeconds = 0.35f;
+        private const float KeyPanSpeed = 900f;
 
         private static readonly string[] StatusClasses =
         {
@@ -65,6 +72,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly HotkeyRouter _hotkeys;
         private readonly List<NodeTile> _tiles = new List<NodeTile>();
         private readonly Dictionary<string, float> _edgeGrowth = new Dictionary<string, float>();
+        private readonly InputAction _panKeys = new InputAction("TreePan", InputActionType.Value);
 
         private VisualElement _root;
         private BeamTitle _title;
@@ -101,6 +109,11 @@ namespace ShapesBattler.Presentation.Game
             _progression = progression;
             _kit = kit;
             _hotkeys = hotkeys;
+            _panKeys.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
         }
 
         /// <summary>«Вернуться»: в хаб, а из паузы — обратно в паузу.</summary>
@@ -125,11 +138,27 @@ namespace ShapesBattler.Presentation.Game
 
             BuildViewport();
             _bar = new HotkeyBar(_hotkeys, UiKit.Find<VisualElement>(_root, "tree-hotkeys"))
+                .AddHint("WASD")
                 .Bind(HotkeyKey.Escape, _back);
 
             _progression.Profile.Changed += RefreshState;
             Refresh();
         }
+
+        /// <summary>WASD: зажатые клавиши ведут холст, пока экран открыт.</summary>
+        public void Tick()
+        {
+            if (!_panKeys.enabled) return;
+
+            Vector2 move = _panKeys.ReadValue<Vector2>();
+            if (move == Vector2.zero) return;
+
+            // W — смотреть выше: содержимое уходит вниз (ось y UI Toolkit смотрит вниз).
+            _pan += new Vector2(-move.x, move.y) * (KeyPanSpeed * Time.unscaledDeltaTime);
+            PlaceContent();
+        }
+
+        public void Dispose() => _panKeys.Dispose();
 
         /// <summary>Только просмотр: из паузы боя дерево не покупает (ГД-решение 2026-11-23/32).</summary>
         public void SetReadOnly(bool readOnly)
@@ -146,8 +175,13 @@ namespace ShapesBattler.Presentation.Game
             _hovered = null;
             _tooltip.Hide();
             _pulse.TryCancel();
-            if (!visible) return;
+            if (!visible)
+            {
+                _panKeys.Disable();
+                return;
+            }
 
+            _panKeys.Enable();
             RefreshState();
             // Ореол «по карману» дышит: один твин на все плитки, а не по твину на плитку.
             _pulse = LMotion.Create(0.3f, 1f, PulseSeconds)
@@ -163,7 +197,7 @@ namespace ShapesBattler.Presentation.Game
             _title.text = Caps(MetaText.TreeTitle);
             _back.Text = Caps(MetaText.TreeBack);
             _modeLabel.text = _readOnly ? Caps(MetaText.TreeReadOnly) : string.Empty;
-            _bar.SetLabels();
+            _bar.SetLabels(Caps(MetaText.TreeMove));
             RefreshState();
         }
 

@@ -110,6 +110,7 @@ namespace ShapesBattler.Presentation.Game
         public const string TreeTooltipCost = "tree.tooltip_cost";
         public const string TreeTooltipMax = "tree.tooltip_max";
         public const string TreeLocked = "tree.locked";
+        public const string TreeMove = "tree.move";
         public const string SettingsTabControls = "settings.tab_controls";
         public const string SettingsSectionSkills = "settings.section_skills";
         public const string SettingsCastMode = "settings.cast_mode";
@@ -158,7 +159,7 @@ namespace ShapesBattler.Presentation.Game
             SettingsFullscreenDescription, SettingsResolutionDescription, SettingsMasterDescription,
             SettingsMusicDescription, SettingsEffectsDescription, Back, Off, On, HotkeyTabs, HotkeyLevel, TreeTitle,
             DialogQuitTitle, DialogQuitBody, DialogCancel, DialogConfirm, Gold, TreeMaxed, TreeComingSoon,
-            TreeNeedsParent, TreeNeedsParentMax, TreeTooltipMax, TreeLocked, SlotsTitle, SlotsSlot, SlotsEmptyHint,
+            TreeNeedsParent, TreeNeedsParentMax, TreeTooltipMax, TreeLocked, TreeMove, SlotsTitle, SlotsSlot, SlotsEmptyHint,
             SlotsLevel, SlotsTree, SlotsPlayed, SlotsLastPlayed, SlotsDelete, DurationFormat, DialogDeleteTitle,
             DialogDeleteBody, HotkeySelect, HotkeyNavigate, MenuNewGame, MenuContinue, MenuContinueCaption,
             MenuFeedback, MenuWishlist, MenuWishlistCaption,
