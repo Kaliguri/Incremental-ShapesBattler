@@ -123,6 +123,89 @@ namespace ShapesBattler.Tests.Kinetic
         }
 
         [Test]
+        public void MoveOrderTakesTheHeroToThePointThenHeGoesForTheNearestAgain()
+        {
+            // ГД-решения 2026-11-25/4, /6: приказ перебивает ход к ближайшим до прихода в точку.
+            using KineticSim sim = MakeSim(4);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 40f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+            sim.Immortal = true;
+            var point = new float2(-10f, 0f);
+
+            Assert.IsTrue(sim.TryOrder(point));
+            Assert.AreEqual(HeroOrder.Move, sim.Hero.Order);
+            int ticks = 0;
+            for (; ticks < SimTime.TickRate * 5 && sim.Hero.Order == HeroOrder.Move; ticks++) sim.Step();
+
+            Assert.AreEqual(HeroOrder.None, sim.Hero.Order, "the order ends at the point");
+            Assert.That(ticks * SimTime.TickDuration, Is.EqualTo(10f / Rules().HeroSpeed).Within(0.1f), "he walked straight there at his speed");
+            Assert.That(math.distance(sim.Hero.Position, point), Is.LessThan(0.05f), "the hero went to the point, not to the enemy");
+            float2 before = sim.Hero.Position;
+            sim.Step(SimTime.TickRate);
+            float2 enemy = sim.Crowd.Current[0].Position;
+            Assert.That(math.distance(sim.Hero.Position, enemy), Is.LessThan(math.distance(before, enemy)), "without an order he walks to the nearest again");
+        }
+
+        [Test]
+        public void OrderOnCooldownIsLostNotQueued()
+        {
+            // ГД-решение 2026-11-25/5: приказ раз в 7 с; клик на откате пропадает (вердикт Макса 25.11.2026).
+            using KineticSim sim = MakeSim(4);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 60f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
+            sim.Immortal = true;
+            var first = new float2(-30f, 0f);
+
+            Assert.IsTrue(sim.TryOrder(first));
+            Assert.IsFalse(sim.TryOrder(new float2(30f, 0f)), "the order is on cooldown");
+            Assert.AreEqual(first, sim.Hero.OrderPoint, "a refused click does not replace the order");
+
+            sim.Step(SimTime.TickRate * 6);
+            Assert.IsFalse(sim.TryOrder(new float2(30f, 0f)), "six seconds are not seven");
+            Assert.AreEqual(first, sim.Hero.OrderPoint, "the refused click did not wait for the cooldown either");
+
+            sim.Step(SimTime.TickRate + 1);
+            Assert.IsTrue(sim.TryOrder(new float2(30f, 0f)), "after seven seconds the next order goes");
+        }
+
+        [Test]
+        public void AttackOrderChasesTheChosenEnemyNotTheNearest()
+        {
+            KineticRules rules = Rules();
+            rules.PunchDamage = 1000f;
+            using KineticSim sim = MakeSim(4, rules);
+            var near = new CrowdAgent { Position = new float2(0f, 6f), Kind = Melee };
+            var far = new CrowdAgent { Position = new float2(0f, -15f), Kind = Melee };
+            sim.Deploy(new[] { near, far }, float2.zero, new float2(0f, 1f), 3u);
+            sim.Immortal = true;
+            uint nearId = sim.Enemies[0].Id;
+
+            Assert.IsTrue(sim.TryOrder(far.Position + new float2(0.3f, 0f)), "a click on the body picks the enemy");
+            Assert.AreEqual(HeroOrder.Attack, sim.Hero.Order);
+            for (int t = 0; t < SimTime.TickRate * 5 && sim.Crowd.Count == 2; t++) sim.Step();
+
+            Assert.AreEqual(1, sim.Crowd.Count, "the chosen enemy is down");
+            Assert.AreEqual(nearId, sim.Enemies[0].Id, "the nearest one is still standing: the hero went for the chosen");
+            Assert.AreEqual(HeroOrder.None, sim.Hero.Order, "with the target dead the order is over");
+        }
+
+        [Test]
+        public void LockedOrderIsRefusedAndPointsPastTheEdgeAreClamped()
+        {
+            KineticRules rules = Rules();
+            using KineticSim sim = MakeSim(4, rules);
+            KineticLoadout loadout = KineticLoadout.Open(rules);
+            loadout.Orders = false;
+            var army = new[] { new CrowdAgent { Position = new float2(0f, 40f), Kind = Melee } };
+            sim.Deploy(army, float2.zero, new float2(0f, 1f), loadout, KineticLevelScale.One, 3u);
+
+            Assert.IsFalse(sim.TryOrder(new float2(5f, 5f)), "the tree has not opened the order yet");
+
+            sim.Deploy(army, float2.zero, new float2(0f, 1f), 3u);
+            Assert.IsTrue(sim.TryOrder(new float2(500f, 0f)));
+            Assert.That(math.length(sim.Hero.OrderPoint), Is.LessThanOrEqualTo(rules.ArenaRadius - rules.HeroRadius + 1e-3f),
+                "the hero is not sent past the arena edge");
+        }
+
+        [Test]
         public void PunchThrowsTheBodyBack()
         {
             KineticRules rules = Rules();
@@ -600,6 +683,8 @@ namespace ShapesBattler.Tests.Kinetic
             ArenaRadius = 80f,
             HeroRadius = 0.45f,
             HeroSpeed = 5f,
+            OrderCooldown = 7f,
+            OrderPickRadius = 0.6f,
             HeroMaxHp = 300f,
             DodgeChance = 0f,
             PunchInterval = 0.3f,

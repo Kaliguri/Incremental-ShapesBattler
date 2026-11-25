@@ -143,6 +143,21 @@ namespace ShapesBattler.Tests.Meta
         }
 
         [Test]
+        public void OrderOpensAndSpeedsUpThroughTheTree()
+        {
+            // ГД-решение 2026-11-25/5: приказ ПКМ открывается в дереве, откат качается с 7 до 4 с.
+            BattleConfig battle = LoadBattle();
+            ProgressionConfig tree = LoadTree();
+            KineticLoadout bare = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, _ => 0, tree.BaseAttemptGold).Loadout;
+            KineticLoadout full = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, id => tree.Get(id).MaxLevel, tree.BaseAttemptGold).Loadout;
+
+            Assert.IsFalse(bare.Orders);
+            Assert.That(bare.Rules.OrderCooldown, Is.EqualTo(7f).Within(1e-4f));
+            Assert.IsTrue(full.Orders);
+            Assert.That(full.Rules.OrderCooldown, Is.EqualTo(4f).Within(1e-4f));
+        }
+
+        [Test]
         public void MaxLevelBonusAppliesOnlyToAMaxedNode()
         {
             // ГД-решение 2026-11-23/32: бонус за максимальный уровень — данные узла, работает только у прокачанного до конца.

@@ -31,11 +31,17 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Открытые навыки: закрытый не кастуется.</summary>
         public KineticSkillSet Skills;
 
+        /// <summary>
+        /// Открыт ли приказ ПКМ (ГД-решение 2026-11-25/5): до открытия герой только сам идёт к ближайшим.
+        /// </summary>
+        public bool Orders;
+
         /// <summary>Множитель золота за убийство: 1 — без прокачки.</summary>
         public float GoldMultiplier;
 
-        /// <summary>Снимок без прокачки: все навыки открыты — для стенда и тестов.</summary>
-        public static KineticLoadout Open(KineticRules rules) => new KineticLoadout { Rules = rules, Skills = KineticSkillSet.All, GoldMultiplier = 1f };
+        /// <summary>Снимок без прокачки: все навыки и приказ открыты — для стенда и тестов.</summary>
+        public static KineticLoadout Open(KineticRules rules) =>
+            new KineticLoadout { Rules = rules, Skills = KineticSkillSet.All, Orders = true, GoldMultiplier = 1f };
 
         /// <summary>Открыт ли навык.</summary>
         public bool Has(KineticSkill skill) => (Skills & (KineticSkillSet)(1 << (int)skill)) != 0;

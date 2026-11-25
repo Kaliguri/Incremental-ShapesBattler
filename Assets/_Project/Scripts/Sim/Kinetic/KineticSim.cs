@@ -21,6 +21,10 @@ namespace ShapesBattler.Sim.Kinetic
     /// <see cref="CrowdAgent.Impact"/> действителен только для последнего. Убитые уходят из массивов в конце
     /// тика: до этого индексы стабильны, и сетка, собранная шагом толпы, верна для поиска попаданий.
     ///
+    /// Героя водит игрок приказом ПКМ на откате (ГД-решения 2026-11-25/4–/6): в точку или к врагу. Без приказа — и пока
+    /// приказ не открыт деревом — герой сам идёт к ближайшим и бьёт АА; так же его водит бот-баланс, приказов он не
+    /// отдаёт. Откат — правило героя, а не ввода: ему подчинится и ИИ ленивого режима.
+    ///
     /// Все атаки — снаряды: у героя короткий удар с отбросом, у мили — короткий быстрый снаряд, у дальника —
     /// навес, точка падения которого ведёт героя до удара (ГД-решение 2026-11-22/13). Уклонение бросается на
     /// любой снаряд, летящий в героя, один раз; удача — промах, снаряд летит дальше.
@@ -31,6 +35,7 @@ namespace ShapesBattler.Sim.Kinetic
         private readonly KineticRules _baseRules;
         private KineticRules _rules;
         private KineticSkillSet _skills = KineticSkillSet.All;
+        private bool _orders = true;
         private float _goldMultiplier = 1f;
         private KineticLevelScale _scale = KineticLevelScale.One;
         private int _deployed;
@@ -111,6 +116,9 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Открытые навыки текущей попытки.</summary>
         public KineticSkillSet Skills => _skills;
 
+        /// <summary>Открыт ли приказ ПКМ в этой попытке.</summary>
+        public bool Orders => _orders;
+
         /// <summary>Чем кончилась попытка; <see cref="BattleOutcome.None"/>, пока бой идёт. После исхода тики не идут.</summary>
         public BattleOutcome Outcome { get; private set; }
 
@@ -160,6 +168,7 @@ namespace ShapesBattler.Sim.Kinetic
 
             _rules = loadout.Rules;
             _skills = loadout.Skills;
+            _orders = loadout.Orders;
             _goldMultiplier = loadout.GoldMultiplier;
             _scale = scale;
             _deployed = army.Length;
@@ -190,6 +199,7 @@ namespace ShapesBattler.Sim.Kinetic
                 Hp = _rules.HeroMaxHp,
                 Shield = _rules.HeroMaxShield,
                 Mana = _rules.HeroMaxMana,
+                OrderTarget = -1,
             };
 
             _shots.Clear();
@@ -199,6 +209,35 @@ namespace ShapesBattler.Sim.Kinetic
             Kills = 0;
             Gold = 0d;
             Outcome = BattleOutcome.None;
+        }
+
+        /// <summary>
+        /// Приказ ПКМ в точку арены (ГД-решения 2026-11-25/4–/6): стоит в ней враг (с запасом
+        /// <see cref="KineticRules.OrderPickRadius"/> вокруг тела) — идти к нему и бить, иначе идти в точку. Точка за
+        /// краем арены прижимается к краю. Возвращает, принят ли приказ: на откате, закрытый деревом, у мёртвого героя и
+        /// после исхода — нет, и клик пропадает, а не ждёт отката.
+        /// </summary>
+        public bool TryOrder(float2 point)
+        {
+            if (!_orders || !_hero.Alive || Outcome != BattleOutcome.None || _hero.OrderCooldown > 0f) return false;
+
+            int target = FindOrderTarget(point);
+            if (target >= 0)
+            {
+                _hero.Order = HeroOrder.Attack;
+                _hero.OrderTarget = target;
+            }
+            else
+            {
+                float limit = _rules.ArenaRadius - _rules.HeroRadius;
+                float radius = math.length(point);
+                _hero.Order = HeroOrder.Move;
+                _hero.OrderPoint = radius > limit ? point * (limit / radius) : point;
+                _hero.OrderTarget = -1;
+            }
+
+            _hero.OrderCooldown = _rules.OrderCooldown;
+            return true;
         }
 
         /// <summary>Делает <paramref name="ticks"/> тиков; события копятся за все.</summary>
@@ -253,6 +292,7 @@ namespace ShapesBattler.Sim.Kinetic
 
             if (_hero.Alive)
             {
+                _hero.OrderCooldown = math.max(0f, _hero.OrderCooldown - dt);
                 MoveHero(sense, dt);
                 Punch(sense, dt);
 
@@ -292,17 +332,37 @@ namespace ShapesBattler.Sim.Kinetic
             else if (_deployed > 0 && _crowd.Count == 0) Outcome = BattleOutcome.Victory;
         }
 
-        /// <summary>Герой идёт на ближайшего врага, пока не встанет на дистанцию удара, и не влезает в тела.</summary>
+        /// <summary>
+        /// Герой идёт по приказу — в точку или к цели до дистанции удара, — а без приказа к ближайшему врагу; в тела не
+        /// влезает. Приказ в точку кончается, когда герой в неё пришёл.
+        /// </summary>
         private void MoveHero(HeroSense sense, float dt)
         {
             float2 step = float2.zero;
-            if (sense.NearestIndex >= 0)
+            switch (_hero.Order)
             {
-                float2 toNearest = _crowd.Current[sense.NearestIndex].Position - _hero.Position;
-                float distance = math.length(toNearest);
-                if (distance > 1e-5f) _hero.Facing = toNearest / distance;
-                if (distance > _rules.PunchReach)
-                    step = _hero.Facing * math.min(_rules.HeroSpeed * dt, distance - _rules.PunchReach);
+                case HeroOrder.Move:
+                {
+                    float2 toPoint = _hero.OrderPoint - _hero.Position;
+                    float distance = math.length(toPoint);
+                    float reach = _rules.HeroSpeed * dt;
+                    if (distance > 1e-5f)
+                    {
+                        _hero.Facing = toPoint / distance;
+                        step = _hero.Facing * math.min(reach, distance);
+                    }
+
+                    if (distance <= reach) _hero.Order = HeroOrder.None;
+                    break;
+                }
+
+                case HeroOrder.Attack:
+                    step = Approach(_crowd.Current[_hero.OrderTarget].Position, dt);
+                    break;
+
+                default:
+                    if (sense.NearestIndex >= 0) step = Approach(_crowd.Current[sense.NearestIndex].Position, dt);
+                    break;
             }
 
             float2 position = _hero.Position + step + sense.Overlap;
@@ -312,14 +372,44 @@ namespace ShapesBattler.Sim.Kinetic
             _hero.Position = position;
         }
 
-        /// <summary>Удар: короткий быстрый снаряд в ближайшего, как только готов и цель на дистанции удара.</summary>
+        /// <summary>Поворачивает героя к <paramref name="target"/> и даёт шаг к нему, пока тот дальше дистанции удара.</summary>
+        private float2 Approach(float2 target, float dt)
+        {
+            float2 toTarget = target - _hero.Position;
+            float distance = math.length(toTarget);
+            if (distance > 1e-5f) _hero.Facing = toTarget / distance;
+            return distance > _rules.PunchReach ? _hero.Facing * math.min(_rules.HeroSpeed * dt, distance - _rules.PunchReach) : float2.zero;
+        }
+
+        /// <summary>
+        /// Удар: короткий быстрый снаряд, как только готов и цель на дистанции удара. Цель — враг приказа, если он на
+        /// дистанции, иначе ближайший: на ходу в точку герой тоже бьёт (ГД-решение 2026-11-25/6).
+        /// </summary>
         private void Punch(HeroSense sense, float dt)
         {
             _hero.PunchCooldown = math.max(0f, _hero.PunchCooldown - dt);
-            if (_hero.PunchCooldown > 0f || sense.NearestIndex < 0 || sense.NearestDistance > _rules.PunchReach + 0.5f) return;
+            if (_hero.PunchCooldown > 0f) return;
+
+            int target = sense.NearestIndex;
+            float distance = sense.NearestDistance;
+            if (_hero.Order == HeroOrder.Attack)
+            {
+                float toOrdered = math.distance(_crowd.Current[_hero.OrderTarget].Position, _hero.Position);
+                if (toOrdered <= _rules.PunchReach + 0.5f)
+                {
+                    target = _hero.OrderTarget;
+                    distance = toOrdered;
+                }
+            }
+
+            if (target < 0 || distance > _rules.PunchReach + 0.5f) return;
 
             _hero.PunchCooldown = _rules.PunchInterval;
-            float2 direction = _hero.Facing;
+
+            // Без приказа герой уже смотрит на ближайшего; по приказу он смотрит, куда идёт, а бьёт в цель.
+            float2 direction = _hero.Order == HeroOrder.None
+                ? _hero.Facing
+                : math.normalizesafe(_crowd.Current[target].Position - _hero.Position, _hero.Facing);
             _shots.Add(new KineticShot
             {
                 Kind = ShotKind.Punch,
@@ -647,7 +737,36 @@ namespace ShapesBattler.Sim.Kinetic
 
                 int moved = _crowd.RemoveSwapBack(i);
                 _enemies[i] = _enemies[moved];
+
+                // Цель приказа ходит за своим индексом: убита — приказ кончился, переехала на место убитого — следом.
+                if (_hero.OrderTarget == i)
+                {
+                    _hero.Order = HeroOrder.None;
+                    _hero.OrderTarget = -1;
+                }
+                else if (_hero.OrderTarget == moved)
+                {
+                    _hero.OrderTarget = i;
+                }
             }
+        }
+
+        /// <summary>Ближайший к <paramref name="point"/> враг, чьё тело с запасом накрывает точку; −1 — такого нет.</summary>
+        private int FindOrderTarget(float2 point)
+        {
+            int best = -1;
+            float bestDistance = float.MaxValue;
+            NativeArray<CrowdAgent> agents = _crowd.Current;
+            for (int i = 0; i < _crowd.Count; i++)
+            {
+                float distance = math.distance(agents[i].Position, point);
+                if (distance > _crowd.Kinds[agents[i].Kind].BodyRadius + _rules.OrderPickRadius || distance >= bestDistance) continue;
+
+                best = i;
+                bestDistance = distance;
+            }
+
+            return best;
         }
 
         private void Emit(KineticEventKind kind, float2 position, float2 direction, float value)

@@ -65,6 +65,8 @@ namespace ShapesBattler.Meta
                 case UpgradeStat.TelekinesisRadius:
                 case UpgradeStat.TelekinesisCooldown:
                 case UpgradeStat.ReturnDamage:
+                case UpgradeStat.OrderUnlock:
+                case UpgradeStat.OrderCooldown:
                     return true;
                 default:
                     return false;
@@ -179,6 +181,12 @@ namespace ShapesBattler.Meta
                     break;
                 case UpgradeStat.ReturnDamage:
                     skills.ReturnDamageMultiplier += value;
+                    break;
+                case UpgradeStat.OrderUnlock:
+                    loadout.Orders = true;
+                    break;
+                case UpgradeStat.OrderCooldown:
+                    rules.OrderCooldown -= value;
                     break;
                 default:
                     throw new NotSupportedException($"'{node.Id}' is buyable, but the battle does not read {stat} yet: mark it coming soon.");

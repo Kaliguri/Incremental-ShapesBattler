@@ -248,7 +248,11 @@ namespace ShapesBattler.Presentation.Game
                 case UpgradeStat.FlowUnlock:
                 case UpgradeStat.TelekinesisUnlock:
                 case UpgradeStat.Planned:
+                case UpgradeStat.OrderUnlock:
                     return string.Empty;
+
+                case UpgradeStat.OrderCooldown:
+                    return "−" + value.ToString("0.##", CultureInfo.InvariantCulture);
 
                 case UpgradeStat.FireballCooldown:
                 case UpgradeStat.ConeCooldown:

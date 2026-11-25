@@ -245,6 +245,12 @@ namespace ShapesBattler.Content
 
         [SerializeField] private float _heroRadius = 0.4f;
         [SerializeField] private float _heroSpeed = 2.5f;
+
+        [Tooltip("Откат приказа ПКМ без прокачки, с (ГД-решение 2026-11-25/5): дерево срезает его до 4 с.")]
+        [SerializeField] private float _orderCooldown = 7f;
+
+        [Tooltip("Запас вокруг тела врага, м: ПКМ ближе этого к телу выбирает врага целью, а не точку на земле.")]
+        [SerializeField] private float _orderPickRadius = 0.8f;
         [SerializeField] private float _heroMaxHp = 300f;
         [Range(0f, 1f)] [SerializeField] private float _dodgeChance = 0.15f;
 
@@ -442,6 +448,8 @@ namespace ShapesBattler.Content
             ArenaRadius = arenaRadius,
             HeroRadius = _heroRadius,
             HeroSpeed = _heroSpeed,
+            OrderCooldown = _orderCooldown,
+            OrderPickRadius = _orderPickRadius,
             HeroMaxHp = _heroMaxHp,
             HeroMaxShield = _heroMaxShield,
             ShieldRegen = _shieldRegen,

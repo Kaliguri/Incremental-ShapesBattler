@@ -147,8 +147,9 @@ namespace ShapesBattler.Presentation.Kinetic
             AddHotkey(hot, "TAB", "SPEED");
             AddHotkey(hot, "1-4", "SKILLS");
             AddHotkey(hot, "WASD", "CAMERA");
-            AddHotkey(hot, "RMB", "ORBIT");
-            AddHotkey(hot, "WHEEL / MMB", "ZOOM");
+            AddHotkey(hot, "RMB", "MOVE");
+            AddHotkey(hot, "MMB", "ORBIT");
+            AddHotkey(hot, "WHEEL", "ZOOM");
 
             _banner = new VisualElement { name = "banner" };
             _banner.AddToClassList("kinetic-banner");

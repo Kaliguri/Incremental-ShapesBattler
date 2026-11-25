@@ -141,8 +141,33 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Секунд до следующего удара.</summary>
         public float PunchCooldown;
 
+        /// <summary>Чем занят по приказу ПКМ; без приказа идёт к ближайшим.</summary>
+        public HeroOrder Order;
+
+        /// <summary>Куда идёт по приказу <see cref="HeroOrder.Move"/>.</summary>
+        public float2 OrderPoint;
+
+        /// <summary>Индекс толпы цели приказа <see cref="HeroOrder.Attack"/>; −1 — цели нет.</summary>
+        public int OrderTarget;
+
+        /// <summary>Секунд до следующего приказа.</summary>
+        public float OrderCooldown;
+
         /// <summary>Жив ли. Бессмертный не умирает: HP не опускается ниже единицы.</summary>
         public bool Alive => Hp > 0f;
+    }
+
+    /// <summary>Приказ ПКМ, которым занят герой (ГД-решения 2026-11-25/4–/6).</summary>
+    public enum HeroOrder : byte
+    {
+        /// <summary>Приказа нет: герой сам идёт к ближайшим и бьёт АА.</summary>
+        None = 0,
+
+        /// <summary>Идёт в точку и по пути бьёт АА ближайших; в точке приказ кончается.</summary>
+        Move = 1,
+
+        /// <summary>Идёт к выбранному врагу и бьёт его; со смертью цели приказ кончается.</summary>
+        Attack = 2,
     }
 
     /// <summary>Чей снаряд и как летит.</summary>

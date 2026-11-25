@@ -20,8 +20,8 @@ namespace ShapesBattler.Presentation.Kinetic
     /// Стенд — фаза 7 роадмапа: проверка ощущения кинетика на физике толпы; после фазы 8 — полигон рядом с игрой. Бой
     /// стартует картиной «один против армии» (ГД-решение 2026-11-23/13): армия стоит строем, бой на паузе, пока игрок
     /// не нажмёт пробел. Скорость игры — <c>Tab</c> по кругу и кнопки панели: цифры заняты навыками (ГД-решение
-    /// 2026-11-23/6). Показ, ввод навыков и камера — общие с игрой (<see cref="KineticArena"/>,
-    /// <see cref="KineticCastInput"/>, <see cref="KineticCameraRig"/>).
+    /// 2026-11-23/6). Показ, ввод навыков и приказа ПКМ и камера — общие с игрой (<see cref="KineticArena"/>,
+    /// <see cref="KineticCastInput"/>, <see cref="KineticOrderInput"/>, <see cref="KineticCameraRig"/>).
     ///
     /// Скорость игры доходит до сима только числом тиков от <see cref="FixedTickClock"/>; время берётся
     /// немасштабированное.
@@ -41,6 +41,7 @@ namespace ShapesBattler.Presentation.Kinetic
         private KineticArena _arena;
         private KineticCameraRig _camera;
         private KineticCastInput _cast;
+        private KineticOrderInput _order;
         private FixedTickClock _clock;
         private ArmyFormation _formation;
         private float2 _armyCenter;
@@ -74,6 +75,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _camera = new KineticCameraRig(_config, _scene);
             _camera.ApplyWorld(arenaRadius);
             _cast = new KineticCastInput();
+            _order = new KineticOrderInput();
             _cast.SetMode((CastMode)_config.DefaultCastModeIndex);
             _clock = new FixedTickClock(SimTime.TickRate, _config.MaxTicksPerFrameAtX1);
 
@@ -99,6 +101,7 @@ namespace ShapesBattler.Presentation.Kinetic
             Mouse mouse = Mouse.current;
             bool overHud = mouse != null && _hud.IsPointerOverHud(mouse.position.ReadValue());
             _cast.Read(_sim, live, _scene.Camera, overHud);
+            _order.Read(_sim, live, _scene.Camera, overHud, (float)delta);
             int ticks = _paused ? 0 : _clock.Advance(delta, _speed);
 
             _stopwatch.Restart();
@@ -114,7 +117,7 @@ namespace ShapesBattler.Presentation.Kinetic
             float gameDelta = _paused ? 0f : (float)delta * _speed.TickMultiplier();
             _stopwatch.Restart();
             float2? cursor = KineticCastInput.TryCursorOnGround(_scene.Camera, out float2 point) ? point : (float2?)null;
-            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast.Armed : -1, cursor);
+            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast.Armed : -1, cursor, _order.Click);
             ShowSkills();
             double renderMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
@@ -146,6 +149,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _speedKey?.Dispose();
             _cancelKey?.Dispose();
             _cast?.Dispose();
+            _order?.Dispose();
             _arena?.Dispose();
             _sim?.Dispose();
         }
@@ -234,6 +238,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _fightStarted = false;
             _clock.Reset();
             _cast.Reset();
+            _order.Reset();
             _arena.Clear();
             _hud.ShowBanner($"One against {count:N0}", "SPACE", "FIGHT");
             ShowSelection();

@@ -20,7 +20,9 @@ namespace ShapesBattler.Presentation.Kinetic
     /// <remarks>
     /// Эффекты навыков из фигур (ГД-решение 2026-11-23/10, вариант «А»): волна Кулака ветра — полупрозрачный брусок,
     /// вихрь — куча крутящихся кубиков, Поток ветра — кольцо-стенка вокруг героя, Телекинез — кольцо, расходящееся от
-    /// героя. Вид толпы — тип и ступень из <see cref="IKineticArmyLook"/>: стенд и игра держат разные ступени, а
+    /// героя. Приказ ПКМ (ГД-решения 2026-11-25/4–/6) — кольцо на точке или вокруг выбранного врага; откат приказа —
+    /// диск под героем, который растёт до кольца, пока приказ не готов; клик — сжимающееся кольцо, на откате — цвета
+    /// вражеских снарядов. Вид толпы — тип и ступень из <see cref="IKineticArmyLook"/>: стенд и игра держат разные ступени, а
     /// рисует их один показ.
     /// </remarks>
     public sealed class KineticArena : IDisposable
@@ -104,9 +106,9 @@ namespace ShapesBattler.Presentation.Kinetic
         /// <summary>
         /// Рисует кадр. <paramref name="alpha"/> — доля между прошлым и текущим тиком; <paramref name="gameDt"/> —
         /// игровое время кадра (на паузе ноль). <paramref name="armed"/> — взведённый навык для прицела, −1 — нет;
-        /// <paramref name="cursor"/> — точка под курсором, если она есть.
+        /// <paramref name="cursor"/> — точка под курсором, если она есть; <paramref name="click"/> — последний ПКМ.
         /// </summary>
-        public void Draw(KineticSim sim, float alpha, float realDt, float gameDt, int armed, float2? cursor)
+        public void Draw(KineticSim sim, float alpha, float realDt, float gameDt, int armed, float2? cursor, OrderClick? click)
         {
             CrowdSim crowd = sim.Crowd;
             new SquashJob
@@ -124,6 +126,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _vortexSpin += gameDt;
             DrawSkills(sim, alpha);
             if (armed >= 0 && cursor.HasValue) DrawAim(sim, (KineticSkill)armed, cursor.Value, alpha);
+            DrawOrder(sim, alpha, click);
             _bursts.Draw(_view, gameDt);
             _debris.Draw(gameDt);
             _view.Draw();
@@ -260,6 +263,49 @@ namespace ShapesBattler.Presentation.Kinetic
                     AimRing(hero, rules.TelekinesisRadius, line);
                     break;
             }
+        }
+
+        /// <summary>Куда идёт приказ, сколько до готовности следующего и отметка последнего клика.</summary>
+        private void DrawOrder(KineticSim sim, float alpha, OrderClick? click)
+        {
+            KineticTheme theme = _feel.Theme;
+            KineticHero hero = sim.Hero;
+            Color mark = KineticView.WithAlpha(theme.HeroAccent, 0.6f);
+            if (hero.Alive && hero.Order == HeroOrder.Move)
+            {
+                OrderRing(hero.OrderPoint, sim.Rules.HeroRadius * 1.5f, mark);
+            }
+            else if (hero.Alive && hero.Order == HeroOrder.Attack)
+            {
+                CrowdSim crowd = sim.Crowd;
+                CrowdAgent target = crowd.Current[hero.OrderTarget];
+                float2 at = math.lerp(crowd.Previous[hero.OrderTarget].Position, target.Position, alpha);
+                OrderRing(at, crowd.Kinds[target.Kind].BodyRadius + 0.3f, mark);
+            }
+
+            if (sim.Orders && hero.Alive && hero.OrderCooldown > 0f)
+            {
+                float2 at = math.lerp(hero.PreviousPosition, hero.Position, alpha);
+                float size = sim.Rules.HeroRadius * 4f;
+                float ready = 1f - math.saturate(hero.OrderCooldown / sim.Rules.OrderCooldown);
+                var ground = new Vector3(at.x, 0.03f, at.y);
+                _view.Rings.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(size, 1f, size)), KineticView.WithAlpha(theme.HeroAccent, 0.35f));
+                _view.Discs.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(size * ready, 1f, size * ready)),
+                    KineticView.WithAlpha(theme.HeroAccent, 0.18f));
+            }
+
+            if (!click.HasValue) return;
+
+            OrderClick last = click.Value;
+            float life = math.saturate(last.Age / KineticOrderInput.ClickShowSeconds);
+            Color color = last.Accepted ? theme.HeroAccent : theme.EnemyShot;
+            OrderRing(last.Point, math.lerp(1.2f, 0.3f, life), KineticView.WithAlpha(color, 0.9f * (1f - life)));
+        }
+
+        private void OrderRing(float2 at, float radius, Color color)
+        {
+            var size = new Vector3(radius * 2f, 1f, radius * 2f);
+            _view.Rings.Add(Matrix4x4.TRS(new Vector3(at.x, 0.045f, at.y), Quaternion.identity, size), color);
         }
 
         private void AimRing(float2 at, float radius, Color color)

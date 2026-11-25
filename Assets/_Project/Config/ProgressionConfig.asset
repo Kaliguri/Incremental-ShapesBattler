@@ -1258,8 +1258,8 @@ MonoBehaviour:
     _kind: 1
     _stage: 0
     _icon: {fileID: 2800000, guid: 36637ed4daedba54f8fff3e55672250c, type: 3}
-    _stat: 53
-    _comingSoon: 1
+    _stat: 54
+    _comingSoon: 0
     _hasMedia: 0
     _levels:
     - _cost: 120
@@ -1288,8 +1288,8 @@ MonoBehaviour:
     _kind: 0
     _stage: 1
     _icon: {fileID: 2800000, guid: 9a6205a568865404d8643a18b7504ef4, type: 3}
-    _stat: 53
-    _comingSoon: 1
+    _stat: 55
+    _comingSoon: 0
     _hasMedia: 0
     _levels:
     - _cost: 2500

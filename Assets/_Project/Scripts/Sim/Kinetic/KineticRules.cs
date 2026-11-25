@@ -21,6 +21,15 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Скорость бега героя, м/с.</summary>
         public float HeroSpeed;
 
+        /// <summary>
+        /// Откат приказа ПКМ, с (ГД-решение 2026-11-25/5): 7 без прокачки, деревом до 4. Им уклоняются или выбирают цель,
+        /// но не уворачиваются от каждого залпа.
+        /// </summary>
+        public float OrderCooldown;
+
+        /// <summary>Запас вокруг тела врага, м, в котором ПКМ выбирает его целью, а не точку на земле.</summary>
+        public float OrderPickRadius;
+
         /// <summary>HP героя — крайний ресурс под щитом, не восстанавливается.</summary>
         public float HeroMaxHp;
 
@@ -104,6 +113,8 @@ namespace ShapesBattler.Sim.Kinetic
             Positive(ArenaRadius, nameof(ArenaRadius));
             Positive(HeroRadius, nameof(HeroRadius));
             Positive(HeroSpeed, nameof(HeroSpeed));
+            Positive(OrderCooldown, nameof(OrderCooldown));
+            NonNegative(OrderPickRadius, nameof(OrderPickRadius));
             Positive(HeroMaxHp, nameof(HeroMaxHp));
             NonNegative(HeroMaxShield, nameof(HeroMaxShield));
             NonNegative(ShieldRegen, nameof(ShieldRegen));

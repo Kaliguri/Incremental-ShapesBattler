@@ -26,17 +26,14 @@ namespace ShapesBattler.Presentation.Kinetic
     }
 
     /// <summary>
-    /// Камера боя кинетика (ГД-решения 2026-11-23/14, /19): идёт за героем почти сверху; WASD сдвигает её по земле
-    /// относительно её же поворота, ПКМ с протяжкой крутит вокруг героя и меняет наклон, колесо и СКМ с протяжкой —
-    /// зум. До боя держит в кадре героя и армию. Общая у стенда и игры.
+    /// Камера боя кинетика (ГД-решения 2026-11-23/14, 2026-11-24/2, 2026-11-25/4): смотрит почти сверху; WASD сдвигает
+    /// её по земле относительно её же поворота, СКМ с протяжкой крутит вокруг точки кадра и меняет наклон, колесо — зум.
+    /// ПКМ не трогает: им игрок водит героя. До боя держит в кадре героя и армию. Общая у стенда и игры.
     /// </summary>
     public sealed class KineticCameraRig
     {
-        /// <summary>Градусов поворота на пиксель протяжки ПКМ.</summary>
+        /// <summary>Градусов поворота на пиксель протяжки СКМ.</summary>
         private const float OrbitDegreesPerPixel = 0.25f;
-
-        /// <summary>Во сколько раз меняется зум на пиксель протяжки СКМ.</summary>
-        private const float ZoomPerPixel = 1.006f;
 
         /// <summary>Скорость перемещения камеры на WASD в долях дистанции камеры в секунду.</summary>
         private const float PanShare = 0.6f;
@@ -139,13 +136,12 @@ namespace ShapesBattler.Presentation.Kinetic
                 if (math.abs(scroll) > 0.01f) _zoom *= math.pow(0.9f, math.sign(scroll));
 
                 Vector2 drag = mouse.delta.ReadValue();
-                if (mouse.rightButton.isPressed)
+                if (mouse.middleButton.isPressed)
                 {
                     _yaw += drag.x * OrbitDegreesPerPixel;
                     _pitch = math.clamp(_pitch - drag.y * OrbitDegreesPerPixel, MinPitch, MaxPitch);
                 }
 
-                if (mouse.middleButton.isPressed) _zoom *= math.pow(ZoomPerPixel, -drag.y);
                 _zoom = math.clamp(_zoom, _feel.ZoomRange.x, _feel.ZoomRange.y);
             }
 

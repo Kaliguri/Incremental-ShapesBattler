@@ -21,7 +21,8 @@ namespace ShapesBattler.Presentation.Battle
     /// </summary>
     /// <remarks>
     /// Бой — ГД-решения 2026-11-23/2, /6, /12, /13, /19 и 2026-11-24/1: армия уровня стоит строем с первого кадра,
-    /// бой ждёт пробела (чип `SPACE Fight` хоткей-бара, ГД-решение 2026-11-24/3); автобой героя, навыки <c>1–4</c> прожимает игрок по курсору в режиме из настроек. Скорость
+    /// бой ждёт пробела (чип `SPACE Fight` хоткей-бара, ГД-решение 2026-11-24/3); навыки <c>1–4</c> прожимает игрок по курсору в режиме из настроек. Героя
+    /// водит ПКМ на откате, без приказа он сам идёт к ближайшим (ГД-решения 2026-11-25/4–/6). Скорость
     /// игры — <c>Tab</c> по кругу и кнопки HUD, пауза — пробел: цифры заняты навыками. Камера свободная: стоит на
     /// кадре «один против армии» и за героем не ходит, ведёт её игрок (ГД-решение 2026-11-24/2).
     ///
@@ -47,6 +48,7 @@ namespace ShapesBattler.Presentation.Battle
         private KineticArena _arena;
         private KineticCameraRig _camera;
         private KineticCastInput _cast;
+        private KineticOrderInput _order;
         private FixedTickClock _clock;
         private InputAction _pauseKey;
         private InputAction _speedKey;
@@ -101,6 +103,7 @@ namespace ShapesBattler.Presentation.Battle
             _camera = new KineticCameraRig(_config.Arena, _scene);
             _camera.ApplyWorld(arenaRadius);
             _cast = new KineticCastInput();
+            _order = new KineticOrderInput();
             _clock = new FixedTickClock(SimTime.TickRate, _config.Arena.MaxTicksPerFrameAtX1);
 
             _hud.SpeedCycled += CycleSpeed;
@@ -154,6 +157,7 @@ namespace ShapesBattler.Presentation.Battle
 
             _clock.Reset();
             _cast.Reset();
+            _order.Reset();
             _started = false;
             _paused = true;
             _held = false;
@@ -194,6 +198,7 @@ namespace ShapesBattler.Presentation.Battle
             Mouse mouse = Mouse.current;
             bool overHud = mouse != null && _hud.IsPointerOverHud(mouse.position.ReadValue());
             _cast.Read(_sim, live, _scene.Camera, overHud);
+            _order.Read(_sim, live, _scene.Camera, overHud, (float)delta);
 
             int ticks = live ? _clock.Advance(delta, _speed) : 0;
             if (ticks > 0)
@@ -208,7 +213,7 @@ namespace ShapesBattler.Presentation.Battle
             float alpha = live ? _clock.Alpha : 1f;
             float gameDelta = frozen ? 0f : (float)delta * _speed.TickMultiplier();
             float2? cursor = live && KineticCastInput.TryCursorOnGround(_scene.Camera, out float2 point) ? point : (float2?)null;
-            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast.Armed : -1, cursor);
+            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast.Armed : -1, cursor, _order.Click);
             _numbers.Tick(gameDelta);
 
             // Камера свободная (ГД-решение 2026-11-24/2): кадр «один против армии» стоит, героя она не ведёт — игрок
@@ -245,6 +250,7 @@ namespace ShapesBattler.Presentation.Battle
             _pauseKey?.Dispose();
             _speedKey?.Dispose();
             _cast?.Dispose();
+            _order?.Dispose();
             _arena?.Dispose();
             _sim?.Dispose();
         }
