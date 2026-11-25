@@ -387,19 +387,20 @@
     flex-shrink: 0;
 }
 
-/* Плитка узла по рефу We March as One (ГД-решение 2026-11-24/4): некупленный узел — светлая плитка с тёмным глифом и
-   ценой под ней, купленный — тёмная плитка с белым глифом и акцентной рамкой. Читается без наведения
-   (2026-11-25/1, refs/skill-trees): счётчик «2/5» в углу, галочка только у вкачанного до конца (он же красит глиф
-   акцентом), по карману — акцентная рамка-ореол и акцентный ценник, не хватает — красный ценник, на шаг дальше —
-   замочек. Нижняя грань толще — плитка «стоит» на холсте, нажатая — утапливается. */
+/* Плитка узла (ГД-решения 2026-11-24/4, 2026-11-25/1, /2 — вариант A мокапа «яркость растёт с прогрессом»). Четыре
+   состояния: не по карману — тёмная плитка, серый глиф, серая рамка; по карману — белый глиф, янтарная рамка и
+   дышащий ореол; вкачано целиком — плитка янтарная, глиф тёмный, галочка; замочек — сплошной тёмный квадрат с замком,
+   связи уходят под него. Частично купленный узел своего цвета не имеет: прогресс — на плашке «2/5» над углом, она же
+   не даёт цифрам слипаться с глифом. Ценник — тёмная плашка, сумма янтарём или серым, без красного. Нижняя грань
+   толще — плитка «стоит» на холсте, нажатая — утапливается. */
 .tree-node {
     position: absolute;
     align-items: center;
     justify-content: center;
-    background-color: var(--tile-open);
+    background-color: var(--tile);
     border-width: 2px;
     border-bottom-width: 5px;
-    border-color: var(--tile-open-edge);
+    border-color: var(--line);
     border-radius: 3px;
 }
 
@@ -409,13 +410,11 @@
     border-radius: 4px;
 }
 
-/* Глиф опущен на высоту счётчика «2/5», чтобы цифры в углу его не перекрывали. */
 .tree-node__glyph {
-    width: 50%;
-    height: 50%;
-    margin-top: 10px;
+    width: 56%;
+    height: 56%;
     -unity-background-scale-mode: scale-to-fit;
-    -unity-background-image-tint-color: var(--tile-open-glyph);
+    -unity-background-image-tint-color: var(--text-dim);
 }
 
 .tree-node__glow {
@@ -428,10 +427,6 @@
     border-color: var(--accent);
     border-radius: 6px;
     display: none;
-}
-
-.tree-node--affordable .tree-node__glow {
-    display: flex;
 }
 
 /* Кольцо-вспышка покупки: растёт и гаснет твином (TreeScreen.PlayPurchase). */
@@ -448,11 +443,16 @@
 
 .tree-node__counter {
     position: absolute;
-    left: 4px;
-    top: 1px;
-    font-size: 13px;
+    left: -7px;
+    top: -11px;
+    padding: 0 5px;
+    font-size: 12px;
     -unity-font-style: bold;
-    color: var(--tile-open-glyph);
+    color: var(--text-dim);
+    background-color: var(--tile);
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 3px;
 }
 
 .tree-node__check {
@@ -463,14 +463,16 @@
     height: 20px;
     align-items: center;
     justify-content: center;
-    background-color: var(--accent);
+    background-color: var(--tile);
+    border-width: 2px;
+    border-color: var(--accent);
     border-radius: 10px;
 }
 
 .tree-node__check .shape-icon {
-    width: 12px;
-    height: 12px;
-    --icon-color: var(--accent-text);
+    width: 11px;
+    height: 11px;
+    --icon-color: var(--accent);
 }
 
 .tree-node__price {
@@ -483,6 +485,8 @@
     align-items: center;
     padding: 1px 7px;
     background-color: var(--tile);
+    border-width: 1px;
+    border-color: var(--line);
     border-radius: 3px;
 }
 
@@ -490,84 +494,72 @@
     width: 8px;
     height: 8px;
     margin-right: 5px;
-    --icon-color: var(--accent);
+    --icon-color: var(--text-dim);
 }
 
 .tree-node__price-text {
     font-size: 13px;
     letter-spacing: 1px;
-    color: var(--tile-glyph);
+    color: var(--text-dim);
 }
 
-.tree-node--owned {
-    background-color: var(--tile);
+/* По карману: белый глиф, янтарная рамка, ореол и янтарная сумма. */
+.tree-node--affordable {
     border-color: var(--accent);
 }
 
-.tree-node--owned .tree-node__glyph {
+.tree-node--affordable .tree-node__glyph {
     -unity-background-image-tint-color: var(--tile-glyph);
 }
 
+.tree-node--affordable .tree-node__glow {
+    display: flex;
+}
+
+.tree-node--affordable .tree-node__price .shape-icon {
+    --icon-color: var(--accent);
+}
+
+.tree-node--affordable .tree-node__price-text {
+    color: var(--accent);
+}
+
+/* Купленный уровень — янтарная плашка счётчика; сама плитка цвет не меняет. */
 .tree-node--owned .tree-node__counter {
-    color: var(--tile-glyph);
+    color: var(--accent-text);
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* Вкачано целиком: плитка янтарная, глиф тёмный. */
+.tree-node--maxed {
+    background-color: var(--accent);
+    border-color: var(--accent);
 }
 
 .tree-node--maxed .tree-node__glyph {
-    -unity-background-image-tint-color: var(--accent);
+    -unity-background-image-tint-color: var(--accent-text);
 }
 
 .tree-node--maxed .tree-node__counter {
     color: var(--accent);
+    background-color: var(--tile);
 }
 
-/* Корень «прокачан» с самого начала, но это герой, а не завершённая ветка: глиф остаётся белым. */
+/* Корень «вкачан» с самого начала, но это герой, а не завершённая ветка: тёмная плитка, белый глиф, янтарная рамка. */
+.tree-node--root {
+    background-color: var(--tile);
+}
+
 .tree-node--root .tree-node__glyph {
     width: 62%;
     height: 62%;
-    margin-top: 0;
     -unity-background-image-tint-color: var(--tile-glyph);
 }
 
-.tree-node--affordable .tree-node__price {
-    background-color: var(--accent);
-}
-
-.tree-node--affordable .tree-node__price .shape-icon {
-    --icon-color: var(--accent-text);
-}
-
-.tree-node--affordable .tree-node__price-text {
-    color: var(--accent-text);
-}
-
-.tree-node--expensive .tree-node__price {
-    background-color: var(--danger);
-}
-
-.tree-node--expensive .tree-node__price .shape-icon {
-    --icon-color: var(--on-image);
-}
-
-.tree-node--expensive .tree-node__price-text {
-    color: var(--on-image);
-}
-
-.tree-node--expensive {
-    opacity: 0.75;
-}
-
-.tree-node--owned.tree-node--expensive {
-    opacity: 1;
-}
-
-.tree-node--locked,
-.tree-node--soon {
-    opacity: 0.45;
-}
-
-/* Замочек: контур без заливки и замок вместо глифа узла — видно, что ветка идёт дальше, но не что в ней. */
+/* Замочек: сплошной — связи за ним не видны; замок вместо глифа узла. */
 .tree-node--sealed {
-    background-color: rgba(0, 0, 0, 0);
+    background-color: var(--bg);
     border-width: 2px;
     border-color: var(--line);
 }
@@ -575,7 +567,6 @@
 .tree-node--sealed .tree-node__glyph {
     width: 38%;
     height: 38%;
-    margin-top: 0;
     background-image: url("../../Art/UI/GameIcons/padlock.png");
     -unity-background-image-tint-color: var(--line);
 }

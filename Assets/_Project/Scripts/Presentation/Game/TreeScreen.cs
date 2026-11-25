@@ -14,11 +14,12 @@ namespace ShapesBattler.Presentation.Game
     /// валюты, инфа узла — тултип у курсора, покупка — клик по узлу, снизу хоткеи и «Вернуться».
     /// </summary>
     /// <remarks>
-    /// Замысел — <c>gdd/40-progression/upgrade-tree.md</c> §«Холст»: плитка с белым глифом и римской цифрой уровня,
-    /// цена под некупленным, связи купленного пути горят акцентом, корень крупнее — по рефу We March as One (ГД-решение
-    /// 2026-11-24/4). Читается без наведения (ГД-решение 2026-11-25/1, рефы <c>refs/skill-trees</c>): счётчик «2/5» в
-    /// углу, галочка только у вкачанного до конца, по карману — акцентная рамка, не хватает — красный ценник. Видны
-    /// купленные узлы и их дети, на шаг дальше — замочки (<see cref="Progression.Visibility"/>). Вид — страница «3 Дерево» вайрфреймов: покупка сразу и без отката, «Вернуться» вместо
+    /// Замысел — <c>gdd/40-progression/upgrade-tree.md</c> §«Холст»: плитка с глифом, связи купленного пути горят
+    /// акцентом, корень крупнее — по рефу We March as One (ГД-решение 2026-11-24/4). Читается без наведения (ГД-решения
+    /// 2026-11-25/1, /2, рефы <c>refs/skill-trees</c>): четыре состояния плитки — замочек, не по карману, по карману,
+    /// вкачано целиком; счётчик «2/5» на плашке над углом; ценник — сумма янтарём или серым. Видны купленные узлы и их
+    /// дети, на шаг дальше — замочки (<see cref="Progression.Visibility"/>). Вид — страница «3 Дерево» вайрфреймов:
+    /// покупка сразу и без отката, «Вернуться» вместо
     /// «Применить / Отменить» (ГД-решение 2026-11-23/28), верх целиком под статистику (/29), тултип Макса (/30–/32).
     /// Экран — оболочка, состав узлов приходит данными (фаза 8, /25). Из паузы дерево открывается только для
     /// просмотра (/32): клик по узлу ничего не покупает.
@@ -317,7 +318,7 @@ namespace ShapesBattler.Presentation.Game
             else _tooltip.SetChange(_text.NodeDescriptionFor(node, before), after, UpgradeFormat.Value(node.Stat, step));
         }
 
-        /// <summary>Цена «есть / нужно» (ГД-решение 2026-11-25/1): акцентом — по карману, красным — не хватает, «MAX» — вкачан.</summary>
+        /// <summary>Цена «есть / нужно» (ГД-решения 2026-11-25/1, /2): янтарём — по карману, серым — не хватает, «Max» — вкачан.</summary>
         private void FillPrice(UpgradeNode node, NodeInfo info)
         {
             string label = Caps(MetaText.TreeTooltipCost);
@@ -596,6 +597,7 @@ namespace ShapesBattler.Presentation.Game
                 Root.Add(_glyph);
 
                 Counter = Part<Label>("tree-node__counter");
+                Counter.EnableInClassList(Ui.Hidden, node.MaxLevel == 0);
                 Root.Add(Counter);
 
                 Check = Part<VisualElement>("tree-node__check");
@@ -640,7 +642,7 @@ namespace ShapesBattler.Presentation.Game
                 Sealed = sealedNode;
                 Root.EnableInClassList("tree-node--sealed", sealedNode);
                 _glyph.style.backgroundImage = sealedNode ? new StyleBackground(StyleKeyword.Null) : _icon;
-                Counter.EnableInClassList(Ui.Hidden, sealedNode);
+                Counter.EnableInClassList(Ui.Hidden, sealedNode || Node.MaxLevel == 0);
                 if (!sealedNode) return;
 
                 Price.AddToClassList(Ui.Hidden);

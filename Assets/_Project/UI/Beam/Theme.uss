@@ -30,9 +30,6 @@
     --backdrop-dim: rgba(20, 19, 18, 0.82);
     --tile: #33322e;
     --tile-glyph: #f2efe8;
-    --tile-open: #e9e3d3;
-    --tile-open-edge: #aea691;
-    --tile-open-glyph: #2a2826;
 }
 
 .theme-light {
@@ -61,9 +58,6 @@
     --backdrop-dim: rgba(217, 207, 180, 0.86);
     --tile: #3a3936;
     --tile-glyph: #f2ede0;
-    --tile-open: #f5f0e2;
-    --tile-open-edge: #bcb093;
-    --tile-open-glyph: #3a3936;
 }
 
 /* ---------- Акценты: каждый определён для обоих режимов ---------- */
