@@ -86,6 +86,7 @@ namespace ShapesBattler.Presentation.Game
         private Color _edgeIdle = Color.gray;
         private bool _pressed;
         private bool _dragging;
+        private bool _swallowClick;
         private Vector2 _pressPosition;
         private Vector2 _pressPan;
         private MotionHandle _pulse;
@@ -350,7 +351,11 @@ namespace ShapesBattler.Presentation.Game
 
         private void OnNodeMove(NodeTile tile, Vector2 panelPosition)
         {
-            if (_hovered == tile && !_dragging) _tooltip.Follow(_root.WorldToLocal(panelPosition));
+            if (_dragging) return;
+
+            // Протяжка кончилась над плиткой: входа уже не будет, поэтому движение курсора само показывает тултип.
+            if (_hovered != tile) OnNodeEnter(tile, panelPosition);
+            else _tooltip.Follow(_root.WorldToLocal(panelPosition));
         }
 
         private void OnNodeLeave(NodeTile tile)
@@ -366,6 +371,12 @@ namespace ShapesBattler.Presentation.Game
         /// <summary>Клик по узлу — покупка сразу и без отката (ГД-решение 2026-11-23/28); из паузы — ничего.</summary>
         private void OnNodeClicked(NodeTile tile)
         {
+            if (_swallowClick)
+            {
+                _swallowClick = false;
+                return;
+            }
+
             if (_dragging || _readOnly) return;
 
             bool first = _progression.Profile.LevelOf(tile.Node.Id) == 0;
@@ -509,6 +520,7 @@ namespace ShapesBattler.Presentation.Game
         {
             _pressed = true;
             _dragging = false;
+            _swallowClick = false;
             _pressPosition = evt.position;
             _pressPan = _pan;
         }
@@ -523,7 +535,10 @@ namespace ShapesBattler.Presentation.Game
             if (!_dragging)
             {
                 _dragging = true;
+                _hovered = null;
                 _tooltip.Hide();
+                // Отпускание уйдёт захватившему холсту, а не плитке: «зажатая» плитка отжимается здесь.
+                foreach (NodeTile tile in _tiles) tile.Root.RemoveFromClassList(PressedClass);
                 _viewport.CapturePointer(evt.pointerId);
             }
 
@@ -531,9 +546,15 @@ namespace ShapesBattler.Presentation.Game
             PlaceContent();
         }
 
+        /// <summary>
+        /// Конец протяжки снимает флаг сразу, иначе наведение молчало бы до следующего нажатия; клик, который придёт
+        /// следом за отпусканием, гасится отдельно, чтобы протяжка не покупала узел под курсором.
+        /// </summary>
         private void OnPointerUp(PointerUpEvent evt)
         {
             _pressed = false;
+            _swallowClick = _dragging;
+            _dragging = false;
             if (_viewport.HasPointerCapture(evt.pointerId)) _viewport.ReleasePointer(evt.pointerId);
         }
 

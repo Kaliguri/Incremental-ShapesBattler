@@ -64,7 +64,8 @@ namespace ShapesBattler.Presentation.Game
             _stats = AddText("measuring...", "stand-stats");
             _stats.name = "dev-stats";
 
-            Ui.SetVisible(_root, Debug.isDebugBuild);
+            // Панель стартует скрытой и открывается по F1, когда нужна (ГД-решение 2026-11-25/2).
+            Ui.SetVisible(_root, false);
             _toggle.performed += OnToggle;
             _toggle.Enable();
         }
