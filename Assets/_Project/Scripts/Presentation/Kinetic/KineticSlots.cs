@@ -52,6 +52,29 @@ namespace ShapesBattler.Presentation.Kinetic
             return Layout[slot] >= 0;
         }
 
+        /// <summary>
+        /// Узел дерева, который открывает активку: его иконка — иконка активки на HUD (ГД-решение 2026-11-24/4). Узлы
+        /// Торнадо, Разрушения и Волны носят прежние id Вихря, Потока ветра и Телекинеза — сейвы не теряют покупки.
+        /// </summary>
+        public static string UnlockNodeOf(KineticSkill skill)
+        {
+            switch (skill)
+            {
+                case KineticSkill.EnergyFist: return "upgrade.fist";
+                case KineticSkill.Tornado: return "upgrade.vortex";
+                case KineticSkill.Destruction: return "upgrade.flow";
+                case KineticSkill.NegationWave: return "upgrade.telekinesis";
+                case KineticSkill.EnergyDash: return "upgrade.dash";
+                case KineticSkill.Impale: return "upgrade.impale";
+                case KineticSkill.Collapse: return "upgrade.collapse";
+                case KineticSkill.Shift: return "upgrade.shift";
+                case KineticSkill.VengefulSlash: return "upgrade.slash";
+                case KineticSkill.TelekineticBullet: return "upgrade.bullet";
+                case KineticSkill.Stasis: return "upgrade.stasis";
+                default: throw new ArgumentOutOfRangeException(nameof(skill), skill, null);
+            }
+        }
+
         /// <summary>Английское имя активки для стенда и dev-подписей; игровой текст — через лок-ключи узлов дерева.</summary>
         public static string NameOf(KineticSkill skill)
         {

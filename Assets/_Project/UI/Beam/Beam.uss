@@ -1092,6 +1092,21 @@
     --icon-color: var(--text-dim);
 }
 
+.skill-cell__glyph {
+    width: 40px;
+    height: 40px;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--accent);
+}
+
+.skill-cell--starved .skill-cell__glyph {
+    -unity-background-image-tint-color: var(--text-dim);
+}
+
+.skill-cell--active .skill-cell__glyph {
+    -unity-background-image-tint-color: var(--text);
+}
+
 .skill-cell__cooldown {
     position: absolute;
     left: 0;

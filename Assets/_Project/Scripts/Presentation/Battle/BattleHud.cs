@@ -1,3 +1,4 @@
+using ShapesBattler.Content;
 using ShapesBattler.Sim.Kinetic;
 using ShapesBattler.Presentation.Kinetic;
 using System;
@@ -26,20 +27,11 @@ namespace ShapesBattler.Presentation.Battle
     {
         private const string HiddenClass = "battle-hidden";
 
-        /// <summary>
-        /// Иконки активок по <see cref="KineticSkill"/>: кулак, торнадо, разрушение, волна, рывок, пронзание, обрушить,
-        /// сдвиг, разрез, пуля, стазис. Фигур меньше, чем активок, — повторы ждут своих иконок.
-        /// </summary>
-        private static readonly IconShape[] SkillIcons =
-        {
-            IconShape.Square, IconShape.Star, IconShape.Circle, IconShape.Hexagon, IconShape.Triangle, IconShape.Cross,
-            IconShape.Diamond, IconShape.Triangle, IconShape.Cross, IconShape.Diamond, IconShape.Hexagon,
-        };
-
         /// <summary>Ряды клеток: <c>1–5</c>, <c>Q E R F</c>, <c>Z X C</c> (ГД-решение 2026-11-26/1).</summary>
         private static readonly int[] RowStarts = { 0, 5, 9, KineticSlots.Count };
 
         private readonly BattleText _text;
+        private readonly ProgressionConfig _tree;
         private readonly SkillCell[] _skills = new SkillCell[KineticSlots.Count];
         private readonly bool[] _skillOpen = new bool[KineticSlots.Count];
 
@@ -60,9 +52,10 @@ namespace ShapesBattler.Presentation.Battle
         private GameSpeed _speed;
         private TempoState _tempo = (TempoState)(-1);
 
-        public BattleHud(BattleText text)
+        public BattleHud(BattleText text, ProgressionConfig tree)
         {
             _text = text;
+            _tree = tree;
         }
 
         /// <summary>Чем сейчас станет пробел: начать бой, поставить паузу или снять её.</summary>
@@ -150,7 +143,7 @@ namespace ShapesBattler.Presentation.Battle
             if (open != _skillOpen[slot])
             {
                 _skillOpen[slot] = open;
-                cell.SetSkill(open && KineticSlots.TryGetSkill(slot, out KineticSkill skill) ? SkillIcons[(int)skill] : (IconShape?)null);
+                cell.SetSkill(open && KineticSlots.TryGetSkill(slot, out KineticSkill skill) ? _tree.Get(KineticSlots.UnlockNodeOf(skill)).Icon : null);
             }
 
             cell.SetCooldown(open ? cooldownShare : 0f);
@@ -229,7 +222,7 @@ namespace ShapesBattler.Presentation.Battle
                 {
                     string key = KineticSlots.Keys[slot];
                     _skills[slot] = new SkillCell { name = $"skill-{key.ToLowerInvariant()}", Key = key };
-                    _skills[slot].SetSkill(null);
+                    _skills[slot].SetSkill((Texture2D)null);
                     _skills[slot].EnableInClassList("skill-cell--ready", false);
                     line.Add(_skills[slot]);
                 }

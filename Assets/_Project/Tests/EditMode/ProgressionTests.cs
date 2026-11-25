@@ -130,6 +130,19 @@ namespace ShapesBattler.Tests.Meta
         }
 
         [Test]
+        public void EverySkillHasAnUnlockNodeWithAnIcon()
+        {
+            // Клетка HUD рисует активку иконкой её узла-открывашки: узла нет — бой падает на первом же кадре.
+            ProgressionConfig tree = LoadTree();
+            for (int i = 0; i < KineticSkillRules.Count; i++)
+            {
+                var skill = (KineticSkill)i;
+                UpgradeNode node = tree.Get(ShapesBattler.Presentation.Kinetic.KineticSlots.UnlockNodeOf(skill));
+                Assert.IsNotNull(node.Icon, $"{skill}: the unlock node {node.Id} has no icon");
+            }
+        }
+
+        [Test]
         public void SkillsOpenThroughTheTree()
         {
             // ГД-решения 2026-11-24/1, 2026-11-26/1: Энергетический кулак есть сразу, остальные активки покупаются в дереве.
