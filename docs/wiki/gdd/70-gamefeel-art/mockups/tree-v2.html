@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Дерево — набросок v2</title>
+<style>
+:root{--bg:#262523;--panel:#3a3936;--panel2:#4a4844;--edge:#232220;--text:#e9e5dc;--dim:#9c978c;--line:#4d4a45;--accent:#e8a23d;--accent-text:#1f1e1c;--soft:rgba(232,162,61,0.16);--tile:#2f2e2b;--locked:#1b1a18}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#141412;font-family:'Exo 2',Bahnschrift,'Segoe UI',sans-serif;font-stretch:semi-condensed;color:var(--text)}
+h1{font-size:18px;letter-spacing:.08em;margin:0 0 4px;font-weight:600}
+.sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+.wrap{display:flex;gap:20px;align-items:flex-start}
+.screen{position:relative;width:1180px;height:980px;background:var(--bg);border:1px solid var(--edge);border-radius:6px;overflow:hidden;flex:none}
+.topbar{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(20,20,18,.55);z-index:5}
+.topbar .t{font-size:15px;letter-spacing:.12em;font-weight:600}
+.gold{display:flex;align-items:center;gap:8px;font-size:18px;color:var(--accent);font-weight:600}
+.coin{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:inset 0 0 0 2px #b77a1f;display:inline-block}
+svg.links{position:absolute;inset:0;z-index:1}
+.node{position:absolute;transform:translate(-50%,-50%);z-index:2}
+.tile{position:relative;display:flex;align-items:center;justify-content:center;background:var(--tile);border:2px solid #6a665e}
+.tile img{width:62%;height:62%;object-fit:contain}
+.stat .tile{width:54px;height:54px;border-radius:4px}
+.root .tile{width:92px;height:92px;border-radius:6px;border-width:3px}
+.active .tile{width:76px;height:76px;border-radius:12px;border-width:3px;box-shadow:inset 0 0 0 3px var(--edge),inset 0 0 0 4px rgba(233,229,220,.10)}
+.active .key{position:absolute;right:5px;bottom:3px;font-size:11px;font-weight:700;color:var(--dim)}
+.key-p .tile,.breaker .tile{width:50px;height:50px;transform:rotate(45deg);border-radius:3px}
+.key-p .tile img,.breaker .tile img{transform:rotate(-45deg);width:66%;height:66%}
+.breaker .tile{outline:2px solid currentColor;outline-offset:4px;color:#6a665e}
+.breaker .tile::after{content:"";position:absolute;width:2px;height:18px;background:#e86a3d;right:-9px;top:-9px;transform:rotate(-45deg);opacity:.9}
+.petal .tile{width:34px;height:34px;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border:none}
+.petal .tile img{width:58%;height:58%}
+.auto .tile{width:30px;height:30px;border-radius:50%;font-size:13px;font-weight:700;color:var(--text)}
+/* state: poor */
+.poor .tile img{opacity:.42}
+/* state: afford */
+.afford .tile{border-color:var(--accent);animation:breathe 2.2s ease-in-out infinite}
+.afford.breaker .tile{color:var(--accent)}
+@keyframes breathe{0%,100%{box-shadow:0 0 6px rgba(232,162,61,.25)}50%{box-shadow:0 0 16px rgba(232,162,61,.6)}}
+.active.afford .tile{animation:breathe2 2.2s ease-in-out infinite}
+@keyframes breathe2{0%,100%{box-shadow:inset 0 0 0 3px var(--edge),0 0 6px rgba(232,162,61,.25)}50%{box-shadow:inset 0 0 0 3px var(--edge),0 0 18px rgba(232,162,61,.6)}}
+/* state: max */
+.max .tile{background:var(--accent);border-color:var(--accent)}
+.max .tile img{filter:brightness(0);opacity:.82}
+.max.auto .tile{color:var(--accent-text)}
+.max .check{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;background:var(--accent-text);color:var(--accent);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;border:1px solid var(--accent);z-index:3}
+.key-p.max .check,.breaker.max .check{right:-14px;bottom:-14px}
+/* chosen ascension ring */
+.chosen .tile{background:var(--accent)}
+.chosen .tile img{filter:brightness(0);opacity:.82}
+.chosen::before{content:"";position:absolute;inset:-6px;border:2px solid var(--accent);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);}
+/* petals: owned but not chosen */
+.owned .tile{background:#5a4a2c}
+.owned .tile img{opacity:.9}
+/* state: locked */
+.locked .tile{background:var(--locked);border-color:#2b2a27;animation:none;box-shadow:none}
+.locked .tile img{display:none}
+.locked .tile::before{content:"";width:40%;height:40%;background:url('../../../../../Assets/_Project/Art/UI/GameIcons/padlock.png') center/contain no-repeat;opacity:.35;transform:inherit}
+.key-p.locked .tile::before,.breaker.locked .tile::before{transform:rotate(-45deg)}
+.petal.locked .tile{background:#1f1e1b}
+.auto.locked .tile{color:transparent}
+.cnt{position:absolute;left:-10px;top:-14px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;background:var(--edge);color:var(--dim);border:1px solid var(--line);z-index:3;white-space:nowrap}
+.cnt.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.key-p .cnt,.breaker .cnt{left:-16px;top:-22px}
+.price{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 7px);font-size:12px;font-weight:700;padding:1px 7px 1px 5px;border-radius:3px;background:var(--accent-text);border:1px solid var(--line);display:flex;align-items:center;gap:4px;white-space:nowrap;z-index:3}
+.price .coin{width:9px;height:9px;box-shadow:none}
+.afford .price{color:var(--accent)}
+.poor .price{color:#7d796f}
+.poor .price .coin{background:#7d796f}
+.key-p .price,.breaker .price{top:calc(100% + 14px)}
+.lbl{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 30px);font-size:11px;color:var(--dim);white-space:nowrap;letter-spacing:.02em}
+.max .lbl,.locked .lbl{top:calc(100% + 7px)}
+.key-p .lbl,.breaker .lbl{top:calc(100% + 36px)}
+.key-p.max .lbl,.breaker.locked .lbl,.key-p.locked .lbl{top:calc(100% + 16px)}
+.petal .lbl,.auto .lbl{display:none}
+.ringlbl{position:absolute;font-size:11px;letter-spacing:.14em;color:#6f6b62;transform:translate(-50%,-50%);z-index:1;background:var(--bg);padding:0 6px}
+.sector{position:absolute;font-size:12px;letter-spacing:.18em;color:#8a857a;transform:translate(-50%,-50%);font-weight:600;z-index:1;white-space:nowrap}
+.tip{position:absolute;width:290px;background:#1f1e1c;border:1px solid var(--line);border-radius:6px;padding:12px 14px;z-index:6;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px}
+.tip .n{font-size:16px;font-weight:700}
+.tip .k{color:var(--dim);font-size:12px;margin:2px 0 8px}
+.tip .row{display:flex;justify-content:space-between;margin:3px 0}
+.tip .asc{margin:8px 0;border-top:1px solid var(--line);padding-top:8px}
+.tip .a{display:flex;gap:8px;align-items:flex-start;margin:5px 0;color:var(--dim)}
+.tip .a b{color:var(--text);font-weight:600}
+.tip .dot{width:10px;height:10px;flex:none;margin-top:4px;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);background:#4d4a45}
+.tip .dot.on{background:var(--accent)}
+.tip .dot.own{background:#a9823f}
+.tip .star{color:var(--accent)}
+.tip .pr{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;color:var(--dim)}
+.tip .pr b{color:var(--accent)}
+.side{width:360px;flex:none;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--bg);border:1px solid var(--edge);border-radius:6px;padding:14px 16px}
+.card h2{font-size:13px;letter-spacing:.14em;margin:0 0 10px;color:var(--dim);font-weight:600}
+.lg{display:flex;align-items:center;gap:14px;margin:10px 0;font-size:13px;line-height:1.35}
+.lg .sw{width:64px;height:56px;flex:none;position:relative}
+.lg .sw .node{left:50%;top:50%}
+.lg .sw .lbl,.lg .sw .price,.lg .sw .cnt{display:none}
+.lg small{color:var(--dim)}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:11px;color:var(--dim)}
+.st .sw{height:74px;position:relative}
+.var{display:flex;gap:18px;justify-content:center;margin-top:6px}
+.var .box{text-align:center;font-size:12px;color:var(--dim)}
+.var .stage{position:relative;width:140px;height:130px;background:#22211f;border-radius:6px;margin-bottom:6px}
+.note{font-size:12px;color:var(--dim);line-height:1.45}
+</style></head><body>
+<h1>ДЕРЕВО — НАБРОСОК V2</h1>
+<div class="sub">Мокап к разговору 25.11.2026 (запись в ideas.md). Раскладка веток примерная — показывает язык узлов, а не замысел веток. Четыре состояния плитки, счётчик и ценник — по решению 2026-11-25/2.</div>
+<div class="wrap">
+<div class="screen" id="cv">
+  <div class="topbar"><div class="t">ДЕРЕВО КИНЕТИКА</div><div class="gold"><span class="coin"></span>1 240</div></div>
+  <svg class="links" id="links" width="1180" height="980"></svg>
+</div>
+<div class="side">
+  <div class="card"><h2>ФОРМА — ЧТО ЭТО</h2><div id="legend"></div></div>
+  <div class="card"><h2>ЧЕТЫРЕ СОСТОЯНИЯ (2026-11-25/2)</h2><div class="st" id="states"></div></div>
+  <div class="card"><h2>ВОЗВЫШЕНИЯ — ДВА ВАРИАНТА</h2>
+    <div class="var">
+      <div class="box"><div class="stage" id="varA"></div>A — лепестки дугой снаружи</div>
+      <div class="box"><div class="stage" id="varB"></div>B — зубцы на кромке</div>
+    </div>
+    <div class="note" style="margin-top:8px">Выбранное возвышение — янтарное в рамке; открытое, но не выбранное — тёмно-янтарное (оно всё равно даёт навыку бонус); неоткрытое — замочек. Менять выбор — на экране способностей.</div>
+  </div>
+  <div class="card note">Кольца — стадии игры: I начальные, II средние, III поздние. Ромб с двойной рамкой и надломом — узел-нарушитель: ломает одно правило врагов (свет ки против теней, тяжёлая рука против заземления). Кружок «A» — недорогой узел автокаста у навыка (2026-11-25/5). Узел «Крит → золото» стоит между ветками и держится за двух родителей.</div>
+</div>
+</div>
+<script>
+const ICON='../../../../../Assets/_Project/Art/UI/GameIcons/';
+const cx=590,cy=520;
+const P=(r,a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+// type: root stat key-p breaker active petal auto ; st: max afford poor locked ; ch: chosen/owned for petals
+const N=[
+ {id:'root',t:'root',r:0,a:0,i:'concentration-orb',st:'max',lbl:'Кинетик'},
+ // атака АА — запад
+ {id:'dmg',t:'stat',r:150,a:180,i:'impact-point',st:'max',l:3,m:3,p:['root'],lbl:'Урон АА'},
+ {id:'spd',t:'stat',r:150,a:207,i:'fast-forward-button',st:'afford',l:1,m:2,c:40,p:['root'],lbl:'Скорость АА'},
+ {id:'crit',t:'stat',r:290,a:170,i:'on-target',st:'afford',l:0,m:1,c:120,p:['dmg'],lbl:'Крит АА'},
+ {id:'pierce',t:'stat',r:290,a:193,i:'piercing-sword',st:'poor',l:0,m:1,c:260,p:['dmg'],lbl:'Пробитие'},
+ {id:'strong',t:'key-p',r:300,a:147,i:'mailed-fist',st:'poor',l:0,m:1,c:400,p:['dmg'],lbl:'Сильная АА'},
+ {id:'multi',t:'stat',r:430,a:172,i:'split-arrows',st:'locked',p:['crit'],lbl:'Снарядов +1'},
+ {id:'giant',t:'key-p',r:430,a:196,i:'muscle-up',st:'locked',p:['pierce'],lbl:'Гигантизм I'},
+ {id:'heavy',t:'breaker',r:440,a:146,i:'weight-lifting-up',st:'locked',p:['strong'],lbl:'Тяжёлая рука'},
+ // энергетический кулак — северо-запад
+ {id:'fist',t:'active',r:215,a:240,i:'fist',st:'max',l:1,m:1,p:['root'],lbl:'Энергетический кулак',key:'1'},
+ {id:'f1',t:'petal',r:300,a:228,i:'punch-blast',st:'max',ch:'chosen',p:['fist']},
+ {id:'f2',t:'petal',r:312,a:240,i:'sonic-boom',st:'max',ch:'owned',p:['fist']},
+ {id:'f3',t:'petal',r:300,a:252,i:'triple-claws',st:'locked',p:['fist']},
+ {id:'fauto',t:'auto',r:170,a:262,st:'max',p:['fist']},
+ {id:'fcharge',t:'stat',r:420,a:240,i:'unstable-orb',st:'afford',l:1,m:3,c:180,p:['fist'],lbl:'Сила заряда'},
+ // защита — север
+ {id:'hp',t:'stat',r:150,a:276,i:'health-increase',st:'max',l:3,m:3,p:['root'],lbl:'Здоровье'},
+ {id:'shield',t:'key-p',r:290,a:280,i:'energy-shield',st:'max',l:1,m:1,p:['hp'],lbl:'Энергетический щит'},
+ {id:'scap',t:'stat',r:420,a:272,i:'shield-echoes',st:'afford',l:1,m:3,c:150,p:['shield'],lbl:'Щит больше'},
+ {id:'sreg',t:'stat',r:420,a:292,i:'heart-battery',st:'poor',l:0,m:3,c:310,p:['shield'],lbl:'Реген щита'},
+ {id:'light',t:'breaker',r:300,a:305,i:'sunbeams',st:'poor',l:0,m:1,c:650,p:['hp'],lbl:'Свет ки'},
+ // мана — северо-восток
+ {id:'mana',t:'stat',r:150,a:335,i:'drop',st:'max',l:1,m:1,p:['root'],lbl:'Мана'},
+ {id:'mmax',t:'stat',r:290,a:330,i:'magic-potion',st:'afford',l:2,m:4,c:90,p:['mana'],lbl:'Запас маны'},
+ {id:'mshot',t:'stat',r:290,a:352,i:'droplets',st:'poor',l:0,m:2,c:220,p:['mana'],lbl:'Мана за выстрел'},
+ {id:'mreg',t:'stat',r:430,a:328,i:'magic-swirl',st:'poor',l:0,m:3,c:340,p:['mmax'],lbl:'Реген маны'},
+ // торнадо — восток
+ {id:'torn',t:'active',r:250,a:16,i:'tornado',st:'afford',l:0,m:1,c:300,p:['mana'],lbl:'Торнадо',key:'2'},
+ {id:'t1',t:'petal',r:345,a:6,i:'whirlwind',st:'locked',p:['torn']},
+ {id:'t2',t:'petal',r:356,a:16,i:'stomp-tornado',st:'locked',p:['torn']},
+ {id:'t3',t:'petal',r:345,a:26,i:'half-tornado',st:'locked',p:['torn']},
+ {id:'tauto',t:'auto',r:220,a:36,st:'locked',p:['torn']},
+ // приказ ПКМ — юго-восток
+ {id:'order',t:'active',r:215,a:62,i:'run',st:'afford',l:0,m:1,c:150,p:['root'],lbl:'Приказ ПКМ',key:'ПКМ'},
+ {id:'ocd',t:'stat',r:340,a:66,i:'stopwatch',st:'locked',p:['order'],lbl:'Откат приказа'},
+ // золото — юг
+ {id:'reward',t:'stat',r:150,a:100,i:'coins-pile',st:'afford',l:1,m:2,c:60,p:['root'],lbl:'Награда'},
+ {id:'kill',t:'stat',r:290,a:108,i:'receive-money',st:'poor',l:0,m:2,c:200,p:['reward'],lbl:'Золото за убийство'},
+ {id:'cg',t:'stat',r:345,a:137,i:'two-coins',st:'locked',p:['crit','kill'],lbl:'Крит → золото'},
+];
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const cv=document.getElementById('cv'),svg=document.getElementById('links');
+const bought=n=>n.st==='max'||(n.l||0)>0;
+// rings
+[[150,'I · НАЧАЛЬНЫЕ'],[290,'II · СРЕДНИЕ'],[430,'III · ПОЗДНИЕ']].forEach(([r,t])=>{
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',r);
+  c.setAttribute('fill','none');c.setAttribute('stroke','rgba(233,229,220,.07)');c.setAttribute('stroke-dasharray','3 7');svg.appendChild(c);
+  const d=document.createElement('div');d.className='ringlbl';d.textContent=t;const[x,y]=P(r,90+44);d.style.left=x+'px';d.style.top=y+'px';
+});
+// sectors
+[['АТАКА АА',180],['КУЛАК',240],['ЗАЩИТА',283],['МАНА',335],['ТОРНАДО',16],['ПРИКАЗ',62],['ЗОЛОТО',104]].forEach(([t,a])=>{
+  const d=document.createElement('div');d.className='sector';d.textContent=t;const[x,y]=P(505,a);d.style.left=x+'px';d.style.top=y+'px';cv.appendChild(d);});
+// links
+N.forEach(n=>(n.p||[]).forEach(pid=>{
+  const p=byId[pid];const[x1,y1]=P(p.r,p.a),[x2,y2]=P(n.r,n.a);
+  const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  const on=bought(p)&&bought(n);
+  l.setAttribute('stroke',on?'#e8a23d':'#4d4a45');l.setAttribute('stroke-width',on?3:2);
+  if(n.t==='petal'||n.t==='auto')l.setAttribute('stroke-dasharray',on?'':'2 4');
+  svg.appendChild(l);
+}));
+function makeNode(n,host,x,y){
+  const d=document.createElement('div');
+  d.className=['node',n.t,n.st,n.ch||''].join(' ');
+  d.style.left=x+'px';d.style.top=y+'px';
+  let inner='<div class="tile">';
+  if(n.t==='auto')inner+='A';else if(n.i)inner+=`<img src="${ICON+n.i}.png" alt="">`;
+  if(n.t==='active'&&n.key)inner+=`<span class="key">${n.key}</span>`;
+  inner+='</div>';
+  if(n.st==='max'&&n.t!=='root'&&n.t!=='petal')inner+='<div class="check">&#10003;</div>';
+  if(n.m>1)inner+=`<div class="cnt ${n.l>0?'on':''}">${n.l}/${n.m}</div>`;
+  if((n.st==='afford'||n.st==='poor')&&n.c)inner+=`<div class="price"><span class="coin"></span>${n.c}</div>`;
+  if(n.lbl)inner+=`<div class="lbl">${n.lbl}</div>`;
+  d.innerHTML=inner;host.appendChild(d);return d;
+}
+N.forEach(n=>{const[x,y]=P(n.r,n.a);makeNode(n,cv,x,y);});
+// ring labels appended after nodes for z
+[[150,'I · НАЧАЛЬНЫЕ'],[290,'II · СРЕДНИЕ'],[430,'III · ПОЗДНИЕ']].forEach(([r,t])=>{const d=document.createElement('div');d.className='ringlbl';d.textContent=t;const[x,y]=P(r,120);d.style.left=x+'px';d.style.top=y+'px';cv.appendChild(d);});
+// tooltip on fist
+const tip=document.createElement('div');tip.className='tip';
+const[fx,fy]=P(215,240);tip.style.left=(fx+52)+'px';tip.style.top=(fy-150)+'px';
+tip.innerHTML=`<div class="n">Энергетический кулак</div><div class="k">Активка · зарядка (тап — сразу) · клавиша 1</div>
+<div>Брусок-кулак вперёд к курсору: отбрасывает и бьёт всех на пути. Держи — копит силу, отпусти на пике — двойной отброс.</div>
+<div class="asc"><div class="k" style="margin:0 0 4px">Возвышения · открыто 2/3 · каждое открытое даёт навыку бонус</div>
+<div class="a"><span class="dot on"></span><span><b>Выбрано: «Серия»</b> — заряд даёт три удара подряд</span></div>
+<div class="a"><span class="dot own"></span><span><b>«Дальний»</b> — уже, но вдвое дальше</span></div>
+<div class="a"><span class="dot"></span><span>Не открыто — ромб III кольца</span></div></div>
+<div class="row"><span>Автокаст</span><span style="color:var(--accent)">открыт · включается на экране способностей</span></div>
+<div class="pr"><span>Цена</span><b>Max</b></div>`;
+cv.appendChild(tip);
+// legend
+const L=[
+ [{t:'stat',st:'afford',i:'impact-point'},'<b>Квадрат</b> — стат. 3 или 5 уровней, лестница вглубь ветки.'],
+ [{t:'key-p',st:'afford',i:'mailed-fist'},'<b>Ромб</b> — важная пассивка «(!)», меняет картинку боя. 1 уровень.'],
+ [{t:'breaker',st:'afford',i:'sunbeams'},'<b>Ромб с двойной рамкой</b> — нарушитель правила врагов, середина и конец игры.'],
+ [{t:'active',st:'afford',i:'tornado',key:'2'},'<b>Клетка навыка</b> — активка, та же рамка, что в HUD боя; клавиша в углу.'],
+ [{t:'petal',st:'max',ch:'chosen',i:'punch-blast'},'<b>Лепесток</b> — возвышение (3 у каждой активки, выбирается одно).'],
+ [{t:'auto',st:'afford'},'<b>Кружок «A»</b> — недорогой узел автокаста навыка.'],
+];
+const lg=document.getElementById('legend');
+L.forEach(([n,txt])=>{const row=document.createElement('div');row.className='lg';const sw=document.createElement('div');sw.className='sw';row.appendChild(sw);makeNode(n,sw,32,28);const s=document.createElement('div');s.innerHTML=txt;row.appendChild(s);lg.appendChild(row);});
+const S=[['locked','Замочек'],['poor','Не по карману'],['afford','По карману'],['max','Вкачано']];
+const st=document.getElementById('states');
+S.forEach(([s,t])=>{const c=document.createElement('div');const sw=document.createElement('div');sw.className='sw';c.appendChild(sw);
+ makeNode({t:'stat',st:s,i:'coins-pile',l:s==='max'?3:(s==='afford'?1:0),m:3,c:s==='poor'?260:(s==='afford'?60:0)},sw,40,30);
+ c.insertAdjacentHTML('beforeend',`<div>${t}</div>`);st.appendChild(c);});
+// variant A: petals arc outside
+const A=document.getElementById('varA');
+makeNode({t:'active',st:'max',i:'fist',key:'1'},A,70,78);
+[[-38,-44,'chosen','max','punch-blast'],[0,-58,'owned','max','sonic-boom'],[38,-44,'','locked','triple-claws']].forEach(([dx,dy,ch,s,i])=>makeNode({t:'petal',st:s,ch,i},A,70+dx,78+dy));
+// variant B: notches on the edge
+const B=document.getElementById('varB');
+makeNode({t:'active',st:'max',i:'fist',key:'1'},B,70,62);
+[[-22,'#e8a23d'],[0,'#a9823f'],[22,'#1f1e1b']].forEach(([dx,c])=>{const z=document.createElement('div');z.style.cssText=`position:absolute;left:${70+dx}px;top:${62+48}px;width:14px;height:14px;transform:translate(-50%,-50%) rotate(45deg);background:${c};border:1px solid #6a665e;z-index:3`;B.appendChild(z);});
+</script>
+</body></html>
