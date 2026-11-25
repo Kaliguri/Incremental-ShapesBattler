@@ -42,6 +42,12 @@ namespace ShapesBattler.Sim.Crowd
         /// <summary>Применить <see cref="Impulses"/> на этом тике; в цепочке тиков — только на первом.</summary>
         public bool ApplyImpulses;
 
+        /// <summary>Приказы навыков на шаг по индексам фигур: заморозка, тормоз, течение.</summary>
+        [ReadOnly] public NativeArray<CrowdControl> Controls;
+
+        /// <summary>Читать <see cref="Controls"/> на этом тике; в цепочке тиков — только на первом.</summary>
+        public bool ApplyControls;
+
         [WriteOnly] public NativeArray<CrowdAgent> Next;
 
         /// <summary>
@@ -118,6 +124,22 @@ namespace ShapesBattler.Sim.Crowd
                     pose = CrowdPose.Airborne;
                     Kick(index, kick, ref tumbleSpeed, ref tumbleYaw, ref spinSpeed);
                 }
+            }
+
+            CrowdControl control = ApplyControls ? Controls[index] : default;
+            if (control.Held)
+            {
+                // Заморозка: тело стоит, где стояло, и не падает; толчки уже легли в скорость и сработают, когда
+                // навык его отпустит.
+                self.Velocity = velocity;
+                self.VerticalSpeed = verticalSpeed;
+                self.Pose = pose;
+                self.TumbleSpeed = tumbleSpeed;
+                self.TumbleYaw = tumbleYaw;
+                self.SpinSpeed = spinSpeed;
+                self.Impact = 0f;
+                Next[index] = self;
+                return;
             }
 
             float speedFactor = 0f;
@@ -232,7 +254,8 @@ namespace ShapesBattler.Sim.Crowd
                 drive = moveDirection * (kind.MoveSpeed * speedFactor * freeAhead * stagger * dt);
             }
 
-            float2 displacement = drive + push + velocity * dt;
+            // Тормоз режет свой ход и полёт по плоскости, но не расталкивание: иначе замедленная гуща схлопнулась бы.
+            float2 displacement = (drive + velocity * dt) * (1f - control.Brake) + push + control.Drift * dt;
             if (pose == CrowdPose.Standing && math.lengthsq(velocity) < Physics.RestSpeed * Physics.RestSpeed) spent = false;
 
             Next[index] = new CrowdAgent

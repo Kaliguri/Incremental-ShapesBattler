@@ -132,14 +132,17 @@ namespace ShapesBattler.Tests.Meta
         [Test]
         public void SkillsOpenThroughTheTree()
         {
-            // ГД-решение 2026-11-24/1: Кулак ветра есть сразу, остальные навыки покупаются в дереве.
+            // ГД-решения 2026-11-24/1, 2026-11-26/1: Энергетический кулак есть сразу, остальные активки покупаются в дереве.
             BattleConfig battle = LoadBattle();
             ProgressionConfig tree = LoadTree();
             KineticLoadout bare = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, _ => 0, tree.BaseAttemptGold).Loadout;
             KineticLoadout full = LoadoutBuilder.Build(battle.BaseLoadout, tree.Nodes, id => tree.Get(id).MaxLevel, tree.BaseAttemptGold).Loadout;
 
-            Assert.AreEqual(KineticSkillSet.WindFist, bare.Skills);
-            Assert.AreEqual(KineticSkillSet.All, full.Skills);
+            Assert.AreEqual(KineticSkillSet.EnergyFist, bare.Skills);
+            // Открывашки под узлами «скоро» ждут родителя: дерево открывает только то, до чего можно дойти.
+            const KineticSkillSet reachable = KineticSkillSet.EnergyFist | KineticSkillSet.Tornado | KineticSkillSet.Destruction
+                | KineticSkillSet.NegationWave | KineticSkillSet.EnergyDash;
+            Assert.AreEqual(reachable, full.Skills & reachable);
         }
 
         [Test]

@@ -81,8 +81,7 @@ namespace ShapesBattler.Presentation.Kinetic
         public event Action<int> CastModeRequested;
 
         /// <summary>Строит панель. Зовётся на старте сцены, когда у документа уже есть корень.</summary>
-        public void Build(IReadOnlyList<int> countSteps, IReadOnlyList<SkillSlotView> skills, IReadOnlyList<string> castModes,
-            IReadOnlyList<string> futureKeys)
+        public void Build(IReadOnlyList<int> countSteps, IReadOnlyList<SkillSlotView> skills, IReadOnlyList<string> castModes)
         {
             VisualElement root = _document.rootVisualElement;
             if (root == null) throw new InvalidOperationException("UIDocument has no root yet: build the HUD after OnEnable.");
@@ -145,7 +144,7 @@ namespace ShapesBattler.Presentation.Kinetic
             hot.AddToClassList("kinetic-hot");
             AddHotkey(hot, "SPACE", "FIGHT");
             AddHotkey(hot, "TAB", "SPEED");
-            AddHotkey(hot, "1-4", "SKILLS");
+            AddHotkey(hot, "1-5 QERF ZXC", "SKILLS");
             AddHotkey(hot, "WASD", "CAMERA");
             AddHotkey(hot, "RMB", "MOVE");
             AddHotkey(hot, "MMB", "ORBIT");
@@ -189,8 +188,9 @@ namespace ShapesBattler.Presentation.Kinetic
             {
                 var slot = new VisualElement();
                 slot.AddToClassList("kinetic-skill");
+                if (skill.Name == null) slot.AddToClassList("kinetic-skill--empty");
                 slot.Add(MakeLabel(skill.Keys, "kinetic-skill__keys"));
-                slot.Add(MakeLabel(skill.Name.ToUpperInvariant(), "kinetic-skill__name"));
+                slot.Add(MakeLabel(skill.Name == null ? "—" : skill.Name.ToUpperInvariant(), "kinetic-skill__name"));
                 var track = new VisualElement();
                 track.AddToClassList("kinetic-skill__track");
                 var fill = new VisualElement();
@@ -205,16 +205,6 @@ namespace ShapesBattler.Presentation.Kinetic
                 _skillTimes.Add(time);
             }
 
-            // Пустые слоты под будущие навыки (ГД-решение 2026-11-23/19).
-            foreach (string key in futureKeys)
-            {
-                var slot = new VisualElement();
-                slot.AddToClassList("kinetic-skill");
-                slot.AddToClassList("kinetic-skill--empty");
-                slot.Add(MakeLabel(key, "kinetic-skill__keys"));
-                slot.Add(MakeLabel("—", "kinetic-skill__name"));
-                bar.Add(slot);
-            }
         }
 
         /// <summary>

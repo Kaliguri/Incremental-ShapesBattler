@@ -22,10 +22,10 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Снаряд, отбитый или возвращённый героем.</summary>
         Shot = 1,
 
-        /// <summary>Кулак ветра. Ветер режет.</summary>
-        WindFist = 2,
+        /// <summary>Режущий удар активки: кулак, рывок, разрез, пуля. Режет.</summary>
+        Fist = 2,
 
-        /// <summary>Вихрь, включая падение из него. Вихрь крошит.</summary>
+        /// <summary>Торнадо, включая падение из него. Торнадо крошит.</summary>
         Vortex = 3,
 
         /// <summary>Кинетика: приземление или домино.</summary>
@@ -92,7 +92,7 @@ namespace ShapesBattler.Sim.Kinetic
     /// <summary>Боевое состояние одного врага; лежит по тем же индексам, что и толпа.</summary>
     public struct KineticEnemy
     {
-        /// <summary>Стабильный id на бой, с единицы: по нему Телекинез находит отправителя снаряда.</summary>
+        /// <summary>Стабильный id на бой, с единицы: по нему снаряд находит отправителя.</summary>
         public uint Id;
 
         /// <summary>Сколько HP осталось; ноль и ниже — убит, уйдёт в конце тика.</summary>
@@ -110,7 +110,10 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Скорость, которую дал последний удар, м/с: с ней тело разлетается в показе.</summary>
         public float2 LastImpulse;
 
-        /// <summary>Id волны Кулака ветра, уже задевшей врага: одна волна бьёт врага один раз.</summary>
+        /// <summary>
+        /// Id последнего сметающего удара, задевшего врага (брусок кулака, рывок, фронт волны, полумесяц, пуля): один
+        /// удар бьёт врага один раз. Счётчик id общий у всех таких ударов.
+        /// </summary>
         public uint WaveStamp;
 
         /// <summary>Секунд до конца вспышки попадания: показ белит фигуру, пока она идёт.</summary>
@@ -118,6 +121,21 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Торнадо уже выкинуло тело: до того как оно встанет, воронка его не подхватывает снова.</summary>
         public bool VortexEjected;
+
+        /// <summary>Сколько секунд сима тело ещё держит навык (подвес Пронзания, хватка Пули); ноль — не держит.</summary>
+        public float HoldLeft;
+
+        /// <summary>Тело держат на этом тике — заморозка, подвес или хватка: не стреляет и не замахивается.</summary>
+        public bool Held;
+
+        /// <summary>Сфера Стазиса, в которой тело заморожено; ноль — не в стазисе.</summary>
+        public uint StasisId;
+
+        /// <summary>Урон, накопленный в стазисе с множителем: ляжет разом, когда сфера отпустит.</summary>
+        public float StoredDamage;
+
+        /// <summary>Кучка Пули, в которую тело схвачено; ноль — не схвачено. Своя пуля его не бьёт.</summary>
+        public uint BulletId;
     }
 
     /// <summary>Герой кинетика на арене.</summary>
@@ -183,16 +201,19 @@ namespace ShapesBattler.Sim.Kinetic
         Lob = 2,
 
         /// <summary>
-        /// Снаряд, отброшенный сферой Телекинеза от героя: бьёт первого врага на пути. С заданным
-        /// <see cref="KineticShot.TargetId"/> ведёт этого врага и бьёт только его.
+        /// Снаряд, который ведёт врага <see cref="KineticShot.TargetId"/> и бьёт только его. Сейчас навыки так не стреляют:
+        /// член держит номер для будущих наводящихся снарядов.
         /// </summary>
         Returned = 3,
 
-        /// <summary>Снаряд, отражённый Потоком ветра или отбитый Кулаком ветра: бьёт первого врага на пути.</summary>
+        /// <summary>Снаряд, отбитый навыком героя (кулак, Волна, разрядка Стазиса): бьёт первого врага на пути.</summary>
         Reflected = 4,
 
         /// <summary>Снаряд, выкинутый торнадо: падает дугой с высоты и бьёт всех в радиусе точки падения.</summary>
         Flung = 5,
+
+        /// <summary>Снаряд, притянутый Волной отрицания: висит вокруг героя, пока толчок его не отправит.</summary>
+        Gathered = 6,
     }
 
     /// <summary>
@@ -274,6 +295,9 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>В торнадо: на какой высоте снаряд выкинет.</summary>
         public float EjectHeight;
+
+        /// <summary>Сфера Стазиса, в которой снаряд заморожен; ноль — летит.</summary>
+        public uint StasisId;
     }
 
     /// <summary>Что случилось на тике — для показа, звука и HUD.</summary>
@@ -300,20 +324,59 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Враг выстрелил.</summary>
         EnemyShot = 6,
 
-        /// <summary>Кулак ветра: <see cref="KineticEvent.Direction"/> — куда, <see cref="KineticEvent.Value"/> — дальность.</summary>
-        WindFist = 7,
+        /// <summary>Кулак: <see cref="KineticEvent.Direction"/> — куда, <see cref="KineticEvent.Value"/> — дальность.</summary>
+        EnergyFist = 7,
 
-        /// <summary>Вихрь встал: <see cref="KineticEvent.Value"/> — радиус.</summary>
-        Vortex = 8,
+        /// <summary>Торнадо встало: <see cref="KineticEvent.Value"/> — радиус.</summary>
+        Tornado = 8,
 
-        /// <summary>Поток ветра включён: <see cref="KineticEvent.Value"/> — радиус.</summary>
-        WindFlow = 9,
+        /// <summary>Разрушение включено: <see cref="KineticEvent.Value"/> — радиус.</summary>
+        Destruction = 9,
 
-        /// <summary>Снаряд отражён Потоком ветра.</summary>
+        /// <summary>Снаряд отбит навыком и полетел во врагов.</summary>
         Reflect = 10,
 
-        /// <summary>Сфера Телекинеза выпущена: <see cref="KineticEvent.Value"/> — до какого радиуса она разойдётся.</summary>
-        Telekinesis = 11,
+        /// <summary>Снаряд погашен Разрушением.</summary>
+        ShotDestroyed = 11,
+
+        /// <summary>Волна отрицания начала тянуть: <see cref="KineticEvent.Value"/> — радиус.</summary>
+        NegationPull = 12,
+
+        /// <summary>Волна отрицания толкнула: <see cref="KineticEvent.Value"/> — радиус.</summary>
+        NegationPush = 13,
+
+        /// <summary>Рывок: <see cref="KineticEvent.Direction"/> — куда, <see cref="KineticEvent.Value"/> — длина.</summary>
+        EnergyDash = 14,
+
+        /// <summary>Пронзание ударило конусом: <see cref="KineticEvent.Direction"/> — куда, <see cref="KineticEvent.Value"/> — дальность.</summary>
+        Impale = 15,
+
+        /// <summary>Обрушить встало: <see cref="KineticEvent.Value"/> — сторона квадрата.</summary>
+        Collapse = 16,
+
+        /// <summary>Обрушить пошло во вторую стадию — бросок вниз.</summary>
+        CollapseCrush = 17,
+
+        /// <summary>Сдвиг встал: <see cref="KineticEvent.Direction"/> — куда несёт, <see cref="KineticEvent.Value"/> — радиус.</summary>
+        Shift = 18,
+
+        /// <summary>Разрез: блок поднят.</summary>
+        SlashGuard = 19,
+
+        /// <summary>Разрез: волна вышла; <see cref="KineticEvent.Direction"/> — куда, <see cref="KineticEvent.Value"/> — урон волны.</summary>
+        SlashRelease = 20,
+
+        /// <summary>Пуля схватила кучку: <see cref="KineticEvent.Value"/> — сколько тел.</summary>
+        BulletGrab = 21,
+
+        /// <summary>Пуля полетела: <see cref="KineticEvent.Direction"/> — куда.</summary>
+        BulletThrow = 22,
+
+        /// <summary>Сфера Стазиса встала: <see cref="KineticEvent.Value"/> — радиус.</summary>
+        Stasis = 23,
+
+        /// <summary>Стазис отпустил всё разом.</summary>
+        StasisRelease = 24,
     }
 
     /// <summary>

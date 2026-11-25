@@ -37,6 +37,8 @@ namespace ShapesBattler.Sim.Crowd
         private NativeArray<float> _kindMass;
         private NativeArray<float3> _impulses;
         private bool _hasImpulses;
+        private NativeArray<CrowdControl> _controls;
+        private bool _hasControls;
         private NativeArray<CrowdAgent> _previous;
         private NativeArray<CrowdAgent> _current;
         private NativeArray<CrowdAgent> _next;
@@ -97,6 +99,7 @@ namespace ShapesBattler.Sim.Crowd
             _kindMass = new NativeArray<float>(kinds.Length, Allocator.Persistent);
             for (int i = 0; i < kinds.Length; i++) _kindMass[i] = physics.Enabled ? kindMasses[i] : 1f;
             _impulses = new NativeArray<float3>(capacity, Allocator.Persistent);
+            _controls = new NativeArray<CrowdControl>(capacity, Allocator.Persistent);
             _previous = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
             _current = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
             _next = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
@@ -182,6 +185,38 @@ namespace ShapesBattler.Sim.Crowd
             AddVelocity(index, horizontal * inverseMass, vertical * inverseMass);
         }
 
+        /// <summary>
+        /// Замораживает фигуру на ближайший <see cref="Step"/>: она не движется и не падает, толчки копятся в её скорости.
+        /// Держать дольше — звать каждый тик.
+        /// </summary>
+        public void Hold(int index)
+        {
+            CrowdControl control = ControlAt(index);
+            control.Held = true;
+            _controls[index] = control;
+        }
+
+        /// <summary>
+        /// Тормозит ход и полёт фигуры по плоскости на ближайший <see cref="Step"/>: <paramref name="brake"/> 0..1 — доля
+        /// пути, которую она теряет. Из двух тормозов действует сильнейший.
+        /// </summary>
+        public void Brake(int index, float brake)
+        {
+            if (!(brake >= 0f && brake <= 1f)) throw new ArgumentOutOfRangeException(nameof(brake), brake, "Brake must be in [0, 1].");
+
+            CrowdControl control = ControlAt(index);
+            control.Brake = math.max(control.Brake, brake);
+            _controls[index] = control;
+        }
+
+        /// <summary>Несёт фигуру течением, м/с, на ближайшем <see cref="Step"/>; течения складываются.</summary>
+        public void Drift(int index, float2 velocity)
+        {
+            CrowdControl control = ControlAt(index);
+            control.Drift += velocity;
+            _controls[index] = control;
+        }
+
         /// <summary>Убирает всех и обнуляет счёт тиков.</summary>
         public void Clear() => ResetHistory(0);
 
@@ -218,7 +253,9 @@ namespace ShapesBattler.Sim.Crowd
                 _impulses[index] = _impulses[last];
             }
 
+            if (index != last) _controls[index] = _controls[last];
             _impulses[last] = float3.zero;
+            _controls[last] = default;
 
             return last;
         }
@@ -232,13 +269,15 @@ namespace ShapesBattler.Sim.Crowd
             if (ticks < 0) throw new ArgumentOutOfRangeException(nameof(ticks), ticks, null);
 
             JobHandle handle = default;
-            for (int i = 0; i < ticks; i++) handle = ScheduleTick(handle, applyImpulses: i == 0 && _hasImpulses);
+            for (int i = 0; i < ticks; i++) handle = ScheduleTick(handle, applyImpulses: i == 0 && _hasImpulses, applyControls: i == 0 && _hasControls);
             handle.Complete();
 
             if (ticks > 0 && _hasImpulses)
             {
                 ClearImpulses();
             }
+
+            if (ticks > 0 && _hasControls) ClearControls();
         }
 
         public void Dispose()
@@ -247,12 +286,13 @@ namespace ShapesBattler.Sim.Crowd
             if (_kinds.IsCreated) _kinds.Dispose();
             if (_kindMass.IsCreated) _kindMass.Dispose();
             if (_impulses.IsCreated) _impulses.Dispose();
+            if (_controls.IsCreated) _controls.Dispose();
             if (_previous.IsCreated) _previous.Dispose();
             if (_current.IsCreated) _current.Dispose();
             if (_next.IsCreated) _next.Dispose();
         }
 
-        private JobHandle ScheduleTick(JobHandle dependency, bool applyImpulses)
+        private JobHandle ScheduleTick(JobHandle dependency, bool applyImpulses, bool applyControls)
         {
             JobHandle grid = _grid.ScheduleBuild(_current, Count, dependency);
 
@@ -268,6 +308,8 @@ namespace ShapesBattler.Sim.Crowd
                 KindMass = _kindMass,
                 Impulses = _impulses,
                 ApplyImpulses = applyImpulses,
+                Controls = _controls,
+                ApplyControls = applyControls,
                 Next = _next,
             }.Schedule(Count, StepBatchSize, grid);
 
@@ -287,6 +329,22 @@ namespace ShapesBattler.Sim.Crowd
             Tick = 0;
             NativeArray<CrowdAgent>.Copy(_current, _previous, count);
             ClearImpulses();
+            ClearControls();
+        }
+
+        private CrowdControl ControlAt(int index)
+        {
+            if (!_physics.Enabled) throw new InvalidOperationException("Crowd physics is off: nothing would read the control.");
+            if (index < 0 || index >= Count) throw new ArgumentOutOfRangeException(nameof(index), index, $"Count is {Count}.");
+
+            _hasControls = true;
+            return _controls[index];
+        }
+
+        private void ClearControls()
+        {
+            for (int i = 0; i < _controls.Length; i++) _controls[i] = default;
+            _hasControls = false;
         }
 
         private void ClearImpulses()

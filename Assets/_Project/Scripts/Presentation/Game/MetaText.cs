@@ -245,10 +245,17 @@ namespace ShapesBattler.Presentation.Game
                 case UpgradeStat.RailgunUnlock:
                 case UpgradeStat.HasteUnlock:
                 case UpgradeStat.VortexUnlock:
-                case UpgradeStat.FlowUnlock:
-                case UpgradeStat.TelekinesisUnlock:
+                case UpgradeStat.DestructionUnlock:
+                case UpgradeStat.NegationUnlock:
                 case UpgradeStat.Planned:
                 case UpgradeStat.OrderUnlock:
+                case UpgradeStat.DashUnlock:
+                case UpgradeStat.ImpaleUnlock:
+                case UpgradeStat.CollapseUnlock:
+                case UpgradeStat.ShiftUnlock:
+                case UpgradeStat.SlashUnlock:
+                case UpgradeStat.BulletUnlock:
+                case UpgradeStat.StasisUnlock:
                     return string.Empty;
 
                 case UpgradeStat.OrderCooldown:
@@ -262,8 +269,8 @@ namespace ShapesBattler.Presentation.Game
                 case UpgradeStat.PunchTempo:
                 case UpgradeStat.FistCooldown:
                 case UpgradeStat.VortexCooldown:
-                case UpgradeStat.FlowCooldown:
-                case UpgradeStat.TelekinesisCooldown:
+                case UpgradeStat.DestructionCooldown:
+                case UpgradeStat.NegationCooldown:
                     return "−" + Percent(value);
 
                 case UpgradeStat.DodgeChance:
@@ -298,9 +305,9 @@ namespace ShapesBattler.Presentation.Game
                 case UpgradeStat.FistWidth:
                 case UpgradeStat.VortexDuration:
                 case UpgradeStat.VortexRadius:
-                case UpgradeStat.FlowDuration:
-                case UpgradeStat.FlowRadius:
-                case UpgradeStat.TelekinesisRadius:
+                case UpgradeStat.DestructionDuration:
+                case UpgradeStat.DestructionRadius:
+                case UpgradeStat.NegationRadius:
                 case UpgradeStat.ReturnDamage:
                     return "+" + value.ToString("0.##", CultureInfo.InvariantCulture);
 

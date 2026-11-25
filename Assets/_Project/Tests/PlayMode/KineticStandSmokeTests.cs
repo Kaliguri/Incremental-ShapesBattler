@@ -30,7 +30,13 @@ namespace ShapesBattler.Tests.Stand
                 yield return Press(keyboard, Key.Space);
                 yield return new WaitForSecondsRealtime(1.5f);
 
-                foreach (Key key in new[] { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 })
+                // Все 12 слотов (ГД-решение 2026-11-26/1); 4, Z и X — дважды: рекаст Волны, бросок Пули, разрядка Стазиса.
+                Key[] keys =
+                {
+                    Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit4, Key.Digit5, Key.Q, Key.E, Key.R, Key.F, Key.Z, Key.Z,
+                    Key.X, Key.X, Key.C,
+                };
+                foreach (Key key in keys)
                 {
                     yield return Press(keyboard, key);
                     yield return new WaitForSecondsRealtime(0.6f);

@@ -179,6 +179,8 @@
 
 .kinetic-skills {
     flex-direction: row;
+    flex-wrap: wrap;
+    max-width: 760px;
 }
 
 .kinetic-skill {

@@ -338,6 +338,15 @@ namespace ShapesBattler.Sim.Kinetic
         /// </summary>
         private void MoveHero(HeroSense sense, float dt)
         {
+            // Рывок несёт героя сквозь тела; блок Разреза держит на месте (ГД-решение 2026-11-26/1).
+            if (_dash.Active)
+            {
+                MoveDash(dt);
+                return;
+            }
+
+            if (_slashGuard) return;
+
             float2 step = float2.zero;
             switch (_hero.Order)
             {
@@ -388,7 +397,7 @@ namespace ShapesBattler.Sim.Kinetic
         private void Punch(HeroSense sense, float dt)
         {
             _hero.PunchCooldown = math.max(0f, _hero.PunchCooldown - dt);
-            if (_hero.PunchCooldown > 0f) return;
+            if (_hero.PunchCooldown > 0f || _dash.Active || _slashGuard) return;
 
             int target = sense.NearestIndex;
             float distance = sense.NearestDistance;
@@ -491,7 +500,10 @@ namespace ShapesBattler.Sim.Kinetic
             for (int i = _shots.Length - 1; i >= 0; i--)
             {
                 KineticShot shot = _shots[i];
+                if (shot.StasisId != 0) continue;
+
                 bool done = shot.TornadoId != 0 ? UpdateInTornado(ref shot, dt)
+                    : shot.Kind == ShotKind.Gathered ? UpdateGathered(ref shot, dt)
                     : shot.Kind == ShotKind.Lob || shot.Kind == ShotKind.Flung ? UpdateLob(ref shot, dt)
                     : UpdateStraight(ref shot, dt);
                 if (done) _shots.RemoveAtSwapBack(i);
@@ -516,7 +528,6 @@ namespace ShapesBattler.Sim.Kinetic
 
             if (shot.Hostile)
             {
-                if (TryReflect(ref shot)) return false;
                 if (_hero.Alive && SegmentHitsCircle(from, shot.Position, _hero.Position, _rules.HeroRadius + shot.Radius))
                 {
                     if (!RollDodge(ref shot, from))
@@ -547,7 +558,6 @@ namespace ShapesBattler.Sim.Kinetic
         private bool UpdateLob(ref KineticShot shot, float dt)
         {
             if (shot.Hostile && _hero.Alive) shot.Target = _hero.Position;
-            if (TryReflect(ref shot)) return false;
 
             shot.Elapsed += dt;
             float progress = math.saturate(shot.Elapsed / shot.Duration);
@@ -596,9 +606,10 @@ namespace ShapesBattler.Sim.Kinetic
             return true;
         }
 
-        /// <summary>Урон герою: сначала по щиту, остаток — по HP.</summary>
+        /// <summary>Урон герою: блок Разреза гасит долю, затем урон идёт по щиту, остаток — по HP.</summary>
         private void DamageHero(float damage)
         {
+            damage = GuardDamage(damage);
             float absorbed = math.min(_hero.Shield, damage);
             _hero.Shield -= absorbed;
             _hero.Hp -= damage - absorbed;
@@ -606,13 +617,27 @@ namespace ShapesBattler.Sim.Kinetic
             Emit(KineticEventKind.HeroHit, _hero.Position, float2.zero, damage);
         }
 
-        /// <summary>Урон и толчок врагу; запоминает тип удара для разрушения тела.</summary>
+        /// <summary>
+        /// Урон и толчок врагу; запоминает тип удара для разрушения тела. Замороженный Стазисом копит удар с множителем:
+        /// урон ляжет при разрядке, толчок — в скорость, которая сработает тогда же.
+        /// </summary>
         private void Strike(int index, float damage, float2 impulse, float lift, KineticHit hit)
         {
             KineticEnemy enemy = _enemies[index];
             if (enemy.Hp <= 0f) return;
 
-            enemy.Hp -= damage;
+            if (enemy.StasisId != 0)
+            {
+                float multiplier = _rules.Skills.StasisMultiplier;
+                enemy.StoredDamage += damage * multiplier;
+                impulse *= multiplier;
+                lift *= multiplier;
+            }
+            else
+            {
+                enemy.Hp -= damage;
+            }
+
             enemy.LastHit = hit;
             enemy.HitFlash = KineticEnemyJob.HitFlashSeconds;
             float inverseMass = 1f / _crowd.MassOf(_crowd.Current[index].Kind);

@@ -81,7 +81,7 @@ namespace ShapesBattler.Presentation.Kinetic
 
             BindInput();
 
-            _hud.Build(_countSteps, SkillSlots, CastModeNames, FutureKeys);
+            _hud.Build(_countSteps, SkillSlots(), CastModeNames);
             _hud.CountStepRequested += OnCountStepRequested;
             _hud.SpeedRequested += OnSpeedRequested;
             _hud.PauseToggled += TogglePause;
@@ -117,7 +117,7 @@ namespace ShapesBattler.Presentation.Kinetic
             float gameDelta = _paused ? 0f : (float)delta * _speed.TickMultiplier();
             _stopwatch.Restart();
             float2? cursor = KineticCastInput.TryCursorOnGround(_scene.Camera, out float2 point) ? point : (float2?)null;
-            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast.Armed : -1, cursor, _order.Click);
+            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast : null, cursor, _order.Click);
             ShowSkills();
             double renderMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 

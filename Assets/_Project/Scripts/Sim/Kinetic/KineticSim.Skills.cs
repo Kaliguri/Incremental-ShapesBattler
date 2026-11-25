@@ -5,10 +5,10 @@ using Unity.Mathematics;
 
 namespace ShapesBattler.Sim.Kinetic
 {
-    /// <summary>Кулак ветра в пути: полупрозрачный брусок, который едет вперёд от героя.</summary>
+    /// <summary>Брусок Энергетического кулака в пути: полупрозрачный брусок, который едет вперёд от героя.</summary>
     public struct WindWave
     {
-        /// <summary>Id волны: враг, уже задетый ею, повторно не бьётся.</summary>
+        /// <summary>Id удара: враг, уже задетый им, повторно не бьётся.</summary>
         public uint Id;
 
         public float2 Origin;
@@ -16,7 +16,7 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Единичное направление пути.</summary>
         public float2 Direction;
 
-        /// <summary>Сколько метров волна уже прошла и сколько всего пройдёт.</summary>
+        /// <summary>Сколько метров брусок уже прошёл и сколько всего пройдёт.</summary>
         public float Travelled, Range;
 
         /// <summary>Центр бруска на этом тике и на прошлом — для интерполяции в показе.</summary>
@@ -25,6 +25,9 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Половина ширины поперёк пути, половина длины по ходу и высота бруска, м.</summary>
         public float HalfWidth, HalfLength, Height;
+
+        /// <summary>Урон и толчки с учётом зарядки.</summary>
+        public float Damage, Impulse, Lift;
 
         /// <summary>Попадает ли в брусок круг радиуса <paramref name="radius"/> вокруг точки на земле.</summary>
         public bool Covers(float2 point, float radius)
@@ -36,7 +39,7 @@ namespace ShapesBattler.Sim.Kinetic
         }
     }
 
-    /// <summary>Вихрь-торнадо в точке арены.</summary>
+    /// <summary>Торнадо в точке арены.</summary>
     public struct Vortex
     {
         /// <summary>Id торнадо: по нему снаряд в воронке находит своё торнадо.</summary>
@@ -44,40 +47,44 @@ namespace ShapesBattler.Sim.Kinetic
 
         public float2 Center;
 
-        /// <summary>Сколько секунд вихрь уже крутит.</summary>
+        /// <summary>Сколько секунд торнадо уже крутит.</summary>
         public float Elapsed;
     }
 
+    /// <summary>
+    /// Активки кинетика: приём кастов, откаты и мана, ступени и удержания. Сами эффекты — в соседних частях: оборона
+    /// (<c>KineticSim.Guard</c>), удары (<c>KineticSim.Strikes</c>), зоны (<c>KineticSim.Zones</c>).
+    /// </summary>
+    /// <remarks>
+    /// Замысел — ГД-решение 2026-11-26/1. Ввод не знает, как устроена активка: он зовёт <see cref="TryCast"/> (каст,
+    /// вторая ступень, рекаст), <see cref="TryBeginHold"/> / <see cref="EndHold"/> (удержание) и каждый кадр
+    /// <see cref="SetAim"/>. Касты и отпуски копятся между тиками и разбираются в начале следующего — так ввод с
+    /// любой частотой кадров даёт тот же бой.
+    ///
+    /// Снаряд, который тронул навык героя, бьёт врагов и героя не ранит: деления на «наши» и «чужие» нет (Макс,
+    /// 26.11.2026). В коде это <see cref="KineticShot.Hostile"/> = ложь.
+    ///
+    /// Время двух сортов: длительности эффектов идут секундами сима, а окна, где ждут игрока (рекаст Волны), —
+    /// реальными, через <see cref="PassRealTime"/>.
+    /// </remarks>
     public sealed partial class KineticSim
     {
         private readonly float[] _cooldowns = new float[KineticSkillRules.Count];
         private NativeList<WindWave> _waves;
         private NativeList<Vortex> _vortices;
         private NativeList<PendingCast> _pending;
-        private uint _nextWaveId;
+        private uint _nextStrikeId;
         private uint _nextVortexId;
-        private float _flowLeft;
-        private float2 _pulseCenter;
-        private float _pulseRadius = -1f;
-        private float _pulsePreviousRadius = -1f;
+        private float2 _aim;
 
-        /// <summary>Волны Кулака ветра в пути.</summary>
+        /// <summary>Бруски Кулака в пути.</summary>
         public NativeArray<WindWave> Waves => _waves.AsArray();
 
-        /// <summary>Вихри на арене.</summary>
+        /// <summary>Торнадо на арене.</summary>
         public NativeArray<Vortex> Vortices => _vortices.AsArray();
 
-        /// <summary>Сколько секунд ещё действует Поток ветра; ноль — не действует.</summary>
-        public float FlowLeft => _flowLeft;
-
-        /// <summary>Центр сферы Телекинеза — где стоял герой, когда её выпустил.</summary>
-        public float2 PulseCenter => _pulseCenter;
-
-        /// <summary>Радиус сферы Телекинеза на этом тике; меньше нуля — сферы нет.</summary>
-        public float PulseRadius => _pulseRadius;
-
-        /// <summary>Радиус сферы Телекинеза на прошлом тике — для интерполяции в показе.</summary>
-        public float PulsePreviousRadius => _pulsePreviousRadius;
+        /// <summary>Куда игрок целится сейчас: по ней выходят удержания, отпущенные сами, и Пуля, брошенная сама.</summary>
+        public float2 Aim => _aim;
 
         /// <summary>Открыт ли навык в этой попытке.</summary>
         public bool Has(KineticSkill skill) => (_skills & (KineticSkillSet)(1 << (int)skill)) != 0;
@@ -85,29 +92,140 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Сколько секунд осталось до готовности навыка.</summary>
         public float CooldownLeft(KineticSkill skill) => _cooldowns[(int)skill];
 
+        /// <summary>Точка арены под курсором: зовётся каждый кадр.</summary>
+        public void SetAim(float2 aim) => _aim = aim;
+
         /// <summary>
-        /// Просит применить навык на следующем тике. <paramref name="aim"/> — точка арены под курсором: Кулак ветра бьёт
-        /// в её сторону, Вихрь встаёт в неё; остальные навыки работают вокруг героя. Возвращает, принят ли каст: на
-        /// откате, без маны, закрытый деревом, у мёртвого героя или при уже принятом касте того же навыка — нет.
+        /// Каст в точку <paramref name="aim"/>. Для двухступенчатых, пока первая ступень идёт, — вторая ступень (бросок
+        /// Пули, разрядка Стазиса, толчок Волны в окне рекаста); она бесплатна и не смотрит на откат.
+        /// <paramref name="power"/> — доля зарядки 0..1 у кулака и рывка; <paramref name="from"/> — начало вектора у
+        /// Сдвига (его центр), без него — <paramref name="aim"/>. Возвращает, принят ли каст: на откате, без маны,
+        /// закрытый деревом, у мёртвого героя или при уже принятом касте того же навыка — нет. Удержания этим не
+        /// начинаются — для них <see cref="TryBeginHold"/>.
         /// </summary>
-        public bool TryCast(KineticSkill skill, float2 aim)
+        public bool TryCast(KineticSkill skill, float2 aim, float power = 0f, float2? from = null)
+        {
+            CheckSkill(skill);
+            if (!_hero.Alive || Outcome != Battle.BattleOutcome.None || !Has(skill)) return false;
+
+            // Вторая ступень бьёт туда, куда смотрел курсор в момент нажатия: бросок Пули летит к нему.
+            _aim = aim;
+            if (TryRecast(skill)) return true;
+            if (KineticSkillRules.FormOf(skill) == KineticSkillForm.Hold || !Ready(skill)) return false;
+
+            _pending.Add(new PendingCast { Skill = skill, Aim = aim, From = from ?? aim, Power = math.saturate(power) });
+            return true;
+        }
+
+        /// <summary>
+        /// Начинает удержание (Волна отрицания, Разрез мщения). Ложь — не время: откат, мана, уже держится или Волна
+        /// ждёт рекаста (тогда нажатие — это <see cref="TryCast"/>).
+        /// </summary>
+        public bool TryBeginHold(KineticSkill skill, float2 aim)
+        {
+            CheckSkill(skill);
+            if (KineticSkillRules.FormOf(skill) != KineticSkillForm.Hold) throw new ArgumentException($"{skill} is not held.", nameof(skill));
+            if (!_hero.Alive || Outcome != Battle.BattleOutcome.None || !Has(skill) || !Ready(skill) || !HoldIdle(skill)) return false;
+
+            _aim = aim;
+            _pending.Add(new PendingCast { Skill = skill, Aim = aim, From = aim });
+            return true;
+        }
+
+        /// <summary>Отпускает удержание; отпуск без идущего удержания ничего не делает.</summary>
+        public void EndHold(KineticSkill skill)
+        {
+            CheckSkill(skill);
+            switch (skill)
+            {
+                case KineticSkill.NegationWave:
+                    _negationReleaseAsked = true;
+                    break;
+                case KineticSkill.VengefulSlash:
+                    _slashReleaseAsked = true;
+                    break;
+                default:
+                    throw new ArgumentException($"{skill} is not held.", nameof(skill));
+            }
+        }
+
+        /// <summary>
+        /// Ведёт окна, где ждут игрока, реальным временем кадра: на x2/x3 окно рекаста Волны остаётся тем же для руки.
+        /// Бот без кадров зовёт его игровым временем своего шага.
+        /// </summary>
+        public void PassRealTime(float seconds)
+        {
+            if (seconds < 0f) throw new ArgumentOutOfRangeException(nameof(seconds), seconds, null);
+
+            TickNegationWindow(seconds);
+        }
+
+        /// <summary>Идёт ли сейчас эффект навыка: для подсветки клетки на HUD.</summary>
+        public bool IsActive(KineticSkill skill)
+        {
+            switch (skill)
+            {
+                case KineticSkill.EnergyFist: return _waves.Length > 0;
+                case KineticSkill.Tornado: return _vortices.Length > 0;
+                case KineticSkill.Destruction: return _destructionLeft > 0f;
+                case KineticSkill.NegationWave: return _negation != NegationStage.Idle || _ringRadius >= 0f;
+                case KineticSkill.EnergyDash: return _dash.Active;
+                case KineticSkill.Impale: return _impales.Length > 0;
+                case KineticSkill.Collapse: return _collapses.Length > 0;
+                case KineticSkill.Shift: return _shifts.Length > 0;
+                case KineticSkill.VengefulSlash: return _slashGuard || _crescents.Length > 0;
+                case KineticSkill.TelekineticBullet: return _bulletHolding || _bullets.Length > 0;
+                case KineticSkill.Stasis: return _spheres.Length > 0;
+                default: throw new ArgumentOutOfRangeException(nameof(skill), skill, null);
+            }
+        }
+
+        private static void CheckSkill(KineticSkill skill)
         {
             if ((int)skill < 0 || (int)skill >= KineticSkillRules.Count) throw new ArgumentOutOfRangeException(nameof(skill), skill, null);
-            if (!_hero.Alive || !Has(skill) || _cooldowns[(int)skill] > 0f || _hero.Mana < _rules.Skills.ManaOf(skill)) return false;
+        }
+
+        private bool Ready(KineticSkill skill)
+        {
+            if (_cooldowns[(int)skill] > 0f || _hero.Mana < _rules.Skills.ManaOf(skill)) return false;
             for (int i = 0; i < _pending.Length; i++)
             {
                 if (_pending[i].Skill == skill) return false;
             }
 
-            _pending.Add(new PendingCast { Skill = skill, Aim = aim });
             return true;
         }
+
+        /// <summary>Вторая ступень идущего навыка; правда — нажатие ушло в неё.</summary>
+        private bool TryRecast(KineticSkill skill)
+        {
+            switch (skill)
+            {
+                case KineticSkill.TelekineticBullet when _bulletHolding:
+                    _bulletThrowAsked = true;
+                    return true;
+                case KineticSkill.Stasis when _spheres.Length > 0:
+                    _stasisReleaseAsked = true;
+                    return true;
+                case KineticSkill.NegationWave when _negation == NegationStage.Window:
+                    _negationPushAsked = true;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private bool HoldIdle(KineticSkill skill) =>
+            skill == KineticSkill.NegationWave ? _negation == NegationStage.Idle : !_slashGuard;
 
         private void InitSkills()
         {
             _waves = new NativeList<WindWave>(4, Allocator.Persistent);
             _vortices = new NativeList<Vortex>(4, Allocator.Persistent);
             _pending = new NativeList<PendingCast>(4, Allocator.Persistent);
+            InitGuard();
+            InitStrikes();
+            InitZones();
         }
 
         private void ResetSkills()
@@ -116,11 +234,12 @@ namespace ShapesBattler.Sim.Kinetic
             _waves.Clear();
             _vortices.Clear();
             _pending.Clear();
-            _nextWaveId = 0;
+            _nextStrikeId = 0;
             _nextVortexId = 0;
-            _flowLeft = 0f;
-            _pulseRadius = -1f;
-            _pulsePreviousRadius = -1f;
+            _aim = _hero.Position + _hero.Facing;
+            ResetGuard();
+            ResetStrikes();
+            ResetZones();
         }
 
         private void DisposeSkills()
@@ -128,14 +247,19 @@ namespace ShapesBattler.Sim.Kinetic
             if (_waves.IsCreated) _waves.Dispose();
             if (_vortices.IsCreated) _vortices.Dispose();
             if (_pending.IsCreated) _pending.Dispose();
+            DisposeGuard();
+            DisposeStrikes();
+            DisposeZones();
         }
 
-        /// <summary>Касты, принятые между тиками, и толчки вихрей — в ящик толпы до её шага.</summary>
+        /// <summary>
+        /// До шага толпы: откаты, принятые касты и отпуски, затем всё, что держит, тормозит, несёт и толкает тела на
+        /// этом шаге.
+        /// </summary>
         private void ApplySkillForces(float dt)
         {
             KineticSkillRules rules = _rules.Skills;
             for (int i = 0; i < _cooldowns.Length; i++) _cooldowns[i] = math.max(0f, _cooldowns[i] - dt);
-            _flowLeft = math.max(0f, _flowLeft - dt);
 
             if (_hero.Alive)
             {
@@ -143,6 +267,9 @@ namespace ShapesBattler.Sim.Kinetic
             }
 
             _pending.Clear();
+            ApplyGuardForces(dt);
+            ApplyStrikeForces(dt);
+            ApplyZoneForces(dt);
 
             for (int v = _vortices.Length - 1; v >= 0; v--)
             {
@@ -157,17 +284,119 @@ namespace ShapesBattler.Sim.Kinetic
                 _vortices[v] = vortex;
                 Swirl(vortex, rules, dt);
             }
+
+            ApplyHolds(dt);
         }
 
-        /// <summary>
-        /// Торнадо подхватывает вражеские снаряды; волны Кулака ветра идут вперёд и бьют всех, кого накрыл круг, по
-        /// разу на волну, и отбивают снаряды на пути.
-        /// </summary>
+        /// <summary>После шага толпы и атак врагов, до снарядов: сметающие удары, гашение и заморозка снарядов.</summary>
         private void TickSkills(float dt)
         {
             KineticSkillRules rules = _rules.Skills;
             CaptureShots(rules);
-            SpreadPulse(rules, dt);
+            TickWaves(rules, dt);
+            TickGuard(dt);
+            TickStrikes(dt);
+            TickZones();
+        }
+
+        private void Cast(PendingCast cast)
+        {
+            KineticSkillRules rules = _rules.Skills;
+            float cost = rules.ManaOf(cast.Skill);
+            if (_hero.Mana < cost) return;
+
+            _hero.Mana -= cost;
+            _cooldowns[(int)cast.Skill] = rules.CooldownOf(cast.Skill);
+            float2 toAim = cast.Aim - _hero.Position;
+            float2 direction = math.normalizesafe(toAim, _hero.Facing);
+
+            switch (cast.Skill)
+            {
+                case KineticSkill.EnergyFist:
+                    CastFist(direction, cast.Power, rules);
+                    break;
+
+                case KineticSkill.Tornado:
+                {
+                    float2 center = Clamp(cast.Aim, rules.VortexMaxRange);
+                    _vortices.Add(new Vortex { Id = ++_nextVortexId, Center = center });
+                    Emit(KineticEventKind.Tornado, center, float2.zero, rules.VortexRadius);
+                    break;
+                }
+
+                case KineticSkill.Destruction:
+                    CastDestruction(rules);
+                    break;
+                case KineticSkill.NegationWave:
+                    BeginPull(rules);
+                    break;
+                case KineticSkill.VengefulSlash:
+                    BeginGuard();
+                    break;
+                case KineticSkill.EnergyDash:
+                    CastDash(direction, cast.Power, rules);
+                    break;
+                case KineticSkill.Impale:
+                    CastImpale(direction, rules);
+                    break;
+                case KineticSkill.TelekineticBullet:
+                    Grab(Clamp(cast.Aim, rules.BulletMaxRange), rules);
+                    break;
+                case KineticSkill.Collapse:
+                    CastCollapse(Clamp(cast.Aim, rules.CollapseMaxRange), direction, rules);
+                    break;
+                case KineticSkill.Shift:
+                {
+                    float2 center = Clamp(cast.From, rules.ShiftMaxRange);
+                    CastShift(center, math.normalizesafe(cast.Aim - cast.From, direction), rules);
+                    break;
+                }
+
+                case KineticSkill.Stasis:
+                    CastStasis(Clamp(cast.Aim, rules.StasisMaxRange), rules);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(cast), cast.Skill, null);
+            }
+        }
+
+        /// <summary>Точка не дальше <paramref name="range"/> от героя: курсор дальше — эффект встаёт на краю.</summary>
+        private float2 Clamp(float2 point, float range)
+        {
+            float2 offset = point - _hero.Position;
+            float distance = math.length(offset);
+            return distance > range ? _hero.Position + offset / distance * range : point;
+        }
+
+        /// <summary>Кулак: брусок вперёд к курсору; зарядка растит дальность, урон и отброс до <see cref="KineticSkillRules.FistChargeBoost"/>.</summary>
+        private void CastFist(float2 direction, float power, KineticSkillRules rules)
+        {
+            float boost = math.lerp(1f, rules.FistChargeBoost, power);
+            _hero.Facing = direction;
+            float2 start = _hero.Position + direction * (rules.FistLength * 0.5f);
+            _waves.Add(new WindWave
+            {
+                Id = ++_nextStrikeId,
+                Origin = _hero.Position,
+                Direction = direction,
+                Range = rules.FistRange * boost,
+                HalfWidth = rules.FistWidth * 0.5f,
+                HalfLength = rules.FistLength * 0.5f,
+                Height = rules.FistHeight,
+                Center = start,
+                PreviousCenter = start,
+                Damage = rules.FistDamage * boost,
+                Impulse = rules.FistImpulse * boost,
+                Lift = rules.FistLift * boost,
+            });
+            Emit(KineticEventKind.EnergyFist, _hero.Position, direction, rules.FistRange * boost);
+        }
+
+        /// <summary>
+        /// Бруски кулака идут вперёд и бьют всех, кого накрыл круг, по разу на брусок, и отбивают снаряды на пути.
+        /// </summary>
+        private void TickWaves(KineticSkillRules rules, float dt)
+        {
             for (int w = _waves.Length - 1; w >= 0; w--)
             {
                 WindWave wave = _waves[w];
@@ -189,83 +418,23 @@ namespace ShapesBattler.Sim.Kinetic
                     _enemies[index] = enemy;
 
                     // Отбрасывает строго от героя и вверх: враг отлетает, а не сдвигается (ГД-решение 2026-11-23/15).
-                    float2 away = math.normalizesafe(_crowd.Current[index].Position - wave.Origin, wave.Direction);
-                    Strike(index, rules.FistDamage, away * rules.FistImpulse, rules.FistLift, KineticHit.WindFist);
+                    float2 away = math.normalizesafe(body.Position - wave.Origin, wave.Direction);
+                    Strike(index, wave.Damage, away * wave.Impulse, wave.Lift, KineticHit.Fist);
                 }
 
-                // Вражеские снаряды, которые накрыл брусок, отлетают от героя и становятся его снарядами.
+                // Вражеские снаряды, которые накрыл брусок, отлетают от героя и бьют врагов.
                 for (int i = 0; i < _shots.Length; i++)
                 {
                     KineticShot shot = _shots[i];
-                    if (!shot.Hostile || shot.TornadoId != 0 || shot.Height > wave.Height || !wave.Covers(shot.Position, shot.Radius)) continue;
+                    if (!shot.Hostile || shot.TornadoId != 0 || shot.StasisId != 0 || shot.Height > wave.Height || !wave.Covers(shot.Position, shot.Radius)) continue;
 
                     Return(ref shot, math.normalizesafe(shot.Position - wave.Origin, wave.Direction), rules);
-                    shot.Kind = ShotKind.Reflected;
                     _shots[i] = shot;
                     Emit(KineticEventKind.Reflect, shot.Position, shot.Velocity, 0f);
                 }
 
                 if (wave.Travelled >= wave.Range) _waves.RemoveAtSwapBack(w);
                 else _waves[w] = wave;
-            }
-        }
-
-        private void Cast(PendingCast cast)
-        {
-            KineticSkillRules rules = _rules.Skills;
-            float cost = rules.ManaOf(cast.Skill);
-            if (_hero.Mana < cost) return;
-
-            _hero.Mana -= cost;
-            _cooldowns[(int)cast.Skill] = rules.CooldownOf(cast.Skill);
-            float2 toAim = cast.Aim - _hero.Position;
-            float2 direction = math.normalizesafe(toAim, _hero.Facing);
-
-            switch (cast.Skill)
-            {
-                case KineticSkill.WindFist:
-                {
-                    _hero.Facing = direction;
-                    var wave = new WindWave
-                    {
-                        Id = ++_nextWaveId,
-                        Origin = _hero.Position,
-                        Direction = direction,
-                        Range = rules.FistRange,
-                        HalfWidth = rules.FistWidth * 0.5f,
-                        HalfLength = rules.FistLength * 0.5f,
-                        Height = rules.FistHeight,
-                        Center = _hero.Position + direction * (rules.FistLength * 0.5f),
-                        PreviousCenter = _hero.Position + direction * (rules.FistLength * 0.5f),
-                    };
-                    _waves.Add(wave);
-                    Emit(KineticEventKind.WindFist, _hero.Position, direction, rules.FistRange);
-                    break;
-                }
-
-                case KineticSkill.Vortex:
-                {
-                    float distance = math.length(toAim);
-                    float2 center = distance > rules.VortexMaxRange ? _hero.Position + direction * rules.VortexMaxRange : cast.Aim;
-                    _vortices.Add(new Vortex { Id = ++_nextVortexId, Center = center });
-                    Emit(KineticEventKind.Vortex, center, float2.zero, rules.VortexRadius);
-                    break;
-                }
-
-                case KineticSkill.WindFlow:
-                    _flowLeft = rules.FlowDuration;
-                    Emit(KineticEventKind.WindFlow, _hero.Position, float2.zero, rules.FlowRadius);
-                    break;
-
-                case KineticSkill.Telekinesis:
-                    _pulseCenter = _hero.Position;
-                    _pulseRadius = 0f;
-                    _pulsePreviousRadius = 0f;
-                    Emit(KineticEventKind.Telekinesis, _hero.Position, float2.zero, rules.TelekinesisRadius);
-                    break;
-
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(cast), cast.Skill, null);
             }
         }
 
@@ -283,7 +452,8 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>
         /// Торнадо (ГД-решения 2026-11-23/3, /15): тянет тела с земли к стенке воронки, крутит по ней и поднимает
         /// вверх; на своей высоте каждое тело выкидывает наружу — одних раньше, других с верхушки. Урона само не
-        /// наносит: бьёт падение через кинетику. Выкинутое тело воронка не подхватывает, пока оно не встанет.
+        /// наносит: бьёт падение через кинетику. Выкинутое тело воронка не подхватывает, пока оно не встанет;
+        /// замороженное и схваченное — не подхватывает вовсе.
         /// </summary>
         /// <remarks>
         /// Торнадо держит тело на своей скорости, а не разгоняет его каждый тик: толчок — разница между желаемой
@@ -298,7 +468,7 @@ namespace ShapesBattler.Sim.Kinetic
             {
                 int index = _query[q];
                 KineticEnemy enemy = _enemies[index];
-                if (enemy.VortexEjected) continue;
+                if (enemy.VortexEjected || enemy.Held || enemy.HoldLeft > 0f || enemy.StasisId != 0) continue;
 
                 CrowdAgent agent = _crowd.Current[index];
                 float2 toCenter = vortex.Center - agent.Position;
@@ -339,7 +509,7 @@ namespace ShapesBattler.Sim.Kinetic
                 for (int i = 0; i < _shots.Length; i++)
                 {
                     KineticShot shot = _shots[i];
-                    if (!shot.Hostile || shot.TornadoId != 0 || shot.Height > rules.VortexHeight) continue;
+                    if (!shot.Hostile || shot.TornadoId != 0 || shot.StasisId != 0 || shot.Height > rules.VortexHeight) continue;
                     if (math.distancesq(shot.Position, vortex.Center) > reach) continue;
 
                     float2 offset = shot.Position - vortex.Center;
@@ -353,8 +523,8 @@ namespace ShapesBattler.Sim.Kinetic
         }
 
         /// <summary>
-        /// Снаряд в воронке: кружит по её стенке и поднимается; на своей высоте вылетает наружу и падает дугой уже
-        /// снарядом героя. Торнадо кончилось раньше — вылетает сразу. Возвращает, отработал ли снаряд (никогда).
+        /// Снаряд в воронке: кружит по её стенке и поднимается; на своей высоте вылетает наружу и падает дугой во
+        /// врагов. Торнадо кончилось раньше — вылетает сразу. Возвращает, отработал ли снаряд (никогда).
         /// </summary>
         private bool UpdateInTornado(ref KineticShot shot, float dt)
         {
@@ -399,63 +569,12 @@ namespace ShapesBattler.Sim.Kinetic
             return false;
         }
 
-        /// <summary>
-        /// Сфера Телекинеза (ГД-решение 2026-11-23/17): расходится от точки выпуска и отталкивает от героя каждый
-        /// вражеский снаряд, через который прошёл её фронт, — он становится снарядом героя. Снаряды за фронтом и
-        /// снаряды, залетевшие внутрь уже после него, не трогает.
-        /// </summary>
-        private void SpreadPulse(KineticSkillRules rules, float dt)
-        {
-            if (_pulseRadius < 0f) return;
-
-            _pulsePreviousRadius = _pulseRadius;
-            _pulseRadius = math.min(rules.TelekinesisRadius, _pulseRadius + rules.TelekinesisSpeed * dt);
-            float inner = _pulsePreviousRadius - 0.5f;
-            for (int i = 0; i < _shots.Length; i++)
-            {
-                KineticShot shot = _shots[i];
-                if (!shot.Hostile || shot.TornadoId != 0) continue;
-
-                float distance = math.distance(shot.Position, _pulseCenter);
-                if (distance < inner || distance > _pulseRadius) continue;
-
-                Return(ref shot, math.normalizesafe(shot.Position - _pulseCenter, -math.normalizesafe(shot.Velocity)), rules);
-                shot.Kind = ShotKind.Returned;
-                _shots[i] = shot;
-                Emit(KineticEventKind.Reflect, shot.Position, shot.Velocity, 0f);
-            }
-
-            if (_pulseRadius >= rules.TelekinesisRadius) _pulseRadius = _pulsePreviousRadius = -1f;
-        }
-
-        /// <summary>
-        /// Зеркально отражает вражеский снаряд, вошедший в Поток ветра: от окружности вокруг героя, как от стенки.
-        /// Возвращает, отразился ли.
-        /// </summary>
-        private bool TryReflect(ref KineticShot shot)
-        {
-            if (_flowLeft <= 0f || !shot.Hostile) return false;
-
-            float2 fromHero = shot.Position - _hero.Position;
-            float distance = math.length(fromHero);
-            if (distance > _rules.Skills.FlowRadius) return false;
-
-            float2 normal = distance > 1e-4f ? fromHero / distance : -math.normalizesafe(shot.Velocity, new float2(0f, 1f));
-            float2 velocity = shot.Kind == ShotKind.Lob ? shot.Target - shot.Origin : shot.Velocity;
-
-            // Снаряд, уже уходящий от героя, не трогаем; летящий к нему — зеркалим по нормали окружности.
-            float along = math.dot(velocity, normal);
-            float2 mirrored = along < 0f ? velocity - 2f * along * normal : velocity;
-            Return(ref shot, math.normalizesafe(mirrored, normal), _rules.Skills);
-            shot.Kind = ShotKind.Reflected;
-            Emit(KineticEventKind.Reflect, shot.Position, shot.Velocity, 0f);
-            return true;
-        }
-
-        /// <summary>Переводит вражеский снаряд на сторону героя: прямой полёт в заданную сторону.</summary>
+        /// <summary>Отбивает снаряд прямым полётом в заданную сторону: он бьёт первого врага на пути и героя не ранит.</summary>
         private void Return(ref KineticShot shot, float2 direction, KineticSkillRules rules)
         {
             shot.Hostile = false;
+            shot.Kind = ShotKind.Reflected;
+            shot.TargetId = 0;
             shot.Velocity = direction * rules.ReturnSpeed;
             shot.RangeLeft = rules.ReturnRange;
             shot.Height = math.max(_rules.ShotHeight, shot.Height);
@@ -469,6 +588,8 @@ namespace ShapesBattler.Sim.Kinetic
         {
             public KineticSkill Skill;
             public float2 Aim;
+            public float2 From;
+            public float Power;
         }
     }
 }

@@ -1,3 +1,5 @@
+using ShapesBattler.Sim.Kinetic;
+using ShapesBattler.Presentation.Kinetic;
 using System;
 using System.Globalization;
 using ShapesBattler.Core.Timing;
@@ -24,15 +26,22 @@ namespace ShapesBattler.Presentation.Battle
     {
         private const string HiddenClass = "battle-hidden";
 
-        /// <summary>Иконки навыков по слотам: кулак, вихрь, поток, телекинез.</summary>
-        private static readonly IconShape[] SkillIcons = { IconShape.Square, IconShape.Star, IconShape.Circle, IconShape.Hexagon };
+        /// <summary>
+        /// Иконки активок по <see cref="KineticSkill"/>: кулак, торнадо, разрушение, волна, рывок, пронзание, обрушить,
+        /// сдвиг, разрез, пуля, стазис. Фигур меньше, чем активок, — повторы ждут своих иконок.
+        /// </summary>
+        private static readonly IconShape[] SkillIcons =
+        {
+            IconShape.Square, IconShape.Star, IconShape.Circle, IconShape.Hexagon, IconShape.Triangle, IconShape.Cross,
+            IconShape.Diamond, IconShape.Triangle, IconShape.Cross, IconShape.Diamond, IconShape.Hexagon,
+        };
 
-        private static readonly string[] SkillKeys = { "1", "2", "3", "4" };
-        private static readonly string[] FutureKeys = { "Q", "E", "R", "F" };
+        /// <summary>Ряды клеток: <c>1–5</c>, <c>Q E R F</c>, <c>Z X C</c> (ГД-решение 2026-11-26/1).</summary>
+        private static readonly int[] RowStarts = { 0, 5, 9, KineticSlots.Count };
 
         private readonly BattleText _text;
-        private readonly SkillCell[] _skills = new SkillCell[SkillKeys.Length];
-        private readonly bool[] _skillOpen = new bool[SkillKeys.Length];
+        private readonly SkillCell[] _skills = new SkillCell[KineticSlots.Count];
+        private readonly bool[] _skillOpen = new bool[KineticSlots.Count];
 
         private VisualElement _root;
         private Label _level;
@@ -141,7 +150,7 @@ namespace ShapesBattler.Presentation.Battle
             if (open != _skillOpen[slot])
             {
                 _skillOpen[slot] = open;
-                cell.SetSkill(open ? SkillIcons[slot] : (IconShape?)null);
+                cell.SetSkill(open && KineticSlots.TryGetSkill(slot, out KineticSkill skill) ? SkillIcons[(int)skill] : (IconShape?)null);
             }
 
             cell.SetCooldown(open ? cooldownShare : 0f);
@@ -211,28 +220,23 @@ namespace ShapesBattler.Presentation.Battle
             fight.Add(bars);
 
             var skills = new VisualElement { name = "battle-skills", pickingMode = PickingMode.Ignore };
-            var top = new VisualElement { pickingMode = PickingMode.Ignore };
-            top.AddToClassList("battle-skills__row");
-            var future = new VisualElement { pickingMode = PickingMode.Ignore };
-            future.AddToClassList("battle-skills__row");
-            future.AddToClassList("battle-skills__row--future");
-            for (int i = 0; i < SkillKeys.Length; i++)
+            for (int row = 0; row + 1 < RowStarts.Length; row++)
             {
-                _skills[i] = new SkillCell { name = $"skill-{i + 1}", Key = SkillKeys[i] };
-                _skills[i].SetSkill(null);
-                top.Add(_skills[i]);
+                var line = new VisualElement { pickingMode = PickingMode.Ignore };
+                line.AddToClassList("battle-skills__row");
+                if (row + 2 == RowStarts.Length) line.AddToClassList("battle-skills__row--future");
+                for (int slot = RowStarts[row]; slot < RowStarts[row + 1]; slot++)
+                {
+                    string key = KineticSlots.Keys[slot];
+                    _skills[slot] = new SkillCell { name = $"skill-{key.ToLowerInvariant()}", Key = key };
+                    _skills[slot].SetSkill(null);
+                    _skills[slot].EnableInClassList("skill-cell--ready", false);
+                    line.Add(_skills[slot]);
+                }
+
+                skills.Add(line);
             }
 
-            foreach (string futureKey in FutureKeys)
-            {
-                var cell = new SkillCell { name = $"skill-{futureKey.ToLowerInvariant()}", Key = futureKey };
-                cell.SetSkill(null);
-                cell.EnableInClassList("skill-cell--ready", false);
-                future.Add(cell);
-            }
-
-            skills.Add(top);
-            skills.Add(future);
             fight.Add(skills);
 
             var keys = new VisualElement { name = "battle-hotkeys", pickingMode = PickingMode.Ignore };

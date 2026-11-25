@@ -213,7 +213,7 @@ namespace ShapesBattler.Presentation.Battle
             float alpha = live ? _clock.Alpha : 1f;
             float gameDelta = frozen ? 0f : (float)delta * _speed.TickMultiplier();
             float2? cursor = live && KineticCastInput.TryCursorOnGround(_scene.Camera, out float2 point) ? point : (float2?)null;
-            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast.Armed : -1, cursor, _order.Click);
+            _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast : null, cursor, _order.Click);
             _numbers.Tick(gameDelta);
 
             // Камера свободная (ГД-решение 2026-11-24/2): кадр «один против армии» стоит, героя она не ведёт — игрок
@@ -260,12 +260,13 @@ namespace ShapesBattler.Presentation.Battle
             KineticRules rules = _sim.Rules;
             _hud.ShowEnemies(_sim.Crowd.Count, _armySize);
             _hud.ShowVitals(hero.Shield, rules.HeroMaxShield, hero.Hp, rules.HeroMaxHp, hero.Mana, rules.HeroMaxMana);
-            for (int i = 0; i < KineticSkillRules.Count; i++)
+            for (int slot = 0; slot < KineticSlots.Count; slot++)
             {
-                var skill = (KineticSkill)i;
+                if (!KineticSlots.TryGetSkill(slot, out KineticSkill skill)) continue;
+
                 float left = _sim.CooldownLeft(skill);
-                bool active = (skill == KineticSkill.WindFlow && _sim.FlowLeft > 0f) || (skill == KineticSkill.Vortex && _sim.Vortices.Length > 0);
-                _hud.ShowSkill(i, _sim.Has(skill), left / rules.Skills.CooldownOf(skill), active, _cast.Armed == i, hero.Mana < rules.Skills.ManaOf(skill));
+                _hud.ShowSkill(slot, _sim.Has(skill), left / rules.Skills.CooldownOf(skill), _sim.IsActive(skill), _cast.Armed == slot,
+                    hero.Mana < rules.Skills.ManaOf(skill));
             }
         }
 

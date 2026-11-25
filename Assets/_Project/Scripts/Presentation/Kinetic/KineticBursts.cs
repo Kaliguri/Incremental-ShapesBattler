@@ -92,22 +92,76 @@ namespace ShapesBattler.Presentation.Kinetic
                         HeroFlash = 0.12f;
                         break;
 
-                    case KineticEventKind.WindFist:
+                    case KineticEventKind.EnergyFist:
                         // Каст кулака: кольцо-толчок у героя и сноп искр вперёд по пути бруска.
                         Ring(at, 0.4f, 3f, 0.35f, hero, 0.9f);
                         Sparks(at, forward.normalized * 9f, 10, 0.12f, accent, 0.6f, 3f);
                         break;
 
-                    case KineticEventKind.Vortex:
+                    case KineticEventKind.Tornado:
                         Ring(new Vector3(at.x, 0.04f, at.z), 0.5f, e.Value * 2f, 0.5f, hero, 0.9f);
                         break;
 
-                    case KineticEventKind.WindFlow:
-                        Ring(at, e.Value * 0.5f, e.Value * 2f, 0.35f, accent, 0.9f);
+                    case KineticEventKind.Destruction:
+                        Ring(at, e.Value * 0.3f, e.Value * 1.1f, 0.3f, accent, 0.95f);
+                        Sparks(at, Vector3.up * 3f, 10, 0.1f, hero, 0.5f, 4f);
                         break;
 
-                    case KineticEventKind.Telekinesis:
+                    case KineticEventKind.ShotDestroyed:
+                        // Погашенный снаряд рассыпается золотыми искрами.
+                        Sparks(at, Vector3.up * 1.5f, 3, 0.07f, hero, 0.3f, 2f);
+                        break;
+
+                    case KineticEventKind.NegationPull:
+                        Ring(new Vector3(at.x, 0.05f, at.z), e.Value, 0.5f, 0.45f, accent, 0.7f);
+                        break;
+
+                    case KineticEventKind.NegationPush:
                         Sparks(at, Vector3.up * 4f, 12, 0.1f, accent, 0.6f, 4f);
+                        break;
+
+                    case KineticEventKind.EnergyDash:
+                        Ring(at, 0.3f, 2f, 0.3f, hero, 0.9f);
+                        Sparks(at, -forward.normalized * 4f, 8, 0.1f, accent, 0.4f, 1.5f);
+                        break;
+
+                    case KineticEventKind.Impale:
+                        // Конус пронзания: веер искр вперёд и вверх.
+                        Sparks(at + Vector3.up, forward.normalized * e.Value * 1.5f + Vector3.up * 3f, 16, 0.12f, accent, 0.45f, 3f);
+                        break;
+
+                    case KineticEventKind.Collapse:
+                        Ring(new Vector3(at.x, 0.05f, at.z), e.Value, e.Value * 0.6f, 0.4f, hero, 0.8f);
+                        break;
+
+                    case KineticEventKind.CollapseCrush:
+                        Ring(new Vector3(at.x, 0.05f, at.z), e.Value * 0.2f, e.Value, 0.35f, accent, 1f);
+                        Sparks(new Vector3(at.x, 4f, at.z), Vector3.down * 12f, 14, 0.12f, hero, 0.35f, 3f);
+                        break;
+
+                    case KineticEventKind.Shift:
+                        Ring(new Vector3(at.x, 0.05f, at.z), 0.3f, e.Value, 0.4f, accent, 0.8f);
+                        break;
+
+                    case KineticEventKind.SlashGuard:
+                        Ring(at, 0.4f, 1.6f, 0.25f, hero, 0.9f);
+                        break;
+
+                    case KineticEventKind.SlashRelease:
+                        Ring(at, 0.5f, 3.5f, 0.3f, accent, 1f);
+                        Sparks(at, forward.normalized * 10f, 14, 0.13f, hero, 0.5f, 3f);
+                        break;
+
+                    case KineticEventKind.BulletGrab:
+                        Ring(new Vector3(at.x, 0.05f, at.z), 2.5f, 0.6f, 0.3f, accent, 0.9f);
+                        break;
+
+                    case KineticEventKind.BulletThrow:
+                        Sparks(at, forward.normalized * 12f, 10, 0.12f, accent, 0.4f, 1.5f);
+                        break;
+
+                    case KineticEventKind.Stasis:
+                        Ring(new Vector3(at.x, 0.05f, at.z), 0.3f, e.Value, 0.35f, accent, 0.9f);
                         break;
                 }
             }

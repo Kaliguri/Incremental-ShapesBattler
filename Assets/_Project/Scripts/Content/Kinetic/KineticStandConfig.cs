@@ -236,8 +236,6 @@ namespace ShapesBattler.Content
         [SerializeField] private float _heroMaxMana = 100f;
         [Tooltip("Восстановление маны в секунду.")]
         [SerializeField] private float _manaRegen = 8f;
-        [Tooltip("Стоимость навыков в мане: кулак, вихрь, поток, телекинез.")]
-        [SerializeField] private Vector4 _skillMana = new Vector4(20f, 40f, 30f, 35f);
 
         [Header("Hero")]
         [Tooltip("Стенд стартует с бессмертным героем: проверяем ощущение боя, а не то, как быстро герой падает.")]
@@ -292,9 +290,14 @@ namespace ShapesBattler.Content
         [Tooltip("Высота верхушки навеса в долях дистанции.")]
         [SerializeField] private float _lobArc = 0.2f;
 
-        [Header("Skill: Wind Fist (1 / Q)")]
+        [Header("Skills: charge")]
+        [Tooltip("За сколько реальных секунд зарядка кулака и рывка доходит до полной.")]
+        [SerializeField] private float _chargeSeconds = 1f;
+
+        [Header("Skill: Energy Fist")]
         [SerializeField] private float _fistCooldown = 4f;
-        [Tooltip("Сколько метров проходит брусок-кулак.")]
+        [SerializeField] private float _fistMana = 20f;
+        [Tooltip("Сколько метров проходит брусок-кулак без зарядки.")]
         [SerializeField] private float _fistRange = 24f;
         [Tooltip("Скорость бруска, м/с.")]
         [SerializeField] private float _fistSpeed = 11f;
@@ -309,11 +312,14 @@ namespace ShapesBattler.Content
         [SerializeField] private float _fistImpulse = 18f;
         [Tooltip("Толчок вверх, Н·с.")]
         [SerializeField] private float _fistLift = 8f;
+        [Tooltip("Во сколько раз полная зарядка поднимает дальность, урон и отброс.")]
+        [SerializeField] private float _fistChargeBoost = 2f;
 
-        [Header("Skill: Vortex (2 / W)")]
+        [Header("Skill: Tornado")]
         [SerializeField] private float _vortexCooldown = 9f;
+        [SerializeField] private float _vortexMana = 40f;
         [SerializeField] private float _vortexDuration = 5f;
-        [Tooltip("Как далеко от героя можно поставить вихрь, м.")]
+        [Tooltip("Как далеко от героя можно поставить торнадо, м.")]
         [SerializeField] private float _vortexMaxRange = 18f;
         [Tooltip("Радиус на земле, из которого торнадо затягивает тела и снаряды, м.")]
         [SerializeField] private float _vortexRadius = 6f;
@@ -334,18 +340,150 @@ namespace ShapesBattler.Content
         [Tooltip("С какой доли высоты начинаются выбросы: одних выкидывает раньше, других с верхушки.")]
         [Range(0f, 1f)] [SerializeField] private float _vortexEjectMinShare = 0.25f;
 
-        [Header("Skill: Wind Flow (3 / E)")]
-        [SerializeField] private float _flowCooldown = 10f;
-        [SerializeField] private float _flowDuration = 0.5f;
-        [Tooltip("Радиус вокруг героя, на котором снаряды отражаются, м.")]
-        [SerializeField] private float _flowRadius = 5f;
+        [Header("Skill: Perfect Destruction")]
+        [SerializeField] private float _destructionCooldown = 10f;
+        [SerializeField] private float _destructionMana = 30f;
+        [Tooltip("Сколько секунд гаснут снаряды вокруг героя.")]
+        [SerializeField] private float _destructionDuration = 0.5f;
+        [Tooltip("Радиус гашения вокруг героя, м.")]
+        [SerializeField] private float _destructionRadius = 5f;
 
-        [Header("Skill: Telekinesis (4 / R)")]
-        [SerializeField] private float _telekinesisCooldown = 12f;
-        [Tooltip("До какого радиуса расходится сфера Телекинеза, м.")]
-        [SerializeField] private float _telekinesisRadius = 18f;
-        [Tooltip("Скорость, с которой расходится сфера, м/с.")]
-        [SerializeField] private float _telekinesisSpeed = 24f;
+        [Header("Skill: Negation Wave")]
+        [SerializeField] private float _negationCooldown = 12f;
+        [SerializeField] private float _negationMana = 35f;
+        [Tooltip("Радиус притяжения и толчка вокруг героя, м.")]
+        [SerializeField] private float _negationRadius = 12f;
+        [Tooltip("Скорость притяжения в начале удержания и после разгона, м/с.")]
+        [SerializeField] private Vector2 _negationPull = new Vector2(2f, 7f);
+        [Tooltip("За сколько секунд удержания притяжение разгоняется до наибольшего.")]
+        [SerializeField] private float _negationPullRamp = 2f;
+        [Tooltip("Сколько секунд можно держать; дольше — отпускается сама.")]
+        [SerializeField] private float _negationMaxHold = 3f;
+        [Tooltip("Сколько реальных секунд после отпуска ждёт второе нажатие.")]
+        [SerializeField] private float _negationWindow = 2f;
+        [Tooltip("Каст толчка, с.")]
+        [SerializeField] private float _negationCastTime = 0.25f;
+        [Tooltip("Скорость фронта толчка, м/с.")]
+        [SerializeField] private float _negationPushSpeed = 30f;
+        [SerializeField] private float _negationDamage = 4f;
+        [Tooltip("Толчок от героя, Н·с.")]
+        [SerializeField] private float _negationImpulse = 16f;
+        [Tooltip("Толчок вверх, Н·с.")]
+        [SerializeField] private float _negationLift = 5f;
+        [Tooltip("На каком расстоянии от героя копятся притянутые снаряды, м.")]
+        [SerializeField] private float _negationHoverRadius = 1.4f;
+
+        [Header("Skill: Energy Dash")]
+        [SerializeField] private float _dashCooldown = 6f;
+        [SerializeField] private float _dashMana = 20f;
+        [Tooltip("Длина рывка без зарядки и с полной, м.")]
+        [SerializeField] private Vector2 _dashDistance = new Vector2(4f, 12f);
+        [Tooltip("Скорость героя в рывке, м/с.")]
+        [SerializeField] private float _dashSpeed = 28f;
+        [Tooltip("Ширина полосы, в которой рывок задевает врагов, м.")]
+        [SerializeField] private float _dashWidth = 1.6f;
+        [SerializeField] private float _dashDamage = 10f;
+        [Tooltip("Толчок вбок от линии рывка, Н·с.")]
+        [SerializeField] private float _dashImpulse = 12f;
+        [Tooltip("Толчок вверх, Н·с.")]
+        [SerializeField] private float _dashLift = 4f;
+
+        [Header("Skill: Impale")]
+        [SerializeField] private float _impaleCooldown = 7f;
+        [SerializeField] private float _impaleMana = 25f;
+        [SerializeField] private float _impaleCastTime = 0.25f;
+        [Tooltip("Угол конуса, градусы.")]
+        [SerializeField] private float _impaleAngle = 60f;
+        [SerializeField] private float _impaleRange = 10f;
+        [Tooltip("С какой высоты тело считается в воздухе, м.")]
+        [SerializeField] private float _impaleMinHeight = 0.5f;
+        [SerializeField] private float _impaleDamage = 18f;
+        [Tooltip("Сколько секунд пронзённый висит.")]
+        [SerializeField] private float _impaleHang = 2f;
+
+        [Header("Skill: Collapse")]
+        [SerializeField] private float _collapseCooldown = 12f;
+        [SerializeField] private float _collapseMana = 40f;
+        [Tooltip("Сторона квадрата, м.")]
+        [SerializeField] private float _collapseSize = 6f;
+        [Tooltip("Как далеко от героя можно поставить квадрат, м.")]
+        [SerializeField] private float _collapseMaxRange = 18f;
+        [Tooltip("Первая стадия: секунды, тормоз 0..1, минимальный урон в начале.")]
+        [SerializeField] private Vector3 _collapseSlow = new Vector3(1f, 0.6f, 3f);
+        [Tooltip("Вторая стадия: секунды, тормоз 0..1, небольшой урон.")]
+        [SerializeField] private Vector3 _collapseCrush = new Vector3(0.5f, 0.98f, 8f);
+        [Tooltip("Скорость броска вниз во второй стадии, м/с: летящих роняет.")]
+        [SerializeField] private float _collapseSlamSpeed = 18f;
+
+        [Header("Skill: Shift")]
+        [SerializeField] private float _shiftCooldown = 10f;
+        [SerializeField] private float _shiftMana = 30f;
+        [SerializeField] private float _shiftDuration = 3f;
+        [Tooltip("Радиус круга, м.")]
+        [SerializeField] private float _shiftRadius = 5f;
+        [Tooltip("Как далеко от героя можно поставить круг, м.")]
+        [SerializeField] private float _shiftMaxRange = 18f;
+        [Tooltip("Скорость течения, м/с: идущих против замедляет, по ходу — ускоряет.")]
+        [SerializeField] private float _shiftSpeed = 5f;
+
+        [Header("Skill: Vengeful Slash")]
+        [SerializeField] private float _slashCooldown = 10f;
+        [SerializeField] private float _slashMana = 30f;
+        [Tooltip("Доля урона, которую гасит блок.")]
+        [Range(0f, 1f)] [SerializeField] private float _slashBlock = 0.5f;
+        [Tooltip("Сколько секунд можно держать блок; дальше волна выходит сама.")]
+        [SerializeField] private float _slashHold = 2f;
+        [Tooltip("Угол полумесяца, градусы.")]
+        [SerializeField] private float _slashAngle = 120f;
+        [SerializeField] private float _slashRange = 14f;
+        [Tooltip("Скорость волны, м/с.")]
+        [SerializeField] private float _slashSpeed = 22f;
+        [Tooltip("Урон волны без полученного урона — минимальный порог.")]
+        [SerializeField] private float _slashDamage = 10f;
+        [Tooltip("Прибавка урона волны за каждую единицу урона, пришедшего в блок.")]
+        [SerializeField] private float _slashDamagePerTaken = 0.5f;
+        [Tooltip("Толчок волны без полученного урона, Н·с.")]
+        [SerializeField] private float _slashImpulse = 10f;
+        [Tooltip("Прибавка толчка за каждую единицу урона, пришедшего в блок, Н·с.")]
+        [SerializeField] private float _slashImpulsePerTaken = 0.2f;
+        [Tooltip("Потолок толчка, Н·с.")]
+        [SerializeField] private float _slashMaxImpulse = 50f;
+        [Tooltip("Толчок вверх, Н·с.")]
+        [SerializeField] private float _slashLift = 4f;
+
+        [Header("Skill: Telekinetic Bullet")]
+        [SerializeField] private float _bulletCooldown = 9f;
+        [SerializeField] private float _bulletMana = 30f;
+        [Tooltip("Радиус хватки у курсора, м.")]
+        [SerializeField] private float _bulletGrabRadius = 2f;
+        [Tooltip("Как далеко от героя можно хватать, м.")]
+        [SerializeField] private float _bulletMaxRange = 18f;
+        [Tooltip("Сколько секунд кучка висит в ожидании броска.")]
+        [SerializeField] private float _bulletHover = 3f;
+        [Tooltip("Скорость полёта, м/с.")]
+        [SerializeField] private float _bulletSpeed = 22f;
+        [Tooltip("Дальность полёта, м.")]
+        [SerializeField] private float _bulletRange = 22f;
+        [Tooltip("Полуширина прямого попадания, м; сбоку ещё полтора метра расталкивает.")]
+        [SerializeField] private float _bulletHalfWidth = 1f;
+        [SerializeField] private float _bulletDamage = 15f;
+        [Tooltip("Прибавка урона за каждое тело в кучке.")]
+        [SerializeField] private float _bulletDamagePerBody = 5f;
+        [Tooltip("Толчок прямо попавшим вперёд, Н·с.")]
+        [SerializeField] private float _bulletImpulse = 14f;
+        [Tooltip("Толчок задетым краем вбок, Н·с.")]
+        [SerializeField] private float _bulletSideImpulse = 8f;
+
+        [Header("Skill: Stasis")]
+        [SerializeField] private float _stasisCooldown = 14f;
+        [SerializeField] private float _stasisMana = 40f;
+        [SerializeField] private float _stasisDuration = 2f;
+        [Tooltip("Радиус сферы, м.")]
+        [SerializeField] private float _stasisRadius = 4f;
+        [Tooltip("Как далеко от героя можно поставить сферу, м.")]
+        [SerializeField] private float _stasisMaxRange = 18f;
+        [Tooltip("Во сколько раз копятся удары по замороженным (ГД-решение 2026-11-26/1: изначально x2).")]
+        [SerializeField] private float _stasisMultiplier = 2f;
 
         [Header("Returned and reflected shots")]
         [Tooltip("Скорость отражённого и возвращённого снаряда, м/с.")]
@@ -474,7 +612,9 @@ namespace ShapesBattler.Content
             LobArc = _lobArc,
             Skills = new KineticSkillRules
             {
+                ChargeSeconds = _chargeSeconds,
                 FistCooldown = _fistCooldown,
+                FistMana = _fistMana,
                 FistRange = _fistRange,
                 FistSpeed = _fistSpeed,
                 FistWidth = _fistWidth,
@@ -483,7 +623,9 @@ namespace ShapesBattler.Content
                 FistDamage = _fistDamage,
                 FistImpulse = _fistImpulse,
                 FistLift = _fistLift,
+                FistChargeBoost = _fistChargeBoost,
                 VortexCooldown = _vortexCooldown,
+                VortexMana = _vortexMana,
                 VortexDuration = _vortexDuration,
                 VortexMaxRange = _vortexMaxRange,
                 VortexRadius = _vortexRadius,
@@ -495,20 +637,93 @@ namespace ShapesBattler.Content
                 VortexRiseSpeed = _vortexRiseSpeed,
                 VortexEjectSpeed = _vortexEjectSpeed,
                 VortexEjectMinShare = _vortexEjectMinShare,
-                FlowCooldown = _flowCooldown,
-                FlowDuration = _flowDuration,
-                FlowRadius = _flowRadius,
+                DestructionCooldown = _destructionCooldown,
+                DestructionMana = _destructionMana,
+                DestructionDuration = _destructionDuration,
+                DestructionRadius = _destructionRadius,
+                NegationCooldown = _negationCooldown,
+                NegationMana = _negationMana,
+                NegationRadius = _negationRadius,
+                NegationPullMin = _negationPull.x,
+                NegationPullMax = _negationPull.y,
+                NegationPullRamp = _negationPullRamp,
+                NegationMaxHold = _negationMaxHold,
+                NegationWindow = _negationWindow,
+                NegationCastTime = _negationCastTime,
+                NegationPushSpeed = _negationPushSpeed,
+                NegationDamage = _negationDamage,
+                NegationImpulse = _negationImpulse,
+                NegationLift = _negationLift,
+                NegationHoverRadius = _negationHoverRadius,
+                DashCooldown = _dashCooldown,
+                DashMana = _dashMana,
+                DashMinDistance = _dashDistance.x,
+                DashMaxDistance = _dashDistance.y,
+                DashSpeed = _dashSpeed,
+                DashWidth = _dashWidth,
+                DashDamage = _dashDamage,
+                DashImpulse = _dashImpulse,
+                DashLift = _dashLift,
+                ImpaleCooldown = _impaleCooldown,
+                ImpaleMana = _impaleMana,
+                ImpaleCastTime = _impaleCastTime,
+                ImpaleAngle = _impaleAngle,
+                ImpaleRange = _impaleRange,
+                ImpaleMinHeight = _impaleMinHeight,
+                ImpaleDamage = _impaleDamage,
+                ImpaleHang = _impaleHang,
+                CollapseCooldown = _collapseCooldown,
+                CollapseMana = _collapseMana,
+                CollapseSize = _collapseSize,
+                CollapseMaxRange = _collapseMaxRange,
+                CollapseSlowSeconds = _collapseSlow.x,
+                CollapseSlow = _collapseSlow.y,
+                CollapseSlowDamage = _collapseSlow.z,
+                CollapseCrushSeconds = _collapseCrush.x,
+                CollapseCrush = _collapseCrush.y,
+                CollapseCrushDamage = _collapseCrush.z,
+                CollapseSlamSpeed = _collapseSlamSpeed,
+                ShiftCooldown = _shiftCooldown,
+                ShiftMana = _shiftMana,
+                ShiftDuration = _shiftDuration,
+                ShiftRadius = _shiftRadius,
+                ShiftMaxRange = _shiftMaxRange,
+                ShiftSpeed = _shiftSpeed,
+                SlashCooldown = _slashCooldown,
+                SlashMana = _slashMana,
+                SlashBlock = _slashBlock,
+                SlashHold = _slashHold,
+                SlashAngle = _slashAngle,
+                SlashRange = _slashRange,
+                SlashSpeed = _slashSpeed,
+                SlashDamage = _slashDamage,
+                SlashDamagePerTaken = _slashDamagePerTaken,
+                SlashImpulse = _slashImpulse,
+                SlashImpulsePerTaken = _slashImpulsePerTaken,
+                SlashMaxImpulse = _slashMaxImpulse,
+                SlashLift = _slashLift,
+                BulletCooldown = _bulletCooldown,
+                BulletMana = _bulletMana,
+                BulletGrabRadius = _bulletGrabRadius,
+                BulletMaxRange = _bulletMaxRange,
+                BulletHover = _bulletHover,
+                BulletSpeed = _bulletSpeed,
+                BulletRange = _bulletRange,
+                BulletHalfWidth = _bulletHalfWidth,
+                BulletDamage = _bulletDamage,
+                BulletDamagePerBody = _bulletDamagePerBody,
+                BulletImpulse = _bulletImpulse,
+                BulletSideImpulse = _bulletSideImpulse,
+                StasisCooldown = _stasisCooldown,
+                StasisMana = _stasisMana,
+                StasisDuration = _stasisDuration,
+                StasisRadius = _stasisRadius,
+                StasisMaxRange = _stasisMaxRange,
+                StasisMultiplier = _stasisMultiplier,
                 ReturnSpeed = _returnSpeed,
                 ReturnRange = _returnRange,
                 ReturnDamageMultiplier = _returnDamageMultiplier,
                 ReturnImpulse = _returnImpulse,
-                TelekinesisCooldown = _telekinesisCooldown,
-                FistMana = _skillMana.x,
-                VortexMana = _skillMana.y,
-                FlowMana = _skillMana.z,
-                TelekinesisMana = _skillMana.w,
-                TelekinesisRadius = _telekinesisRadius,
-                TelekinesisSpeed = _telekinesisSpeed,
             },
         };
 

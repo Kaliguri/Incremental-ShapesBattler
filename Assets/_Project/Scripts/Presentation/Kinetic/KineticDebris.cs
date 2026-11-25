@@ -215,7 +215,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 if (skill)
                 {
                     corpse.Alive = false;
-                    Shatter(corpse.Type, color, center, corpse.Size, velocity, KineticHit.WindFist);
+                    Shatter(corpse.Type, color, center, corpse.Size, velocity, KineticHit.Fist);
                 }
                 else
                 {
@@ -230,7 +230,7 @@ namespace ShapesBattler.Presentation.Kinetic
         /// </summary>
         private void Shatter(int type, Color color, Vector3 center, Vector3 size, Vector3 push, KineticHit hit)
         {
-            if (hit == KineticHit.WindFist)
+            if (hit == KineticHit.Fist)
             {
                 for (int i = 0; i < 2; i++)
                 {

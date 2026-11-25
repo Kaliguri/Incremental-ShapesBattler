@@ -2,16 +2,26 @@ using System;
 
 namespace ShapesBattler.Sim.Kinetic
 {
-    /// <summary>Какие навыки открыты: флаги по слотам <see cref="KineticSkill"/>.</summary>
+    /// <summary>
+    /// Какие активки открыты: флаги по битам <see cref="KineticSkill"/>. Значения уходят в конфиг боя (стартовые активки):
+    /// биты прежних навыков не переставляются.
+    /// </summary>
     [Flags]
-    public enum KineticSkillSet : byte
+    public enum KineticSkillSet : ushort
     {
         None = 0,
-        WindFist = 1 << (int)KineticSkill.WindFist,
-        Vortex = 1 << (int)KineticSkill.Vortex,
-        WindFlow = 1 << (int)KineticSkill.WindFlow,
-        Telekinesis = 1 << (int)KineticSkill.Telekinesis,
-        All = WindFist | Vortex | WindFlow | Telekinesis,
+        EnergyFist = 1 << (int)KineticSkill.EnergyFist,
+        Tornado = 1 << (int)KineticSkill.Tornado,
+        Destruction = 1 << (int)KineticSkill.Destruction,
+        NegationWave = 1 << (int)KineticSkill.NegationWave,
+        EnergyDash = 1 << (int)KineticSkill.EnergyDash,
+        Impale = 1 << (int)KineticSkill.Impale,
+        Collapse = 1 << (int)KineticSkill.Collapse,
+        Shift = 1 << (int)KineticSkill.Shift,
+        VengefulSlash = 1 << (int)KineticSkill.VengefulSlash,
+        TelekineticBullet = 1 << (int)KineticSkill.TelekineticBullet,
+        Stasis = 1 << (int)KineticSkill.Stasis,
+        All = (1 << KineticSkillRules.Count) - 1,
     }
 
     /// <summary>

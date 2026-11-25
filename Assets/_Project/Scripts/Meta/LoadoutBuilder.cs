@@ -57,16 +57,23 @@ namespace ShapesBattler.Meta
                 case UpgradeStat.VortexDuration:
                 case UpgradeStat.VortexRadius:
                 case UpgradeStat.VortexCooldown:
-                case UpgradeStat.FlowUnlock:
-                case UpgradeStat.FlowDuration:
-                case UpgradeStat.FlowRadius:
-                case UpgradeStat.FlowCooldown:
-                case UpgradeStat.TelekinesisUnlock:
-                case UpgradeStat.TelekinesisRadius:
-                case UpgradeStat.TelekinesisCooldown:
+                case UpgradeStat.DestructionUnlock:
+                case UpgradeStat.DestructionDuration:
+                case UpgradeStat.DestructionRadius:
+                case UpgradeStat.DestructionCooldown:
+                case UpgradeStat.NegationUnlock:
+                case UpgradeStat.NegationRadius:
+                case UpgradeStat.NegationCooldown:
                 case UpgradeStat.ReturnDamage:
                 case UpgradeStat.OrderUnlock:
                 case UpgradeStat.OrderCooldown:
+                case UpgradeStat.DashUnlock:
+                case UpgradeStat.ImpaleUnlock:
+                case UpgradeStat.CollapseUnlock:
+                case UpgradeStat.ShiftUnlock:
+                case UpgradeStat.SlashUnlock:
+                case UpgradeStat.BulletUnlock:
+                case UpgradeStat.StasisUnlock:
                     return true;
                 default:
                     return false;
@@ -146,7 +153,7 @@ namespace ShapesBattler.Meta
                     skills.FistCooldown *= 1f - value;
                     break;
                 case UpgradeStat.VortexUnlock:
-                    loadout.Skills |= KineticSkillSet.Vortex;
+                    loadout.Skills |= KineticSkillSet.Tornado;
                     break;
                 case UpgradeStat.VortexDuration:
                     skills.VortexDuration += value;
@@ -158,32 +165,53 @@ namespace ShapesBattler.Meta
                 case UpgradeStat.VortexCooldown:
                     skills.VortexCooldown *= 1f - value;
                     break;
-                case UpgradeStat.FlowUnlock:
-                    loadout.Skills |= KineticSkillSet.WindFlow;
+                case UpgradeStat.DestructionUnlock:
+                    loadout.Skills |= KineticSkillSet.Destruction;
                     break;
-                case UpgradeStat.FlowDuration:
-                    skills.FlowDuration += value;
+                case UpgradeStat.DestructionDuration:
+                    skills.DestructionDuration += value;
                     break;
-                case UpgradeStat.FlowRadius:
-                    skills.FlowRadius += value;
+                case UpgradeStat.DestructionRadius:
+                    skills.DestructionRadius += value;
                     break;
-                case UpgradeStat.FlowCooldown:
-                    skills.FlowCooldown *= 1f - value;
+                case UpgradeStat.DestructionCooldown:
+                    skills.DestructionCooldown *= 1f - value;
                     break;
-                case UpgradeStat.TelekinesisUnlock:
-                    loadout.Skills |= KineticSkillSet.Telekinesis;
+                case UpgradeStat.NegationUnlock:
+                    loadout.Skills |= KineticSkillSet.NegationWave;
                     break;
-                case UpgradeStat.TelekinesisRadius:
-                    skills.TelekinesisRadius += value;
+                case UpgradeStat.NegationRadius:
+                    skills.NegationRadius += value;
                     break;
-                case UpgradeStat.TelekinesisCooldown:
-                    skills.TelekinesisCooldown *= 1f - value;
+                case UpgradeStat.NegationCooldown:
+                    skills.NegationCooldown *= 1f - value;
                     break;
                 case UpgradeStat.ReturnDamage:
                     skills.ReturnDamageMultiplier += value;
                     break;
                 case UpgradeStat.OrderUnlock:
                     loadout.Orders = true;
+                    break;
+                case UpgradeStat.DashUnlock:
+                    loadout.Skills |= KineticSkillSet.EnergyDash;
+                    break;
+                case UpgradeStat.ImpaleUnlock:
+                    loadout.Skills |= KineticSkillSet.Impale;
+                    break;
+                case UpgradeStat.CollapseUnlock:
+                    loadout.Skills |= KineticSkillSet.Collapse;
+                    break;
+                case UpgradeStat.ShiftUnlock:
+                    loadout.Skills |= KineticSkillSet.Shift;
+                    break;
+                case UpgradeStat.SlashUnlock:
+                    loadout.Skills |= KineticSkillSet.VengefulSlash;
+                    break;
+                case UpgradeStat.BulletUnlock:
+                    loadout.Skills |= KineticSkillSet.TelekineticBullet;
+                    break;
+                case UpgradeStat.StasisUnlock:
+                    loadout.Skills |= KineticSkillSet.Stasis;
                     break;
                 case UpgradeStat.OrderCooldown:
                     rules.OrderCooldown -= value;

@@ -72,8 +72,8 @@ namespace ShapesBattler.Content
         [Tooltip("Толчок удара по плоскости, Н·с.")]
         [SerializeField] private float _punchImpulse = 7f;
 
-        [Tooltip("Навыки, открытые без дерева: Кулак ветра (ГД-решение 2026-11-24/1).")]
-        [SerializeField] private KineticSkillSet _startSkills = KineticSkillSet.WindFist;
+        [Tooltip("Навыки, открытые без дерева: Энергетический кулак (ГД-решение 2026-11-24/1).")]
+        [SerializeField] private KineticSkillSet _startSkills = KineticSkillSet.EnergyFist;
 
         [Header("Arena")]
         [Tooltip("Запас арены за самым дальним бойцом самой большой армии, м: место для отброса.")]

@@ -1624,8 +1624,8 @@ MonoBehaviour:
     _kind: 3
     _stage: 1
     _icon: {fileID: 2800000, guid: 0a6bf591af2615e40a40cd3cc169087b, type: 3}
-    _stat: 53
-    _comingSoon: 1
+    _stat: 56
+    _comingSoon: 0
     _hasMedia: 0
     _levels:
     - _cost: 2500
@@ -1737,7 +1737,7 @@ MonoBehaviour:
     _kind: 3
     _stage: 1
     _icon: {fileID: 2800000, guid: 0228ea2ca5eb2f240a6593b97d1cf814, type: 3}
-    _stat: 53
+    _stat: 57
     _comingSoon: 1
     _hasMedia: 0
     _levels:
@@ -1850,7 +1850,7 @@ MonoBehaviour:
     _kind: 3
     _stage: 2
     _icon: {fileID: 2800000, guid: c94360586b4b8244b8e8b61500ee5b3c, type: 3}
-    _stat: 53
+    _stat: 58
     _comingSoon: 1
     _hasMedia: 0
     _levels:
@@ -1963,7 +1963,7 @@ MonoBehaviour:
     _kind: 3
     _stage: 2
     _icon: {fileID: 2800000, guid: f670def9e097a8b4494c18d1ee21380c, type: 3}
-    _stat: 53
+    _stat: 59
     _comingSoon: 1
     _hasMedia: 0
     _levels:
@@ -2076,7 +2076,7 @@ MonoBehaviour:
     _kind: 3
     _stage: 2
     _icon: {fileID: 2800000, guid: 451b0cf31c52b674ead3beb8ab4cd675, type: 3}
-    _stat: 53
+    _stat: 60
     _comingSoon: 1
     _hasMedia: 0
     _levels:
@@ -2189,7 +2189,7 @@ MonoBehaviour:
     _kind: 3
     _stage: 3
     _icon: {fileID: 2800000, guid: 49b754d96e528b949ab476ec7c37f8e7, type: 3}
-    _stat: 53
+    _stat: 61
     _comingSoon: 1
     _hasMedia: 0
     _levels:
@@ -2415,7 +2415,7 @@ MonoBehaviour:
     _kind: 3
     _stage: 3
     _icon: {fileID: 2800000, guid: 290e87b929c46764fbc0d88fa2f51af2, type: 3}
-    _stat: 53
+    _stat: 62
     _comingSoon: 1
     _hasMedia: 0
     _levels:

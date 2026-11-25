@@ -8,7 +8,7 @@ using Unity.Mathematics;
 
 namespace ShapesBattler.Tests.Kinetic
 {
-    public sealed class KineticSimTests
+    public sealed partial class KineticSimTests
     {
         private const int Melee = 0;
         private const int Ranged = 1;
@@ -81,12 +81,12 @@ namespace ShapesBattler.Tests.Kinetic
             KineticRules rules = Rules();
             using KineticSim sim = MakeSim(4, rules);
             KineticLoadout loadout = KineticLoadout.Open(rules);
-            loadout.Skills = KineticSkillSet.WindFist;
+            loadout.Skills = KineticSkillSet.EnergyFist;
             sim.Deploy(new[] { new CrowdAgent { Position = new float2(40f, 40f), Kind = Melee } }, float2.zero, new float2(0f, 1f), loadout,
                 KineticLevelScale.One, 3u);
 
-            Assert.IsFalse(sim.TryCast(KineticSkill.Vortex, new float2(3f, 3f)), "the tree has not opened the vortex yet");
-            Assert.IsTrue(sim.TryCast(KineticSkill.WindFist, new float2(3f, 3f)), "the wind fist is given from the start");
+            Assert.IsFalse(sim.TryCast(KineticSkill.Tornado, new float2(3f, 3f)), "the tree has not opened the tornado yet");
+            Assert.IsTrue(sim.TryCast(KineticSkill.EnergyFist, new float2(3f, 3f)), "the energy fist is given from the start");
         }
 
         [Test]
@@ -345,8 +345,8 @@ namespace ShapesBattler.Tests.Kinetic
             sim.Deploy(line, new float2(-4f, 0f), new float2(0f, 1f), 3u);
             sim.Immortal = true;
 
-            Assert.IsTrue(sim.TryCast(KineticSkill.WindFist, new float2(-4f, 20f)));
-            Assert.IsFalse(sim.TryCast(KineticSkill.WindFist, new float2(-4f, 20f)), "one cast per press");
+            Assert.IsTrue(sim.TryCast(KineticSkill.EnergyFist, new float2(-4f, 20f)));
+            Assert.IsFalse(sim.TryCast(KineticSkill.EnergyFist, new float2(-4f, 20f)), "one cast per press");
             sim.Step(SimTime.TickRate);
 
             int pushed = 0;
@@ -356,7 +356,7 @@ namespace ShapesBattler.Tests.Kinetic
             }
 
             Assert.That(pushed, Is.GreaterThanOrEqualTo(4), "the wave hits everyone on its path");
-            Assert.That(sim.CooldownLeft(KineticSkill.WindFist), Is.GreaterThan(0f));
+            Assert.That(sim.CooldownLeft(KineticSkill.EnergyFist), Is.GreaterThan(0f));
         }
 
         [Test]
@@ -369,7 +369,7 @@ namespace ShapesBattler.Tests.Kinetic
             sim.Deploy(crowd, float2.zero, new float2(1f, 1f), 3u);
             sim.Immortal = true;
 
-            Assert.IsTrue(sim.TryCast(KineticSkill.Vortex, new float2(11.7f, 11.4f)));
+            Assert.IsTrue(sim.TryCast(KineticSkill.Tornado, new float2(11.7f, 11.4f)));
             float peak = 0f;
             for (int t = 0; t < SimTime.TickRate * 3; t++)
             {
@@ -388,28 +388,34 @@ namespace ShapesBattler.Tests.Kinetic
         }
 
         [Test]
-        public void WindFlowMirrorsIncomingShots()
+        public void DestructionErasesShotsAroundTheHero()
         {
-            using KineticSim sim = MakeSim(4);
+            KineticRules rules = Rules();
+            rules.HeroSpeed = 0.01f;
+            using KineticSim sim = MakeSim(4, rules);
             sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
 
-            Assert.IsTrue(sim.TryCast(KineticSkill.WindFlow, float2.zero));
-            int reflected = 0;
-            for (int t = 0; t < SimTime.TickRate * 4; t++)
+            // Ждём стрелу на подлёте: окно разрушения короткое, его жмут, когда снаряд рядом.
+            float reach = rules.Skills.DestructionRadius - 0.5f;
+            for (int t = 0; t < SimTime.TickRate * 6 && (sim.Shots.Length == 0 || math.length(sim.Shots[0].Position) > reach); t++) sim.Step();
+            Assert.That(sim.Shots.Length, Is.GreaterThan(0), "the ranged enemy has a lob near the hero");
+
+            Assert.IsTrue(sim.TryCast(KineticSkill.Destruction, float2.zero));
+            int destroyed = 0;
+            for (int t = 0; t < SimTime.TickRate; t++)
             {
                 sim.Step();
                 foreach (KineticEvent e in sim.Events)
                 {
-                    if (e.Kind == KineticEventKind.Reflect) reflected++;
+                    if (e.Kind == KineticEventKind.ShotDestroyed) destroyed++;
                 }
             }
 
-            Assert.That(reflected, Is.GreaterThan(0));
-            Assert.AreEqual(Rules().HeroMaxHp, sim.Hero.Hp, "a mirrored shot does not reach the hero");
+            Assert.That(destroyed, Is.GreaterThan(0));
         }
 
         [Test]
-        public void TelekinesisSpherePushesShotsOnItsWayAwayFromTheHero()
+        public void NegationPullsShotsHarmlesslyAndThePushSendsThemAway()
         {
             KineticRules rules = Rules();
             rules.HeroSpeed = 0.01f;
@@ -417,17 +423,46 @@ namespace ShapesBattler.Tests.Kinetic
             sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
             sim.Immortal = true;
 
-            for (int t = 0; t < SimTime.TickRate * 4 && (sim.Shots.Length == 0 || sim.Shots[0].Elapsed < 0.45f); t++) sim.Step();
+            for (int t = 0; t < SimTime.TickRate * 4 && (sim.Shots.Length == 0 || sim.Shots[0].Elapsed < 0.3f); t++) sim.Step();
             Assert.That(sim.Shots.Length, Is.GreaterThan(0), "the ranged enemy has a lob in the air");
 
-            Assert.IsTrue(sim.TryCast(KineticSkill.Telekinesis, float2.zero));
-            for (int t = 0; t < SimTime.TickRate && sim.Shots.Length > 0 && sim.Shots[0].Hostile; t++) sim.Step();
+            Assert.IsTrue(sim.TryBeginHold(KineticSkill.NegationWave, float2.zero));
+            sim.Step(3);
+            Assert.AreEqual(NegationStage.Pulling, sim.Negation);
+            Assert.AreEqual(ShotKind.Gathered, sim.Shots[0].Kind, "the pull gathers the shot around the hero");
+            Assert.IsFalse(sim.Shots[0].Hostile, "a shot the hero's skill touched never wounds the hero");
+
+            sim.EndHold(KineticSkill.NegationWave);
+            sim.Step();
+            Assert.AreEqual(NegationStage.Window, sim.Negation);
+            Assert.IsFalse(sim.TryBeginHold(KineticSkill.NegationWave, float2.zero), "in the recast window a press is the push, not a new pull");
+            Assert.IsTrue(sim.TryCast(KineticSkill.NegationWave, float2.zero));
+            sim.Step((int)math.ceil(rules.Skills.NegationCastTime * SimTime.TickRate) + 2);
 
             Assert.That(sim.Shots.Length, Is.GreaterThan(0));
             KineticShot shot = sim.Shots[0];
-            Assert.IsFalse(shot.Hostile, "the sphere front pushed the shot and made it the hero's");
+            Assert.AreEqual(ShotKind.Reflected, shot.Kind, "the push sends the gathered shot out to hit enemies");
             Assert.That(math.dot(shot.Velocity, shot.Position - sim.Hero.Position), Is.GreaterThan(0f), "it flies away from the hero");
             Assert.AreEqual(ShotShape.Arrow, shot.Shape, "a pushed shot keeps its shape");
+        }
+
+        [Test]
+        public void NegationWindowRunsOnRealTime()
+        {
+            KineticRules rules = Rules();
+            using KineticSim sim = MakeSim(4, rules);
+            sim.Deploy(new[] { new CrowdAgent { Position = new float2(40f, 40f), Kind = Melee } }, float2.zero, new float2(1f, 1f), 3u);
+
+            Assert.IsTrue(sim.TryBeginHold(KineticSkill.NegationWave, float2.zero));
+            sim.EndHold(KineticSkill.NegationWave);
+            sim.Step();
+            Assert.AreEqual(NegationStage.Window, sim.Negation);
+
+            sim.Step(SimTime.TickRate * 10);
+            Assert.AreEqual(NegationStage.Window, sim.Negation, "sim time alone does not close a window that waits for the hand");
+
+            sim.PassRealTime(rules.Skills.NegationWindow + 0.1f);
+            Assert.AreEqual(NegationStage.Idle, sim.Negation);
         }
 
         [Test]
@@ -480,32 +515,32 @@ namespace ShapesBattler.Tests.Kinetic
             rules.HeroMaxMana = 30f;
             rules.ManaRegen = 0f;
             KineticSkillRules skills = rules.Skills;
-            skills.FlowMana = 20f;
+            skills.DestructionMana = 20f;
             rules.Skills = skills;
             using KineticSim sim = MakeSim(4, rules);
             sim.Deploy(new[] { new CrowdAgent { Position = new float2(60f, 60f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
 
-            Assert.IsTrue(sim.TryCast(KineticSkill.WindFlow, float2.zero));
+            Assert.IsTrue(sim.TryCast(KineticSkill.Destruction, float2.zero));
             sim.Step();
             Assert.That(sim.Hero.Mana, Is.EqualTo(10f).Within(1e-3f), "the cast spent its mana");
 
             sim.Step(SimTime.TickRate * 11);
-            Assert.IsFalse(sim.TryCast(KineticSkill.WindFlow, float2.zero), "off cooldown, but not enough mana");
+            Assert.IsFalse(sim.TryCast(KineticSkill.Destruction, float2.zero), "off cooldown, but not enough mana");
         }
 
         [Test]
-        public void WindFlowHoldsForItsWholeDuration()
+        public void DestructionHoldsForItsWholeDuration()
         {
             KineticRules rules = Rules();
             using KineticSim sim = MakeSim(4, rules);
             sim.Deploy(new[] { new CrowdAgent { Position = new float2(40f, 40f), Kind = Melee } }, float2.zero, new float2(1f, 1f), 3u);
 
-            Assert.IsTrue(sim.TryCast(KineticSkill.WindFlow, float2.zero));
-            sim.Step((int)(SimTime.TickRate * (rules.Skills.FlowDuration - 0.2f)));
-            Assert.That(sim.FlowLeft, Is.GreaterThan(0f), "the flow is still up near the end of its duration");
+            Assert.IsTrue(sim.TryCast(KineticSkill.Destruction, float2.zero));
+            sim.Step((int)(SimTime.TickRate * (rules.Skills.DestructionDuration - 0.2f)));
+            Assert.That(sim.DestructionLeft, Is.GreaterThan(0f), "destruction is still up near the end of its duration");
 
             sim.Step(SimTime.TickRate);
-            Assert.AreEqual(0f, sim.FlowLeft, "and is gone after it");
+            Assert.AreEqual(0f, sim.DestructionLeft, "and is gone after it");
         }
 
         [Test]
@@ -528,8 +563,12 @@ namespace ShapesBattler.Tests.Kinetic
             int maxShots = 0;
             for (int i = 0; i < ticks; i++)
             {
-                if (i % (SimTime.TickRate * 3) == 0) sim.TryCast(KineticSkill.WindFist, new float2(0f, 20f));
-                if (i % (SimTime.TickRate * 5) == 0) sim.TryCast(KineticSkill.Vortex, sim.Hero.Position + new float2(0f, 6f));
+                if (i % (SimTime.TickRate * 3) == 0) sim.TryCast(KineticSkill.EnergyFist, new float2(0f, 20f));
+                if (i % (SimTime.TickRate * 5) == 0) sim.TryCast(KineticSkill.Tornado, sim.Hero.Position + new float2(0f, 6f));
+
+                // Удержание обходит всех врагов каждый тик, пока жива сфера: замер держит и эту цену.
+                if (i % (SimTime.TickRate * 4) == 0) sim.TryCast(KineticSkill.Stasis, sim.Hero.Position + new float2(0f, 8f));
+                if (i % (SimTime.TickRate * 6) == 0) sim.TryCast(KineticSkill.Collapse, sim.Hero.Position + new float2(0f, 10f));
                 sim.Step();
                 maxShots = math.max(maxShots, sim.Shots.Length);
             }
@@ -560,7 +599,7 @@ namespace ShapesBattler.Tests.Kinetic
             sim.Immortal = true;
 
             var peaks = new Dictionary<uint, float>();
-            Assert.IsTrue(sim.TryCast(KineticSkill.Vortex, new float2(11.75f, 11.75f)));
+            Assert.IsTrue(sim.TryCast(KineticSkill.Tornado, new float2(11.75f, 11.75f)));
             for (int t = 0; t < SimTime.TickRate * 4; t++)
             {
                 sim.Step();
@@ -591,7 +630,7 @@ namespace ShapesBattler.Tests.Kinetic
             sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, -8f), Kind = Ranged } }, float2.zero, new float2(0f, -1f), 3u);
             sim.Immortal = true;
 
-            Assert.IsTrue(sim.TryCast(KineticSkill.Vortex, new float2(0f, -3f)));
+            Assert.IsTrue(sim.TryCast(KineticSkill.Tornado, new float2(0f, -3f)));
             bool caught = false, flung = false;
             for (int t = 0; t < SimTime.TickRate * 5 && !flung; t++)
             {
@@ -619,7 +658,7 @@ namespace ShapesBattler.Tests.Kinetic
             for (int t = 0; t < SimTime.TickRate * 4 && (sim.Shots.Length == 0 || sim.Shots[0].Elapsed < 0.6f); t++) sim.Step();
             Assert.That(sim.Shots.Length, Is.GreaterThan(0));
 
-            Assert.IsTrue(sim.TryCast(KineticSkill.WindFist, new float2(0f, -8f)));
+            Assert.IsTrue(sim.TryCast(KineticSkill.EnergyFist, new float2(0f, -8f)));
             sim.Step(4);
 
             Assert.IsFalse(sim.Shots.Length > 0 && sim.Shots[0].Hostile, "the wave knocks the shot away and it becomes the hero's");
@@ -702,17 +741,7 @@ namespace ShapesBattler.Tests.Kinetic
             ShotHeight = 0.35f,
             LobRadius = 0.6f,
             LobArc = 0.2f,
-            Skills = new KineticSkillRules
-            {
-                FistCooldown = 4f, FistRange = 24f, FistSpeed = 11f, FistWidth = 4f, FistLength = 2f, FistHeight = 1.5f,
-                FistDamage = 8f, FistImpulse = 18f, FistLift = 8f,
-                VortexCooldown = 9f, VortexDuration = 5f, VortexMaxRange = 18f, VortexRadius = 6f, VortexCoreRadius = 1.2f,
-                VortexTopRadius = 5f, VortexHeight = 12f, VortexSwirlSpeed = 9f, VortexPullSpeed = 4f, VortexRiseSpeed = 5f,
-                VortexEjectSpeed = 12f, VortexEjectMinShare = 0.25f,
-                FlowCooldown = 10f, FlowDuration = 4f, FlowRadius = 2.6f,
-                ReturnSpeed = 18f, ReturnRange = 40f, ReturnDamageMultiplier = 3f, ReturnImpulse = 5f,
-                TelekinesisCooldown = 12f, TelekinesisRadius = 18f, TelekinesisSpeed = 24f,
-            },
+            Skills = TestSkills(),
         };
 
         private static KineticSim MakeSim(int capacity) => MakeSim(capacity, Rules());
