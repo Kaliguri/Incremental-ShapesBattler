@@ -32,6 +32,8 @@ namespace ShapesBattler.Presentation.Beam
                 Press();
             });
             RegisterCallback<PointerEnterEvent>(_ => Hovered?.Invoke(this));
+            // Отклик «зажато» до отпускания (ГД-решение 2026-11-25/1); выключенный элемент не утапливается.
+            PressFeedback.Attach(this, () => _available);
         }
 
         /// <summary>Игрок нажал элемент.</summary>

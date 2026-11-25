@@ -29,6 +29,7 @@ namespace ShapesBattler.Presentation.Beam
             var previous = new Button { name = "previous", text = "‹" };
             previous.AddToClassList("beam-selector__arrow");
             previous.RegisterCallback<ClickEvent>(_ => Step(-1));
+            PressFeedback.Attach(previous);
             Add(previous);
 
             var middle = new VisualElement();
@@ -44,6 +45,7 @@ namespace ShapesBattler.Presentation.Beam
             var next = new Button { name = "next", text = "›" };
             next.AddToClassList("beam-selector__arrow");
             next.RegisterCallback<ClickEvent>(_ => Step(1));
+            PressFeedback.Attach(next);
             Add(next);
         }
 

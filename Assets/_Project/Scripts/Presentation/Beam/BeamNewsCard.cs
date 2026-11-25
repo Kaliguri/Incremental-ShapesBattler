@@ -55,6 +55,7 @@ namespace ShapesBattler.Presentation.Beam
                     var dot = new VisualElement { name = $"dot-{i}" };
                     dot.AddToClassList("beam-news__dot");
                     dot.RegisterCallback<ClickEvent>(_ => ShowPage(index));
+                    PressFeedback.Attach(dot);
                     _dots.Add(dot);
                 }
             }

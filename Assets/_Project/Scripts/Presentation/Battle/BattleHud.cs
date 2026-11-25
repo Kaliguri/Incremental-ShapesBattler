@@ -255,6 +255,7 @@ namespace ShapesBattler.Presentation.Battle
             label.AddToClassList("beam-hotkey__label");
             chip.Add(label);
             chip.RegisterCallback<ClickEvent>(_ => click());
+            PressFeedback.Attach(chip);
             bar.Add(chip);
             return label;
         }

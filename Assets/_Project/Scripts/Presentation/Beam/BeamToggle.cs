@@ -45,6 +45,7 @@ namespace ShapesBattler.Presentation.Beam
         {
             var side = new Button { name = sideName };
             side.AddToClassList("beam-toggle__side");
+            PressFeedback.Attach(side);
             side.RegisterCallback<ClickEvent>(_ =>
             {
                 if (_value == sideValue) return;

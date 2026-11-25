@@ -346,6 +346,23 @@
     opacity: 0.45;
 }
 
+/* Нажатие до отпускания (ГД-решение 2026-11-25/1, PressFeedback): элемент утапливается — чуть меньше и на 2 px ниже.
+   Крупные плитки сжимаются слабее, иначе край «прыгает» на десятки пикселей. */
+.beam-press {
+    transition-property: scale, translate;
+    transition-duration: 0.07s;
+}
+
+.beam-press--down {
+    scale: 0.95 0.95;
+    translate: 0 2px;
+}
+
+.beam-tile.beam-press--down,
+.save-slot.beam-press--down {
+    scale: 0.98 0.98;
+}
+
 /* ---------- Кнопка (BeamButton) ---------- */
 
 .beam-button {

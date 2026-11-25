@@ -66,6 +66,7 @@ namespace ShapesBattler.Presentation.Beam
                 var tab = new Button { name = $"tab-{i}" };
                 tab.AddToClassList(TabClass);
                 tab.RegisterCallback<ClickEvent>(_ => Select(index));
+                PressFeedback.Attach(tab);
                 Add(tab);
                 _tabs.Add(tab);
             }

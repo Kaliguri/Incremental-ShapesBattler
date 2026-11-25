@@ -281,6 +281,7 @@ namespace ShapesBattler.Presentation.Beam
             root.Add(label);
 
             var chip = new Chip(root, label);
+            PressFeedback.Attach(root, () => chip.Available);
             root.RegisterCallback<ClickEvent>(_ =>
             {
                 if (chip.Available) clickAction();
