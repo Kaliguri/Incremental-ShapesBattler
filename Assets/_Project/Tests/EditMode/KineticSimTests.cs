@@ -773,6 +773,10 @@ namespace ShapesBattler.Tests.Kinetic
             RoutSpeed = 1.3f,
             AnchorPace = 0.9f,
             LeadSmoothing = 0.3f,
+            FlankAngle = 70f,
+            FlankTolerance = 12f,
+            ClimbSpeed = 3f,
+            DiveHitHeight = 1.4f,
         };
 
         private static KineticSim MakeSim(int capacity) => MakeSim(capacity, Rules());
@@ -783,6 +787,10 @@ namespace ShapesBattler.Tests.Kinetic
             {
                 new CrowdKind { MoveSpeed = 3f, BodyRadius = 0.32f, StopDistance = 0.8f },
                 new CrowdKind { MoveSpeed = 2.8f, BodyRadius = 0.32f, StopDistance = 8f, RetreatDistance = 6f },
+                new CrowdKind { MoveSpeed = 1.5f, BodyRadius = 0.32f, StopDistance = 0.8f },
+                new CrowdKind { MoveSpeed = 3f, BodyRadius = 0.32f, StopDistance = 12f },
+                new CrowdKind { MoveSpeed = 3f, BodyRadius = 0.28f, StopDistance = 2f },
+                new CrowdKind { MoveSpeed = 3f, BodyRadius = 0.25f, StopDistance = 1f },
             };
             var stats = new[]
             {
@@ -795,6 +803,29 @@ namespace ShapesBattler.Tests.Kinetic
                 {
                     MaxHp = 30f, Mass = 1f, Attack = KineticAttack.Lob, AttackRange = 9f, AttackInterval = 1.5f,
                     ShotDamage = 5f, ShotSpeed = 8f, Gold = 2f,
+                },
+                new KineticEnemyStats
+                {
+                    MaxHp = 30f, Mass = 2f, Attack = KineticAttack.ShortShot, AttackRange = 1.6f, AttackInterval = 100f,
+                    ShotDamage = 0f, ShotSpeed = 12f, ShotRange = 2.2f, Gold = 1f, Estate = SquadEstate.Line,
+                    FrontArc = 120f, ShieldHp = 30f,
+                },
+                new KineticEnemyStats
+                {
+                    MaxHp = 30f, Mass = 2f, Attack = KineticAttack.Charge, AttackRange = 30f, AttackInterval = 3f,
+                    ShotSpeed = 1f, Gold = 1f, Estate = SquadEstate.Line,
+                    RamSpeed = 10f, RamDamage = 1f, RamOvershoot = 5f, FrontArc = 120f, FrontCut = 0.5f,
+                },
+                new KineticEnemyStats
+                {
+                    MaxHp = 10f, Mass = 0.8f, Attack = KineticAttack.Blink, AttackRange = 3f, AttackInterval = 2f,
+                    ShotSpeed = 1f, Gold = 1f, Estate = SquadEstate.Line,
+                    RamSpeed = 10f, RamDamage = 1f, RamOvershoot = 2f, ShadowRange = 5f,
+                },
+                new KineticEnemyStats
+                {
+                    MaxHp = 5f, Mass = 0.5f, Attack = KineticAttack.Dive, AttackRange = 6f, AttackInterval = 2f,
+                    ShotSpeed = 1f, Gold = 1f, RamSpeed = 8f, RamDamage = 1f, RamBatch = 1, Altitude = 4f,
                 },
             };
             var crowd = new CrowdParams

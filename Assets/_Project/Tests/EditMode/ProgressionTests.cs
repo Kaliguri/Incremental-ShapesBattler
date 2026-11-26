@@ -84,8 +84,14 @@ namespace ShapesBattler.Tests.Meta
             AssertTranslated(MetaText.UpgradesTable, nodeKeys.ToArray());
         }
 
+        /// <summary>
+        /// Уровни первой цели — демо (роадмап, ГД-решение 2026-11-25/3). Дальше уровни рассчитаны на дерево за взрывами
+        /// Гигантизма, где большинство узлов пока «скоро» (ГД-решения 2026-11-25/10, 2026-11-26/4).
+        /// </summary>
+        private const int FirstGoalLevels = 11;
+
         [Test]
-        public void FullTreeClearsEveryGameLevelAndTheBareHeroDoesNotClearThemAll()
+        public void FullTreeClearsEveryFirstGoalLevelAndTheBareHeroDoesNotClearThemAll()
         {
             // Всё из дерева покупается и работает в бою; голый кинетик проходит только начало, иначе дерево ничего бы не
             // значило. Навыки жмёт бот — так же, как в бот-балансе.
@@ -97,15 +103,17 @@ namespace ShapesBattler.Tests.Meta
             using KineticSim sim = BalanceBot.MakeSim(battle);
             int bareWins = 0;
             int cap = ShapesBattler.Core.Timing.SimTime.TickRate * 300;
-            foreach (LevelDefinition level in battle.Levels)
+            Assert.That(battle.Levels.Count, Is.GreaterThanOrEqualTo(FirstGoalLevels), "the game has fewer levels than the first goal");
+            for (int i = 0; i < FirstGoalLevels; i++)
             {
+                LevelDefinition level = battle.Levels[i];
                 BalanceBot.Fight(sim, battle, level, full, 7u, cap);
                 Assert.AreEqual(BattleOutcome.Victory, sim.Outcome, $"the full tree loses level {level.Number}");
                 BalanceBot.Fight(sim, battle, level, bare, 7u, cap);
                 if (sim.Outcome == BattleOutcome.Victory) bareWins++;
             }
 
-            Assert.That(bareWins, Is.LessThan(battle.Levels.Count), "the bare hero clears every level: the tree buys nothing");
+            Assert.That(bareWins, Is.LessThan(FirstGoalLevels), "the bare hero clears every level: the tree buys nothing");
         }
 
         [Test]

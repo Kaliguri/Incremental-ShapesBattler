@@ -171,19 +171,20 @@ namespace ShapesBattler.Presentation.Crowd
         /// </summary>
         /// <param name="alpha">Доля пути от <paramref name="previous"/> к <paramref name="current"/>, 0..1.</param>
         public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha) =>
-            Render(previous, current, count, alpha, _noDeform, _noFlash, false);
+            Render(previous, current, count, alpha, _noDeform, _noFlash, _noFlash, false);
 
         /// <summary>
         /// То же, что <see cref="Render(NativeArray{CrowdAgent}, NativeArray{CrowdAgent}, int, float)"/>, плюс по тем же
         /// индексам деформация каждой фигуры (x присед, y бросок, z наклон шага, w пружинка шага — см. шейдер
-        /// <c>FlatShape</c>) и вспышка попадания, 0..1: фигура белеет. Цвета и деформации считаются каждый кадр.
+        /// <c>FlatShape</c>), вспышка попадания, 0..1: фигура белеет, и непрозрачность, 0..1: ниже единицы фигура
+        /// в тенях — почти прозрачная, со светящимся контуром. Цвета и деформации считаются каждый кадр.
         /// </summary>
         public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha, NativeArray<float4> deform,
-            NativeArray<float> flash) =>
-            Render(previous, current, count, alpha, deform, flash, true);
+            NativeArray<float> flash, NativeArray<float> opacity) =>
+            Render(previous, current, count, alpha, deform, flash, opacity, true);
 
         private void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha,
-            NativeArray<float4> deform, NativeArray<float> flash, bool hasFlash)
+            NativeArray<float4> deform, NativeArray<float> flash, NativeArray<float> opacity, bool hasFlash)
         {
             if (count < 0 || count > _matrices.Length) throw new ArgumentOutOfRangeException(nameof(count), count, null);
             if (count == 0) return;
@@ -216,6 +217,7 @@ namespace ShapesBattler.Presentation.Crowd
                 {
                     Agents = current,
                     Flash = flash,
+                    Opacity = opacity,
                     Deform = deform,
                     Slots = _slots,
                     KindStart = _kindStart,
@@ -357,6 +359,7 @@ namespace ShapesBattler.Presentation.Crowd
         {
             [ReadOnly] public NativeArray<CrowdAgent> Agents;
             [ReadOnly] public NativeArray<float> Flash;
+            [ReadOnly] public NativeArray<float> Opacity;
             [ReadOnly] public NativeArray<float4> Deform;
             [ReadOnly] public NativeArray<int> Slots;
             [ReadOnly] public NativeArray<int> KindStart;
@@ -378,7 +381,7 @@ namespace ShapesBattler.Presentation.Crowd
                 uint hash = math.hash(new uint3((uint)(slot - KindStart[kind]), (uint)kind, TintSeed));
                 float shade = 1f + TintVariation * ((hash & 0xFFFF) / 65535f * 2f - 1f);
                 float3 color = math.lerp(new float3(shade), ToWhite[kind], math.saturate(Flash[index]) * 0.85f);
-                Colors[slot] = new float4(color, 1f);
+                Colors[slot] = new float4(color, Opacity[index]);
             }
         }
 

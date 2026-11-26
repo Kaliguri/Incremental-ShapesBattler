@@ -82,6 +82,33 @@ namespace ShapesBattler.Content
         [Tooltip("Прямой снаряд: сколько метров летит.")]
         [SerializeField] private float _shotRange = 2.2f;
 
+        [Tooltip("Рывковый: скорость тарана, рывка или пике, м/с.")]
+        [SerializeField] private float _ramSpeed;
+
+        [Tooltip("Рывковый: урон телом за каждый м/с скорости удара — урон равен скорости.")]
+        [SerializeField] private float _ramDamage;
+
+        [Tooltip("Рывковый: на сколько метров за героя проходит рывок.")]
+        [SerializeField] private float _ramOvershoot;
+
+        [Tooltip("Рывковый: сколько бойцов отряда рвутся в одном залпе; ноль — весь отряд.")]
+        [SerializeField] private int _ramBatch;
+
+        [Tooltip("Ширина переднего угла, в котором работают броня и щит, градусы.")]
+        [Range(0f, 360f)] [SerializeField] private float _frontArc = 120f;
+
+        [Tooltip("Доля урона, которую режет броня спереди, 0..1.")]
+        [Range(0f, 1f)] [SerializeField] private float _frontCut;
+
+        [Tooltip("Прочность щита младшего ранга: принимает урон спереди, пока не разрушится; ноль — щита нет.")]
+        [SerializeField] private float _shieldHp;
+
+        [Tooltip("Тени: дальше этой дистанции от героя отряд невидим и неуязвим, м; ноль — теней нет.")]
+        [SerializeField] private float _shadowRange;
+
+        [Tooltip("Летун: высота полёта, м; ноль — ходит по земле.")]
+        [SerializeField] private float _altitude;
+
         [Tooltip("Доля типа в армии; доли нормируются.")]
         [SerializeField] private float _share = 1f;
 
@@ -120,6 +147,15 @@ namespace ShapesBattler.Content
             ShotDamage = _shotDamage * rank.Damage,
             ShotSpeed = _shotSpeed,
             ShotRange = _shotRange,
+            RamSpeed = _ramSpeed,
+            RamDamage = _ramDamage * rank.Damage,
+            RamOvershoot = _ramOvershoot,
+            RamBatch = _ramBatch,
+            FrontArc = _frontArc,
+            FrontCut = _frontCut,
+            ShieldHp = _shieldHp * rank.Hp,
+            ShadowRange = _shadowRange,
+            Altitude = _altitude,
         };
 
         /// <summary>Строй вида: сколько, в какой линии и какими отрядами.</summary>
@@ -187,6 +223,9 @@ namespace ShapesBattler.Content
         [Tooltip("Разброс яркости фигур толпы вокруг цвета ступени, доля.")]
         [Range(0f, 0.5f)]
         [SerializeField] private float _tintVariation = 0.05f;
+
+        [Tooltip("Непрозрачность фигуры в тенях, 0..1: тело почти прозрачное, контур светится (ГД-решение 2026-11-26/4).")]
+        [Range(0f, 1f)] [SerializeField] private float _shadowOpacity = 0.15f;
 
         [Header("Army")]
         [SerializeField] private KineticEnemyType[] _types = Array.Empty<KineticEnemyType>();
@@ -375,6 +414,18 @@ namespace ShapesBattler.Content
 
         [Tooltip("За сколько секунд сглаживается шаг героя, по которому враги берут упреждение.")]
         [SerializeField] private float _leadSmoothing = 0.3f;
+
+        [Tooltip("Кава: на сколько градусов от линии «герой — отряд» лежит точка во фланге, откуда идёт таран.")]
+        [Range(0f, 180f)] [SerializeField] private float _flankAngle = 70f;
+
+        [Tooltip("Кава: в скольких градусах от точки во фланге отряд считает, что встал, и может таранить.")]
+        [SerializeField] private float _flankTolerance = 12f;
+
+        [Tooltip("Летуны: с какой скоростью набирают высоту, м/с.")]
+        [SerializeField] private float _climbSpeed = 3f;
+
+        [Tooltip("Ныряльщик бьёт героя, только опустившись ниже этой высоты, м.")]
+        [SerializeField] private float _diveHitHeight = 1.4f;
 
         [Header("Enemy shots")]
         [SerializeField] private float _shotRadius = 0.2f;
@@ -613,6 +664,9 @@ namespace ShapesBattler.Content
         public Material FxMaterial => _fxMaterial;
         public Vector2 HeroSize => _heroSize;
         public float TintVariation => _tintVariation;
+
+        /// <summary>Непрозрачность фигуры в тенях, 0..1.</summary>
+        public float ShadowOpacity => _shadowOpacity;
         public int TypeCount => _types.Length;
         public int TierCount => _tiers.Length;
         public int KindCount => _types.Length * _tiers.Length;
@@ -726,6 +780,10 @@ namespace ShapesBattler.Content
                 RoutSpeed = _routSpeed,
                 AnchorPace = _anchorPace,
                 LeadSmoothing = _leadSmoothing,
+                FlankAngle = _flankAngle,
+                FlankTolerance = _flankTolerance,
+                ClimbSpeed = _climbSpeed,
+                DiveHitHeight = _diveHitHeight,
             },
             Skills = new KineticSkillRules
             {

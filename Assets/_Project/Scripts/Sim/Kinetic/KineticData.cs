@@ -11,6 +11,28 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Дальник: навесной снаряд в точку упреждения, без доводки в полёте.</summary>
         Lob = 1,
+
+        /// <summary>
+        /// Кава: отряд заходит дугой во фланг и таранит строем насквозь (ГД-решение 2026-11-26/4). Бьёт телом, урон —
+        /// скорость удара.
+        /// </summary>
+        Charge = 2,
+
+        /// <summary>Ассасины: подходят в тенях и рывками проходят сквозь героя. Бьют телом, урон — скорость удара.</summary>
+        Blink = 3,
+
+        /// <summary>Ныряльщики: держат высоту над героем и пикируют стрелой; после пике погибают. Бьют телом.</summary>
+        Dive = 4,
+    }
+
+    /// <summary>Свойства вида атаки.</summary>
+    public static class KineticAttacks
+    {
+        /// <summary>
+        /// Рывковый: бьёт телом, а не снарядом (ГД-решение 2026-11-26/4) — исключение из «все атаки — снаряды». Разрушение
+        /// и аура таких не гасят; ответ — замедления, Стазис, Разрез мщения.
+        /// </summary>
+        public static bool IsRam(KineticAttack attack) => attack >= KineticAttack.Charge;
     }
 
     /// <summary>Каким ударом враг получил последний урон: от него показ выбирает, как тело разрушается.</summary>
@@ -72,6 +94,33 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Золото за убийство вида с учётом ступени, до множителей уровня и прокачки.</summary>
         public float Gold;
 
+        /// <summary>Рывковый: скорость тарана, рывка или пике, м/с.</summary>
+        public float RamSpeed;
+
+        /// <summary>Рывковый: урон телом за каждый м/с скорости удара — урон равен скорости (ГД-решение 2026-11-26/4).</summary>
+        public float RamDamage;
+
+        /// <summary>Рывковый: на сколько метров за героя проходит рывок — насквозь, а не до него.</summary>
+        public float RamOvershoot;
+
+        /// <summary>Рывковый: сколько бойцов отряда рвутся в одном залпе; ноль — весь отряд.</summary>
+        public int RamBatch;
+
+        /// <summary>Ширина переднего угла, в котором работают броня и щит, градусы.</summary>
+        public float FrontArc;
+
+        /// <summary>Доля урона, которую режет броня спереди, 0..1: у кавы 0,5.</summary>
+        public float FrontCut;
+
+        /// <summary>Прочность щита младшего ранга: принимает урон спереди, пока не разрушится; ноль — щита нет.</summary>
+        public float ShieldHp;
+
+        /// <summary>Тени: дальше этой дистанции от героя отряд невидим и неуязвим, м; ноль — теней нет.</summary>
+        public float ShadowRange;
+
+        /// <summary>Летун: высота полёта, м; ноль — ходит по земле.</summary>
+        public float Altitude;
+
         /// <summary>Бросает, если из чисел не собирается рабочий враг.</summary>
         public void Validate(int index)
         {
@@ -84,6 +133,15 @@ namespace ShapesBattler.Sim.Kinetic
             if (!(ShotSpeed > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShotSpeed)} must be positive, got {ShotSpeed}.");
             if (Attack == KineticAttack.ShortShot && !(ShotRange > 0f))
                 throw new ArgumentException($"Enemy kind {index}: a short shot needs a positive {nameof(ShotRange)}.");
+            if (KineticAttacks.IsRam(Attack) && !(RamSpeed > 0f && RamDamage >= 0f && RamOvershoot >= 0f && RamBatch >= 0))
+                throw new ArgumentException($"Enemy kind {index}: a ram needs a positive {nameof(RamSpeed)} and non-negative damage, overshoot and batch.");
+            if (Attack == KineticAttack.Dive && !(Altitude > 0f))
+                throw new ArgumentException($"Enemy kind {index}: a diver needs a positive {nameof(Altitude)}.");
+            if (!(Altitude >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(Altitude)} must be non-negative, got {Altitude}.");
+            if (!(FrontArc >= 0f && FrontArc <= 360f)) throw new ArgumentException($"Enemy kind {index}: {nameof(FrontArc)} must be in [0, 360], got {FrontArc}.");
+            if (!(FrontCut >= 0f && FrontCut <= 1f)) throw new ArgumentException($"Enemy kind {index}: {nameof(FrontCut)} must be in [0, 1], got {FrontCut}.");
+            if (!(ShieldHp >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShieldHp)} must be non-negative, got {ShieldHp}.");
+            if (!(ShadowRange >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShadowRange)} must be non-negative, got {ShadowRange}.");
         }
     }
 
@@ -149,6 +207,27 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Кучка Пули, в которую тело схвачено; ноль — не схвачено. Своя пуля его не бьёт.</summary>
         public uint BulletId;
+
+        /// <summary>Сколько прочности осталось у щита; ноль — щита нет или он разрушен.</summary>
+        public float Shield;
+
+        /// <summary>В тенях: невидим, неуязвим и не цель для навыков, пока отряд не подошёл (ГД-решение 2026-11-26/4).</summary>
+        public bool Hidden;
+
+        /// <summary>Рывковый: секунд рывка осталось; ноль — не рвётся.</summary>
+        public float RushLeft;
+
+        /// <summary>Рывковый: куда идёт рывок — точка за героем, м.</summary>
+        public float2 RushTarget;
+
+        /// <summary>Рывковый: этот рывок уже ударил героя — один рывок бьёт раз.</summary>
+        public bool RushHit;
+
+        /// <summary>Позиция на прошлом тике: по ней скорость удара телом и отрезок, которым тело прошло сквозь героя.</summary>
+        public float2 LastPosition;
+
+        /// <summary>Высота на прошлом тике, м: вертикальная часть скорости пике.</summary>
+        public float LastHeight;
     }
 
     /// <summary>Герой кинетика на арене.</summary>
@@ -398,6 +477,15 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Отряд побежал: <see cref="KineticEvent.Position"/> — его строй, <see cref="KineticEvent.Value"/> — сколько бойцов.</summary>
         SquadRouted = 25,
+
+        /// <summary>Отряд вышел из теней: позиция — его середина, значение — число бойцов.</summary>
+        Revealed = 26,
+
+        /// <summary>Щит бойца разрушен: позиция — боец, направление — откуда пришёл удар.</summary>
+        ShieldBroken = 27,
+
+        /// <summary>Рывковый ударил героя телом: позиция — герой, направление — ход удара, значение — урон.</summary>
+        Rammed = 28,
     }
 
     /// <summary>

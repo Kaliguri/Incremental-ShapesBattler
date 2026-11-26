@@ -45,8 +45,10 @@ namespace ShapesBattler.Presentation.Kinetic
         private readonly Mesh _markerMesh;
         private NativeArray<float4> _deform;
         private NativeArray<float> _flash;
+        private NativeArray<float> _opacity;
         private NativeArray<int> _bearers;
         private NativeList<int> _swelling;
+        private NativeList<int> _shielded;
         private readonly float[] _kindHeight;
         private float _vortexSpin;
 
@@ -96,6 +98,8 @@ namespace ShapesBattler.Presentation.Kinetic
             _bursts = new KineticBursts(theme);
             _deform = new NativeArray<float4>(capacity, Allocator.Persistent);
             _flash = new NativeArray<float>(capacity, Allocator.Persistent);
+            _opacity = new NativeArray<float>(capacity, Allocator.Persistent);
+            _shielded = new NativeList<int>(256, Allocator.Persistent);
             _bearers = new NativeArray<int>(capacity, Allocator.Persistent);
             _swelling = new NativeList<int>(256, Allocator.Persistent);
         }
@@ -130,22 +134,28 @@ namespace ShapesBattler.Presentation.Kinetic
             for (int s = 0; s < squads.Length; s++) _bearers[s] = -1;
             _swelling.Clear();
             if (_swelling.Capacity < crowd.Count) _swelling.Capacity = crowd.Count;
+            _shielded.Clear();
+            if (_shielded.Capacity < crowd.Count) _shielded.Capacity = crowd.Count;
             new DeformJob
             {
                 Previous = crowd.Previous,
                 Current = crowd.Current,
                 Kinds = crowd.Kinds,
                 Enemies = sim.Enemies,
+                Stats = sim.Stats,
                 Squads = squads,
                 Signal = sim.Rules.Squads,
+                HiddenOpacity = _feel.ShadowOpacity,
                 TickDuration = crowd.Params.TickDuration,
                 Time = _vortexSpin,
                 Deform = _deform,
                 Flash = _flash,
+                Opacity = _opacity,
                 Bearers = _bearers,
                 Swelling = _swelling.AsParallelWriter(),
+                Shielded = _shielded.AsParallelWriter(),
             }.Schedule(crowd.Count, 256).Complete();
-            _renderer.Render(crowd.Previous, crowd.Current, crowd.Count, alpha, _deform, _flash);
+            _renderer.Render(crowd.Previous, crowd.Current, crowd.Count, alpha, _deform, _flash, _opacity);
             DrawSquadMarks(sim, alpha);
 
             _view.HeroFlash = _bursts.HeroFlash / 0.12f;
@@ -171,6 +181,8 @@ namespace ShapesBattler.Presentation.Kinetic
 
             if (_deform.IsCreated) _deform.Dispose();
             if (_flash.IsCreated) _flash.Dispose();
+            if (_opacity.IsCreated) _opacity.Dispose();
+            if (_shielded.IsCreated) _shielded.Dispose();
             if (_bearers.IsCreated) _bearers.Dispose();
             if (_swelling.IsCreated) _swelling.Dispose();
             if (_tierMaterials != null)
@@ -184,7 +196,7 @@ namespace ShapesBattler.Presentation.Kinetic
 
         /// <summary>
         /// Снаряд, набухающий над головой во второй фазе сигнала, — ромбик цвета вражеских снарядов, растущий к выстрелу;
-        /// и знамя сброда — древко с флажком над знаменосцем.
+        /// знамя сброда — древко с флажком над знаменосцем; щит — плита перед щитоносцем, пока он цел.
         /// </summary>
         private void DrawSquadMarks(KineticSim sim, float alpha)
         {
@@ -201,6 +213,19 @@ namespace ShapesBattler.Presentation.Kinetic
                 float height = agent.Height + _kindHeight[agent.Kind] * (1f - 0.4f) + 0.35f;
                 var spin = Quaternion.Euler(45f, _vortexSpin * 360f, 45f);
                 _view.Cubes.Add(Matrix4x4.TRS(new Vector3(at.x, height, at.y), spin, Vector3.one * (0.06f + 0.22f * grow)), theme.EnemyShot);
+            }
+
+            for (int k = 0; k < _shielded.Length; k++)
+            {
+                int index = _shielded[k];
+                CrowdAgent agent = crowd.Current[index];
+                float2 at = math.lerp(crowd.Previous[index].Position, agent.Position, alpha);
+                float height = _kindHeight[agent.Kind];
+                float wear = enemies[index].Shield / math.max(1e-3f, sim.Stats[agent.Kind].ShieldHp * sim.Scale.Hp);
+                var facing = Quaternion.Euler(0f, math.degrees(agent.Heading), 0f);
+                Vector3 plate = new Vector3(at.x, agent.Height + height * 0.5f, at.y) + facing * new Vector3(0f, 0f, height * 0.45f);
+                Color color = Color.Lerp(_kinds.TierColor(_kinds.TierOf(agent.Kind)), theme.Marker, 0.35f + 0.4f * math.saturate(wear));
+                _view.Cubes.Add(Matrix4x4.TRS(plate, facing, new Vector3(height * 0.95f, height * 0.9f, 0.08f)), color);
             }
 
             NativeArray<KineticSquad> squads = sim.Squads;
@@ -629,23 +654,30 @@ namespace ShapesBattler.Presentation.Kinetic
             [ReadOnly] public NativeArray<CrowdAgent> Current;
             [ReadOnly] public NativeArray<CrowdKind> Kinds;
             [ReadOnly] public NativeArray<KineticEnemy> Enemies;
+            [ReadOnly] public NativeArray<KineticEnemyStats> Stats;
             [ReadOnly] public NativeArray<KineticSquad> Squads;
             public KineticSquadRules Signal;
+            public float HiddenOpacity;
             public float TickDuration;
             public float Time;
             [WriteOnly] public NativeArray<float4> Deform;
             [WriteOnly] public NativeArray<float> Flash;
+            [WriteOnly] public NativeArray<float> Opacity;
 
             [NativeDisableParallelForRestriction]
             [WriteOnly] public NativeArray<int> Bearers;
 
             public NativeList<int>.ParallelWriter Swelling;
+            public NativeList<int>.ParallelWriter Shielded;
 
             public void Execute(int index)
             {
                 KineticEnemy enemy = Enemies[index];
                 CrowdAgent agent = Current[index];
                 Flash[index] = enemy.HitFlash / KineticEnemyJob.HitFlashSeconds;
+                Opacity[index] = enemy.Hidden ? HiddenOpacity : 1f;
+                if (enemy.Shield > 0f) Shielded.AddNoResize(index);
+                bool ram = KineticAttacks.IsRam(Stats[agent.Kind].Attack);
                 if (enemy.Id == Squads[enemy.Squad].BearerId) Bearers[enemy.Squad] = index;
 
                 float4 deform = float4.zero;
@@ -660,7 +692,7 @@ namespace ShapesBattler.Presentation.Kinetic
                     else if (t < fire)
                     {
                         deform.x = 1f - 0.08f * (0.5f + 0.5f * math.sin(t * 60f));
-                        Swelling.AddNoResize(index);
+                        if (!ram) Swelling.AddNoResize(index);
                     }
                     else
                     {

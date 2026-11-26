@@ -7,6 +7,9 @@
 // y бросок (вытяжка вверх), z наклон шага, w пружинка шага. Сетка — куб 1×1×1 с центром в начале: низ стоит на
 // месте, сдвигается верх. Та же функция во всех проходах, иначе тень и глубина разошлись бы с фигурой. Нули —
 // фигура как есть. Формулу верха повторяет метка верха в CrowdRenderer.
+//
+// Альфа _InstanceColor ниже единицы — фигура в тенях (ГД-решение 2026-11-26/4): тело почти прозрачное (решётка
+// дизеринга, без сортировки прозрачного), контур светится по краю силуэта, тени и глубины нет.
 Shader "ShapesBattler/FlatShape"
 {
     Properties
@@ -93,7 +96,18 @@ Shader "ShapesBattler/FlatShape"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
 
-                half3 albedo = _BaseColor.rgb * UNITY_ACCESS_INSTANCED_PROP(PerInstance, _InstanceColor).rgb;
+                half4 tint = UNITY_ACCESS_INSTANCED_PROP(PerInstance, _InstanceColor);
+                half3 albedo = _BaseColor.rgb * tint.rgb;
+                if (tint.a < 0.999h)
+                {
+                    // Тени: грани под скользящим углом — контур — светятся, лицевые гаснут в редкую решётку.
+                    half3 view = normalize(GetWorldSpaceViewDir(input.positionWS));
+                    half rim = 1.0h - saturate(abs(dot(normalize(input.normalWS), view)));
+                    half2 cell = floor(input.positionCS.xy) % 4.0;
+                    half dither = (cell.x * 4.0h + cell.y + 0.5h) / 16.0h;
+                    clip(max(tint.a, rim * rim) - dither);
+                    return half4(lerp(albedo, half3(1.0h, 1.0h, 1.0h), 0.5h) * (0.6h + rim), 1.0h);
+                }
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 normal = normalize(input.normalWS);
@@ -140,6 +154,9 @@ Shader "ShapesBattler/FlatShape"
             float4 ShadowVert(Attributes input) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+
+                // Фигура в тенях тени не отбрасывает: вершины уходят за клип.
+                if (UNITY_ACCESS_INSTANCED_PROP(PerInstance, _InstanceColor).a < 0.999) return float4(0, 0, -2, 1);
 
                 float3 positionWS = TransformObjectToWorld(DeformObject(input.positionOS.xyz));
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
@@ -190,6 +207,7 @@ Shader "ShapesBattler/FlatShape"
             float4 DepthVert(Attributes input) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                if (UNITY_ACCESS_INSTANCED_PROP(PerInstance, _InstanceColor).a < 0.999) return float4(0, 0, -2, 1);
                 return TransformObjectToHClip(DeformObject(input.positionOS.xyz));
             }
 

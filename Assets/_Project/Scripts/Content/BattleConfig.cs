@@ -31,7 +31,7 @@ namespace ShapesBattler.Content
         [SerializeField] private KineticStandConfig _arena;
 
         [Header("Enemies")]
-        [Tooltip("Золото за убийство младшей ступени по порядку типов стенда: ближник, лучник.")]
+        [Tooltip("Золото за убийство младшей ступени по порядку типов стенда: ближник, лучник, щитоносец, кава, ассасин, ныряльщик.")]
         [SerializeField] private float[] _typeGold = { 1f, 2f };
 
         [Tooltip("Ранги по порядку: коралл, алый, кармин, бордо (ГД-решение 2026-11-26/2). Цвет — из темы стенда.")]

@@ -288,7 +288,8 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>
         /// Пронзание (ГД-решение 2026-11-26/1): конус от героя бьёт только тех, кто в воздухе, — ранит и подвешивает на
-        /// месте. Наземных не трогает: землю даёт возвышение Подсечка (ГД-решение 2026-11-25/7).
+        /// месте. Наземных не трогает: землю даёт возвышение Подсечка (ГД-решение 2026-11-25/7). Исключение — кава: её
+        /// Пронзание оглушает на земле тем же подвесом, и таран обрывается (таблица активок, ГД-решение 2026-11-26/1).
         /// </summary>
         private void Impale(float2 direction, KineticSkillRules rules)
         {
@@ -298,7 +299,7 @@ namespace ShapesBattler.Sim.Kinetic
             {
                 int index = _query[q];
                 CrowdAgent body = _crowd.Current[index];
-                if (body.Height < rules.ImpaleMinHeight) continue;
+                if (body.Height < rules.ImpaleMinHeight && _stats[body.Kind].Attack != KineticAttack.Charge) continue;
 
                 float2 offset = body.Position - _hero.Position;
                 float distance = math.length(offset);

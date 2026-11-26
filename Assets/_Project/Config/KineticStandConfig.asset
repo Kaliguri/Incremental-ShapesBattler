@@ -17,6 +17,7 @@ MonoBehaviour:
   _fxMaterial: {fileID: 2100000, guid: 7c1b54f27e465d04388ced10decb3ff3, type: 2}
   _heroSize: {x: 0.55, y: 0.55}
   _tintVariation: 0.05
+  _shadowOpacity: 0.15
   _types:
   - _name: Melee
     _shape: 0
@@ -35,7 +36,16 @@ MonoBehaviour:
     _shotDamage: 7.5
     _shotSpeed: 5
     _shotRange: 17
-    _share: 0.7
+    _ramSpeed: 0
+    _ramDamage: 0
+    _ramOvershoot: 0
+    _ramBatch: 0
+    _frontArc: 120
+    _frontCut: 0
+    _shieldHp: 0
+    _shadowRange: 0
+    _altitude: 0
+    _share: 0.45
     _backLine: 0
     _frontOrder: 1
   - _name: Archer
@@ -55,7 +65,132 @@ MonoBehaviour:
     _shotDamage: 12.5
     _shotSpeed: 5
     _shotRange: 2.2
-    _share: 0.3
+    _ramSpeed: 0
+    _ramDamage: 0
+    _ramOvershoot: 0
+    _ramBatch: 0
+    _frontArc: 120
+    _frontCut: 0
+    _shieldHp: 0
+    _shadowRange: 0
+    _altitude: 0
+    _share: 0.2
+    _backLine: 1
+    _frontOrder: 2
+  - _name: Shield
+    _shape: 1
+    _size: {x: 0.7, y: 0.75}
+    _bodyRadius: 0.4
+    _moveSpeed: 1.3
+    _stopDistance: 14
+    _retreatDistance: 0
+    _mass: 2.2
+    _hp: 25
+    _attack: 0
+    _attackRange: 15
+    _attackInterval: 5
+    _estate: 1
+    _squadSize: 8
+    _shotDamage: 7.5
+    _shotSpeed: 5
+    _shotRange: 17
+    _ramSpeed: 0
+    _ramDamage: 0
+    _ramOvershoot: 0
+    _ramBatch: 0
+    _frontArc: 120
+    _frontCut: 0
+    _shieldHp: 20
+    _shadowRange: 0
+    _altitude: 0
+    _share: 0.15
+    _backLine: 0
+    _frontOrder: 0
+  - _name: Cavalry
+    _shape: 3
+    _size: {x: 0.75, y: 0.7}
+    _bodyRadius: 0.42
+    _moveSpeed: 3
+    _stopDistance: 16
+    _retreatDistance: 0
+    _mass: 2.5
+    _hp: 20
+    _attack: 2
+    _attackRange: 30
+    _attackInterval: 8
+    _estate: 1
+    _squadSize: 6
+    _shotDamage: 0
+    _shotSpeed: 5
+    _shotRange: 17
+    _ramSpeed: 10
+    _ramDamage: 0.6
+    _ramOvershoot: 6
+    _ramBatch: 0
+    _frontArc: 120
+    _frontCut: 0.5
+    _shieldHp: 0
+    _shadowRange: 0
+    _altitude: 0
+    _share: 0.08
+    _backLine: 0
+    _frontOrder: 1
+  - _name: Assassin
+    _shape: 4
+    _size: {x: 0.45, y: 0.75}
+    _bodyRadius: 0.28
+    _moveSpeed: 3.2
+    _stopDistance: 3
+    _retreatDistance: 0
+    _mass: 0.8
+    _hp: 10
+    _attack: 3
+    _attackRange: 5
+    _attackInterval: 4
+    _estate: 1
+    _squadSize: 4
+    _shotDamage: 0
+    _shotSpeed: 5
+    _shotRange: 17
+    _ramSpeed: 11
+    _ramDamage: 0.4
+    _ramOvershoot: 3
+    _ramBatch: 0
+    _frontArc: 120
+    _frontCut: 0
+    _shieldHp: 0
+    _shadowRange: 9
+    _altitude: 0
+    _share: 0.06
+    _backLine: 0
+    _frontOrder: 1
+  - _name: Diver
+    _shape: 5
+    _size: {x: 0.4, y: 0.5}
+    _bodyRadius: 0.25
+    _moveSpeed: 3.5
+    _stopDistance: 1.5
+    _retreatDistance: 0
+    _mass: 0.5
+    _hp: 5
+    _attack: 4
+    _attackRange: 9
+    _attackInterval: 5
+    _estate: 0
+    _squadSize: 8
+    _shotDamage: 0
+    _shotSpeed: 5
+    _shotRange: 17
+    _ramSpeed: 9
+    _ramDamage: 0.4
+    _ramOvershoot: 0
+    _ramBatch: 3
+    _frontArc: 120
+    _frontCut: 0
+    _shieldHp: 0
+    _shadowRange: 0
+    _altitude: 5
+    _share: 0.06
     _backLine: 1
     _frontOrder: 2
   _tiers:
@@ -131,6 +266,10 @@ MonoBehaviour:
   _routSpeed: 1.3
   _anchorPace: 0.9
   _leadSmoothing: 0.3
+  _flankAngle: 70
+  _flankTolerance: 12
+  _climbSpeed: 3
+  _diveHitHeight: 1.4
   _shotRadius: 0.2
   _shotHeight: 0.35
   _lobRadius: 0.6

@@ -17,10 +17,14 @@ MonoBehaviour:
   _hpMultiplier: 1
   _goldMultiplier: 0
   _firstClearGold: 0
-  _armySize: 60
+  _armySize: 90
   _typeWeights:
-  - 0.7
-  - 0.3
+  - 0.35
+  - 0.15
+  - 0.15
+  - 0.12
+  - 0.1
+  - 0.13
   _tierWeights:
   - 1
   - 1

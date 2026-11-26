@@ -163,6 +163,24 @@ namespace ShapesBattler.Presentation.Kinetic
                     case KineticEventKind.Stasis:
                         Ring(new Vector3(at.x, 0.05f, at.z), 0.3f, e.Value, 0.35f, accent, 0.9f);
                         break;
+
+                    case KineticEventKind.Revealed:
+                        // Отряд вышел из теней: широкое кольцо цвета врагов — «вот они».
+                        Ring(new Vector3(at.x, 0.05f, at.z), 0.5f, 4f, 0.45f, enemy, 0.8f);
+                        break;
+
+                    case KineticEventKind.ShieldBroken:
+                        // Щит разбит: осколки летят назад, прочь от удара.
+                        Ring(at, 0.2f, 1.2f, 0.25f, enemy, 0.8f);
+                        Sparks(at + Vector3.up * 0.3f, forward.normalized * 3f + Vector3.up * 2.5f, 6, 0.1f, enemy, 0.5f, 2.5f);
+                        break;
+
+                    case KineticEventKind.Rammed:
+                        // Удар телом: вспышка героя и толчок по ходу удара.
+                        HeroFlash = 0.12f;
+                        Ring(at, 0.3f, 1.8f, 0.3f, enemy, 0.9f);
+                        Sparks(at, forward.normalized * 5f + Vector3.up * 1.5f, 5, 0.1f, enemy, 0.4f, 2f);
+                        break;
                 }
             }
         }

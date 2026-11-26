@@ -23,8 +23,49 @@ namespace ShapesBattler.Presentation.Battle
                 case EnemyShape.Cube: return Prism(4, "Cube");
                 case EnemyShape.HexPrism: return Prism(6, "HexPrism");
                 case EnemyShape.Pyramid: return Pyramid(4, "Pyramid");
+                case EnemyShape.Wedge: return Prism(3, "Wedge");
+                case EnemyShape.Diamond: return Bipyramid(4, "Diamond");
+                case EnemyShape.Dart: return Dart(4, "Dart");
                 default: throw new ArgumentOutOfRangeException(nameof(shape), shape, null);
             }
+        }
+
+        /// <summary>Бипирамида — две пирамиды основаниями вместе, вписанная в куб 1×1×1: ромб в языке фигур.</summary>
+        public static Mesh Bipyramid(int sides, string name)
+        {
+            if (sides < 3) throw new ArgumentOutOfRangeException(nameof(sides), sides, "A bipyramid needs at least 3 sides.");
+
+            var builder = new Builder();
+            Vector3[] ring = Ring(sides);
+            for (int i = 0; i < sides; i++)
+            {
+                Vector3 a = ring[i];
+                Vector3 b = ring[(i + 1) % sides];
+                builder.OutwardTriangle(Vector3.up * 0.5f, a, b);
+                builder.OutwardTriangle(Vector3.down * 0.5f, a, b);
+            }
+
+            return builder.Build(name);
+        }
+
+        /// <summary>Пирамида остриём вниз, вписанная в куб 1×1×1: дротик, падающий на цель.</summary>
+        public static Mesh Dart(int sides, string name)
+        {
+            if (sides < 3) throw new ArgumentOutOfRangeException(nameof(sides), sides, "A dart needs at least 3 sides.");
+
+            var builder = new Builder();
+            Vector3[] ring = Ring(sides);
+            Vector3 tip = Vector3.down * 0.5f;
+            Vector3 top = Vector3.up * 0.5f;
+            for (int i = 0; i < sides; i++)
+            {
+                Vector3 a = ring[i] + top;
+                Vector3 b = ring[(i + 1) % sides] + top;
+                builder.OutwardTriangle(tip, a, b);
+                builder.OutwardTriangle(top, a, b);
+            }
+
+            return builder.Build(name);
         }
 
         /// <summary>

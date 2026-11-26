@@ -90,6 +90,24 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Id знаменосца; ноль — знамени нет или оно пало.</summary>
         public uint BearerId;
 
+        /// <summary>Кава: угол точки во фланге вокруг героя, рад; к ней строй заходит дугой перед тараном.</summary>
+        public float FlankAngle;
+
+        /// <summary>Кава: точка во фланге выбрана; сбрасывается после тарана — следующий заход с другого фланга.</summary>
+        public bool HasFlank;
+
+        /// <summary>Отряд готов начать залп: у кавы — стоит во фланге; у остальных — всегда.</summary>
+        public bool Ready;
+
+        /// <summary>Хоть один боец в рывке: у кавы строй едет за бойцами, а не бойцы за строем.</summary>
+        public bool Rushing;
+
+        /// <summary>Тени: отряд подошёл к герою и проявился; обратно в тени не уходит.</summary>
+        public bool Revealed;
+
+        /// <summary>Сколько бойцов погибло в своём пике с прошлого тика: такие потери мораль не бьют.</summary>
+        public int Sacrificed;
+
         /// <summary>Мораль с шоком: по ней отряд колеблется и бежит.</summary>
         public float Effective => Morale - Shock;
     }
@@ -153,6 +171,18 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>За сколько секунд сглаживается скорость шага героя, по которой враги берут упреждение.</summary>
         public float LeadSmoothing;
 
+        /// <summary>Кава: на сколько градусов от линии «герой — отряд» лежит точка во фланге, откуда идёт таран.</summary>
+        public float FlankAngle;
+
+        /// <summary>Кава: в скольких градусах от точки во фланге отряд считает, что встал, и может таранить.</summary>
+        public float FlankTolerance;
+
+        /// <summary>Летуны: с какой скоростью набирают высоту, м/с.</summary>
+        public float ClimbSpeed;
+
+        /// <summary>Ныряльщик бьёт героя, только опустившись ниже этой высоты, м: над головой он пролетает.</summary>
+        public float DiveHitHeight;
+
         /// <summary>Полная длина сигнала: от приседа до конца броска, с.</summary>
         public float SignalSeconds => SignalCrouch + SignalSwell + SignalThrow;
 
@@ -186,6 +216,10 @@ namespace ShapesBattler.Sim.Kinetic
             Positive(RoutSpeed, nameof(RoutSpeed));
             if (!(AnchorPace > 0f && AnchorPace <= 1f)) throw new ArgumentException($"{nameof(AnchorPace)} must be in (0, 1], got {AnchorPace}.");
             Positive(LeadSmoothing, nameof(LeadSmoothing));
+            if (!(FlankAngle >= 0f && FlankAngle <= 180f)) throw new ArgumentException($"{nameof(FlankAngle)} must be in [0, 180], got {FlankAngle}.");
+            Positive(FlankTolerance, nameof(FlankTolerance));
+            Positive(ClimbSpeed, nameof(ClimbSpeed));
+            Positive(DiveHitHeight, nameof(DiveHitHeight));
         }
 
         private static void Positive(float value, string name)

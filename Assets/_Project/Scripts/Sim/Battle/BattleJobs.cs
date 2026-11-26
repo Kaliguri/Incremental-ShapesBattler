@@ -1,4 +1,5 @@
 using ShapesBattler.Sim.Crowd;
+using ShapesBattler.Sim.Kinetic;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
@@ -28,12 +29,20 @@ namespace ShapesBattler.Sim.Battle
     /// <remarks>
     /// Один последовательный проход: на 10 000 фигур это десятки микросекунд под Burst, и порядок обхода
     /// фиксирован — при равных расстояниях выигрывает меньший индекс, бой воспроизводим.
+    ///
+    /// Враг в тенях для героя не существует (ГД-решение 2026-11-26/4); летун над головой — цель, но не тело, в которое
+    /// можно влезть.
     /// </remarks>
     [BurstCompile(CompileSynchronously = true)]
     public struct HeroSenseJob : IJob
     {
         [ReadOnly] public NativeArray<CrowdAgent> Agents;
         [ReadOnly] public NativeArray<CrowdKind> Kinds;
+        [ReadOnly] public NativeArray<KineticEnemy> Enemies;
+
+        /// <summary>Летун на ногах выше этой высоты не толкает героя, м.</summary>
+        public float HitHeight;
+
         public int Count;
         public float2 HeroPosition;
         public float HeroRadius;
@@ -46,6 +55,8 @@ namespace ShapesBattler.Sim.Battle
             var sense = new HeroSense { NearestIndex = -1, NearestDistance = float.MaxValue };
             for (int i = 0; i < Count; i++)
             {
+                if (Enemies[i].Hidden) continue;
+
                 CrowdAgent agent = Agents[i];
                 float2 away = HeroPosition - agent.Position;
                 float distance = math.length(away);
@@ -61,7 +72,8 @@ namespace ShapesBattler.Sim.Battle
                 sense.Threat += direction * ((ThreatRadius - distance) / ThreatRadius);
 
                 float contact = HeroRadius + Kinds[agent.Kind].BodyRadius;
-                if (distance < contact) sense.Overlap += direction * (contact - distance);
+                bool flyingOverhead = agent.Pose == CrowdPose.Standing && agent.Height > HitHeight;
+                if (distance < contact && !flyingOverhead) sense.Overlap += direction * (contact - distance);
             }
 
             Result[0] = sense;

@@ -11,7 +11,7 @@ namespace ShapesBattler.Balance
     /// </summary>
     /// <remarks>
     /// Навыки прожимает игрок (ГД-решения 2026-11-23/6, /12), поэтому ритм без них бот бы занижал. Политика нарочно
-    /// без хитростей: удары и зоны — в ближайшего врага, оборона — когда рядом летит много вражеских снарядов, зарядку
+    /// без хитростей: удары и зоны — в ближайшего врага без брони и щита, оборона — когда рядом летит много вражеских снарядов, зарядку
     /// не копит (тап). Удержания и вторые ступени бот ведёт по состоянию сима, своей памяти у него нет. Решение раз в
     /// <see cref="TicksPerDecision"/> тиков — человеческая реакция, а не покадровый ИИ.
     /// </remarks>
@@ -37,7 +37,7 @@ namespace ShapesBattler.Balance
             if (!hero.Alive) return;
 
             KineticSkillRules skills = sim.Rules.Skills;
-            int nearest = Nearest(sim.Crowd, hero.Position);
+            int nearest = Nearest(sim, hero.Position);
             float2 target = nearest >= 0 ? sim.Crowd.Current[nearest].Position : hero.Position + hero.Facing;
             sim.SetAim(target);
 
@@ -67,13 +67,30 @@ namespace ShapesBattler.Balance
             if (HostileShotsWithin(sim.Shots, hero.Position, skills.NegationRadius) >= NegationShots) sim.TryBeginHold(KineticSkill.NegationWave, target);
         }
 
-        private static int Nearest(CrowdSim crowd, float2 point)
+        /// <summary>
+        /// Ближайший враг, в которого есть смысл бить: в тенях не виден, а броню и целый щит игрок обходит, пока есть кто
+        /// мягче (ГД-решение 2026-11-26/4). Остались одни бронированные — ближайший из них.
+        /// </summary>
+        private static int Nearest(KineticSim sim, float2 point)
+        {
+            int soft = Nearest(sim, point, skipArmored: true);
+            return soft >= 0 ? soft : Nearest(sim, point, skipArmored: false);
+        }
+
+        private static int Nearest(KineticSim sim, float2 point, bool skipArmored)
         {
             int best = -1;
             float bestDistance = float.MaxValue;
+            CrowdSim crowd = sim.Crowd;
             NativeArray<CrowdAgent> agents = crowd.Current;
+            NativeArray<KineticEnemy> enemies = sim.Enemies;
+            NativeArray<KineticEnemyStats> stats = sim.Stats;
             for (int i = 0; i < crowd.Count; i++)
             {
+                KineticEnemy enemy = enemies[i];
+                if (enemy.Hidden) continue;
+                if (skipArmored && (enemy.Shield > 0f || stats[agents[i].Kind].FrontCut > 0f)) continue;
+
                 float distance = math.distancesq(agents[i].Position, point);
                 if (distance < bestDistance)
                 {

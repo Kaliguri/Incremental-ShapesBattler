@@ -141,6 +141,19 @@ namespace ShapesBattler.Sim.Crowd
         public SpatialGrid Grid => _grid;
 
         /// <summary>
+        /// Меняет геометрию сетки — например, под размах армии новой попытки. Сторона ячейки, как и в конструкторе, не
+        /// меньше наибольшей дистанции взаимодействия. Фигуры за краем сетки прижимаются к крайним ячейкам: поиск верен,
+        /// только медленнее.
+        /// </summary>
+        public void Relayout(SpatialGridLayout layout)
+        {
+            if (layout.CellSize < MaxInteractionDistance)
+                throw new ArgumentException($"Grid cell ({layout.CellSize}) is smaller than the largest interaction distance ({MaxInteractionDistance}).", nameof(layout));
+
+            _grid.Relayout(layout);
+        }
+
+        /// <summary>
         /// Свои цели фигур по тем же индексам (<see cref="CrowdSteer"/>): владелец пишет их между тиками, шаг толпы читает.
         /// Действительны первые <see cref="Count"/>; переезжают вместе с фигурами при удалении.
         /// </summary>

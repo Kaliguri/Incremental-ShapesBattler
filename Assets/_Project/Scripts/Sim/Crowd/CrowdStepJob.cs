@@ -254,6 +254,14 @@ namespace ShapesBattler.Sim.Crowd
             velocity = ClampLength(velocity, Physics.MaxSpeed);
             verticalSpeed = math.clamp(verticalSpeed, -Physics.MaxSpeed, Physics.MaxSpeed);
 
+            if (pose == CrowdPose.Standing && steer.Active && (height > 0f || steer.Altitude > 0f))
+            {
+                // Летун на ногах держит свою высоту без гравитации: набирает её и сбрасывает к цели строя.
+                float climb = steer.ClimbSpeed * dt;
+                height = math.max(0f, height + math.clamp(steer.Altitude - height, -climb, climb));
+                verticalSpeed = 0f;
+            }
+
             float2 drive = float2.zero;
             if (pose == CrowdPose.Standing)
             {

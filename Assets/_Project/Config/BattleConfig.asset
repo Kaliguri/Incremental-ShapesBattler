@@ -16,6 +16,10 @@ MonoBehaviour:
   _typeGold:
   - 1
   - 2
+  - 3
+  - 3
+  - 2
+  - 1
   _tiers:
   - _hpMultiplier: 1
     _goldMultiplier: 1
@@ -49,6 +53,25 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dd14a90b92333394e83ee07e099f4117, type: 2}
   - {fileID: 11400000, guid: dba63cc9d6e6b7a4ca66e7aded4e4324, type: 2}
   - {fileID: 11400000, guid: 4dc2a71526f9c244bbe02768fa19e97c, type: 2}
+  - {fileID: 11400000, guid: c63f4afdbc657f5499aabac8c3185a49, type: 2}
+  - {fileID: 11400000, guid: 05127d441a2c84046b8674cd2aee417d, type: 2}
+  - {fileID: 11400000, guid: f78b469e3f8750f459d51821d89a4c70, type: 2}
+  - {fileID: 11400000, guid: 524ca41fbe43f5b44bb722e3bcd9167f, type: 2}
+  - {fileID: 11400000, guid: d4011ba2f2e281e448068ddd29a5d85e, type: 2}
+  - {fileID: 11400000, guid: 06cb691acda71c143b1e1788b0c131be, type: 2}
+  - {fileID: 11400000, guid: 03f8625d1dd2b6a438d9a995507038e0, type: 2}
+  - {fileID: 11400000, guid: de70d0eaa617e5c4ea2f170551cfb1d8, type: 2}
+  - {fileID: 11400000, guid: 67d8a8b96655a374bbb55b75675f20ac, type: 2}
+  - {fileID: 11400000, guid: 0ee5a3f2e1d14464b83bbc6114b78d61, type: 2}
+  - {fileID: 11400000, guid: a62c43d311debea40b8724d329e7fb90, type: 2}
+  - {fileID: 11400000, guid: 97318035ec057c84dbbc953e3ad308b2, type: 2}
+  - {fileID: 11400000, guid: 063354704bf7ad443ba79961564049e8, type: 2}
+  - {fileID: 11400000, guid: c91aea80efda2534eb7924d4da8d6393, type: 2}
+  - {fileID: 11400000, guid: e9f5e8f57b1d93a4cb114d9b2fd21f28, type: 2}
+  - {fileID: 11400000, guid: ff09a53416cfcaa40aaef292402e6774, type: 2}
+  - {fileID: 11400000, guid: adc7fe66e10cd8943ad80d72eae24940, type: 2}
+  - {fileID: 11400000, guid: 135fc3b81a77c4c49817e1933629ad8e, type: 2}
+  - {fileID: 11400000, guid: 441d0d1782e734144afece3898d94be3, type: 2}
   _provingGround: {fileID: 11400000, guid: ac7c47af65defc946ae998f53b2b348e, type: 2}
   _heroMaxHp: 20
   _heroMaxShield: 60

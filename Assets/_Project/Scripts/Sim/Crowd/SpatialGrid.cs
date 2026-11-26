@@ -93,7 +93,22 @@ namespace ShapesBattler.Sim.Crowd
         }
 
         /// <summary>Геометрия сетки.</summary>
-        public SpatialGridLayout Layout { get; }
+        public SpatialGridLayout Layout { get; private set; }
+
+        /// <summary>
+        /// Меняет геометрию сетки: массив ячеек пересоздаётся под новое их число. Звать между шагами, не во время
+        /// запланированной пересборки.
+        /// </summary>
+        public void Relayout(SpatialGridLayout layout)
+        {
+            if (layout.CellCount != Layout.CellCount)
+            {
+                _cellStart.Dispose();
+                _cellStart = new NativeArray<int>(layout.CellCount + 1, Allocator.Persistent);
+            }
+
+            Layout = layout;
+        }
 
         /// <summary>Сколько фигур сетка вмещает.</summary>
         public int Capacity { get; }

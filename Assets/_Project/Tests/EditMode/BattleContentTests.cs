@@ -22,9 +22,11 @@ namespace ShapesBattler.Tests.Battle
         public void EveryLevelArmyHoldsMeleeAndArchersAndGrows()
         {
             // ГД-решения 2026-11-22/12 и 2026-11-24/1: с первого уровня в армии и ближники, и лучники; армия растёт от
-            // уровня к уровню, и её раскладка по видам даёт ровно её размер.
+            // уровня к уровню, и её раскладка по видам даёт ровно её размер. ГД-решение 2026-11-26/4: новые типы входят
+            // в уровни 1–30 по одному и, появившись, остаются; к последнему уровню в армии все типы.
             BattleConfig config = LoadConfig();
             int previous = 0;
+            var seen = new bool[config.TypeCount];
             foreach (LevelDefinition level in config.Levels)
             {
                 int[] counts = level.KindCounts(config.TypeCount, config.TierCount);
@@ -38,10 +40,19 @@ namespace ShapesBattler.Tests.Battle
 
                 Assert.AreEqual(level.ArmySize, total, $"level {level.Number}: the army splits into a different number of soldiers");
                 for (int type = 0; type < types.Length; type++)
-                    Assert.That(types[type], Is.GreaterThan(0), $"level {level.Number} has no {config.TypeOf(type * config.TierCount).Name}");
+                {
+                    string typeName = config.TypeOf(type * config.TierCount).Name;
+                    if (type < 2) Assert.That(types[type], Is.GreaterThan(0), $"level {level.Number} has no {typeName}");
+                    else if (seen[type]) Assert.That(types[type], Is.GreaterThan(0), $"level {level.Number} lost {typeName} after it came in");
+                    seen[type] |= types[type] > 0;
+                }
+
                 Assert.That(level.ArmySize, Is.GreaterThan(previous), $"level {level.Number} is not bigger than the one before");
                 previous = level.ArmySize;
             }
+
+            for (int type = 0; type < seen.Length; type++)
+                Assert.IsTrue(seen[type], $"no level brings in {config.TypeOf(type * config.TierCount).Name}");
         }
 
         [Test]

@@ -21,6 +21,7 @@ MonoBehaviour:
   _typeWeights:
   - 0.8
   - 0.2
+  - 0.05
   _tierWeights:
   - 0
   - 0.70000005
