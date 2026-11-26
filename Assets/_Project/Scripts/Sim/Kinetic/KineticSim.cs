@@ -17,7 +17,7 @@ namespace ShapesBattler.Sim.Kinetic
     /// разбита, или поражение, когда пал герой (ГД-решение 2026-11-24/1).
     ///
     /// Порядок тика фиксирован: чувство героя → ход и удар героя → толчки навыков → шаг толпы (физика) →
-    /// кинетический урон, откаты и выстрелы врагов → снаряды → уборка убитых. Толпа шагается по одному тику:
+    /// кинетический урон → решения отрядов (мораль, ход строя, залпы, сигнал) и выстрелы → снаряды → уборка убитых. Толпа шагается по одному тику:
     /// <see cref="CrowdAgent.Impact"/> действителен только для последнего. Убитые уходят из массивов в конце
     /// тика: до этого индексы стабильны, и сетка, собранная шагом толпы, верна для поиска попаданий.
     ///
@@ -25,9 +25,14 @@ namespace ShapesBattler.Sim.Kinetic
     /// приказ не открыт деревом — герой сам идёт к ближайшим и бьёт АА; так же его водит бот-баланс, приказов он не
     /// отдаёт. Откат — правило героя, а не ввода: ему подчинится и ИИ ленивого режима.
     ///
-    /// Все атаки — снаряды: у героя короткий удар с отбросом, у мили — короткий быстрый снаряд, у дальника —
-    /// навес, точка падения которого ведёт героя до удара (ГД-решение 2026-11-22/13). Уклонение бросается на
-    /// любой снаряд, летящий в героя, один раз; удача — промах, снаряд летит дальше.
+    /// Все атаки — снаряды: у героя короткий удар с отбросом, у мили — короткий снаряд, у дальника — навес. Враги
+    /// ходят и бьют отрядами, редкими залпами с сигналом (ГД-решение 2026-11-26/2): решения принимает
+    /// <see cref="KineticSquadJob"/>. Снаряд врага целится с упреждением — туда, куда герой идёт по сглаженной скорости
+    /// шага, не дальше точки приказа, — и летит без доводки. Уклонение бросается на любой снаряд, летящий в героя, один
+    /// раз; удача — промах, снаряд летит дальше.
+    ///
+    /// Бегущие отряды засчитываются убитыми с золотом в тот тик, когда побежали; победа — когда на арене остались только
+    /// бегущие. Бегущий, ушедший за край арены, уходит из толпы без трупа.
     /// </remarks>
     public sealed partial class KineticSim : IDisposable
     {
@@ -48,6 +53,12 @@ namespace ShapesBattler.Sim.Kinetic
         private NativeList<int> _query;
         private NativeList<KineticEvent> _events;
         private NativeParallelHashMap<uint, int> _indexById;
+        private NativeArray<KineticSquad> _squads;
+        private NativeArray<SquadTally> _tally;
+        private NativeArray<int> _slotOwner;
+        private NativeList<int> _routedSquads;
+        private int _squadCount;
+        private int _routing;
 
         private KineticHero _hero;
         private Random _random;
@@ -92,6 +103,10 @@ namespace ShapesBattler.Sim.Kinetic
             _query = new NativeList<int>(256, Allocator.Persistent);
             _events = new NativeList<KineticEvent>(1024, Allocator.Persistent);
             _indexById = new NativeParallelHashMap<uint, int>(capacity, Allocator.Persistent);
+            _squads = new NativeArray<KineticSquad>(capacity, Allocator.Persistent);
+            _tally = new NativeArray<SquadTally>(capacity, Allocator.Persistent);
+            _slotOwner = new NativeArray<int>(capacity, Allocator.Persistent);
+            _routedSquads = new NativeList<int>(16, Allocator.Persistent);
             InitSkills();
         }
 
@@ -103,6 +118,12 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Боевые числа видов толпы.</summary>
         public NativeArray<KineticEnemyStats> Stats => _stats;
+
+        /// <summary>Отряды с расстановки; отряд без живых остаётся в массиве с <see cref="KineticSquad.Alive"/> = 0.</summary>
+        public NativeArray<KineticSquad> Squads => _squads.GetSubArray(0, _squadCount);
+
+        /// <summary>Сколько врагов на арене бегут.</summary>
+        public int Routing => _routing;
 
         /// <summary>Снаряды в полёте.</summary>
         public NativeArray<KineticShot> Shots => _shots.AsArray();
@@ -148,17 +169,32 @@ namespace ShapesBattler.Sim.Kinetic
             Deploy(army, heroPosition, heroFacing, KineticLoadout.Open(_baseRules), KineticLevelScale.One, seed);
 
         /// <summary>
+        /// Ставит армию, расставленную руками: каждая фигура — отряд из одного бойца. Прежние враги, снаряды и откаты уходят.
+        /// </summary>
+        public void Deploy(CrowdAgent[] army, float2 heroPosition, float2 heroFacing, KineticLoadout loadout, KineticLevelScale scale, uint seed) =>
+            Deploy(ArmyLayout.Singles(army, heroPosition, SinglesSpacing), heroPosition, heroFacing, loadout, scale, seed);
+
+        /// <summary>Ставит армию строем отрядов со стартовой силой героя.</summary>
+        public void Deploy(ArmyLayout army, float2 heroPosition, float2 heroFacing, uint seed) =>
+            Deploy(army, heroPosition, heroFacing, KineticLoadout.Open(_baseRules), KineticLevelScale.One, seed);
+
+        /// <summary>Шаг строя у отряда из одной фигуры: место одно, число нужно только для проверки.</summary>
+        private const float SinglesSpacing = 0.9f;
+
+        /// <summary>
         /// Ставит армию уровня и героя со снимком силы: прежние враги, снаряды и откаты уходят.
         /// </summary>
-        /// <param name="army">Враги в строю; число не больше вместимости.</param>
+        /// <param name="layout">Враги в строю отрядами; число не больше вместимости.</param>
         /// <param name="heroPosition">Где встаёт герой.</param>
         /// <param name="heroFacing">Куда герой смотрит: на армию.</param>
         /// <param name="loadout">Сила героя на попытку; арена обязана совпасть с той, под которую собран сим.</param>
         /// <param name="scale">Множители уровня: HP врагов и золото за убийство.</param>
         /// <param name="seed">Сид боя: один сид — один и тот же бой.</param>
-        public void Deploy(CrowdAgent[] army, float2 heroPosition, float2 heroFacing, KineticLoadout loadout, KineticLevelScale scale, uint seed)
+        public void Deploy(ArmyLayout layout, float2 heroPosition, float2 heroFacing, KineticLoadout loadout, KineticLevelScale scale, uint seed)
         {
-            if (army == null) throw new ArgumentNullException(nameof(army));
+            if (layout == null) throw new ArgumentNullException(nameof(layout));
+            CrowdAgent[] army = layout.Agents ?? throw new ArgumentException("The layout has no agents.", nameof(layout));
+            if (layout.Squads == null) throw new ArgumentException("The layout has no squads.", nameof(layout));
             if (seed == 0) throw new ArgumentOutOfRangeException(nameof(seed), "Seed must be non-zero.");
             if (army.Length > _crowd.Capacity) throw new ArgumentException($"The army has {army.Length} bodies, the arena holds {_crowd.Capacity}.", nameof(army));
             loadout.Validate();
@@ -178,18 +214,7 @@ namespace ShapesBattler.Sim.Kinetic
             for (int i = 0; i < army.Length; i++) army[i].HomeHeading = army[i].Heading;
             _crowd.SetAgents(army);
             _nextEnemyId = 0;
-            for (int i = 0; i < army.Length; i++)
-            {
-                KineticEnemyStats stats = _stats[army[i].Kind];
-
-                // Разброс первого отката: армия не стреляет залпом в один тик.
-                _enemies[i] = new KineticEnemy
-                {
-                    Id = ++_nextEnemyId,
-                    Hp = stats.MaxHp * _scale.Hp,
-                    AttackCooldown = stats.AttackInterval * _random.NextFloat(0.2f, 1f),
-                };
-            }
+            DeploySquads(layout);
 
             _hero = new KineticHero
             {
@@ -204,11 +229,83 @@ namespace ShapesBattler.Sim.Kinetic
 
             _shots.Clear();
             _events.Clear();
+            _routedSquads.Clear();
+            _routing = 0;
             ResetSkills();
             Elapsed = 0f;
             Kills = 0;
             Gold = 0d;
             Outcome = BattleOutcome.None;
+        }
+
+        /// <summary>
+        /// Отряды из плана: бойцы получают номер отряда и место, у сброда знаменосец — середина второго ряда (первого, если
+        /// ряд один). Разброс первого залпа: армия не стреляет разом в первый тик.
+        /// </summary>
+        private void DeploySquads(ArmyLayout layout)
+        {
+            CrowdAgent[] army = layout.Agents;
+            SquadPlan[] plans = layout.Squads;
+            if (plans.Length > _squads.Length) throw new ArgumentException($"The layout has {plans.Length} squads, the arena holds {_squads.Length}.", nameof(layout));
+
+            var covered = new bool[army.Length];
+            int slotStart = 0;
+            for (int s = 0; s < plans.Length; s++)
+            {
+                SquadPlan plan = plans[s];
+                if (plan.Count <= 0 || plan.Columns <= 0 || plan.Start < 0 || plan.Start + plan.Count > army.Length)
+                    throw new ArgumentException($"Squad {s} covers a broken range of the army.", nameof(layout));
+
+                KineticEnemyStats stats = _stats[plan.Kind];
+                int bearerSlot = stats.Estate == SquadEstate.Rabble
+                    ? math.min(plan.Count - 1, (plan.Count > plan.Columns ? plan.Columns : 0) + math.min(plan.Columns, plan.Count) / 2)
+                    : -1;
+                uint bearer = 0;
+                for (int k = 0; k < plan.Count; k++)
+                {
+                    int index = plan.Start + k;
+                    if (covered[index]) throw new ArgumentException($"Soldier {index} stands in two squads.", nameof(layout));
+                    if (army[index].Kind != plan.Kind) throw new ArgumentException($"Squad {s} mixes kinds: a squad is one type and one rank.", nameof(layout));
+
+                    covered[index] = true;
+                    float hp = stats.MaxHp * _scale.Hp;
+                    _enemies[index] = new KineticEnemy
+                    {
+                        Id = ++_nextEnemyId,
+                        Hp = hp,
+                        LastHp = hp,
+                        Squad = s,
+                        Slot = k,
+                        Signal = -1f,
+                    };
+                    if (k == bearerSlot) bearer = _nextEnemyId;
+                }
+
+                _squads[s] = new KineticSquad
+                {
+                    Kind = plan.Kind,
+                    Anchor = plan.Anchor,
+                    Facing = math.normalizesafe(plan.Facing, new float2(0f, -1f)),
+                    Columns = plan.Columns,
+                    Spacing = plan.Spacing,
+                    Size = plan.Count,
+                    SlotStart = slotStart,
+                    Alive = plan.Count,
+                    Centroid = plan.Anchor,
+                    Morale = _rules.Squads.MoraleOf(stats.Estate),
+                    VolleyCooldown = stats.AttackInterval * _random.NextFloat(0.2f, 1f),
+                    VolleyClock = -1f,
+                    BearerId = bearer,
+                };
+                slotStart += plan.Count;
+            }
+
+            for (int i = 0; i < covered.Length; i++)
+            {
+                if (!covered[i]) throw new ArgumentException($"Soldier {i} is in no squad.", nameof(layout));
+            }
+
+            _squadCount = plans.Length;
         }
 
         /// <summary>
@@ -260,6 +357,10 @@ namespace ShapesBattler.Sim.Kinetic
             if (_query.IsCreated) _query.Dispose();
             if (_events.IsCreated) _events.Dispose();
             if (_indexById.IsCreated) _indexById.Dispose();
+            if (_squads.IsCreated) _squads.Dispose();
+            if (_tally.IsCreated) _tally.Dispose();
+            if (_slotOwner.IsCreated) _slotOwner.Dispose();
+            if (_routedSquads.IsCreated) _routedSquads.Dispose();
             DisposeSkills();
         }
 
@@ -294,6 +395,7 @@ namespace ShapesBattler.Sim.Kinetic
             {
                 _hero.OrderCooldown = math.max(0f, _hero.OrderCooldown - dt);
                 MoveHero(sense, dt);
+                TrackWalk(dt);
                 Punch(sense, dt);
 
                 // Щит перезаряжается всегда и быстро, HP — нет: оно крайний резерв (ГД-решение 2026-11-23/19).
@@ -309,19 +411,39 @@ namespace ShapesBattler.Sim.Kinetic
             new KineticEnemyJob
             {
                 Agents = _crowd.Current,
-                Stats = _stats,
                 Enemies = _enemies,
                 Count = _crowd.Count,
-                HeroPosition = _hero.Position,
-                HeroAlive = _hero.Alive,
                 TickDuration = dt,
                 KineticMinSpeed = _rules.KineticMinSpeed,
                 KineticDamagePerSpeed = _rules.KineticDamagePerSpeed,
                 KineticDamageCap = _rules.KineticDamageCap,
                 KineticDamageSpread = _rules.KineticDamageSpread,
-                Shooters = _shooters,
             }.Run();
 
+            _routedSquads.Clear();
+            new KineticSquadJob
+            {
+                Agents = _crowd.Current,
+                Kinds = _crowd.Kinds,
+                Stats = _stats,
+                Enemies = _enemies,
+                Squads = _squads,
+                Steering = _crowd.Steering,
+                Tally = _tally,
+                SlotOwner = _slotOwner,
+                Count = _crowd.Count,
+                SquadCount = _squadCount,
+                HeroPosition = _hero.Position,
+                HeroAlive = _hero.Alive,
+                TickDuration = dt,
+                ArenaRadius = _rules.ArenaRadius,
+                HpScale = _scale.Hp,
+                Rules = _rules.Squads,
+                Shooters = _shooters,
+                Routed = _routedSquads,
+            }.Run();
+
+            for (int i = 0; i < _routedSquads.Length; i++) PayRouted(_routedSquads[i]);
             for (int i = 0; i < _shooters.Length; i++) Shoot(_shooters[i]);
 
             TickSkills(dt);
@@ -329,7 +451,67 @@ namespace ShapesBattler.Sim.Kinetic
             RemoveDead();
 
             if (!_hero.Alive) Outcome = BattleOutcome.Defeat;
-            else if (_deployed > 0 && _crowd.Count == 0) Outcome = BattleOutcome.Victory;
+            else if (_deployed > 0 && _crowd.Count == _routing) Outcome = BattleOutcome.Victory;
+        }
+
+        /// <summary>
+        /// Сглаженная скорость шага героя — по ней враги берут упреждение. Рывок её не трогает: снаряды не должны
+        /// улетать вслед за рывком (ГД-решение 2026-11-26/2).
+        /// </summary>
+        private void TrackWalk(float dt)
+        {
+            if (_dash.Active) return;
+
+            float2 step = (_hero.Position - _hero.PreviousPosition) / dt;
+            float share = 1f - math.exp(-dt / _rules.Squads.LeadSmoothing);
+            _hero.WalkVelocity += (step - _hero.WalkVelocity) * share;
+        }
+
+        /// <summary>
+        /// Точка упреждения для снаряда со скоростью <paramref name="speed"/> из <paramref name="from"/>: герой плюс его
+        /// сглаженный шаг на время полёта, но не дальше точки приказа в точку. Две итерации: время полёта зависит от точки.
+        /// </summary>
+        private float2 LeadPoint(float2 from, float speed, float minFlight)
+        {
+            float2 hero = _hero.Position;
+            float2 velocity = _hero.WalkVelocity;
+            float2 aim = hero;
+            for (int k = 0; k < 2; k++)
+            {
+                float flight = math.max(minFlight, math.distance(from, aim) / speed);
+                aim = hero + velocity * flight;
+            }
+
+            if (_hero.Order == HeroOrder.Move && math.distancesq(aim, hero) > math.distancesq(_hero.OrderPoint, hero))
+                aim = _hero.OrderPoint;
+            return aim;
+        }
+
+        /// <summary>Побежавший отряд засчитывается убитым: каждый живой боец — убийство с золотом, один раз.</summary>
+        private void PayRouted(int squad)
+        {
+            int members = 0;
+            for (int i = 0; i < _crowd.Count; i++)
+            {
+                KineticEnemy enemy = _enemies[i];
+                if (enemy.Squad != squad || enemy.Hp <= 0f || enemy.Routed) continue;
+
+                enemy.Routed = true;
+                _enemies[i] = enemy;
+                _routing++;
+                members++;
+                Kills++;
+                Gold += _stats[_crowd.Current[i].Kind].Gold * _scale.Gold * _goldMultiplier;
+            }
+
+            KineticSquad routed = _squads[squad];
+            _events.Add(new KineticEvent
+            {
+                Kind = KineticEventKind.SquadRouted,
+                Position = routed.Centroid,
+                Value = members,
+                EnemyKind = routed.Kind,
+            });
         }
 
         /// <summary>
@@ -442,8 +624,8 @@ namespace ShapesBattler.Sim.Kinetic
             CrowdAgent agent = _crowd.Current[index];
             KineticEnemyStats stats = _stats[agent.Kind];
             KineticEnemy enemy = _enemies[index];
-            float2 toHero = _hero.Position - agent.Position;
-            float2 direction = math.normalizesafe(toHero, new float2(0f, -1f));
+            float2 aim = LeadPoint(agent.Position, stats.ShotSpeed, stats.Attack == KineticAttack.Lob ? MinLobSeconds : 0f);
+            float2 direction = math.normalizesafe(aim - agent.Position, new float2(0f, -1f));
             float bodyRadius = _crowd.Kinds[agent.Kind].BodyRadius;
 
             var shot = new KineticShot
@@ -470,9 +652,9 @@ namespace ShapesBattler.Sim.Kinetic
                 shot.Kind = ShotKind.Lob;
                 shot.Shape = ShotShape.Arrow;
                 shot.Origin = shot.Position;
-                shot.Target = _hero.Position;
+                shot.Target = aim;
                 float distance = math.distance(shot.Origin, shot.Target);
-                shot.Duration = math.max(0.3f, distance / stats.ShotSpeed);
+                shot.Duration = math.max(MinLobSeconds, distance / stats.ShotSpeed);
                 shot.Apex = distance * _rules.LobArc;
                 shot.Radius = _rules.LobRadius;
                 shot.Velocity = (shot.Target - shot.Origin) / shot.Duration;
@@ -481,6 +663,9 @@ namespace ShapesBattler.Sim.Kinetic
             _shots.Add(shot);
             Emit(KineticEventKind.EnemyShot, agent.Position, direction, (float)stats.Attack);
         }
+
+        /// <summary>Навес короче этого не летит, с: иначе в упор он бил бы мгновенно.</summary>
+        private const float MinLobSeconds = 0.3f;
 
         /// <summary>Двигает снаряды и разбирает попадания; отработавшие уходят из списка.</summary>
         private void UpdateShots(float dt)
@@ -554,11 +739,12 @@ namespace ShapesBattler.Sim.Kinetic
             return shot.RangeLeft <= 0f;
         }
 
-        /// <summary>Навесной снаряд. Точка падения ведёт героя до удара. Возвращает, упал ли.</summary>
+        /// <summary>
+        /// Навесной снаряд: летит баллистикой в точку, выбранную при выстреле, без доводки (ГД-решение 2026-11-26/2).
+        /// Возвращает, упал ли.
+        /// </summary>
         private bool UpdateLob(ref KineticShot shot, float dt)
         {
-            if (shot.Hostile && _hero.Alive) shot.Target = _hero.Position;
-
             shot.Elapsed += dt;
             float progress = math.saturate(shot.Elapsed / shot.Duration);
             float2 previous = shot.Position;
@@ -737,17 +923,32 @@ namespace ShapesBattler.Sim.Kinetic
         /// </summary>
         private void RemoveDead()
         {
+            float fledRadius = _rules.ArenaRadius - 0.5f;
             for (int i = _crowd.Count - 1; i >= 0; i--)
             {
                 KineticEnemy enemy = _enemies[i];
-                if (enemy.Hp > 0f) continue;
-
                 CrowdAgent agent = _crowd.Current[i];
+                bool fled = enemy.Routed && math.lengthsq(agent.Position) >= fledRadius * fledRadius;
+                if (enemy.Hp > 0f && !fled) continue;
+
+                if (enemy.Routed) _routing--;
+                if (enemy.Hp > 0f)
+                {
+                    // Бегущий ушёл за край: убийство уже засчитано, трупа нет.
+                    RemoveAt(i);
+                    continue;
+                }
+
                 KineticEnemyStats stats = _stats[agent.Kind];
                 float maxHp = stats.MaxHp * _scale.Hp;
-                Kills++;
-                float gold = stats.Gold * _scale.Gold * _goldMultiplier;
-                Gold += gold;
+                float gold = 0f;
+                if (!enemy.Routed)
+                {
+                    Kills++;
+                    gold = stats.Gold * _scale.Gold * _goldMultiplier;
+                    Gold += gold;
+                }
+
                 _events.Add(new KineticEvent
                 {
                     Kind = KineticEventKind.Kill,
@@ -760,19 +961,24 @@ namespace ShapesBattler.Sim.Kinetic
                     Gold = gold,
                 });
 
-                int moved = _crowd.RemoveSwapBack(i);
-                _enemies[i] = _enemies[moved];
+                RemoveAt(i);
+            }
+        }
 
-                // Цель приказа ходит за своим индексом: убита — приказ кончился, переехала на место убитого — следом.
-                if (_hero.OrderTarget == i)
-                {
-                    _hero.Order = HeroOrder.None;
-                    _hero.OrderTarget = -1;
-                }
-                else if (_hero.OrderTarget == moved)
-                {
-                    _hero.OrderTarget = i;
-                }
+        private void RemoveAt(int i)
+        {
+            int moved = _crowd.RemoveSwapBack(i);
+            _enemies[i] = _enemies[moved];
+
+            // Цель приказа ходит за своим индексом: убита — приказ кончился, переехала на место убитого — следом.
+            if (_hero.OrderTarget == i)
+            {
+                _hero.Order = HeroOrder.None;
+                _hero.OrderTarget = -1;
+            }
+            else if (_hero.OrderTarget == moved)
+            {
+                _hero.OrderTarget = i;
             }
         }
 

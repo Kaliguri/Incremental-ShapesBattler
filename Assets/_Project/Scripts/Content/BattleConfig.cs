@@ -34,7 +34,7 @@ namespace ShapesBattler.Content
         [Tooltip("Золото за убийство младшей ступени по порядку типов стенда: ближник, лучник.")]
         [SerializeField] private float[] _typeGold = { 1f, 2f };
 
-        [Tooltip("Ступени HP по порядку: красная, оранжевая, жёлтая, фиолетовая. Цвет — из темы стенда.")]
+        [Tooltip("Ранги по порядку: коралл, алый, кармин, бордо (ГД-решение 2026-11-26/2). Цвет — из темы стенда.")]
         [SerializeField] private EnemyTier[] _tiers = Array.Empty<EnemyTier>();
 
         [Header("Levels")]
@@ -107,8 +107,11 @@ namespace ShapesBattler.Content
         /// <summary>Ступень вида.</summary>
         public int TierOf(int kind) => kind % TierCount;
 
-        /// <summary>Цвет ступени — из темы стенда (ГД-решение 2026-11-23/8).</summary>
+        /// <summary>Цвет ранга — из темы стенда (ГД-решение 2026-11-26/2).</summary>
         public Color TierColor(int tier) => _arena.Theme.Tier(tier);
+
+        /// <summary>Во сколько раз фигура ранга крупнее младшей.</summary>
+        public float TierSize(int tier) => _tiers[tier].Scale.Size;
 
         /// <summary>Сколько врагов вмещает арена: самая большая армия, полигон включая.</summary>
         public int Capacity
@@ -129,7 +132,7 @@ namespace ShapesBattler.Content
                 if (_arenaRadius > 0f) return _arenaRadius;
 
                 float extent = 0f;
-                foreach (CrowdAgent agent in DeployArmy(Biggest())) extent = math.max(extent, math.length(agent.Position));
+                foreach (CrowdAgent agent in DeployArmy(Biggest()).Agents) extent = math.max(extent, math.length(agent.Position));
                 _arenaRadius = extent + _arenaMargin;
                 return _arenaRadius;
             }
@@ -139,22 +142,22 @@ namespace ShapesBattler.Content
         public CrowdPhysics ToPhysics() => _arena.ToPhysics();
         public ArmyFormation ToFormation() => _arena.ToFormation();
 
-        /// <summary>Как ходит каждый вид толпы: ступень не меняет походку.</summary>
+        /// <summary>Как ходит каждый вид толпы: ранг меняет тело, но не походку.</summary>
         public CrowdKind[] ToKinds()
         {
             var kinds = new CrowdKind[KindCount];
-            for (int i = 0; i < kinds.Length; i++) kinds[i] = TypeOf(i).ToKind();
+            for (int i = 0; i < kinds.Length; i++) kinds[i] = TypeOf(i).ToKind(_tiers[TierOf(i)].Scale);
             return kinds;
         }
 
-        /// <summary>Как бьёт и сколько стоит каждый вид: ступень умножает HP и золото типа.</summary>
+        /// <summary>Как бьёт и сколько стоит каждый вид: ранг растит статы и золото типа.</summary>
         public KineticEnemyStats[] ToStats()
         {
             var stats = new KineticEnemyStats[KindCount];
             for (int i = 0; i < stats.Length; i++)
             {
                 EnemyTier tier = _tiers[TierOf(i)];
-                stats[i] = TypeOf(i).ToStats(tier.HpMultiplier);
+                stats[i] = TypeOf(i).ToStats(tier.Scale);
                 stats[i].Gold = _typeGold[i / TierCount] * tier.GoldMultiplier;
             }
 
@@ -180,24 +183,20 @@ namespace ShapesBattler.Content
         /// <summary>Сила героя без прокачки; дерево накладывает покупки поверх неё.</summary>
         public KineticLoadout BaseLoadout => new KineticLoadout { Rules = ToRules(), Skills = _startSkills, GoldMultiplier = 1f };
 
-        /// <summary>Полки армии уровня: число каждого вида, стрелки — в задней шеренге.</summary>
+        /// <summary>Состав армии уровня: число каждого вида, его линия и размер отряда.</summary>
         public ArmyRank[] Ranks(LevelDefinition level)
         {
             if (level == null) throw new ArgumentNullException(nameof(level));
 
             int[] counts = level.KindCounts(TypeCount, TierCount);
             var ranks = new ArmyRank[counts.Length];
-            for (int kind = 0; kind < counts.Length; kind++)
-            {
-                KineticEnemyType type = TypeOf(kind);
-                ranks[kind] = new ArmyRank { Kind = kind, Count = counts[kind], BackLine = type.BackLine, FrontOrder = type.FrontOrder };
-            }
+            for (int kind = 0; kind < counts.Length; kind++) ranks[kind] = TypeOf(kind).ToRank(kind, counts[kind]);
 
             return ranks;
         }
 
-        /// <summary>Армия уровня в строю: герой в центре арены, армия — на север от него, лицом к нему.</summary>
-        public CrowdAgent[] DeployArmy(LevelDefinition level) => ToFormation().Deploy(Ranks(level), float2.zero, HeroFacing);
+        /// <summary>Армия уровня в строю отрядов: герой в центре арены, армия — на север от него, лицом к нему.</summary>
+        public ArmyLayout DeployArmy(LevelDefinition level) => ToFormation().Deploy(Ranks(level), float2.zero, HeroFacing);
 
         /// <summary>Куда герой смотрит на старте: на армию.</summary>
         public static float2 HeroFacing => new float2(0f, 1f);
@@ -255,25 +254,46 @@ namespace ShapesBattler.Content
         }
 
         /// <summary>
-        /// Ступень HP врага: множители HP и золота поверх типа. Ступень видна глазом — рост сложности читается цветом
-        /// толпы, а не скрытым числом (ГД-решение 2026-11-22/19).
+        /// Ранг врага: цвет + размер, растит все статы и золото поверх типа (ГД-решение 2026-11-26/2: HP и золото
+        /// ×1/×2/×4/×8, размер ×1/×1,15/×1,3/×1,5, масса ×1/×1,3/×1,7/×2,25, урон ×1/×1,25/×1,5/×2). Ранг виден глазом —
+        /// рост сложности читается цветом и размером толпы, а не скрытым числом (ГД-решение 2026-11-22/19).
         /// </summary>
         [Serializable]
         public sealed class EnemyTier
         {
-            [Tooltip("Во сколько раз HP ступени больше младшей.")]
+            [Tooltip("Во сколько раз HP ранга больше младшего.")]
             [SerializeField] private float _hpMultiplier = 1f;
 
-            [Tooltip("Во сколько раз золото ступени больше младшей.")]
+            [Tooltip("Во сколько раз золото ранга больше младшего.")]
             [SerializeField] private float _goldMultiplier = 1f;
+
+            [Tooltip("Во сколько раз фигура и тело ранга крупнее младшего.")]
+            [SerializeField] private float _sizeMultiplier = 1f;
+
+            [Tooltip("Во сколько раз ранг тяжелее младшего: отброс делится на массу.")]
+            [SerializeField] private float _massMultiplier = 1f;
+
+            [Tooltip("Во сколько раз урон ранга больше младшего.")]
+            [SerializeField] private float _damageMultiplier = 1f;
 
             public float HpMultiplier => _hpMultiplier;
             public float GoldMultiplier => _goldMultiplier;
+
+            public KineticRankScale Scale => new KineticRankScale
+            {
+                Hp = _hpMultiplier,
+                Size = _sizeMultiplier,
+                Mass = _massMultiplier,
+                Damage = _damageMultiplier,
+            };
 
             public void Validate(string owner, int index)
             {
                 if (!(_hpMultiplier > 0f)) throw new InvalidOperationException($"{owner}: tier {index + 1} HP multiplier must be positive.");
                 if (!(_goldMultiplier >= 0f)) throw new InvalidOperationException($"{owner}: tier {index + 1} gold multiplier must be non-negative.");
+                if (!(_sizeMultiplier > 0f)) throw new InvalidOperationException($"{owner}: tier {index + 1} size multiplier must be positive.");
+                if (!(_massMultiplier > 0f)) throw new InvalidOperationException($"{owner}: tier {index + 1} mass multiplier must be positive.");
+                if (!(_damageMultiplier >= 0f)) throw new InvalidOperationException($"{owner}: tier {index + 1} damage multiplier must be non-negative.");
             }
         }
     }

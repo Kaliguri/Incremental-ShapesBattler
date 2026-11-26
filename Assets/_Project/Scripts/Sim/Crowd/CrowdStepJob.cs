@@ -48,6 +48,9 @@ namespace ShapesBattler.Sim.Crowd
         /// <summary>Читать <see cref="Controls"/> на этом тике; в цепочке тиков — только на первом.</summary>
         public bool ApplyControls;
 
+        /// <summary>Свои цели фигур: место в строю или точка бегства. Читает только ветка с физикой.</summary>
+        [ReadOnly] public NativeArray<CrowdSteer> Steering;
+
         [WriteOnly] public NativeArray<CrowdAgent> Next;
 
         /// <summary>
@@ -142,8 +145,12 @@ namespace ShapesBattler.Sim.Crowd
                 return;
             }
 
+            CrowdSteer steer = Steering[index];
+            float homeHeading = steer.Active ? steer.Heading : self.HomeHeading;
             float speedFactor = 0f;
-            float2 moveDirection = pose == CrowdPose.Standing ? MoveDirection(position, kind, out speedFactor) : float2.zero;
+            float2 moveDirection = pose != CrowdPose.Standing ? float2.zero
+                : steer.Active ? SteerDirection(position, steer, out speedFactor)
+                : MoveDirection(position, kind, out speedFactor);
 
             float2 push = float2.zero;
             float freeAhead = 1f;
@@ -232,7 +239,7 @@ namespace ShapesBattler.Sim.Crowd
                 // встаёт на ноги — идти и стрелять можно лишь из неё (ГД-решение 2026-11-23/15).
                 float share = poseTimer > dt ? dt / poseTimer : 1f;
                 tumble = math.lerp(tumble, 0f, share);
-                float turn = self.HomeHeading - heading;
+                float turn = homeHeading - heading;
                 heading += math.atan2(math.sin(turn), math.cos(turn)) * share;
                 poseTimer -= dt;
                 if (poseTimer <= 0f)
@@ -240,7 +247,7 @@ namespace ShapesBattler.Sim.Crowd
                     pose = CrowdPose.Standing;
                     poseTimer = 0f;
                     tumble = 0f;
-                    heading = self.HomeHeading;
+                    heading = homeHeading;
                 }
             }
 
@@ -258,10 +265,15 @@ namespace ShapesBattler.Sim.Crowd
             float2 displacement = (drive + velocity * dt) * (1f - control.Brake) + push + control.Drift * dt;
             if (pose == CrowdPose.Standing && math.lengthsq(velocity) < Physics.RestSpeed * Physics.RestSpeed) spent = false;
 
+            // Фигура в строю держит курс отряда и доворачивает к нему плавно; без строя — прежнее правило.
+            float nextHeading = pose != CrowdPose.Standing ? heading
+                : steer.Active ? TurnToAngle(heading, steer.Heading)
+                : !Params.FixedHeading ? TurnTowards(heading, drive + push, kind.MoveSpeed) : heading;
+
             Next[index] = new CrowdAgent
             {
                 Position = position + displacement,
-                Heading = pose == CrowdPose.Standing && !Params.FixedHeading ? TurnTowards(heading, drive + push, kind.MoveSpeed) : heading,
+                Heading = nextHeading,
                 Kind = self.Kind,
                 Velocity = velocity,
                 Height = height,
@@ -274,7 +286,7 @@ namespace ShapesBattler.Sim.Crowd
                 TumbleSpeed = tumbleSpeed,
                 TumbleYaw = tumbleYaw,
                 SpinSpeed = spinSpeed,
-                HomeHeading = self.HomeHeading,
+                HomeHeading = homeHeading,
             };
         }
 
@@ -414,6 +426,29 @@ namespace ShapesBattler.Sim.Crowd
             }
 
             return float2.zero;
+        }
+
+        /// <summary>
+        /// Направление к своей цели и доля скорости: у цели ход плавно гаснет, множитель цели разгоняет догоняющих и
+        /// бегущих.
+        /// </summary>
+        private float2 SteerDirection(float2 position, CrowdSteer steer, out float speedFactor)
+        {
+            float2 toGoal = steer.Goal - position;
+            float distance = math.length(toGoal);
+            speedFactor = 0f;
+            if (distance < 0.02f) return float2.zero;
+
+            speedFactor = math.saturate(distance / Params.SlowDistance) * steer.SpeedScale;
+            return toGoal / distance;
+        }
+
+        private float TurnToAngle(float heading, float target)
+        {
+            float delta = target - heading;
+            delta = math.atan2(math.sin(delta), math.cos(delta));
+            float maxTurn = Params.TurnRate * Params.TickDuration;
+            return heading + math.clamp(delta, -maxTurn, maxTurn);
         }
 
         /// <summary>

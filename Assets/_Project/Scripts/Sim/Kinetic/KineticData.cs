@@ -9,7 +9,7 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Мили: короткий быстрый снаряд в упор.</summary>
         ShortShot = 0,
 
-        /// <summary>Дальник: навесной снаряд, точка падения ведёт героя до удара.</summary>
+        /// <summary>Дальник: навесной снаряд в точку упреждения, без доводки в полёте.</summary>
         Lob = 1,
     }
 
@@ -48,20 +48,20 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Чем стреляет.</summary>
         public KineticAttack Attack;
 
-        /// <summary>С какой дистанции до центра героя начинает замах, м.</summary>
+        /// <summary>С какой дистанции до героя отряд начинает залп, м.</summary>
         public float AttackRange;
 
-        /// <summary>Секунд между выстрелами.</summary>
+        /// <summary>Секунд между залпами отряда (ГД-решение 2026-11-26/2: залпы редкие).</summary>
         public float AttackInterval;
 
-        /// <summary>Сколько секунд длится телеграф — сплющивание перед выстрелом.</summary>
-        public float TelegraphSeconds;
+        /// <summary>Сословие отряда: от него мораль и знамя.</summary>
+        public SquadEstate Estate;
 
         /// <summary>Урон снаряда.</summary>
         public float ShotDamage;
 
         /// <summary>
-        /// Скорость снаряда по земле, м/с — одна величина у всех врагов. Навес летит столько, сколько нужно на
+        /// Скорость снаряда по земле, м/с — стат класса (ГД-решение 2026-11-26/2). Навес летит столько, сколько нужно на
         /// дистанцию с этой скоростью, а не заданное время (ГД-решение 2026-11-23/18).
         /// </summary>
         public float ShotSpeed;
@@ -79,8 +79,6 @@ namespace ShapesBattler.Sim.Kinetic
             if (!(Mass > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(Mass)} must be positive, got {Mass}.");
             if (!(AttackRange > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(AttackRange)} must be positive, got {AttackRange}.");
             if (!(AttackInterval > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(AttackInterval)} must be positive, got {AttackInterval}.");
-            if (!(TelegraphSeconds >= 0f && TelegraphSeconds < AttackInterval))
-                throw new ArgumentException($"Enemy kind {index}: {nameof(TelegraphSeconds)} must be in [0, {nameof(AttackInterval)}), got {TelegraphSeconds}.");
             if (!(ShotDamage >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShotDamage)} must be non-negative, got {ShotDamage}.");
             if (!(Gold >= 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(Gold)} must be non-negative, got {Gold}.");
             if (!(ShotSpeed > 0f)) throw new ArgumentException($"Enemy kind {index}: {nameof(ShotSpeed)} must be positive, got {ShotSpeed}.");
@@ -98,11 +96,26 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Сколько HP осталось; ноль и ниже — убит, уйдёт в конце тика.</summary>
         public float Hp;
 
-        /// <summary>Секунд до готовности следующего выстрела.</summary>
-        public float AttackCooldown;
+        /// <summary>Номер отряда в <see cref="KineticSim.Squads"/>.</summary>
+        public int Squad;
 
-        /// <summary>Секунд до выстрела в идущем телеграфе; ноль — замаха нет.</summary>
-        public float Telegraph;
+        /// <summary>Место в строю отряда; занятые места — <c>0..Alive-1</c>.</summary>
+        public int Slot;
+
+        /// <summary>
+        /// Секунд с начала сигнала атаки (присел → набухает → бросок, ГД-решение 2026-11-26/2); меньше нуля — сигнала нет.
+        /// Снаряд вылетает, когда сигнал проходит присед и набухание.
+        /// </summary>
+        public float Signal;
+
+        /// <summary>В идущем залпе боец уже выстрелил или потерял выстрел — второй раз не начинает.</summary>
+        public bool Volleyed;
+
+        /// <summary>HP на прошлом тике: разница — урон, от которого у отряда шок.</summary>
+        public float LastHp;
+
+        /// <summary>Отряд бойца побежал, и боец уже засчитан убитым с золотом; убьют или уйдёт за край — второй раз не платит.</summary>
+        public bool Routed;
 
         /// <summary>Каким ударом получен последний урон.</summary>
         public KineticHit LastHit;
@@ -125,7 +138,7 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Сколько секунд сима тело ещё держит навык (подвес Пронзания, хватка Пули); ноль — не держит.</summary>
         public float HoldLeft;
 
-        /// <summary>Тело держат на этом тике — заморозка, подвес или хватка: не стреляет и не замахивается.</summary>
+        /// <summary>Тело держат на этом тике — заморозка, подвес или хватка: не стреляет и сигнал теряет.</summary>
         public bool Held;
 
         /// <summary>Сфера Стазиса, в которой тело заморожено; ноль — не в стазисе.</summary>
@@ -170,6 +183,11 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Секунд до следующего приказа.</summary>
         public float OrderCooldown;
+
+        /// <summary>
+        /// Сглаженная скорость шага, м/с: по ней враги берут упреждение (ГД-решение 2026-11-26/2). Рывок в неё не входит.
+        /// </summary>
+        public float2 WalkVelocity;
 
         /// <summary>Жив ли. Бессмертный не умирает: HP не опускается ниже единицы.</summary>
         public bool Alive => Hp > 0f;
@@ -321,7 +339,7 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Навесной снаряд упал.</summary>
         LobImpact = 5,
 
-        /// <summary>Враг выстрелил.</summary>
+        /// <summary>Враг выстрелил: <see cref="KineticEvent.Direction"/> — куда, <see cref="KineticEvent.Value"/> — чем.</summary>
         EnemyShot = 6,
 
         /// <summary>Кулак: <see cref="KineticEvent.Direction"/> — куда, <see cref="KineticEvent.Value"/> — дальность.</summary>
@@ -377,6 +395,9 @@ namespace ShapesBattler.Sim.Kinetic
 
         /// <summary>Стазис отпустил всё разом.</summary>
         StasisRelease = 24,
+
+        /// <summary>Отряд побежал: <see cref="KineticEvent.Position"/> — его строй, <see cref="KineticEvent.Value"/> — сколько бойцов.</summary>
+        SquadRouted = 25,
     }
 
     /// <summary>

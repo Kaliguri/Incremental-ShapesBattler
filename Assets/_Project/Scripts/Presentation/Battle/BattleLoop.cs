@@ -139,8 +139,9 @@ namespace ShapesBattler.Presentation.Battle
             _level = level;
             _loadout = loadout;
             _attempt++;
-            CrowdAgent[] army = _config.DeployArmy(level);
-            _sim.Deploy(army, float2.zero, BattleConfig.HeroFacing, loadout, level.Scale, _config.Seed + _attempt);
+            ArmyLayout layout = _config.DeployArmy(level);
+            CrowdAgent[] army = layout.Agents;
+            _sim.Deploy(layout, float2.zero, BattleConfig.HeroFacing, loadout, level.Scale, _config.Seed + _attempt);
             _armySize = army.Length;
 
             float2 sum = float2.zero;

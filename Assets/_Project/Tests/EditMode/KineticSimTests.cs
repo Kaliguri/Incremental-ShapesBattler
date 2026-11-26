@@ -23,7 +23,7 @@ namespace ShapesBattler.Tests.Kinetic
                 new ArmyRank { Kind = Ranged, Count = 300, BackLine = true },
             };
 
-            CrowdAgent[] army = formation.Deploy(ranks, float2.zero, new float2(0f, 1f));
+            CrowdAgent[] army = formation.Deploy(ranks, float2.zero, new float2(0f, 1f)).Agents;
 
             Assert.AreEqual(1000, army.Length);
             float meleeFarthest = 0f, rangedNearest = float.MaxValue;
@@ -224,7 +224,7 @@ namespace ShapesBattler.Tests.Kinetic
         }
 
         [Test]
-        public void MeleeShootsAShortShotAfterTheTelegraph()
+        public void MeleeShootsAShortShotAfterTheSignal()
         {
             // Удар героя сбивает замах (это отдельный тест), поэтому здесь герой не бьёт.
             KineticRules rules = Rules();
@@ -240,13 +240,14 @@ namespace ShapesBattler.Tests.Kinetic
             for (int i = 0; i < SimTime.TickRate * 3 && !shot; i++)
             {
                 sim.Step();
-                if (sim.Enemies[0].Telegraph > 0f) telegraphed = true;
                 foreach (KineticEvent e in sim.Events)
                 {
                     if (e.Kind != KineticEventKind.EnemyShot) continue;
-                    Assert.IsTrue(telegraphed, "the shot comes only after the squash");
+                    Assert.IsTrue(telegraphed, "the shot comes only after the crouch and the swell");
                     shot = true;
                 }
+
+                if (sim.Enemies[0].Signal >= 0f) telegraphed = true;
             }
 
             Assert.IsTrue(shot, "the melee enemy attacks with a projectile, not with its body");
@@ -291,14 +292,19 @@ namespace ShapesBattler.Tests.Kinetic
             using KineticSim sim = MakeSim(4, rules);
             sim.Deploy(new[] { new CrowdAgent { Position = new float2(0f, 1f), Kind = Melee } }, float2.zero, new float2(0f, 1f), 3u);
 
-            for (int i = 0; i < SimTime.TickRate * 3 && sim.Enemies[0].Telegraph <= 0f; i++) sim.Step();
-            Assert.That(sim.Enemies[0].Telegraph, Is.GreaterThan(0f), "the enemy started its wind-up");
+            for (int i = 0; i < SimTime.TickRate * 3 && sim.Enemies[0].Signal < 0f; i++) sim.Step();
+            Assert.That(sim.Enemies[0].Signal, Is.GreaterThanOrEqualTo(0f), "the enemy started its attack signal");
 
             sim.Crowd.AddVelocity(0, float2.zero, 8f);
             sim.Step();
 
             Assert.AreEqual(CrowdPose.Airborne, sim.Crowd.Current[0].Pose);
-            Assert.AreEqual(0f, sim.Enemies[0].Telegraph, "knocking the shooter off its feet before the shot cancels it");
+            Assert.That(sim.Enemies[0].Signal, Is.LessThan(0f), "knocking the shooter off its feet before the shot cancels it");
+            for (int i = 0; i < SimTime.TickRate; i++)
+            {
+                sim.Step();
+                foreach (KineticEvent e in sim.Events) Assert.AreNotEqual(KineticEventKind.EnemyShot, e.Kind, "the lost shot does not come later");
+            }
         }
 
         [Test]
@@ -685,12 +691,14 @@ namespace ShapesBattler.Tests.Kinetic
                 if (body.Pose == CrowdPose.Recovering)
                 {
                     recovered = true;
-                    Assert.AreEqual(0f, sim.Enemies[0].Telegraph, "a recovering body does not wind up a shot");
+                    Assert.That(sim.Enemies[0].Signal, Is.LessThan(0f), "a recovering body does not signal an attack");
                 }
 
                 if (recovered && body.Pose == CrowdPose.Standing)
                 {
-                    Assert.That(body.Heading, Is.EqualTo(home).Within(1e-4f), "it stands back in its home pose");
+                    float squadHeading = SquadPlan.HeadingOf(sim.Squads[0].Facing);
+                    Assert.That(math.abs(math.atan2(math.sin(body.Heading - squadHeading), math.cos(body.Heading - squadHeading))), Is.LessThan(1e-3f),
+                        "it stands back facing the way its squad faces");
                     Assert.AreEqual(0f, body.Tumble);
                     break;
                 }
@@ -742,6 +750,29 @@ namespace ShapesBattler.Tests.Kinetic
             LobRadius = 0.6f,
             LobArc = 0.2f,
             Skills = TestSkills(),
+            Squads = TestSquads(),
+        };
+
+        private static KineticSquadRules TestSquads() => new KineticSquadRules
+        {
+            MaxVolleys = 3,
+            VolleySpread = 0.3f,
+            SignalCrouch = 0.2f,
+            SignalSwell = 0.2f,
+            SignalThrow = 0.1f,
+            RabbleMorale = 60f,
+            LineMorale = 90f,
+            LossMorale = 40f,
+            ShockPerSquadHp = 60f,
+            ShockDecay = 15f,
+            BearerMorale = 25f,
+            RoutMorale = 15f,
+            RoutRadius = 15f,
+            WaverMorale = 20f,
+            WaverIntervalScale = 2f,
+            RoutSpeed = 1.3f,
+            AnchorPace = 0.9f,
+            LeadSmoothing = 0.3f,
         };
 
         private static KineticSim MakeSim(int capacity) => MakeSim(capacity, Rules());
@@ -758,12 +789,12 @@ namespace ShapesBattler.Tests.Kinetic
                 new KineticEnemyStats
                 {
                     MaxHp = 30f, Mass = 1f, Attack = KineticAttack.ShortShot, AttackRange = 1.6f, AttackInterval = 1.2f,
-                    TelegraphSeconds = 0.3f, ShotDamage = 3f, ShotSpeed = 12f, ShotRange = 2.2f, Gold = 1f,
+                    ShotDamage = 3f, ShotSpeed = 12f, ShotRange = 2.2f, Gold = 1f,
                 },
                 new KineticEnemyStats
                 {
                     MaxHp = 30f, Mass = 1f, Attack = KineticAttack.Lob, AttackRange = 9f, AttackInterval = 1.5f,
-                    TelegraphSeconds = 0.3f, ShotDamage = 5f, ShotSpeed = 8f, Gold = 2f,
+                    ShotDamage = 5f, ShotSpeed = 8f, Gold = 2f,
                 },
             };
             var crowd = new CrowdParams

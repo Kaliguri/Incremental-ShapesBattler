@@ -25,5 +25,8 @@ namespace ShapesBattler.Content
 
         /// <summary>Цвет ступени.</summary>
         Color TierColor(int tier);
+
+        /// <summary>Во сколько раз фигура ступени крупнее младшей: ранг = цвет + размер (ГД-решение 2026-11-26/2).</summary>
+        float TierSize(int tier);
     }
 }

@@ -24,6 +24,9 @@ namespace ShapesBattler.Presentation.Kinetic
     /// диск под героем, который растёт до кольца, пока приказ не готов; клик — сжимающееся кольцо, на откате — цвета
     /// вражеских снарядов. Вид толпы — тип и ступень из <see cref="IKineticArmyLook"/>: стенд и игра держат разные ступени, а
     /// рисует их один показ.
+    ///
+    /// Враги (ГД-решение 2026-11-26/2): сигнал атаки и шаг — деформацией фигуры в вершинном шейдере по фазе экземпляра
+    /// (присел → снаряд набухает над головой → бросок), без Animator'ов; у знаменосца сброда — древко с флажком.
     /// </remarks>
     public sealed class KineticArena : IDisposable
     {
@@ -40,8 +43,11 @@ namespace ShapesBattler.Presentation.Kinetic
         private readonly Material[] _tierMaterials;
         private readonly Material _markerMaterial;
         private readonly Mesh _markerMesh;
-        private NativeArray<float> _squash;
+        private NativeArray<float4> _deform;
         private NativeArray<float> _flash;
+        private NativeArray<int> _bearers;
+        private NativeList<int> _swelling;
+        private readonly float[] _kindHeight;
         private float _vortexSpin;
 
         /// <param name="feel">Стенд: тема, материалы, габарит героя, числа разрушения.</param>
@@ -66,12 +72,18 @@ namespace ShapesBattler.Presentation.Kinetic
 
             _typeMeshes = new Mesh[kinds.TypeCount];
             var shapes = new CrowdShape[kinds.TypeCount * kinds.TierCount];
+            _kindHeight = new float[shapes.Length];
             for (int kind = 0; kind < shapes.Length; kind++)
             {
                 KineticEnemyType type = kinds.TypeOf(kind);
                 int typeIndex = kind / kinds.TierCount;
                 if (_typeMeshes[typeIndex] == null) _typeMeshes[typeIndex] = ShapeMeshes.ForEnemy(type.Shape);
-                shapes[kind] = new CrowdShape(_typeMeshes[typeIndex], _tierMaterials[kinds.TierOf(kind)], new float3(type.Size.x, type.Size.y, type.Size.x));
+
+                // Ранг = цвет + размер (ГД-решение 2026-11-26/2): старший ранг крупнее.
+                float rank = kinds.TierSize(kinds.TierOf(kind));
+                shapes[kind] = new CrowdShape(_typeMeshes[typeIndex], _tierMaterials[kinds.TierOf(kind)],
+                    new float3(type.Size.x, type.Size.y, type.Size.x) * rank);
+                _kindHeight[kind] = type.Size.y * rank;
             }
 
             _markerMesh = ShapeMeshes.Prism(4, "KineticUpMarker");
@@ -82,8 +94,10 @@ namespace ShapesBattler.Presentation.Kinetic
             _view = new KineticView(theme, feel.ShapeMaterial, feel.FxMaterial, feel.HeroSize, arenaRadius, bounds);
             _debris = new KineticDebris(feel.Debris, theme, kinds, _typeMeshes, feel.ShapeMaterial, bounds);
             _bursts = new KineticBursts(theme);
-            _squash = new NativeArray<float>(capacity, Allocator.Persistent);
+            _deform = new NativeArray<float4>(capacity, Allocator.Persistent);
             _flash = new NativeArray<float>(capacity, Allocator.Persistent);
+            _bearers = new NativeArray<int>(capacity, Allocator.Persistent);
+            _swelling = new NativeList<int>(256, Allocator.Persistent);
         }
 
         /// <summary>Сколько трупов и осколков сейчас на арене.</summary>
@@ -112,15 +126,27 @@ namespace ShapesBattler.Presentation.Kinetic
         public void Draw(KineticSim sim, float alpha, float realDt, float gameDt, KineticCastInput cast, float2? cursor, OrderClick? click)
         {
             CrowdSim crowd = sim.Crowd;
-            new SquashJob
+            NativeArray<KineticSquad> squads = sim.Squads;
+            for (int s = 0; s < squads.Length; s++) _bearers[s] = -1;
+            _swelling.Clear();
+            if (_swelling.Capacity < crowd.Count) _swelling.Capacity = crowd.Count;
+            new DeformJob
             {
-                Agents = crowd.Current,
+                Previous = crowd.Previous,
+                Current = crowd.Current,
+                Kinds = crowd.Kinds,
                 Enemies = sim.Enemies,
-                Stats = sim.Stats,
-                Squash = _squash,
+                Squads = squads,
+                Signal = sim.Rules.Squads,
+                TickDuration = crowd.Params.TickDuration,
+                Time = _vortexSpin,
+                Deform = _deform,
                 Flash = _flash,
+                Bearers = _bearers,
+                Swelling = _swelling.AsParallelWriter(),
             }.Schedule(crowd.Count, 256).Complete();
-            _renderer.Render(crowd.Previous, crowd.Current, crowd.Count, alpha, _squash, _flash);
+            _renderer.Render(crowd.Previous, crowd.Current, crowd.Count, alpha, _deform, _flash);
+            DrawSquadMarks(sim, alpha);
 
             _view.HeroFlash = _bursts.HeroFlash / 0.12f;
             _view.Show(sim.Hero, sim.Rules.HeroRadius, sim.Shots, alpha, realDt);
@@ -143,8 +169,10 @@ namespace ShapesBattler.Presentation.Kinetic
                 foreach (Mesh mesh in _typeMeshes) Object.Destroy(mesh);
             }
 
-            if (_squash.IsCreated) _squash.Dispose();
+            if (_deform.IsCreated) _deform.Dispose();
             if (_flash.IsCreated) _flash.Dispose();
+            if (_bearers.IsCreated) _bearers.Dispose();
+            if (_swelling.IsCreated) _swelling.Dispose();
             if (_tierMaterials != null)
             {
                 foreach (Material material in _tierMaterials) Object.Destroy(material);
@@ -152,6 +180,45 @@ namespace ShapesBattler.Presentation.Kinetic
 
             if (_markerMaterial != null) Object.Destroy(_markerMaterial);
             if (_markerMesh != null) Object.Destroy(_markerMesh);
+        }
+
+        /// <summary>
+        /// Снаряд, набухающий над головой во второй фазе сигнала, — ромбик цвета вражеских снарядов, растущий к выстрелу;
+        /// и знамя сброда — древко с флажком над знаменосцем.
+        /// </summary>
+        private void DrawSquadMarks(KineticSim sim, float alpha)
+        {
+            KineticTheme theme = _feel.Theme;
+            CrowdSim crowd = sim.Crowd;
+            KineticSquadRules rules = sim.Rules.Squads;
+            NativeArray<KineticEnemy> enemies = sim.Enemies;
+            for (int k = 0; k < _swelling.Length; k++)
+            {
+                int index = _swelling[k];
+                CrowdAgent agent = crowd.Current[index];
+                float2 at = math.lerp(crowd.Previous[index].Position, agent.Position, alpha);
+                float grow = math.saturate((enemies[index].Signal - rules.SignalCrouch) / math.max(1e-3f, rules.SignalSwell));
+                float height = agent.Height + _kindHeight[agent.Kind] * (1f - 0.4f) + 0.35f;
+                var spin = Quaternion.Euler(45f, _vortexSpin * 360f, 45f);
+                _view.Cubes.Add(Matrix4x4.TRS(new Vector3(at.x, height, at.y), spin, Vector3.one * (0.06f + 0.22f * grow)), theme.EnemyShot);
+            }
+
+            NativeArray<KineticSquad> squads = sim.Squads;
+            for (int s = 0; s < squads.Length; s++)
+            {
+                int index = _bearers[s];
+                if (index < 0) continue;
+
+                CrowdAgent agent = crowd.Current[index];
+                float2 at = math.lerp(crowd.Previous[index].Position, agent.Position, alpha);
+                float top = agent.Height + _kindHeight[agent.Kind];
+                float pole = 1.1f;
+                var facing = Quaternion.Euler(0f, math.degrees(agent.Heading), 0f);
+                _view.Cubes.Add(Matrix4x4.TRS(new Vector3(at.x, top + pole * 0.5f, at.y), facing, new Vector3(0.05f, pole, 0.05f)), theme.Marker);
+                Vector3 cloth = new Vector3(at.x, top + pole - 0.18f, at.y) + facing * new Vector3(0.22f, 0f, 0f);
+                Color flag = Color.Lerp(_kinds.TierColor(_kinds.TierOf(agent.Kind)), Color.white, 0.25f);
+                _view.Cubes.Add(Matrix4x4.TRS(cloth, facing, new Vector3(0.42f, 0.3f, 0.03f)), flag);
+            }
         }
 
         private void DrawSkills(KineticSim sim, float alpha)
@@ -547,24 +614,71 @@ namespace ShapesBattler.Presentation.Kinetic
         }
 
         /// <summary>
-        /// Сплющивание врагов в телеграфе, 0..1: растёт к выстрелу и сбрасывается в момент выстрела — снаряд
-        /// вылетает на «распрямлении». И вспышка попадания, 0..1: фигура белеет, как в рефе.
+        /// Деформация врагов на кадр (x присед, y бросок, z наклон шага, w пружинка шага) по фазе сигнала атаки и по шагу,
+        /// вспышка попадания, знаменосцы отрядов и бойцы, над которыми набухает снаряд.
         /// </summary>
+        /// <remarks>
+        /// Сигнал (ГД-решение 2026-11-26/2): присел — сжатие растёт; набухание — держит присед и чуть дрожит; бросок —
+        /// присед отпускается рывком, фигура вытягивается и опадает. Шаг — наклон вперёд и пружинка по ходу, фаза от id
+        /// бойца, чтобы строй не шагал в ногу.
+        /// </remarks>
         [BurstCompile(CompileSynchronously = true)]
-        private struct SquashJob : IJobParallelFor
+        private struct DeformJob : IJobParallelFor
         {
-            [ReadOnly] public NativeArray<CrowdAgent> Agents;
+            [ReadOnly] public NativeArray<CrowdAgent> Previous;
+            [ReadOnly] public NativeArray<CrowdAgent> Current;
+            [ReadOnly] public NativeArray<CrowdKind> Kinds;
             [ReadOnly] public NativeArray<KineticEnemy> Enemies;
-            [ReadOnly] public NativeArray<KineticEnemyStats> Stats;
-            [WriteOnly] public NativeArray<float> Squash;
+            [ReadOnly] public NativeArray<KineticSquad> Squads;
+            public KineticSquadRules Signal;
+            public float TickDuration;
+            public float Time;
+            [WriteOnly] public NativeArray<float4> Deform;
             [WriteOnly] public NativeArray<float> Flash;
+
+            [NativeDisableParallelForRestriction]
+            [WriteOnly] public NativeArray<int> Bearers;
+
+            public NativeList<int>.ParallelWriter Swelling;
 
             public void Execute(int index)
             {
                 KineticEnemy enemy = Enemies[index];
-                float total = Stats[Agents[index].Kind].TelegraphSeconds;
-                Squash[index] = enemy.Telegraph > 0f && total > 0f ? 1f - enemy.Telegraph / total : 0f;
+                CrowdAgent agent = Current[index];
                 Flash[index] = enemy.HitFlash / KineticEnemyJob.HitFlashSeconds;
+                if (enemy.Id == Squads[enemy.Squad].BearerId) Bearers[enemy.Squad] = index;
+
+                float4 deform = float4.zero;
+                if (enemy.Signal >= 0f)
+                {
+                    float t = enemy.Signal;
+                    float fire = Signal.SignalCrouch + Signal.SignalSwell;
+                    if (t < Signal.SignalCrouch)
+                    {
+                        deform.x = math.smoothstep(0f, math.max(1e-3f, Signal.SignalCrouch), t);
+                    }
+                    else if (t < fire)
+                    {
+                        deform.x = 1f - 0.08f * (0.5f + 0.5f * math.sin(t * 60f));
+                        Swelling.AddNoResize(index);
+                    }
+                    else
+                    {
+                        float u = math.saturate((t - fire) / math.max(1e-3f, Signal.SignalThrow));
+                        deform.x = math.saturate(1f - u * 3f);
+                        deform.y = math.sin(u * math.PI);
+                    }
+                }
+                else if (agent.Pose == CrowdPose.Standing)
+                {
+                    float speed = math.distance(Previous[index].Position, agent.Position) / TickDuration;
+                    float amount = math.saturate(speed / math.max(0.1f, Kinds[agent.Kind].MoveSpeed));
+                    float phase = Time * 9f + (math.hash(new uint2(enemy.Id, 17u)) & 0xFFFF) / 65535f * 6.283f;
+                    deform.z = amount * (0.35f + 0.25f * math.sin(phase));
+                    deform.w = amount * math.abs(math.sin(phase));
+                }
+
+                Deform[index] = deform;
             }
         }
     }

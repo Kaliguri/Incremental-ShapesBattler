@@ -6,7 +6,28 @@ using UnityEngine;
 
 namespace ShapesBattler.Content
 {
-    /// <summary>Один тип врага стенда кинетика: форма, походка, тело и выстрел.</summary>
+    /// <summary>
+    /// Во сколько раз ранг врага поднимает статы типа (ГД-решение 2026-11-26/2): ранг = цвет + размер, растит всё.
+    /// </summary>
+    public struct KineticRankScale
+    {
+        /// <summary>Множитель HP.</summary>
+        public float Hp;
+
+        /// <summary>Множитель габарита и радиуса тела.</summary>
+        public float Size;
+
+        /// <summary>Множитель массы: отброс и подброс делятся на массу.</summary>
+        public float Mass;
+
+        /// <summary>Множитель урона снаряда.</summary>
+        public float Damage;
+
+        /// <summary>Ранг без прибавок.</summary>
+        public static KineticRankScale One => new KineticRankScale { Hp = 1f, Size = 1f, Mass = 1f, Damage = 1f };
+    }
+
+    /// <summary>Один тип врага стенда кинетика: форма, походка, тело, выстрел и отряд.</summary>
     [Serializable]
     public sealed class KineticEnemyType
     {
@@ -40,20 +61,23 @@ namespace ShapesBattler.Content
         [Tooltip("Чем стреляет: мили — коротким снарядом, дальник — навесом.")]
         [SerializeField] private KineticAttack _attack = KineticAttack.ShortShot;
 
-        [Tooltip("С какой дистанции до центра героя начинает замах, м.")]
+        [Tooltip("С какой дистанции от передней шеренги до героя отряд начинает залп, м.")]
         [SerializeField] private float _attackRange = 1.6f;
 
-        [Tooltip("Секунд между выстрелами.")]
-        [SerializeField] private float _attackInterval = 1.3f;
+        [Tooltip("Секунд между залпами отряда: залпы редкие (ГД-решение 2026-11-26/2).")]
+        [SerializeField] private float _attackInterval = 4f;
 
-        [Tooltip("Секунд сплющивания перед выстрелом — телеграф.")]
-        [SerializeField] private float _telegraph = 0.35f;
+        [Tooltip("Сословие отряда: сброд бежит легко и несёт простое знамя, линия держится, элита не бежит.")]
+        [SerializeField] private SquadEstate _estate = SquadEstate.Rabble;
+
+        [Tooltip("Сколько бойцов в отряде: вид в армии делится на отряды этого размера.")]
+        [SerializeField] private int _squadSize = 12;
 
         [Tooltip("Урон снаряда.")]
         [SerializeField] private float _shotDamage = 3f;
 
-        [Tooltip("Короткий снаряд: скорость, м/с.")]
-        [SerializeField] private float _shotSpeed = 12f;
+        [Tooltip("Скорость снаряда, м/с — стат класса (ГД-решение 2026-11-26/2).")]
+        [SerializeField] private float _shotSpeed = 5f;
 
         [Tooltip("Прямой снаряд: сколько метров летит.")]
         [SerializeField] private float _shotRange = 2.2f;
@@ -73,41 +97,67 @@ namespace ShapesBattler.Content
         public float Share => _share;
         public bool BackLine => _backLine;
         public int FrontOrder => _frontOrder;
+        public int SquadSize => _squadSize;
 
-        public CrowdKind ToKind() => new CrowdKind
+        /// <summary>Как ходит вид: ранг крупнее — тело шире.</summary>
+        public CrowdKind ToKind(KineticRankScale rank) => new CrowdKind
         {
             MoveSpeed = _moveSpeed,
-            BodyRadius = _bodyRadius,
+            BodyRadius = _bodyRadius * rank.Size,
             StopDistance = _stopDistance,
             RetreatDistance = _retreatDistance,
         };
 
-        public KineticEnemyStats ToStats(float hpMultiplier) => new KineticEnemyStats
+        /// <summary>Как бьёт вид: ранг умножает HP, массу и урон.</summary>
+        public KineticEnemyStats ToStats(KineticRankScale rank) => new KineticEnemyStats
         {
-            MaxHp = _hp * hpMultiplier,
-            Mass = _mass,
+            MaxHp = _hp * rank.Hp,
+            Mass = _mass * rank.Mass,
             Attack = _attack,
             AttackRange = _attackRange,
             AttackInterval = _attackInterval,
-            TelegraphSeconds = _telegraph,
-            ShotDamage = _shotDamage,
+            Estate = _estate,
+            ShotDamage = _shotDamage * rank.Damage,
             ShotSpeed = _shotSpeed,
             ShotRange = _shotRange,
         };
+
+        /// <summary>Строй вида: сколько, в какой линии и какими отрядами.</summary>
+        public ArmyRank ToRank(int kind, int count) =>
+            new ArmyRank { Kind = kind, Count = count, BackLine = _backLine, FrontOrder = _frontOrder, SquadSize = _squadSize };
     }
 
-    /// <summary>Ступень HP: цвет — ступень (ГД-решение 2026-11-22/19), цвет берётся из темы по индексу.</summary>
+    /// <summary>
+    /// Ранг врага стенда: цвет из темы по индексу и рост статов (ГД-решения 2026-11-22/19, 2026-11-26/2).
+    /// </summary>
     [Serializable]
     public sealed class KineticTier
     {
-        [Tooltip("Во сколько раз HP ступени больше младшей.")]
+        [Tooltip("Во сколько раз HP ранга больше младшего.")]
         [SerializeField] private float _hpMultiplier = 1f;
 
-        [Tooltip("Доля ступени в армии; доли нормируются.")]
+        [Tooltip("Во сколько раз фигура и тело ранга крупнее младшего.")]
+        [SerializeField] private float _sizeMultiplier = 1f;
+
+        [Tooltip("Во сколько раз ранг тяжелее младшего: отброс делится на массу.")]
+        [SerializeField] private float _massMultiplier = 1f;
+
+        [Tooltip("Во сколько раз урон ранга больше младшего.")]
+        [SerializeField] private float _damageMultiplier = 1f;
+
+        [Tooltip("Доля ранга в армии; доли нормируются.")]
         [SerializeField] private float _share = 1f;
 
         public float HpMultiplier => _hpMultiplier;
         public float Share => _share;
+
+        public KineticRankScale Scale => new KineticRankScale
+        {
+            Hp = _hpMultiplier,
+            Size = _sizeMultiplier,
+            Mass = _massMultiplier,
+            Damage = _damageMultiplier,
+        };
     }
 
     /// <summary>
@@ -282,6 +332,49 @@ namespace ShapesBattler.Content
 
         [Tooltip("Разброс кинетического урона, доля: падение с той же высоты убивает не всех.")]
         [Range(0f, 0.9f)] [SerializeField] private float _kineticDamageSpread = 0.25f;
+
+        [Header("Squads")]
+        [Tooltip("Сколько залпов идёт одновременно на всю армию — «K».")]
+        [SerializeField] private int _maxVolleys = 3;
+
+        [Tooltip("Сдвиг бойцов в залпе: каждый начинает сигнал в случайный миг от нуля до этого, с.")]
+        [SerializeField] private float _volleySpread = 0.3f;
+
+        [Tooltip("Сигнал атаки: присел, снаряд набухает, бросок — секунды каждой фазы. Снаряд вылетает после второй.")]
+        [SerializeField] private Vector3 _signal = new Vector3(0.4f, 0.4f, 0.15f);
+
+        [Tooltip("Стартовая мораль сброда и линии; элита не бежит.")]
+        [SerializeField] private Vector2 _morale = new Vector2(60f, 90f);
+
+        [Tooltip("Сколько морали стоит гибель всего отряда; доля бойцов — та же доля.")]
+        [SerializeField] private float _lossMorale = 30f;
+
+        [Tooltip("Шок за урон, равный полному HP отряда; шок вычитается из морали.")]
+        [SerializeField] private float _shockPerSquadHp = 25f;
+
+        [Tooltip("Сколько шока гаснет в секунду.")]
+        [SerializeField] private float _shockDecay = 15f;
+
+        [Tooltip("Сколько морали стоит смерть знаменосца.")]
+        [SerializeField] private float _bearerMorale = 25f;
+
+        [Tooltip("Сколько морали стоит бегство соседнего отряда и в каком радиусе, м.")]
+        [SerializeField] private Vector2 _routShake = new Vector2(8f, 15f);
+
+        [Tooltip("Ниже этой морали отряд колеблется: стоит и стреляет реже.")]
+        [SerializeField] private float _waverMorale = 20f;
+
+        [Tooltip("Во сколько раз реже стреляет колеблющийся отряд.")]
+        [SerializeField] private float _waverIntervalScale = 2f;
+
+        [Tooltip("Во сколько раз быстрее своего хода бегут бегущие.")]
+        [SerializeField] private float _routSpeed = 1.3f;
+
+        [Tooltip("Доля хода бойца, с которой идёт строй: бойцы успевают за местами.")]
+        [Range(0.1f, 1f)] [SerializeField] private float _anchorPace = 0.9f;
+
+        [Tooltip("За сколько секунд сглаживается шаг героя, по которому враги берут упреждение.")]
+        [SerializeField] private float _leadSmoothing = 0.3f;
 
         [Header("Enemy shots")]
         [SerializeField] private float _shotRadius = 0.2f;
@@ -549,6 +642,9 @@ namespace ShapesBattler.Content
         /// <summary>Цвет ступени — из темы.</summary>
         public Color TierColor(int tier) => _theme.Tier(tier);
 
+        /// <summary>Во сколько раз фигура ранга крупнее младшей.</summary>
+        public float TierSize(int tier) => _tiers[tier].Scale.Size;
+
         public CrowdParams ToCrowdParams(float tickDuration) => new CrowdParams
         {
             TickDuration = tickDuration,
@@ -610,6 +706,27 @@ namespace ShapesBattler.Content
             ShotHeight = _shotHeight,
             LobRadius = _lobRadius,
             LobArc = _lobArc,
+            Squads = new KineticSquadRules
+            {
+                MaxVolleys = _maxVolleys,
+                VolleySpread = _volleySpread,
+                SignalCrouch = _signal.x,
+                SignalSwell = _signal.y,
+                SignalThrow = _signal.z,
+                RabbleMorale = _morale.x,
+                LineMorale = _morale.y,
+                LossMorale = _lossMorale,
+                ShockPerSquadHp = _shockPerSquadHp,
+                ShockDecay = _shockDecay,
+                BearerMorale = _bearerMorale,
+                RoutMorale = _routShake.x,
+                RoutRadius = _routShake.y,
+                WaverMorale = _waverMorale,
+                WaverIntervalScale = _waverIntervalScale,
+                RoutSpeed = _routSpeed,
+                AnchorPace = _anchorPace,
+                LeadSmoothing = _leadSmoothing,
+            },
             Skills = new KineticSkillRules
             {
                 ChargeSeconds = _chargeSeconds,
@@ -736,19 +853,19 @@ namespace ShapesBattler.Content
             Aspect = _formationAspect,
         };
 
-        /// <summary>Как ходит каждый вид толпы: ступень не меняет походку.</summary>
+        /// <summary>Как ходит каждый вид толпы: ранг меняет тело, но не походку.</summary>
         public CrowdKind[] ToKinds()
         {
             var kinds = new CrowdKind[KindCount];
-            for (int i = 0; i < kinds.Length; i++) kinds[i] = TypeOf(i).ToKind();
+            for (int i = 0; i < kinds.Length; i++) kinds[i] = TypeOf(i).ToKind(_tiers[TierOf(i)].Scale);
             return kinds;
         }
 
-        /// <summary>Как бьёт каждый вид толпы: ступень умножает HP типа.</summary>
+        /// <summary>Как бьёт каждый вид толпы: ранг растит статы типа.</summary>
         public KineticEnemyStats[] ToStats()
         {
             var stats = new KineticEnemyStats[KindCount];
-            for (int i = 0; i < stats.Length; i++) stats[i] = TypeOf(i).ToStats(_tiers[TierOf(i)].HpMultiplier);
+            for (int i = 0; i < stats.Length; i++) stats[i] = TypeOf(i).ToStats(_tiers[TierOf(i)].Scale);
             return stats;
         }
 
@@ -766,7 +883,7 @@ namespace ShapesBattler.Content
                 KineticEnemyType type = TypeOf(kind);
                 float share = type.Share / typeSum * (_tiers[TierOf(kind)].Share / tierSum);
                 int count = (int)math.floor(total * share);
-                ranks[kind] = new ArmyRank { Kind = kind, Count = count, BackLine = type.BackLine, FrontOrder = type.FrontOrder };
+                ranks[kind] = type.ToRank(kind, count);
                 placed += count;
             }
 
@@ -788,12 +905,14 @@ namespace ShapesBattler.Content
             {
                 if (_types[i] == null) throw new InvalidOperationException($"{name}: enemy type {i} is empty.");
                 if (!(_types[i].Share > 0f)) throw new InvalidOperationException($"{name}: enemy type {i} needs a positive share.");
+                if (_types[i].SquadSize <= 0) throw new InvalidOperationException($"{name}: enemy type {i} needs a positive squad size.");
             }
 
             foreach (KineticTier tier in _tiers)
             {
-                if (tier == null || !(tier.Share >= 0f) || !(tier.HpMultiplier > 0f))
-                    throw new InvalidOperationException($"{name}: a tier has a broken share or HP multiplier.");
+                KineticRankScale scale = tier?.Scale ?? default;
+                if (tier == null || !(tier.Share >= 0f) || !(scale.Hp > 0f) || !(scale.Size > 0f) || !(scale.Mass > 0f) || !(scale.Damage >= 0f))
+                    throw new InvalidOperationException($"{name}: a tier has a broken share or rank multiplier.");
             }
 
             _theme.Validate(_tiers.Length);

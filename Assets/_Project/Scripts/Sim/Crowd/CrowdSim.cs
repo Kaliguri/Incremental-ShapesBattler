@@ -39,6 +39,7 @@ namespace ShapesBattler.Sim.Crowd
         private bool _hasImpulses;
         private NativeArray<CrowdControl> _controls;
         private bool _hasControls;
+        private NativeArray<CrowdSteer> _steering;
         private NativeArray<CrowdAgent> _previous;
         private NativeArray<CrowdAgent> _current;
         private NativeArray<CrowdAgent> _next;
@@ -100,6 +101,7 @@ namespace ShapesBattler.Sim.Crowd
             for (int i = 0; i < kinds.Length; i++) _kindMass[i] = physics.Enabled ? kindMasses[i] : 1f;
             _impulses = new NativeArray<float3>(capacity, Allocator.Persistent);
             _controls = new NativeArray<CrowdControl>(capacity, Allocator.Persistent);
+            _steering = new NativeArray<CrowdSteer>(capacity, Allocator.Persistent);
             _previous = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
             _current = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
             _next = new NativeArray<CrowdAgent>(capacity, Allocator.Persistent);
@@ -137,6 +139,12 @@ namespace ShapesBattler.Sim.Crowd
 
         /// <summary>Сетка, собранная последним тиком по состоянию ДО его шага.</summary>
         public SpatialGrid Grid => _grid;
+
+        /// <summary>
+        /// Свои цели фигур по тем же индексам (<see cref="CrowdSteer"/>): владелец пишет их между тиками, шаг толпы читает.
+        /// Действительны первые <see cref="Count"/>; переезжают вместе с фигурами при удалении.
+        /// </summary>
+        public NativeArray<CrowdSteer> Steering => _steering;
 
         /// <summary>Переносит цель толпы; действует со следующего тика.</summary>
         public void SetGoal(float2 goal) => _params.Goal = goal;
@@ -234,6 +242,7 @@ namespace ShapesBattler.Sim.Crowd
             _current[index] = agent;
             _previous[index] = agent;
             _impulses[index] = float3.zero;
+            _steering[index] = default;
             return index;
         }
 
@@ -253,9 +262,15 @@ namespace ShapesBattler.Sim.Crowd
                 _impulses[index] = _impulses[last];
             }
 
-            if (index != last) _controls[index] = _controls[last];
+            if (index != last)
+            {
+                _controls[index] = _controls[last];
+                _steering[index] = _steering[last];
+            }
+
             _impulses[last] = float3.zero;
             _controls[last] = default;
+            _steering[last] = default;
 
             return last;
         }
@@ -287,6 +302,7 @@ namespace ShapesBattler.Sim.Crowd
             if (_kindMass.IsCreated) _kindMass.Dispose();
             if (_impulses.IsCreated) _impulses.Dispose();
             if (_controls.IsCreated) _controls.Dispose();
+            if (_steering.IsCreated) _steering.Dispose();
             if (_previous.IsCreated) _previous.Dispose();
             if (_current.IsCreated) _current.Dispose();
             if (_next.IsCreated) _next.Dispose();
@@ -310,6 +326,7 @@ namespace ShapesBattler.Sim.Crowd
                 ApplyImpulses = applyImpulses,
                 Controls = _controls,
                 ApplyControls = applyControls,
+                Steering = _steering,
                 Next = _next,
             }.Schedule(Count, StepBatchSize, grid);
 
@@ -330,6 +347,7 @@ namespace ShapesBattler.Sim.Crowd
             NativeArray<CrowdAgent>.Copy(_current, _previous, count);
             ClearImpulses();
             ClearControls();
+            for (int i = 0; i < _steering.Length; i++) _steering[i] = default;
         }
 
         private CrowdControl ControlAt(int index)

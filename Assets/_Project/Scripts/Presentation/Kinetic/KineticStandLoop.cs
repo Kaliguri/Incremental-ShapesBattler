@@ -157,7 +157,7 @@ namespace ShapesBattler.Presentation.Kinetic
         /// <summary>Радиус арены, в которую встаёт самая большая армия стенда, с запасом на отброс.</summary>
         private float ArenaRadiusFor(int count)
         {
-            CrowdAgent[] army = _formation.Deploy(_config.ToRanks(count), float2.zero, new float2(0f, 1f));
+            CrowdAgent[] army = _formation.Deploy(_config.ToRanks(count), float2.zero, new float2(0f, 1f)).Agents;
             float extent = 0f;
             foreach (CrowdAgent agent in army) extent = math.max(extent, math.length(agent.Position));
             return extent + 20f;
@@ -220,8 +220,9 @@ namespace ShapesBattler.Presentation.Kinetic
         {
             int count = _countSteps[_countStep];
             var facing = new float2(0f, 1f);
-            CrowdAgent[] army = _formation.Deploy(_config.ToRanks(count), float2.zero, facing);
-            _sim.Deploy(army, float2.zero, facing, _config.Seed);
+            ArmyLayout layout = _formation.Deploy(_config.ToRanks(count), float2.zero, facing);
+            CrowdAgent[] army = layout.Agents;
+            _sim.Deploy(layout, float2.zero, facing, _config.Seed);
 
             float2 sum = float2.zero;
             float width = 0f;

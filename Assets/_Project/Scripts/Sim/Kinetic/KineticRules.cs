@@ -107,6 +107,9 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Числа четырёх навыков.</summary>
         public KineticSkillRules Skills;
 
+        /// <summary>Отряды, залпы, сигнал атаки и мораль врагов (ГД-решение 2026-11-26/2).</summary>
+        public KineticSquadRules Squads;
+
         /// <summary>Бросает, если из чисел не собирается рабочий бой.</summary>
         public void Validate()
         {
@@ -139,6 +142,7 @@ namespace ShapesBattler.Sim.Kinetic
             Positive(LobRadius, nameof(LobRadius));
             Positive(LobArc, nameof(LobArc));
             Skills.Validate();
+            Squads.Validate();
         }
 
         private static void Positive(float value, string name)

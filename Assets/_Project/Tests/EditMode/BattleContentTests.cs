@@ -51,7 +51,7 @@ namespace ShapesBattler.Tests.Battle
             float radius = config.ArenaRadius;
             foreach (LevelDefinition level in config.Levels)
             {
-                foreach (CrowdAgent agent in config.DeployArmy(level))
+                foreach (CrowdAgent agent in config.DeployArmy(level).Agents)
                     Assert.That(Unity.Mathematics.math.length(agent.Position), Is.LessThan(radius), $"level {level.Number} stands outside the arena");
             }
         }

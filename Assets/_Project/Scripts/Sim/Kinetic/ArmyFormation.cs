@@ -1,10 +1,11 @@
 using System;
+using System.Collections.Generic;
 using ShapesBattler.Sim.Crowd;
 using Unity.Mathematics;
 
 namespace ShapesBattler.Sim.Kinetic
 {
-    /// <summary>Сколько врагов одного вида толпы встаёт в строй и в какой линии.</summary>
+    /// <summary>Сколько врагов одного вида толпы встаёт в строй, в какой линии и какими отрядами.</summary>
     public struct ArmyRank
     {
         /// <summary>Индекс вида толпы (тип × ступень).</summary>
@@ -13,37 +14,78 @@ namespace ShapesBattler.Sim.Kinetic
         /// <summary>Сколько врагов этого вида.</summary>
         public int Count;
 
-        /// <summary>Встаёт в заднюю шеренгу стрелков, а не в полки передней линии.</summary>
+        /// <summary>Встаёт в заднюю линию стрелков, а не в переднюю.</summary>
         public bool BackLine;
 
-        /// <summary>Порядок внутри полка: меньший встаёт ближе к фронту. Толстые — стеной впереди.</summary>
+        /// <summary>Порядок внутри линии: меньший встаёт ближе к фронту.</summary>
         public int FrontOrder;
+
+        /// <summary>Сколько бойцов в отряде; ноль — один отряд на весь вид.</summary>
+        public int SquadSize;
+    }
+
+    /// <summary>Армия в строю: фигуры и отряды, которым они принадлежат.</summary>
+    public sealed class ArmyLayout
+    {
+        /// <summary>Фигуры; фигуры одного отряда идут подряд в порядке мест строя.</summary>
+        public CrowdAgent[] Agents;
+
+        /// <summary>Отряды.</summary>
+        public SquadPlan[] Squads;
+
+        /// <summary>
+        /// Каждая фигура — отряд из одного бойца, лицом к <paramref name="hero"/>: для сцен, где фигуры расставлены руками.
+        /// </summary>
+        public static ArmyLayout Singles(CrowdAgent[] agents, float2 hero, float spacing)
+        {
+            if (agents == null) throw new ArgumentNullException(nameof(agents));
+
+            var squads = new SquadPlan[agents.Length];
+            for (int i = 0; i < agents.Length; i++)
+            {
+                float2 facing = math.normalizesafe(hero - agents[i].Position, new float2(0f, -1f));
+                squads[i] = new SquadPlan
+                {
+                    Kind = agents[i].Kind,
+                    Start = i,
+                    Count = 1,
+                    Columns = 1,
+                    Spacing = spacing,
+                    Anchor = agents[i].Position,
+                    Facing = facing,
+                };
+            }
+
+            return new ArmyLayout { Agents = agents, Squads = squads };
+        }
     }
 
     /// <summary>
-    /// Раскладка армии строем: полки-прямоугольники передней линии и шеренга стрелков за ними, лицом к герою.
+    /// Раскладка армии строем из отрядов-блоков: передняя линия, за ней линия стрелков, лицом к герою.
     /// </summary>
     /// <remarks>
-    /// Замысел — ГД-решение 2026-11-23/13 (карточка <c>gdd/20-combat/combat.md</c>): перед боем картина «один
-    /// против армии», как в рефе We March as One, а не кольцо со всех сторон. Армия стоит за линией
-    /// <see cref="FrontDistance"/> от героя, лицом к нему; передняя линия делится на полки с разрывами — крайние
-    /// уже центральных, — стрелки встают сплошной шеренгой позади.
+    /// Замысел — ГД-решения 2026-11-23/13 и 2026-11-26/2 (карточка <c>gdd/20-combat/combat.md</c>): перед боем картина
+    /// «один против армии», как в рефе We March as One, а армия — из отрядов: каждый однородный по типу и рангу, стоит
+    /// своим блоком. Отряды встают рядами с разрывами, каждый ряд центрирован; ряд не шире фронта армии, который
+    /// считается из её площади и пропорции. Стрелки встают позади передней линии.
     ///
-    /// Раскладка детерминирована и не зависит от сида: строй — это картина, а не случай. Цвета ступеней
-    /// перемешиваются внутри полка по хэшу места, чтобы полк не выглядел полосатым.
+    /// Раскладка детерминирована и не зависит от сида: строй — это картина, а не случай.
     /// </remarks>
     public struct ArmyFormation
     {
+        /// <summary>Во сколько раз блок отряда шире своей глубины.</summary>
+        private const float SquadAspect = 2f;
+
         /// <summary>Шаг между фигурами в строю, м.</summary>
         public float Spacing;
 
         /// <summary>Расстояние от героя до первой шеренги, м.</summary>
         public float FrontDistance;
 
-        /// <summary>Разрыв между полками передней линии, м.</summary>
+        /// <summary>Разрыв между отрядами, м.</summary>
         public float RegimentGap;
 
-        /// <summary>Разрыв между передней линией и шеренгой стрелков, м.</summary>
+        /// <summary>Разрыв между передней линией и линией стрелков, м.</summary>
         public float BackLineGap;
 
         /// <summary>Во сколько раз фронт армии шире её глубины.</summary>
@@ -59,130 +101,121 @@ namespace ShapesBattler.Sim.Kinetic
             if (!(Aspect >= 1f)) throw new ArgumentException($"{nameof(Aspect)} must be at least 1, got {Aspect}.");
         }
 
+        /// <summary>Сколько мест в ряду у отряда из <paramref name="size"/> бойцов.</summary>
+        public static int ColumnsFor(int size) => math.max(1, (int)math.ceil(math.sqrt(size * SquadAspect)));
+
         /// <summary>
         /// Ставит армию лицом к <paramref name="hero"/> с направления <paramref name="facing"/> (единичный вектор от
-        /// героя к армии) и возвращает фигуры в порядке полков. Число фигур — сумма <see cref="ArmyRank.Count"/>.
+        /// героя к армии). Число фигур — сумма <see cref="ArmyRank.Count"/>.
         /// </summary>
-        public CrowdAgent[] Deploy(ArmyRank[] ranks, float2 hero, float2 facing)
+        public ArmyLayout Deploy(ArmyRank[] ranks, float2 hero, float2 facing)
         {
             if (ranks == null) throw new ArgumentNullException(nameof(ranks));
             Validate();
 
-            int front = 0, back = 0;
+            var front = new List<(int kind, int size, int order)>();
+            var back = new List<(int kind, int size, int order)>();
+            int total = 0;
             foreach (ArmyRank rank in ranks)
             {
                 if (rank.Count < 0) throw new ArgumentException($"Kind {rank.Kind}: negative count {rank.Count}.", nameof(ranks));
-                if (rank.BackLine) back += rank.Count;
-                else front += rank.Count;
+                if (rank.SquadSize < 0) throw new ArgumentException($"Kind {rank.Kind}: negative squad size {rank.SquadSize}.", nameof(ranks));
+                if (rank.Count == 0) continue;
+
+                total += rank.Count;
+                int squads = rank.SquadSize > 0 ? (rank.Count + rank.SquadSize - 1) / rank.SquadSize : 1;
+                List<(int, int, int)> line = rank.BackLine ? back : front;
+                for (int s = 0; s < squads; s++)
+                {
+                    // Поровну: первые отряды берут по лишнему бойцу из остатка.
+                    int size = rank.Count / squads + (s < rank.Count % squads ? 1 : 0);
+                    line.Add((rank.Kind, size, rank.FrontOrder));
+                }
             }
 
-            int[] frontKinds = Ordered(ranks, backLine: false, front);
-            int[] backKinds = Ordered(ranks, backLine: true, back);
-            var agents = new CrowdAgent[front + back];
+            // Устойчивая сортировка по порядку линии: отряды одного вида остаются рядом.
+            front.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.kind.CompareTo(b.kind));
+            back.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.kind.CompareTo(b.kind));
 
-            // Ширина армии — из её площади и пропорции; полки делят фронт с весами: крайние уже центральных.
-            int total = front + back;
-            int columns = math.max(1, (int)math.ceil(math.sqrt(total * Aspect)));
-            float[] weights = RegimentWeights(front);
-            float weightSum = 0f;
-            foreach (float w in weights) weightSum += w;
-
-            float2 right = new float2(facing.y, -facing.x);
-            float heading = math.atan2(-facing.x, -facing.y);
+            float armyWidth = math.max(1, (int)math.ceil(math.sqrt(total * Aspect))) * Spacing;
+            var agents = new CrowdAgent[total];
+            var plans = new List<SquadPlan>(front.Count + back.Count);
+            float2 toHero = -facing;
+            float2 right = new float2(toHero.y, -toHero.x);
+            float heading = SquadPlan.HeadingOf(toHero);
             int placed = 0;
-            float depthFront = 0f;
 
-            float frontWidth = (columns - 1) * Spacing + (weights.Length - 1) * RegimentGap;
-            float cursor = -frontWidth * 0.5f;
-            int taken = 0;
-            for (int r = 0; r < weights.Length; r++)
+            float depth = PlaceLine(front, FrontDistance, armyWidth, hero, facing, right, toHero, heading, agents, plans, ref placed);
+            if (back.Count > 0)
             {
-                int count = r == weights.Length - 1 ? front - taken : (int)math.round(front * weights[r] / weightSum);
-                count = math.min(count, front - taken);
-                int regimentColumns = math.max(1, (int)math.round(columns * weights[r] / weightSum));
-                int rows = (count + regimentColumns - 1) / regimentColumns;
-                depthFront = math.max(depthFront, rows * Spacing);
-
-                for (int i = 0; i < count; i++)
-                {
-                    int row = i / regimentColumns;
-                    int column = i % regimentColumns;
-                    float2 local = new float2(cursor + column * Spacing, FrontDistance + row * Spacing);
-                    agents[placed++] = Agent(frontKinds[taken + i], hero, facing, right, local, heading);
-                }
-
-                taken += count;
-                cursor += regimentColumns * Spacing + RegimentGap;
+                float start = front.Count > 0 ? FrontDistance + depth + BackLineGap : FrontDistance;
+                PlaceLine(back, start, armyWidth, hero, facing, right, toHero, heading, agents, plans, ref placed);
             }
 
-            if (back > 0)
-            {
-                int backColumns = math.max(1, (int)math.floor(frontWidth / Spacing) + 1);
-                float backWidth = (math.min(backColumns, back) - 1) * Spacing;
-                float backStart = FrontDistance + depthFront + BackLineGap;
-                for (int i = 0; i < back; i++)
-                {
-                    int row = i / backColumns;
-                    int column = i % backColumns;
-                    float2 local = new float2(-backWidth * 0.5f + column * Spacing, backStart + row * Spacing);
-                    agents[placed++] = Agent(backKinds[i], hero, facing, right, local, heading);
-                }
-            }
-
-            return agents;
-        }
-
-        /// <summary>Веса полков передней линии: один полк на малую армию, три — на среднюю, пять — на большую.</summary>
-        private static float[] RegimentWeights(int front)
-        {
-            if (front >= 200) return new[] { 0.6f, 1f, 1f, 1f, 0.6f };
-            if (front >= 30) return new[] { 0.7f, 1f, 0.7f };
-            return new[] { 1f };
+            return new ArmyLayout { Agents = agents, Squads = plans.ToArray() };
         }
 
         /// <summary>
-        /// Виды фигур одной линии по местам: сначала полосы по <see cref="ArmyRank.FrontOrder"/> (толстые впереди),
-        /// а внутри одной полосы ступени перемешаны детерминированно.
+        /// Раскладывает отряды линии рядами не шире фронта армии, начиная с <paramref name="start"/> метров от героя.
+        /// Возвращает глубину линии, м.
         /// </summary>
-        private static int[] Ordered(ArmyRank[] ranks, bool backLine, int count)
+        private float PlaceLine(List<(int kind, int size, int order)> squads, float start, float armyWidth, float2 hero, float2 facing,
+            float2 right, float2 toHero, float heading, CrowdAgent[] agents, List<SquadPlan> plans, ref int placed)
         {
-            var kinds = new int[count];
-            var order = new int[count];
-            var shuffle = new uint[count];
-            int n = 0;
-            foreach (ArmyRank rank in ranks)
+            float distance = start;
+            int first = 0;
+            while (first < squads.Count)
             {
-                if (rank.BackLine != backLine) continue;
-                for (int i = 0; i < rank.Count; i++)
+                // Набираем ряд отрядов, пока он помещается во фронт; один отряд встаёт всегда.
+                float rowWidth = Width(squads[first].size);
+                int last = first;
+                while (last + 1 < squads.Count && rowWidth + RegimentGap + Width(squads[last + 1].size) <= armyWidth)
                 {
-                    kinds[n] = rank.Kind;
-                    order[n] = rank.FrontOrder;
-                    shuffle[n] = math.hash(new uint2((uint)rank.Kind, (uint)i));
-                    n++;
+                    last++;
+                    rowWidth += RegimentGap + Width(squads[last].size);
                 }
+
+                float cursor = -rowWidth * 0.5f;
+                float rowDepth = 0f;
+                for (int s = first; s <= last; s++)
+                {
+                    (int kind, int size, _) = squads[s];
+                    int columns = ColumnsFor(size);
+                    float width = Width(size);
+                    float2 anchor = hero + facing * distance + right * -(cursor + width * 0.5f);
+                    var plan = new SquadPlan
+                    {
+                        Kind = kind,
+                        Start = placed,
+                        Count = size,
+                        Columns = columns,
+                        Spacing = Spacing,
+                        Anchor = anchor,
+                        Facing = toHero,
+                    };
+
+                    for (int slot = 0; slot < size; slot++)
+                    {
+                        agents[placed++] = new CrowdAgent
+                        {
+                            Position = SquadPlan.SlotPosition(anchor, toHero, columns, Spacing, slot, size),
+                            Heading = heading,
+                            Kind = kind,
+                        };
+                    }
+
+                    plans.Add(plan);
+                    rowDepth = math.max(rowDepth, ((size + columns - 1) / columns) * Spacing);
+                    cursor += width + RegimentGap;
+                }
+
+                distance += rowDepth + RegimentGap;
+                first = last + 1;
             }
 
-            var indices = new int[count];
-            for (int i = 0; i < count; i++) indices[i] = i;
-            Array.Sort(indices, (a, b) =>
-            {
-                int byOrder = order[a].CompareTo(order[b]);
-                if (byOrder != 0) return byOrder;
-                int byHash = shuffle[a].CompareTo(shuffle[b]);
-                return byHash != 0 ? byHash : a.CompareTo(b);
-            });
-
-            var result = new int[count];
-            for (int i = 0; i < count; i++) result[i] = kinds[indices[i]];
-            return result;
+            return distance - start - RegimentGap;
         }
 
-        private static CrowdAgent Agent(int kind, float2 hero, float2 facing, float2 right, float2 local, float heading) =>
-            new CrowdAgent
-            {
-                Position = hero + right * local.x + facing * local.y,
-                Heading = heading,
-                Kind = kind,
-            };
+        private float Width(int size) => (math.min(size, ColumnsFor(size)) - 1) * Spacing;
     }
 }

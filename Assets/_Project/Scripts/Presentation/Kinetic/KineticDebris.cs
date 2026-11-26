@@ -164,7 +164,8 @@ namespace ShapesBattler.Presentation.Kinetic
             int type = e.EnemyKind / _kinds.TierCount;
             KineticEnemyType enemy = _kinds.TypeOf(e.EnemyKind);
             Color color = _kinds.TierColor(_kinds.TierOf(e.EnemyKind));
-            var size = new Vector3(enemy.Size.x, enemy.Size.y, enemy.Size.x);
+            float rank = _kinds.TierSize(_kinds.TierOf(e.EnemyKind));
+            var size = new Vector3(enemy.Size.x, enemy.Size.y, enemy.Size.x) * rank;
             var center = new Vector3(e.Position.x, e.Height + size.y * 0.5f, e.Position.y);
             float speed = math.length(e.Direction);
             var push = new Vector3(e.Direction.x, 0f, e.Direction.y);

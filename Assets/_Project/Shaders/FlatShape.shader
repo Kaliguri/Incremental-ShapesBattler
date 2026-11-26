@@ -2,6 +2,11 @@
 // тонируют поверхность, а не гасят её в чёрный. Поддерживает GPU-инстансинг (Graphics.RenderMeshInstanced):
 // у экземпляра свой оттенок _InstanceColor поверх цвета материала. Без инстансинга (пол арены) оттенок
 // берётся из материала, где он по умолчанию белый.
+//
+// Деформация фигуры без Animator'ов (ГД-решение 2026-11-26/2): _Deform экземпляра — x присед (сжатие и раздув),
+// y бросок (вытяжка вверх), z наклон шага, w пружинка шага. Сетка — куб 1×1×1 с центром в начале: низ стоит на
+// месте, сдвигается верх. Та же функция во всех проходах, иначе тень и глубина разошлись бы с фигурой. Нули —
+// фигура как есть. Формулу верха повторяет метка верха в CrowdRenderer.
 Shader "ShapesBattler/FlatShape"
 {
     Properties
@@ -10,6 +15,7 @@ Shader "ShapesBattler/FlatShape"
         _ShadowTint ("Shadow Tint", Color) = (0.56, 0.52, 0.64, 1)
         _Wrap ("Light Wrap", Range(0, 1)) = 0.45
         [HideInInspector] _InstanceColor ("Instance Tint", Color) = (1, 1, 1, 1)
+        [HideInInspector] _Deform ("Instance Deform", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -27,7 +33,17 @@ Shader "ShapesBattler/FlatShape"
 
         UNITY_INSTANCING_BUFFER_START(PerInstance)
             UNITY_DEFINE_INSTANCED_PROP(float4, _InstanceColor)
+            UNITY_DEFINE_INSTANCED_PROP(float4, _Deform)
         UNITY_INSTANCING_BUFFER_END(PerInstance)
+
+        float3 DeformObject(float3 p)
+        {
+            float4 d = UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Deform);
+            float h = p.y + 0.5;
+            float stretchY = (1.0 - 0.4 * d.x) * (1.0 + 0.35 * d.y) * (1.0 - 0.06 * d.w);
+            float widen = (1.0 + 0.25 * d.x) * (1.0 - 0.15 * d.y * h);
+            return float3(p.x * widen, h * stretchY - 0.5, p.z * widen + d.z * 0.1 * h);
+        }
         ENDHLSL
 
         Pass
@@ -66,7 +82,7 @@ Shader "ShapesBattler/FlatShape"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
 
-                VertexPositionInputs position = GetVertexPositionInputs(input.positionOS.xyz);
+                VertexPositionInputs position = GetVertexPositionInputs(DeformObject(input.positionOS.xyz));
                 output.positionCS = position.positionCS;
                 output.positionWS = position.positionWS;
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
@@ -125,7 +141,7 @@ Shader "ShapesBattler/FlatShape"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
 
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(DeformObject(input.positionOS.xyz));
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
 
             #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
@@ -174,7 +190,7 @@ Shader "ShapesBattler/FlatShape"
             float4 DepthVert(Attributes input) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                return TransformObjectToHClip(input.positionOS.xyz);
+                return TransformObjectToHClip(DeformObject(input.positionOS.xyz));
             }
 
             half DepthFrag() : SV_Target

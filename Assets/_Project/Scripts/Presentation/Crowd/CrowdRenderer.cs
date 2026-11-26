@@ -50,7 +50,8 @@ namespace ShapesBattler.Presentation.Crowd
     /// последовательный раскладывает фигуры по отрезкам типов (только индексы, дёшево), параллельный пишет матрицу
     /// каждой фигуры прямо в её ячейку отрезка. Копий матриц нет.
     ///
-    /// Цвет экземпляра — оттенок поверх цвета материала, который приходит массивом <see cref="MaterialPropertyBlock"/>.
+    /// Цвет и деформация экземпляра (присед, бросок, шаг — вершинным шейдером <c>FlatShape</c>, без Animator'ов) приходят
+    /// массивами <see cref="MaterialPropertyBlock"/>.
     /// Массив свойства шейдера не длиннее 1023 элементов, поэтому отрезок типа уходит кусками по <see cref="ChunkSize"/>:
     /// это один и тот же вызов API на кусок, разбивку на GPU-батчи под размер constant buffer Unity делает сама.
     /// </remarks>
@@ -60,6 +61,7 @@ namespace ShapesBattler.Presentation.Crowd
         public const int ChunkSize = 1023;
 
         private static readonly int InstanceColorId = Shader.PropertyToID("_InstanceColor");
+        private static readonly int DeformId = Shader.PropertyToID("_Deform");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         private readonly CrowdShape[] _shapes;
@@ -74,8 +76,11 @@ namespace ShapesBattler.Presentation.Crowd
         private NativeArray<int> _slots;
         private NativeArray<int> _kindStart;
         private NativeArray<float3> _sizes;
-        private NativeArray<float> _noSquash;
+        private NativeArray<float4> _noDeform;
+        private NativeArray<float> _noFlash;
         private NativeArray<float4> _colors;
+        private NativeArray<float4> _deforms;
+        private readonly Vector4[] _deformScratch = new Vector4[ChunkSize];
         private NativeArray<float4x4> _markerMatrices;
         private readonly Mesh _markerMesh;
         private RenderParams _markerParams;
@@ -119,8 +124,10 @@ namespace ShapesBattler.Presentation.Crowd
             _slots = new NativeArray<int>(capacity, Allocator.Persistent);
             _kindStart = new NativeArray<int>(shapes.Length + 1, Allocator.Persistent);
             _sizes = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
-            _noSquash = new NativeArray<float>(1, Allocator.Persistent);
+            _noDeform = new NativeArray<float4>(1, Allocator.Persistent);
+            _noFlash = new NativeArray<float>(1, Allocator.Persistent);
             _colors = new NativeArray<float4>(capacity, Allocator.Persistent);
+            _deforms = new NativeArray<float4>(capacity, Allocator.Persistent);
             _toWhite = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
             _markerMesh = markerMesh;
             _markerMatrices = new NativeArray<float4x4>(markerMesh != null ? capacity : 1, Allocator.Persistent);
@@ -164,29 +171,19 @@ namespace ShapesBattler.Presentation.Crowd
         /// </summary>
         /// <param name="alpha">Доля пути от <paramref name="previous"/> к <paramref name="current"/>, 0..1.</param>
         public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha) =>
-            Render(previous, current, count, alpha, _noSquash, false);
+            Render(previous, current, count, alpha, _noDeform, _noFlash, false);
 
         /// <summary>
-        /// То же, что <see cref="Render(NativeArray{CrowdAgent}, NativeArray{CrowdAgent}, int, float)"/>, плюс
-        /// сплющивание каждой фигуры, 0..1, по тем же индексам: телеграф выстрела в бою кинетика.
+        /// То же, что <see cref="Render(NativeArray{CrowdAgent}, NativeArray{CrowdAgent}, int, float)"/>, плюс по тем же
+        /// индексам деформация каждой фигуры (x присед, y бросок, z наклон шага, w пружинка шага — см. шейдер
+        /// <c>FlatShape</c>) и вспышка попадания, 0..1: фигура белеет. Цвета и деформации считаются каждый кадр.
         /// </summary>
-        public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha, NativeArray<float> squash) =>
-            Render(previous, current, count, alpha, squash, true);
-
-        /// <summary>
-        /// То же, плюс вспышка попадания каждой фигуры, 0..1, по тем же индексам: фигура белеет. Цвета экземпляров
-        /// в этом режиме считаются каждый кадр.
-        /// </summary>
-        public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha, NativeArray<float> squash,
+        public void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha, NativeArray<float4> deform,
             NativeArray<float> flash) =>
-            Render(previous, current, count, alpha, squash, true, flash, true);
+            Render(previous, current, count, alpha, deform, flash, true);
 
         private void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha,
-            NativeArray<float> squash, bool hasSquash) =>
-            Render(previous, current, count, alpha, squash, hasSquash, _noSquash, false);
-
-        private void Render(NativeArray<CrowdAgent> previous, NativeArray<CrowdAgent> current, int count, float alpha,
-            NativeArray<float> squash, bool hasSquash, NativeArray<float> flash, bool hasFlash)
+            NativeArray<float4> deform, NativeArray<float> flash, bool hasFlash)
         {
             if (count < 0 || count > _matrices.Length) throw new ArgumentOutOfRangeException(nameof(count), count, null);
             if (count == 0) return;
@@ -205,8 +202,8 @@ namespace ShapesBattler.Presentation.Crowd
                 Current = current,
                 Alpha = math.saturate(alpha),
                 Sizes = _sizes,
-                Squash = squash,
-                HasSquash = hasSquash,
+                Deform = deform,
+                HasDeform = hasFlash,
                 Slots = _slots,
                 Matrices = _matrices,
                 MarkerMatrices = _markerMatrices,
@@ -219,12 +216,14 @@ namespace ShapesBattler.Presentation.Crowd
                 {
                     Agents = current,
                     Flash = flash,
+                    Deform = deform,
                     Slots = _slots,
                     KindStart = _kindStart,
                     ToWhite = _toWhite,
                     TintVariation = _tintVariation,
                     TintSeed = _tintSeed,
                     Colors = _colors,
+                    Deforms = _deforms,
                 }.Schedule(count, 256).Complete();
             }
 
@@ -244,6 +243,8 @@ namespace ShapesBattler.Presentation.Crowd
                         int length = math.min(ChunkSize, kindCount - offset);
                         NativeArray<float4>.Copy(_colors, kindStart + offset, _colorScratch, 0, length);
                         _chunkBlocks[kind][chunk].SetVectorArray(InstanceColorId, CopyColorScratch(length));
+                        NativeArray<float4>.Copy(_deforms, kindStart + offset, _colorScratch, 0, length);
+                        _chunkBlocks[kind][chunk].SetVectorArray(DeformId, CopyDeformScratch(length));
                     }
 
                     _renderParams[kind].matProps = _chunkBlocks[kind][chunk];
@@ -264,8 +265,10 @@ namespace ShapesBattler.Presentation.Crowd
             if (_slots.IsCreated) _slots.Dispose();
             if (_kindStart.IsCreated) _kindStart.Dispose();
             if (_sizes.IsCreated) _sizes.Dispose();
-            if (_noSquash.IsCreated) _noSquash.Dispose();
+            if (_noDeform.IsCreated) _noDeform.Dispose();
+            if (_noFlash.IsCreated) _noFlash.Dispose();
             if (_colors.IsCreated) _colors.Dispose();
+            if (_deforms.IsCreated) _deforms.Dispose();
             if (_toWhite.IsCreated) _toWhite.Dispose();
             if (_markerMatrices.IsCreated) _markerMatrices.Dispose();
         }
@@ -337,15 +340,24 @@ namespace ShapesBattler.Presentation.Crowd
             return _tintScratch;
         }
 
+        /// <summary>Копия куска деформаций в массив, который принимает <see cref="MaterialPropertyBlock"/>.</summary>
+        private Vector4[] CopyDeformScratch(int length)
+        {
+            for (int i = 0; i < length; i++) _deformScratch[i] = _colorScratch[i];
+            for (int i = length; i < ChunkSize; i++) _deformScratch[i] = Vector4.zero;
+            return _deformScratch;
+        }
+
         /// <summary>
         /// Цвет экземпляра на кадр: тот же разброс яркости, что и у статичных оттенков, плюс вспышка попадания —
-        /// сдвиг к белому.
+        /// сдвиг к белому. Деформация раскладывается по тем же ячейкам.
         /// </summary>
         [BurstCompile(CompileSynchronously = true)]
         private struct FlashColorJob : IJobParallelFor
         {
             [ReadOnly] public NativeArray<CrowdAgent> Agents;
             [ReadOnly] public NativeArray<float> Flash;
+            [ReadOnly] public NativeArray<float4> Deform;
             [ReadOnly] public NativeArray<int> Slots;
             [ReadOnly] public NativeArray<int> KindStart;
             [ReadOnly] public NativeArray<float3> ToWhite;
@@ -355,10 +367,14 @@ namespace ShapesBattler.Presentation.Crowd
             [NativeDisableParallelForRestriction]
             [WriteOnly] public NativeArray<float4> Colors;
 
+            [NativeDisableParallelForRestriction]
+            [WriteOnly] public NativeArray<float4> Deforms;
+
             public void Execute(int index)
             {
                 int kind = Agents[index].Kind;
                 int slot = Slots[index];
+                Deforms[slot] = Deform[index];
                 uint hash = math.hash(new uint3((uint)(slot - KindStart[kind]), (uint)kind, TintSeed));
                 float shade = 1f + TintVariation * ((hash & 0xFFFF) / 65535f * 2f - 1f);
                 float3 color = math.lerp(new float3(shade), ToWhite[kind], math.saturate(Flash[index]) * 0.85f);
@@ -373,8 +389,8 @@ namespace ShapesBattler.Presentation.Crowd
             [ReadOnly] public NativeArray<CrowdAgent> Current;
             public float Alpha;
             [ReadOnly] public NativeArray<float3> Sizes;
-            [ReadOnly] public NativeArray<float> Squash;
-            public bool HasSquash;
+            [ReadOnly] public NativeArray<float4> Deform;
+            public bool HasDeform;
             [ReadOnly] public NativeArray<int> Slots;
 
             [NativeDisableParallelForRestriction]
@@ -399,8 +415,7 @@ namespace ShapesBattler.Presentation.Crowd
                 // та же, что была до неё.
                 float height = math.lerp(from.Height, to.Height, Alpha);
                 float tilt = math.lerp(from.Tumble, to.Tumble, Alpha);
-                float squash = HasSquash ? math.saturate(Squash[index]) : 0f;
-                size *= new float3(1f + 0.25f * squash, 1f - 0.45f * squash, 1f + 0.25f * squash);
+                float4 deform = HasDeform ? Deform[index] : float4.zero;
 
                 // Лёжа фигура опирается на бок: центр опускается с половины высоты к половине глубины.
                 float lying = math.saturate(math.abs(math.sin(tilt)));
@@ -414,9 +429,13 @@ namespace ShapesBattler.Presentation.Crowd
                 Matrices[Slots[index]] = body;
 
                 // Метка верха — плоская «точка» по центру верхней грани, в долях габарита фигуры: едет с телом
-                // и кувыркается вместе с ним.
+                // и кувыркается вместе с ним. Верх деформированной фигуры — та же формула, что в шейдере FlatShape.
                 if (HasMarker)
-                    MarkerMatrices[Slots[index]] = math.mul(body, float4x4.TRS(new float3(0f, 0.5f, 0f), quaternion.identity, new float3(0.2f, 0.06f, 0.2f)));
+                {
+                    float top = (1f - 0.4f * deform.x) * (1f + 0.35f * deform.y) * (1f - 0.06f * deform.w) - 0.5f;
+                    MarkerMatrices[Slots[index]] = math.mul(body,
+                        float4x4.TRS(new float3(0f, top, deform.z * 0.1f), quaternion.identity, new float3(0.2f, 0.06f, 0.2f)));
+                }
             }
         }
     }

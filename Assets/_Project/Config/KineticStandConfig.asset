@@ -29,9 +29,10 @@ MonoBehaviour:
     _hp: 10
     _attack: 0
     _attackRange: 15
-    _attackInterval: 1.4
-    _telegraph: 0.35
-    _shotDamage: 3
+    _attackInterval: 4
+    _estate: 0
+    _squadSize: 12
+    _shotDamage: 7.5
     _shotSpeed: 5
     _shotRange: 17
     _share: 0.7
@@ -48,9 +49,10 @@ MonoBehaviour:
     _hp: 8
     _attack: 1
     _attackRange: 30
-    _attackInterval: 3
-    _telegraph: 0.5
-    _shotDamage: 5
+    _attackInterval: 7
+    _estate: 0
+    _squadSize: 8
+    _shotDamage: 12.5
     _shotSpeed: 5
     _shotRange: 2.2
     _share: 0.3
@@ -58,6 +60,9 @@ MonoBehaviour:
     _frontOrder: 2
   _tiers:
   - _hpMultiplier: 1
+    _sizeMultiplier: 1
+    _massMultiplier: 1
+    _damageMultiplier: 1
     _share: 1
   _countSteps: 64000000e8030000b80b000010270000
   _startCountStep: 1
@@ -93,10 +98,11 @@ MonoBehaviour:
   _shieldRegen: 120
   _heroMaxMana: 100
   _manaRegen: 8
-  _skillMana: {x: 20, y: 40, z: 30, w: 35}
   _startImmortal: 1
   _heroRadius: 0.4
   _heroSpeed: 2.5
+  _orderCooldown: 7
+  _orderPickRadius: 0.8
   _heroMaxHp: 300
   _dodgeChance: 0.15
   _punchInterval: 1.2
@@ -111,11 +117,27 @@ MonoBehaviour:
   _kineticDamagePerSpeed: 1.1
   _kineticDamageCap: 30
   _kineticDamageSpread: 0.25
+  _maxVolleys: 3
+  _volleySpread: 0.3
+  _signal: {x: 0.4, y: 0.4, z: 0.15}
+  _morale: {x: 60, y: 90}
+  _lossMorale: 30
+  _shockPerSquadHp: 25
+  _shockDecay: 15
+  _bearerMorale: 25
+  _routShake: {x: 8, y: 15}
+  _waverMorale: 20
+  _waverIntervalScale: 2
+  _routSpeed: 1.3
+  _anchorPace: 0.9
+  _leadSmoothing: 0.3
   _shotRadius: 0.2
   _shotHeight: 0.35
   _lobRadius: 0.6
   _lobArc: 0.2
+  _chargeSeconds: 1
   _fistCooldown: 4
+  _fistMana: 20
   _fistRange: 24
   _fistSpeed: 11
   _fistWidth: 4
@@ -124,7 +146,9 @@ MonoBehaviour:
   _fistDamage: 8
   _fistImpulse: 18
   _fistLift: 8
+  _fistChargeBoost: 2
   _vortexCooldown: 9
+  _vortexMana: 40
   _vortexDuration: 5
   _vortexMaxRange: 18
   _vortexRadius: 6
@@ -136,12 +160,83 @@ MonoBehaviour:
   _vortexRiseSpeed: 5
   _vortexEjectSpeed: 12
   _vortexEjectMinShare: 0.25
-  _flowCooldown: 10
-  _flowDuration: 0.5
-  _flowRadius: 5
-  _telekinesisCooldown: 12
-  _telekinesisRadius: 18
-  _telekinesisSpeed: 24
+  _destructionCooldown: 10
+  _destructionMana: 30
+  _destructionDuration: 0.5
+  _destructionRadius: 5
+  _negationCooldown: 12
+  _negationMana: 35
+  _negationRadius: 12
+  _negationPull: {x: 2, y: 7}
+  _negationPullRamp: 2
+  _negationMaxHold: 3
+  _negationWindow: 2
+  _negationCastTime: 0.25
+  _negationPushSpeed: 30
+  _negationDamage: 4
+  _negationImpulse: 16
+  _negationLift: 5
+  _negationHoverRadius: 1.4
+  _dashCooldown: 6
+  _dashMana: 20
+  _dashDistance: {x: 4, y: 12}
+  _dashSpeed: 28
+  _dashWidth: 1.6
+  _dashDamage: 10
+  _dashImpulse: 12
+  _dashLift: 4
+  _impaleCooldown: 7
+  _impaleMana: 25
+  _impaleCastTime: 0.25
+  _impaleAngle: 60
+  _impaleRange: 10
+  _impaleMinHeight: 0.5
+  _impaleDamage: 18
+  _impaleHang: 2
+  _collapseCooldown: 12
+  _collapseMana: 40
+  _collapseSize: 6
+  _collapseMaxRange: 18
+  _collapseSlow: {x: 1, y: 0.6, z: 3}
+  _collapseCrush: {x: 0.5, y: 0.98, z: 8}
+  _collapseSlamSpeed: 18
+  _shiftCooldown: 10
+  _shiftMana: 30
+  _shiftDuration: 3
+  _shiftRadius: 5
+  _shiftMaxRange: 18
+  _shiftSpeed: 5
+  _slashCooldown: 10
+  _slashMana: 30
+  _slashBlock: 0.5
+  _slashHold: 2
+  _slashAngle: 120
+  _slashRange: 14
+  _slashSpeed: 22
+  _slashDamage: 10
+  _slashDamagePerTaken: 0.5
+  _slashImpulse: 10
+  _slashImpulsePerTaken: 0.2
+  _slashMaxImpulse: 50
+  _slashLift: 4
+  _bulletCooldown: 9
+  _bulletMana: 30
+  _bulletGrabRadius: 2
+  _bulletMaxRange: 18
+  _bulletHover: 3
+  _bulletSpeed: 22
+  _bulletRange: 22
+  _bulletHalfWidth: 1
+  _bulletDamage: 15
+  _bulletDamagePerBody: 5
+  _bulletImpulse: 14
+  _bulletSideImpulse: 8
+  _stasisCooldown: 14
+  _stasisMana: 40
+  _stasisDuration: 2
+  _stasisRadius: 4
+  _stasisMaxRange: 18
+  _stasisMultiplier: 2
   _returnSpeed: 6
   _returnRange: 60
   _returnDamageMultiplier: 3
