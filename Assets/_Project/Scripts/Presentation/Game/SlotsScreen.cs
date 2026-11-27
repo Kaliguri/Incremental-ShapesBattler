@@ -25,6 +25,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly UiKit _kit;
         private readonly HotkeyRouter _hotkeys;
         private readonly SaveSlotCard[] _cards = new SaveSlotCard[SaveSlots.Count];
+        private readonly UiCascade _cascade = new UiCascade();
         private readonly BeamNavigation _navigation = new BeamNavigation();
 
         private VisualElement _root;
@@ -76,12 +77,20 @@ namespace ShapesBattler.Presentation.Game
 
         public void SetVisible(bool visible)
         {
+            bool appearing = visible && _root.ClassListContains(Ui.Hidden);
             Ui.SetVisible(_root, visible);
             _bar.SetActive(visible);
             if (!visible) return;
 
             Refresh();
             if (_navigation.Selected == null) _navigation.Select(_cards[0].Card);
+
+            // Вход в слоты — карточки всплывают по очереди (ГД-решение 2026-11-27/1).
+            if (!appearing) return;
+
+            var order = new List<VisualElement>();
+            foreach (SaveSlotCard card in _cards) order.Add(card.Card);
+            _cascade.Play(order);
         }
 
         /// <summary>Пересобирает текст и сводки слотов с диска.</summary>

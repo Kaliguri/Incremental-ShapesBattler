@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using LitMotion;
 using ShapesBattler.Meta;
 using ShapesBattler.Presentation.Beam;
 using UnityEngine.UIElements;
@@ -33,6 +35,8 @@ namespace ShapesBattler.Presentation.Game
         private HotkeyBar _bar;
         private AttemptResult _shown;
         private bool _nextOpen;
+        private readonly UiCascade _cascade = new UiCascade();
+        private readonly List<MotionHandle> _counts = new List<MotionHandle>();
 
         public ResultsScreen(MetaText text, Progression progression, UiKit kit, HotkeyRouter hotkeys)
         {
@@ -90,8 +94,34 @@ namespace ShapesBattler.Presentation.Game
 
         public void SetVisible(bool visible)
         {
+            bool appearing = visible && _root.ClassListContains(Ui.Hidden);
             Ui.SetVisible(_root, visible);
             _bar.SetActive(visible);
+            if (appearing) PlayEntrance();
+        }
+
+        /// <summary>
+        /// Вход итогов (ГД-решение 2026-11-27/1): строки всплывают по очереди, суммы набегают от нуля, на победе из
+        /// заголовка брызжут ромбики акцентом.
+        /// </summary>
+        private void PlayEntrance()
+        {
+            foreach (MotionHandle count in _counts)
+            {
+                if (count.IsActive()) count.Complete();
+            }
+
+            _counts.Clear();
+            _cascade.Play(new VisualElement[] { _title, _kills.Line, _attempt.Line, _firstClear.Line, _total.Line, _next, _retry, _toTree });
+            AttemptResult result = _shown;
+            _counts.Add(_kills.CountUp(result.KillGold, 0.1f));
+            _counts.Add(_attempt.CountUp(result.AttemptGold, 0.15f));
+            _counts.Add(_firstClear.CountUp(result.FirstClearGold, 0.2f));
+            _counts.Add(_total.CountUp(result.Total, 0.3f));
+            if (result.End != AttemptEnd.Victory) return;
+
+            // Ромбики считаются от разложенного заголовка: на первом кадре экрана его ещё нет.
+            _root.schedule.Execute(() => UiJuice.Burst(_root, _title, 18)).StartingIn(60);
         }
 
         /// <summary>Пересобирает текст на текущем языке.</summary>
@@ -129,6 +159,13 @@ namespace ShapesBattler.Presentation.Game
                 _value = UiKit.Find<Label>(root, elementName + "-value");
                 _line = _caption.parent;
             }
+
+            /// <summary>Вся строка: подпись, сумма и линия.</summary>
+            public VisualElement Line => _line;
+
+            /// <summary>Сумма набегает от нуля до <paramref name="gold"/>.</summary>
+            public MotionHandle CountUp(double gold, float delay) =>
+                UiJuice.CountUp(_value, gold, 0.7f, delay, value => "+" + MetaText.GoldAmount(value));
 
             public void Set(string caption, double gold, bool visible)
             {

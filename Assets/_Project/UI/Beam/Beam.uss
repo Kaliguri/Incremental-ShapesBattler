@@ -1331,3 +1331,43 @@
     right: 12px;
     margin-right: 0;
 }
+
+/* ---------- Эффекты меты (ГД-решение 2026-11-27/1) ---------- */
+
+/* Косой блик, пробегающий по плитке под курсором: его left ведёт твин BeamTile. */
+.beam-tile__shine {
+    position: absolute;
+    top: -30%;
+    left: -40%;
+    width: 16%;
+    height: 160%;
+    rotate: 18deg;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Шторка между экранами: слой во весь экран, ромбы схлопываются от центра (ScreenWipe). */
+.screen-wipe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.screen-wipe__rhomb {
+    position: absolute;
+    background-color: var(--page);
+    border-width: 2px;
+    border-color: var(--accent-soft);
+}
+
+/* Всплеск ромбиков (итоги победы): размер ромбика, место и поворот ведёт твин UiJuice.Burst. */
+.ui-burst__rhomb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    margin-top: -7px;
+    background-color: var(--accent);
+}

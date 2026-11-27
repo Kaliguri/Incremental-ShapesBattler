@@ -36,6 +36,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly HotkeyRouter _hotkeys;
         private readonly BeamNavigation _navigation = new BeamNavigation();
         private readonly List<(string, string)> _newsPages = new List<(string, string)>();
+        private readonly UiCascade _cascade = new UiCascade();
 
         private VisualElement _root;
         private Label _logo;
@@ -113,12 +114,16 @@ namespace ShapesBattler.Presentation.Game
 
         public void SetVisible(bool visible)
         {
+            bool appearing = visible && _root.ClassListContains(Ui.Hidden);
             Ui.SetVisible(_root, visible);
             _bar.SetActive(visible);
             if (!visible) return;
 
             RefreshSlot();
             _navigation.Select(_lastSlot >= 0 ? _continue : _newGame);
+
+            // Вход в меню — плитки всплывают каскадом (ГД-решение 2026-11-27/1).
+            if (appearing) _cascade.Play(new VisualElement[] { _continue, _newGame, _settings, _quit, _feedback, _news, _wishlist, _social });
         }
 
         /// <summary>Пересобирает текст на текущем языке.</summary>

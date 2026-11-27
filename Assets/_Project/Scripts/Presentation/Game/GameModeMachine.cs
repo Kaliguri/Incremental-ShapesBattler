@@ -64,6 +64,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly Camera _camera;
         private readonly List<LevelDefinition> _devLevels = new List<LevelDefinition>();
 
+        private readonly ScreenWipe _wipe = new ScreenWipe();
         private GameMode _mode;
         private bool _slotOpen;
 
@@ -144,6 +145,7 @@ namespace ShapesBattler.Presentation.Game
             _menu.Build(meta);
             _pause.Build(meta);
             _settings.Build(meta);
+            _wipe.Build(meta);
             _slots.Build(meta);
             _dialog.Build(meta);
             _battle.Initialize();
@@ -257,6 +259,9 @@ namespace ShapesBattler.Presentation.Game
 
         private void Enter(GameMode mode)
         {
+            // Смена экрана прячется за шторкой из ромбов (ГД-решение 2026-11-27/1); итоги встают поверх боя без неё —
+            // у них свой вход, и бой за ними должен оставаться виден.
+            if (mode != _mode && mode != GameMode.Results) _wipe.Play();
             _mode = mode;
             _settings.SetVisible(false);
             _pause.SetVisible(false);

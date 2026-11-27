@@ -29,6 +29,7 @@ namespace ShapesBattler.Presentation.Game
         private BeamTile _settings;
         private BeamTile _mainMenu;
         private BeamTile _quit;
+        private readonly UiCascade _cascade = new UiCascade();
         private HotkeyBar _bar;
         private HotkeyBar _battleBar;
 
@@ -82,9 +83,15 @@ namespace ShapesBattler.Presentation.Game
 
         public void SetVisible(bool visible)
         {
+            bool appearing = visible && _root.ClassListContains(Ui.Hidden);
             Ui.SetVisible(_root, visible);
             _bar.SetActive(visible);
-            if (visible) _navigation.Select(_resume);
+            if (!visible) return;
+
+            _navigation.Select(_resume);
+
+            // Пауза — плитки всплывают каскадом (ГД-решение 2026-11-27/1).
+            if (appearing) _cascade.Play(new VisualElement[] { _resume, _surrender, _tree, _settings, _mainMenu, _quit });
         }
 
         /// <summary>Пересобирает текст на текущем языке.</summary>

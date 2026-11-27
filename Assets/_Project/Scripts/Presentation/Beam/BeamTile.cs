@@ -1,3 +1,4 @@
+using LitMotion;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,7 +12,8 @@ namespace ShapesBattler.Presentation.Beam
     /// Из плиток собраны главное меню, хаб и меню паузы (ГД-решения 2026-11-23/27, /29, /32), вид — реф
     /// <c>heat-01-home</c> (/35). Картинка без назначенной текстуры — картинка-алерт (<see cref="BeamImage"/>). Высоту и
     /// место задаёт раскладка экрана. Выбранная плитка — толстая рамка акцентом; выключенная — блеклая, но видна (/27).
-    /// Плитка без картинки (кнопки паузы) ставит заголовок по центру.
+    /// Плитка без картинки (кнопки паузы) ставит заголовок по центру. Под курсором по плитке пробегает косой блик
+    /// (ГД-решение 2026-11-27/1); у выключенной — нет.
     /// </remarks>
     [UxmlElement]
     public partial class BeamTile : BeamPressable
@@ -21,6 +23,8 @@ namespace ShapesBattler.Presentation.Beam
         private readonly BeamGlyph _glyph;
         private readonly Label _title;
         private readonly Label _caption;
+        private readonly VisualElement _shine;
+        private MotionHandle _shineMotion;
         private bool _hasImage;
         private bool _hasGlyph;
 
@@ -50,9 +54,26 @@ namespace ShapesBattler.Presentation.Beam
             content.Add(text);
             Add(content);
 
+            _shine = new VisualElement { name = "shine", pickingMode = PickingMode.Ignore };
+            _shine.AddToClassList("beam-tile__shine");
+            Add(_shine);
+            RegisterCallback<PointerEnterEvent>(_ => Shine());
+
             HasImage = true;
             HasGlyph = false;
             Caption = string.Empty;
+        }
+
+        /// <summary>Косой блик пробегает по плитке слева направо.</summary>
+        private void Shine()
+        {
+            if (!Available) return;
+
+            if (_shineMotion.IsActive()) _shineMotion.Cancel();
+            _shineMotion = LMotion.Create(-0.4f, 1.3f, 0.45f)
+                .WithEase(Ease.OutQuad)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .Bind(x => _shine.style.left = Length.Percent(x * 100f));
         }
 
         /// <summary>Плитка с картинкой во весь фон (по умолчанию — да: пустой слот показывает картинку-алерт).</summary>

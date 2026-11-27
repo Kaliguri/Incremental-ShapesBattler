@@ -24,6 +24,7 @@ namespace ShapesBattler.Presentation.Game
         private readonly UiKit _kit;
         private readonly HotkeyRouter _hotkeys;
         private readonly List<BeamLevelTile> _levelItems = new List<BeamLevelTile>();
+        private readonly UiCascade _cascade = new UiCascade();
 
         private VisualElement _root;
         private Label _notice;
@@ -93,9 +94,19 @@ namespace ShapesBattler.Presentation.Game
 
         public void SetVisible(bool visible)
         {
+            bool appearing = visible && _root.ClassListContains(Ui.Hidden);
             Ui.SetVisible(_root, visible);
             _bar.SetActive(visible);
-            if (visible) RefreshProgress();
+            if (!visible) return;
+
+            RefreshProgress();
+
+            // Вход в хаб — плитки, затем уровни всплывают каскадом (ГД-решение 2026-11-27/1).
+            if (!appearing) return;
+
+            var order = new List<VisualElement> { _start, _upgrades, _settings, _menu };
+            order.AddRange(_levelItems);
+            _cascade.Play(order);
         }
 
         /// <summary>Запоминает, чем кончилось чтение слота: беда с диском видна игроку.</summary>
