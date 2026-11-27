@@ -29,8 +29,10 @@ namespace ShapesBattler.Presentation.Kinetic
     /// Камера боя кинетика (ГД-решения 2026-11-23/14, 2026-11-24/2, 2026-11-25/4): смотрит почти сверху; WASD сдвигает
     /// её по земле относительно её же поворота, СКМ с протяжкой крутит вокруг точки кадра и меняет наклон, колесо — зум.
     /// ПКМ не трогает: им игрок водит героя. До боя держит в кадре героя и армию. Общая у стенда и игры.
+    /// Тряска веса ударов (ГД-решение 2026-11-27/1) сдвигает якорь поверх всего этого, а постобработка боя — Bloom,
+    /// вспышка краёв и выцветание — живёт здесь же, рядом с прочим видом мира.
     /// </summary>
-    public sealed class KineticCameraRig
+    public sealed class KineticCameraRig : IDisposable
     {
         /// <summary>Градусов поворота на пиксель протяжки СКМ.</summary>
         private const float OrbitDegreesPerPixel = 0.25f;
@@ -38,21 +40,27 @@ namespace ShapesBattler.Presentation.Kinetic
         /// <summary>Скорость перемещения камеры на WASD в долях дистанции камеры в секунду.</summary>
         private const float PanShare = 0.6f;
 
+        /// <summary>Цвет вспышки краёв экрана при ранении героя.</summary>
+        private static readonly Color HurtEdge = new Color(0.55f, 0.06f, 0.05f);
+
         private const float MinPitch = 25f;
         private const float MaxPitch = 88f;
 
         private readonly KineticStandConfig _feel;
         private readonly KineticScene _scene;
+        private readonly KineticJuice _juice;
+        private KineticPost _post;
         private CinemachineCamera _virtualCamera;
         private float _yaw;
         private float _pitch;
         private float2 _pan;
         private float _zoom = 1f;
 
-        public KineticCameraRig(KineticStandConfig feel, KineticScene scene)
+        public KineticCameraRig(KineticStandConfig feel, KineticScene scene, KineticJuice juice)
         {
             _feel = feel;
             _scene = scene;
+            _juice = juice ?? throw new ArgumentNullException(nameof(juice));
         }
 
         /// <summary>Камера сцены: в неё смотрит курсор прицела.</summary>
@@ -95,7 +103,12 @@ namespace ShapesBattler.Presentation.Kinetic
             // Пол — плоскость Unity 10×10 м: масштаб в десятых долях диаметра арены.
             float scale = arenaRadius * 2.4f / 10f;
             _scene.Floor.transform.localScale = new Vector3(scale, 1f, scale);
+
+            _post?.Dispose();
+            _post = new KineticPost(_scene.Camera, _feel.Juice, HurtEdge);
         }
+
+        public void Dispose() => _post?.Dispose();
 
         /// <summary>Возвращает камере исходный поворот и снимает сдвиг WASD.</summary>
         public void ResetView()
@@ -161,12 +174,15 @@ namespace ShapesBattler.Presentation.Kinetic
             }
 
             target += _pan;
+            Vector2 shake = _juice.ShakeOffset(offset.magnitude);
+            target += right * shake.x + forward * shake.y;
             float visibleWidth = 2f * offset.magnitude * math.tan(math.radians(_feel.CameraFov) * 0.5f) * math.max(1f, _scene.Camera.aspect);
             target -= right * (visibleWidth * panelShare * 0.5f);
 
             _scene.Anchor.position = new Vector3(target.x, 0f, target.y);
             _scene.Follow.FollowOffset = offset;
             _virtualCamera.transform.rotation = Quaternion.LookRotation(-offset, Vector3.up);
+            _post?.Show(_juice.Edge, _juice.Fade);
         }
     }
 }

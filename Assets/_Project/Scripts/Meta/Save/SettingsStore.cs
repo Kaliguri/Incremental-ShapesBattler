@@ -42,6 +42,15 @@ namespace ShapesBattler.Meta.Save
         /// <summary>Режим выпуска навыков; в файле без этого поля — по отпусканию, основной (ГД-решение 2026-11-23/19).</summary>
         public CastMode CastMode = CastMode.OnRelease;
 
+        /// <summary>Тряска камеры на тяжёлых ударах; в файле без этого поля — включена (ГД-решение 2026-11-27/1).</summary>
+        public bool ScreenShake = true;
+
+        /// <summary>Стоп-кадр на тяжёлых ударах; в файле без этого поля — включён (ГД-решение 2026-11-27/1).</summary>
+        public bool HitStop = true;
+
+        /// <summary>Вспышка краёв экрана при ранении; в файле без этого поля — включена (ГД-решение 2026-11-27/1).</summary>
+        public bool ScreenFlashes = true;
+
         /// <summary>Копия: экран правит её и сохраняет целиком.</summary>
         public SettingsData Clone() => (SettingsData)MemberwiseClone();
     }

@@ -643,6 +643,10 @@ namespace ShapesBattler.Content
         [Tooltip("Когда тело падает трупом, а когда разлетается осколками; потолки пулов.")]
         [SerializeField] private KineticDebrisSettings _debris = new KineticDebrisSettings();
 
+        [Header("Juice")]
+        [Tooltip("Вес ударов: тряска, хит-стоп, вспышка краёв, замедление финала, Bloom.")]
+        [SerializeField] private KineticJuiceSettings _juice = new KineticJuiceSettings();
+
         [Header("Camera")]
         [Tooltip("Наклон камеры от горизонта, градусы: как в рефе — почти сверху.")]
         [Range(30f, 89f)] [SerializeField] private float _cameraPitch = 72f;
@@ -675,6 +679,7 @@ namespace ShapesBattler.Content
         public int MaxCount => math.cmax(new int2(_countSteps[_countSteps.Length - 1], 1));
         public uint Seed => _seed;
         public KineticDebrisSettings Debris => _debris;
+        public KineticJuiceSettings Juice => _juice;
         public float CameraFov => _cameraFov;
         public int DefaultCastModeIndex => _defaultCastMode;
         public float CameraPitch => _cameraPitch;
@@ -983,6 +988,8 @@ namespace ShapesBattler.Content
 
             if (_debris == null) throw new InvalidOperationException($"{name}: destruction settings are missing.");
             _debris.Validate();
+            if (_juice == null) throw new InvalidOperationException($"{name}: juice settings are missing.");
+            _juice.Validate();
             ToFormation().Validate();
             ToPhysics().Validate();
             ToRules(100f).Validate();

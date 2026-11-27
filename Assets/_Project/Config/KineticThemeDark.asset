@@ -16,8 +16,9 @@ MonoBehaviour:
   _ground: {r: 0.169, g: 0.165, b: 0.157, a: 1}
   _shadowTint: {r: 0.32, g: 0.3, b: 0.38, a: 1}
   _ambient: {r: 0.36, g: 0.35, b: 0.4, a: 1}
-  _hero: {r: 0.239, g: 0.561, b: 0.91, a: 1}
-  _heroAccent: {r: 0.957, g: 0.945, b: 0.918, a: 1}
+  _hero: {r: 0.95, g: 0.63, b: 0.18, a: 1}
+  _heroAccent: {r: 1, g: 0.95, b: 0.82, a: 1}
+  _heroGlow: 1.5
   _tiers:
   - {r: 0.96, g: 0.47, b: 0.4, a: 1}
   - {r: 0.9, g: 0.2, b: 0.22, a: 1}

@@ -118,6 +118,13 @@ namespace ShapesBattler.Presentation.Game
         public const string SettingsSectionSkills = "settings.section_skills";
         public const string SettingsCastMode = "settings.cast_mode";
         public const string SettingsCastModeDescription = "settings.cast_mode_desc";
+        public const string SettingsSectionEffects = "settings.section_effects";
+        public const string SettingsShake = "settings.shake";
+        public const string SettingsShakeDescription = "settings.shake_desc";
+        public const string SettingsHitStop = "settings.hit_stop";
+        public const string SettingsHitStopDescription = "settings.hit_stop_desc";
+        public const string SettingsFlashes = "settings.flashes";
+        public const string SettingsFlashesDescription = "settings.flashes_desc";
         public const string SettingsCastOnRelease = "settings.cast_on_release";
         public const string SettingsCastOnPress = "settings.cast_on_press";
         public const string SettingsCastKeyThenClick = "settings.cast_key_then_click";
@@ -168,7 +175,8 @@ namespace ShapesBattler.Presentation.Game
             MenuFeedback, MenuWishlist, MenuWishlistCaption,
             MenuSocial, HubStart, HubUpgrades, HubUpgradesCaption, HubMenu, HubLevel, TreeBack,
             TreeReadOnly, TreeAffordable, TreeTooltipLevel, TreeTooltipCost, SettingsTabControls,
-            SettingsSectionSkills, SettingsCastMode, SettingsCastModeDescription, SettingsCastOnRelease,
+            SettingsSectionSkills, SettingsCastMode, SettingsCastModeDescription, SettingsSectionEffects, SettingsShake,
+            SettingsShakeDescription, SettingsHitStop, SettingsHitStopDescription, SettingsFlashes, SettingsFlashesDescription, SettingsCastOnRelease,
             SettingsCastOnPress, SettingsCastKeyThenClick, PauseResume, PauseSurrender,
             PauseTree, HotkeyOk, HotkeyMenu, ResultAgain, DialogSurrenderTitle, DialogSurrenderBody, DialogLeaveTitle,
             DialogLeaveBody, DialogQuitBattleBody, ResultVictory, ResultDefeat, ResultRetreat, ResultKills,

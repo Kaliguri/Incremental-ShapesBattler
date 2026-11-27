@@ -17,7 +17,8 @@ namespace ShapesBattler.Presentation.Vfx
     /// Карточка <c>gdd/70-gamefeel-art/style.md</c>: «цифры агрегируются и ограничиваются числом за кадр». Золото всех
     /// убийств в одной клетке арены за окно <see cref="VfxConfig.NumberWindow"/> встаёт одной цифрой «+N» там, где
     /// погибли враги; урон по герою — одной красной «−N» над ним. Цифры — метки UI Toolkit из пула, позиция берётся
-    /// из мира через камеру. Время цифр — время боя, как у VFX.
+    /// из мира через камеру. Время цифр — время боя, как у VFX. Массовая смерть за кадр — не меньше
+    /// <see cref="VfxConfig.MultiKill"/> — встаёт крупной меткой «×N» над серединой погибших (ГД-решение 2026-11-27/1).
     /// </remarks>
     public sealed class FloatingNumbers : IDisposable
     {
@@ -31,6 +32,8 @@ namespace ShapesBattler.Presentation.Vfx
         private float _window;
         private float _heroDamage;
         private float2 _heroPosition;
+        private int _multiCount;
+        private float2 _multiPosition;
 
         private readonly IDisposable _subscription;
 
@@ -59,11 +62,14 @@ namespace ShapesBattler.Presentation.Vfx
             _gold.Clear();
             _heroDamage = 0f;
             _window = 0f;
+            _multiCount = 0;
         }
 
         /// <summary>Копит золото и урон кадра в клетки окна.</summary>
         private void OnEvents(NativeArray<KineticEvent> events)
         {
+            int kills = 0;
+            float2 sum = float2.zero;
             for (int i = 0; i < events.Length; i++)
             {
                 KineticEvent e = events[i];
@@ -75,12 +81,20 @@ namespace ShapesBattler.Presentation.Vfx
                     pile.Position += e.Position;
                     pile.Count++;
                     _gold[cell] = pile;
+                    kills++;
+                    sum += e.Position;
                 }
                 else if (e.Kind == KineticEventKind.HeroHit)
                 {
                     _heroDamage += e.Value;
                     _heroPosition = e.Position;
                 }
+            }
+
+            if (kills >= _config.MultiKill && kills > _multiCount)
+            {
+                _multiCount = kills;
+                _multiPosition = sum / kills;
             }
         }
 
@@ -90,6 +104,12 @@ namespace ShapesBattler.Presentation.Vfx
             if (_layer == null || dt <= 0f) return;
 
             _window += dt;
+            if (_multiCount > 0)
+            {
+                Spawn(_multiPosition, 1.6f, "×" + _multiCount.ToString(CultureInfo.InvariantCulture), "floating-number--multi");
+                _multiCount = 0;
+            }
+
             if (_window >= _config.NumberWindow)
             {
                 _window = 0f;
@@ -126,6 +146,7 @@ namespace ShapesBattler.Presentation.Vfx
             label.text = text;
             label.EnableInClassList("floating-number--gold", className == "floating-number--gold");
             label.EnableInClassList("floating-number--hurt", className == "floating-number--hurt");
+            label.EnableInClassList("floating-number--multi", className == "floating-number--multi");
             label.style.display = DisplayStyle.Flex;
             var number = new Number { Label = label, World = new Vector3(position.x, height, position.y) };
             _live.Add(number);

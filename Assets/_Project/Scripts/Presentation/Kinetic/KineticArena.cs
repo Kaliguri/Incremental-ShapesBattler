@@ -49,6 +49,8 @@ namespace ShapesBattler.Presentation.Kinetic
         private NativeArray<int> _bearers;
         private NativeList<int> _swelling;
         private NativeList<int> _shielded;
+        private NativeList<int> _rushing;
+        private int _dustCursor;
         private readonly float[] _kindHeight;
         private float _vortexSpin;
 
@@ -95,14 +97,19 @@ namespace ShapesBattler.Presentation.Kinetic
             _renderer = new CrowdRenderer(shapes, capacity, feel.TintVariation, feel.Seed, bounds, _markerMesh, _markerMaterial);
             _view = new KineticView(theme, feel.ShapeMaterial, feel.FxMaterial, feel.HeroSize, arenaRadius, bounds);
             _debris = new KineticDebris(feel.Debris, theme, kinds, _typeMeshes, feel.ShapeMaterial, bounds);
-            _bursts = new KineticBursts(theme);
+            _bursts = new KineticBursts(theme, feel.HeroSize);
+            Juice = new KineticJuice(feel.Juice);
             _deform = new NativeArray<float4>(capacity, Allocator.Persistent);
             _flash = new NativeArray<float>(capacity, Allocator.Persistent);
             _opacity = new NativeArray<float>(capacity, Allocator.Persistent);
             _shielded = new NativeList<int>(256, Allocator.Persistent);
             _bearers = new NativeArray<int>(capacity, Allocator.Persistent);
             _swelling = new NativeList<int>(256, Allocator.Persistent);
+            _rushing = new NativeList<int>(256, Allocator.Persistent);
         }
+
+        /// <summary>Вес ударов боя: тряска, хит-стоп, вспышка краёв, финал. Такт берёт из него множитель времени кадра.</summary>
+        public KineticJuice Juice { get; }
 
         /// <summary>Сколько трупов и осколков сейчас на арене.</summary>
         public (int corpses, int shards) Debris => _debris.Live;
@@ -112,13 +119,33 @@ namespace ShapesBattler.Presentation.Kinetic
         {
             _debris.Clear();
             _bursts.Clear();
+            Juice.Clear();
+            _view.HideFallenHero = false;
+        }
+
+        /// <summary>
+        /// Финал боя (ГД-решение 2026-11-27/1): победа — золотая волна от героя и лучи ки, поражение — герой рассыпается
+        /// кубиками и кадр выцветает; оба — с замедлением.
+        /// </summary>
+        public void Finale(KineticSim sim, bool victory)
+        {
+            Juice.Finale(victory);
+            if (victory)
+            {
+                _bursts.Victory(sim.Hero.Position);
+                return;
+            }
+
+            _bursts.Defeat(sim.Hero.Position);
+            _view.HideFallenHero = true;
         }
 
         /// <summary>Забирает события последнего шага сима: убийства в трупы и осколки, попадания во вспышки.</summary>
         public void Absorb(KineticSim sim)
         {
             _debris.Absorb(sim.Events, sim.Waves, sim.Vortices, sim.Rules.Skills.VortexRadius);
-            _bursts.Absorb(sim.Events);
+            _bursts.Absorb(sim.Events, sim.Hero.Position);
+            Juice.Absorb(sim.Events);
         }
 
         /// <summary>
@@ -136,6 +163,8 @@ namespace ShapesBattler.Presentation.Kinetic
             if (_swelling.Capacity < crowd.Count) _swelling.Capacity = crowd.Count;
             _shielded.Clear();
             if (_shielded.Capacity < crowd.Count) _shielded.Capacity = crowd.Count;
+            _rushing.Clear();
+            if (_rushing.Capacity < crowd.Count) _rushing.Capacity = crowd.Count;
             new DeformJob
             {
                 Previous = crowd.Previous,
@@ -154,9 +183,11 @@ namespace ShapesBattler.Presentation.Kinetic
                 Bearers = _bearers,
                 Swelling = _swelling.AsParallelWriter(),
                 Shielded = _shielded.AsParallelWriter(),
+                Rushing = _rushing.AsParallelWriter(),
             }.Schedule(crowd.Count, 256).Complete();
             _renderer.Render(crowd.Previous, crowd.Current, crowd.Count, alpha, _deform, _flash, _opacity);
             DrawSquadMarks(sim, alpha);
+            if (gameDt > 0f) KickDust(sim);
 
             _view.HeroFlash = _bursts.HeroFlash / 0.12f;
             _view.Show(sim.Hero, sim.Rules.HeroRadius, sim.Shots, alpha, realDt);
@@ -165,7 +196,7 @@ namespace ShapesBattler.Presentation.Kinetic
             if (cast != null && cast.Armed >= 0 && cursor.HasValue && KineticSlots.TryGetSkill(cast.Armed, out KineticSkill armed))
                 DrawAim(sim, armed, cast, cursor.Value, alpha);
             DrawOrder(sim, alpha, click);
-            _bursts.Draw(_view, gameDt);
+            _bursts.Draw(_view, gameDt, math.lerp(sim.Hero.PreviousPosition, sim.Hero.Position, alpha));
             _debris.Draw(gameDt);
             _view.Draw();
         }
@@ -185,6 +216,7 @@ namespace ShapesBattler.Presentation.Kinetic
             if (_shielded.IsCreated) _shielded.Dispose();
             if (_bearers.IsCreated) _bearers.Dispose();
             if (_swelling.IsCreated) _swelling.Dispose();
+            if (_rushing.IsCreated) _rushing.Dispose();
             if (_tierMaterials != null)
             {
                 foreach (Material material in _tierMaterials) Object.Destroy(material);
@@ -238,12 +270,43 @@ namespace ShapesBattler.Presentation.Kinetic
                 float2 at = math.lerp(crowd.Previous[index].Position, agent.Position, alpha);
                 float top = agent.Height + _kindHeight[agent.Kind];
                 float pole = 1.1f;
-                var facing = Quaternion.Euler(0f, math.degrees(agent.Heading), 0f);
-                _view.Cubes.Add(Matrix4x4.TRS(new Vector3(at.x, top + pole * 0.5f, at.y), facing, new Vector3(0.05f, pole, 0.05f)), theme.Marker);
-                Vector3 cloth = new Vector3(at.x, top + pole - 0.18f, at.y) + facing * new Vector3(0.22f, 0f, 0f);
+
+                // Бегущий отряд роняет знамя: древко заваливается назад и флаг блёкнет (ГД-решение 2026-11-27/1).
+                bool routed = squads[s].State == SquadState.Routing;
+                var facing = Quaternion.Euler(0f, math.degrees(agent.Heading), 0f) * Quaternion.Euler(routed ? -70f : 0f, 0f, 0f);
+                Vector3 foot = new Vector3(at.x, top, at.y);
+                _view.Cubes.Add(Matrix4x4.TRS(foot + facing * new Vector3(0f, pole * 0.5f, 0f), facing, new Vector3(0.05f, pole, 0.05f)), theme.Marker);
+                Vector3 cloth = foot + facing * new Vector3(0.22f, pole - 0.18f, 0f);
                 Color flag = Color.Lerp(_kinds.TierColor(_kinds.TierOf(agent.Kind)), Color.white, 0.25f);
+                if (routed) flag = Color.Lerp(flag, theme.Corpse, 0.6f);
                 _view.Cubes.Add(Matrix4x4.TRS(cloth, facing, new Vector3(0.42f, 0.3f, 0.03f)), flag);
             }
+        }
+
+        /// <summary>
+        /// Пыль из-под рвущихся врагов — кава на таране, ассасин в рывке (ГД-решение 2026-11-27/1). Перебирает их по кругу
+        /// с курсором, а потолок пылинок за кадр держат вспышки: на отряде в сотню тел пылит не каждое тело каждый кадр.
+        /// </summary>
+        private void KickDust(KineticSim sim)
+        {
+            int count = _rushing.Length;
+            if (count == 0) return;
+
+            CrowdSim crowd = sim.Crowd;
+            NativeArray<KineticEnemy> enemies = sim.Enemies;
+            for (int k = 0; k < math.min(count, 16); k++)
+            {
+                int index = _rushing[(_dustCursor + k * 7) % count];
+                float2 at = crowd.Current[index].Position;
+                float2 ahead = enemies[index].RushTarget - at;
+                float length = math.length(ahead);
+                if (length < 1e-3f) continue;
+
+                ahead /= length;
+                _bursts.Dust(new Vector3(at.x, 0.1f, at.y), new Vector3(-ahead.x, 0f, -ahead.y));
+            }
+
+            _dustCursor++;
         }
 
         private void DrawSkills(KineticSim sim, float alpha)
@@ -262,7 +325,7 @@ namespace ShapesBattler.Presentation.Kinetic
             {
                 // Разрушение — золотой купол-кольцо вокруг героя и бегущие по нему кубики: видно, докуда гаснут снаряды.
                 float flicker = 0.85f + 0.15f * math.sin(_vortexSpin * 18f);
-                DiscAndRing(hero, rules.DestructionRadius, KineticView.WithAlpha(theme.Hero, 0.16f), KineticView.WithAlpha(theme.HeroAccent, 0.9f * flicker));
+                DiscAndRing(hero, rules.DestructionRadius, KineticView.WithAlpha(theme.HeroLight, 0.16f), KineticView.WithAlpha(theme.HeroAccentLight, 0.9f * flicker));
                 OrbitCubes(hero, rules.DestructionRadius, 48, 0.35f, 1.8f, theme);
             }
 
@@ -276,7 +339,7 @@ namespace ShapesBattler.Presentation.Kinetic
                     {
                         float phase = 1f - math.frac(_vortexSpin * (0.8f + strength) + k / 3f);
                         float radius = math.lerp(rules.NegationHoverRadius, rules.NegationRadius, phase);
-                        Ring(hero, radius, KineticView.WithAlpha(theme.HeroAccent, (0.25f + 0.5f * strength) * (1f - phase * 0.6f)));
+                        Ring(hero, radius, KineticView.WithAlpha(theme.HeroAccentLight, (0.25f + 0.5f * strength) * (1f - phase * 0.6f)));
                     }
 
                     break;
@@ -285,7 +348,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 case NegationStage.Window:
                 case NegationStage.Casting:
                     // Окно рекаста — пульсирующее кольцо у ног: «жми ещё раз».
-                    Ring(hero, rules.NegationHoverRadius + 0.3f + 0.15f * math.sin(_vortexSpin * 12f), KineticView.WithAlpha(theme.HeroAccent, 0.9f));
+                    Ring(hero, rules.NegationHoverRadius + 0.3f + 0.15f * math.sin(_vortexSpin * 12f), KineticView.WithAlpha(theme.HeroAccentLight, 0.9f));
                     break;
             }
 
@@ -293,8 +356,8 @@ namespace ShapesBattler.Presentation.Kinetic
             {
                 float radius = math.lerp(sim.RingPreviousRadius, sim.RingRadius, alpha);
                 float t = math.saturate(radius / rules.NegationRadius);
-                DiscAndRing(sim.RingCenter, radius, KineticView.WithAlpha(theme.HeroAccent, 0.12f * (1f - t)),
-                    KineticView.WithAlpha(theme.HeroAccent, 0.9f * (1f - t) + 0.1f));
+                DiscAndRing(sim.RingCenter, radius, KineticView.WithAlpha(theme.HeroAccentLight, 0.12f * (1f - t)),
+                    KineticView.WithAlpha(theme.HeroAccentLight, 0.9f * (1f - t) + 0.1f));
             }
 
             if (sim.Dash.Active)
@@ -302,7 +365,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 var dir = new Vector3(sim.Dash.Direction.x, 0f, sim.Dash.Direction.y);
                 Quaternion facing = Quaternion.LookRotation(dir);
                 var at = new Vector3(hero.x, 0.5f, hero.y);
-                _view.FxBoxes.Add(Matrix4x4.TRS(at - dir * 1.2f, facing, new Vector3(rules.DashWidth, 0.9f, 2.4f)), KineticView.WithAlpha(theme.Hero, 0.25f));
+                _view.FxBoxes.Add(Matrix4x4.TRS(at - dir * 1.2f, facing, new Vector3(rules.DashWidth, 0.9f, 2.4f)), KineticView.WithAlpha(theme.HeroLight, 0.25f));
             }
 
             if (sim.SlashGuard)
@@ -310,8 +373,8 @@ namespace ShapesBattler.Presentation.Kinetic
                 // Блок Разреза — щит-дуга перед героем, ярче с полученным уроном.
                 float fill = math.saturate(sim.SlashTaken / 200f);
                 float2 toAim = math.normalizesafe(sim.Aim - hero, sim.Hero.Facing);
-                ArcCubes(hero, toAim, 1.4f, rules.SlashAngle, 16, 0.5f, 0.18f + 0.12f * fill, theme.HeroAccent);
-                Ring(hero, 1.2f + 0.2f * math.sin(_vortexSpin * 10f), KineticView.WithAlpha(theme.Hero, 0.5f + 0.4f * fill));
+                ArcCubes(hero, toAim, 1.4f, rules.SlashAngle, 16, 0.5f, 0.18f + 0.12f * fill, theme.HeroAccentLight);
+                Ring(hero, 1.2f + 0.2f * math.sin(_vortexSpin * 10f), KineticView.WithAlpha(theme.HeroLight, 0.5f + 0.4f * fill));
             }
 
             NativeArray<Crescent> crescents = sim.Crescents;
@@ -320,14 +383,14 @@ namespace ShapesBattler.Presentation.Kinetic
                 Crescent crescent = crescents[c];
                 float radius = math.lerp(crescent.PreviousRadius, crescent.Radius, alpha);
                 float fade = 1f - 0.7f * radius / rules.SlashRange;
-                ArcCubes(crescent.Origin, crescent.Direction, radius, rules.SlashAngle, 28, 0.6f, 0.22f * fade + 0.05f, theme.HeroAccent);
+                ArcCubes(crescent.Origin, crescent.Direction, radius, rules.SlashAngle, 28, 0.6f, 0.22f * fade + 0.05f, theme.HeroAccentLight);
             }
 
             if (sim.BulletHolding)
             {
                 // Хватка Пули — кольцо, которое сжимается к броску, и кубики, кружащие над кучкой.
                 float left = math.saturate(sim.BulletHoverLeft / rules.BulletHover);
-                Ring(sim.BulletCenter, rules.BulletGrabRadius * (0.6f + 0.4f * left), KineticView.WithAlpha(theme.HeroAccent, 0.9f));
+                Ring(sim.BulletCenter, rules.BulletGrabRadius * (0.6f + 0.4f * left), KineticView.WithAlpha(theme.HeroAccentLight, 0.9f));
                 OrbitCubes(sim.BulletCenter, rules.BulletGrabRadius * 0.8f, 10, 1.4f, 3f, theme);
             }
 
@@ -340,9 +403,9 @@ namespace ShapesBattler.Presentation.Kinetic
                 Quaternion facing = Quaternion.LookRotation(dir);
                 float size = rules.BulletHalfWidth * 2f;
                 _view.FxBoxes.Add(Matrix4x4.TRS(new Vector3(center.x, 0.6f, center.y), facing, new Vector3(size, 1f, size * 1.6f)),
-                    KineticView.WithAlpha(theme.HeroAccent, 0.45f));
+                    KineticView.WithAlpha(theme.HeroAccentLight, 0.45f));
                 _view.Discs.Add(Matrix4x4.TRS(new Vector3(center.x, 0.03f, center.y), facing, new Vector3(size + 3f, 1f, size * 2f)),
-                    KineticView.WithAlpha(theme.Hero, 0.1f));
+                    KineticView.WithAlpha(theme.HeroLight, 0.1f));
             }
 
             NativeArray<CollapseZone> collapses = sim.Collapses;
@@ -352,23 +415,23 @@ namespace ShapesBattler.Presentation.Kinetic
                 bool crush = zone.Elapsed >= rules.CollapseSlowSeconds;
                 Quaternion facing = Quaternion.LookRotation(new Vector3(zone.Axis.x, 0f, zone.Axis.y));
                 var ground = new Vector3(zone.Center.x, 0.04f, zone.Center.y);
-                Color fill = KineticView.WithAlpha(crush ? theme.HeroAccent : theme.Hero, crush ? 0.32f : 0.16f);
+                Color fill = KineticView.WithAlpha(crush ? theme.HeroAccentLight : theme.HeroLight, crush ? 0.32f : 0.16f);
                 _view.FxBoxes.Add(Matrix4x4.TRS(ground, facing, new Vector3(rules.CollapseSize, 0.04f, rules.CollapseSize)), fill);
 
                 // Крышка давит сверху: опускается к земле на второй стадии.
                 float press = crush ? math.saturate((zone.Elapsed - rules.CollapseSlowSeconds) / rules.CollapseCrushSeconds) : 0f;
                 float lid = math.lerp(5f, 0.6f, press);
                 _view.FxBoxes.Add(Matrix4x4.TRS(new Vector3(zone.Center.x, lid, zone.Center.y), facing, new Vector3(rules.CollapseSize, 0.12f, rules.CollapseSize)),
-                    KineticView.WithAlpha(theme.Hero, 0.18f + 0.3f * press));
+                    KineticView.WithAlpha(theme.HeroLight, 0.18f + 0.3f * press));
             }
 
             NativeArray<ShiftZone> shifts = sim.Shifts;
             for (int z = 0; z < shifts.Length; z++)
             {
                 ShiftZone zone = shifts[z];
-                Ring(zone.Center, rules.ShiftRadius, KineticView.WithAlpha(theme.HeroAccent, 0.6f));
+                Ring(zone.Center, rules.ShiftRadius, KineticView.WithAlpha(theme.HeroAccentLight, 0.6f));
                 _view.Discs.Add(Matrix4x4.TRS(new Vector3(zone.Center.x, 0.035f, zone.Center.y), Quaternion.identity,
-                    new Vector3(rules.ShiftRadius * 2f, 1f, rules.ShiftRadius * 2f)), KineticView.WithAlpha(theme.Hero, 0.08f));
+                    new Vector3(rules.ShiftRadius * 2f, 1f, rules.ShiftRadius * 2f)), KineticView.WithAlpha(theme.HeroLight, 0.08f));
 
                 // Течение — полосы кубиков, бегущие по направлению сдвига.
                 var dir = new Vector3(zone.Direction.x, 0f, zone.Direction.y);
@@ -380,7 +443,7 @@ namespace ShapesBattler.Presentation.Kinetic
                     float run = math.frac(((hash >> 16) & 0xFFFF) / 65535f + zone.Elapsed * rules.ShiftSpeed / (rules.ShiftRadius * 2f)) * 2f - 1f;
                     float span = math.sqrt(math.max(0f, rules.ShiftRadius * rules.ShiftRadius - lane * lane));
                     Vector3 at = new Vector3(zone.Center.x, 0.25f, zone.Center.y) + right * lane + dir * (run * span);
-                    _view.Cubes.Add(Matrix4x4.TRS(at, Quaternion.LookRotation(dir), new Vector3(0.08f, 0.08f, 0.35f)), theme.HeroAccent);
+                    _view.Cubes.Add(Matrix4x4.TRS(at, Quaternion.LookRotation(dir), new Vector3(0.08f, 0.08f, 0.35f)), theme.HeroAccentLight);
                 }
             }
 
@@ -389,8 +452,8 @@ namespace ShapesBattler.Presentation.Kinetic
             {
                 StasisSphere sphere = spheres[s];
                 float life = math.saturate(sphere.Elapsed / rules.StasisDuration);
-                DiscAndRing(sphere.Center, rules.StasisRadius, KineticView.WithAlpha(theme.HeroAccent, 0.14f + 0.1f * life),
-                    KineticView.WithAlpha(theme.HeroAccent, 0.95f));
+                DiscAndRing(sphere.Center, rules.StasisRadius, KineticView.WithAlpha(theme.HeroAccentLight, 0.14f + 0.1f * life),
+                    KineticView.WithAlpha(theme.HeroAccentLight, 0.95f));
 
                 // Купол сферы — кольца на высотах, сжимающиеся к разрядке.
                 for (int k = 1; k <= 3; k++)
@@ -398,7 +461,7 @@ namespace ShapesBattler.Presentation.Kinetic
                     float h = rules.StasisRadius * k / 4f;
                     float r = math.sqrt(math.max(0f, rules.StasisRadius * rules.StasisRadius - h * h)) * (1f - 0.15f * life);
                     _view.Rings.Add(Matrix4x4.TRS(new Vector3(sphere.Center.x, h, sphere.Center.y), Quaternion.identity, new Vector3(r * 2f, 1f, r * 2f)),
-                        KineticView.WithAlpha(theme.HeroAccent, 0.45f));
+                        KineticView.WithAlpha(theme.HeroAccentLight, 0.45f));
                 }
             }
         }
@@ -509,7 +572,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 float angle = i * (math.PI * 2f / count) + _vortexSpin * (speed + tier * 0.6f);
                 math.sincos(angle, out float sin, out float cos);
                 var cube = new Vector3(at.x + cos * radius, height + tier * 0.45f, at.y + sin * radius);
-                _view.Cubes.Add(Matrix4x4.TRS(cube, Quaternion.Euler(0f, -math.degrees(angle), 45f), Vector3.one * 0.2f), tier > 0f ? theme.Hero : theme.HeroAccent);
+                _view.Cubes.Add(Matrix4x4.TRS(cube, Quaternion.Euler(0f, -math.degrees(angle), 45f), Vector3.one * 0.2f), tier > 0f ? theme.HeroLight : theme.HeroAccentLight);
             }
         }
 
@@ -539,11 +602,11 @@ namespace ShapesBattler.Presentation.Kinetic
             Quaternion facing = Quaternion.LookRotation(dir);
             var body = new Vector3(center.x, wave.Height * 0.5f, center.y);
             var size = new Vector3(wave.HalfWidth * 2f, wave.Height, wave.HalfLength * 2f);
-            _view.FxBoxes.Add(Matrix4x4.TRS(body, facing, size), KineticView.WithAlpha(theme.Hero, 0.28f * fade));
+            _view.FxBoxes.Add(Matrix4x4.TRS(body, facing, size), KineticView.WithAlpha(theme.HeroLight, 0.28f * fade));
             _view.FxBoxes.Add(Matrix4x4.TRS(body + dir * wave.HalfLength, facing, new Vector3(size.x, size.y, 0.12f)),
-                KineticView.WithAlpha(theme.HeroAccent, 0.75f * fade));
+                KineticView.WithAlpha(theme.HeroAccentLight, 0.75f * fade));
             _view.Discs.Add(Matrix4x4.TRS(new Vector3(center.x, 0.03f, center.y), facing, new Vector3(size.x * 1.1f, 1f, size.z * 1.4f)),
-                KineticView.WithAlpha(theme.Hero, 0.12f * fade));
+                KineticView.WithAlpha(theme.HeroLight, 0.12f * fade));
             for (int k = 0; k < 14; k++)
             {
                 uint hash = math.hash(new uint3(wave.Id, (uint)k, (uint)(wave.Travelled * 4f)));
@@ -552,7 +615,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 float up = (((hash >> 24) & 0xFF) / 255f) * size.y;
                 Vector3 right = facing * Vector3.right;
                 Vector3 at = new Vector3(center.x, 0f, center.y) + right * side - dir * behind + Vector3.up * up;
-                _view.Cubes.Add(Matrix4x4.TRS(at, facing, Vector3.one * (0.08f + 0.08f * fade)), k % 2 == 0 ? theme.HeroAccent : theme.Hero);
+                _view.Cubes.Add(Matrix4x4.TRS(at, facing, Vector3.one * (0.08f + 0.08f * fade)), k % 2 == 0 ? theme.HeroAccentLight : theme.HeroLight);
             }
         }
 
@@ -617,8 +680,8 @@ namespace ShapesBattler.Presentation.Kinetic
             float grow = math.saturate(vortex.Elapsed / 0.4f) * (1f - math.saturate((life - 0.88f) / 0.12f));
             var ground = new Vector3(vortex.Center.x, 0.04f, vortex.Center.y);
             float diameter = rules.VortexRadius * 2f;
-            _view.Rings.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.Hero, 0.45f * grow));
-            _view.Discs.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.Hero, 0.08f * grow));
+            _view.Rings.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.HeroLight, 0.45f * grow));
+            _view.Discs.Add(Matrix4x4.TRS(ground, Quaternion.identity, new Vector3(diameter, 1f, diameter)), KineticView.WithAlpha(theme.HeroLight, 0.08f * grow));
 
             for (int i = 0; i < VortexCubes; i++)
             {
@@ -633,7 +696,7 @@ namespace ShapesBattler.Presentation.Kinetic
                 var at = new Vector3(vortex.Center.x + cos * wall, height, vortex.Center.y + sin * wall);
                 float fade = 1f - math.saturate((rise - 0.85f) / 0.15f);
                 float size = (0.1f + 0.2f * rise + 0.08f * share) * grow * fade;
-                Color color = i % 3 == 0 ? theme.Hero : theme.HeroAccent;
+                Color color = i % 3 == 0 ? theme.HeroLight : theme.HeroAccentLight;
                 _view.Cubes.Add(Matrix4x4.TRS(at, Quaternion.Euler(angle * 60f, angle * 90f, 0f), Vector3.one * size), color);
             }
         }
@@ -669,15 +732,18 @@ namespace ShapesBattler.Presentation.Kinetic
 
             public NativeList<int>.ParallelWriter Swelling;
             public NativeList<int>.ParallelWriter Shielded;
+            public NativeList<int>.ParallelWriter Rushing;
 
             public void Execute(int index)
             {
                 KineticEnemy enemy = Enemies[index];
                 CrowdAgent agent = Current[index];
-                Flash[index] = enemy.HitFlash / KineticEnemyJob.HitFlashSeconds;
+                // Бегущий блёкнет (вспышка ниже нуля), но попадание по нему всё равно белеет.
+                Flash[index] = enemy.Routed && enemy.HitFlash <= 0f ? -0.65f : enemy.HitFlash / KineticEnemyJob.HitFlashSeconds;
                 Opacity[index] = enemy.Hidden ? HiddenOpacity : 1f;
                 if (enemy.Shield > 0f) Shielded.AddNoResize(index);
                 bool ram = KineticAttacks.IsRam(Stats[agent.Kind].Attack);
+                if (ram && enemy.RushLeft > 0f) Rushing.AddNoResize(index);
                 if (enemy.Id == Squads[enemy.Squad].BearerId) Bearers[enemy.Squad] = index;
 
                 float4 deform = float4.zero;

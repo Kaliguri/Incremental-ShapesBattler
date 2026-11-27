@@ -125,6 +125,10 @@ namespace ShapesBattler.Presentation.Game
         private Label _sectionSkills;
         private Label _sectionWindow;
         private Label _sectionVolume;
+        private Label _sectionEffects;
+        private BeamToggle _shake;
+        private BeamToggle _hitStop;
+        private BeamToggle _flashes;
         private BeamSelector _language;
         private BeamSelector _theme;
         private BeamSelector _accent;
@@ -172,6 +176,7 @@ namespace ShapesBattler.Presentation.Game
             _sectionSkills = UiKit.Find<Label>(_root, "section-skills");
             _sectionWindow = UiKit.Find<Label>(_root, "section-window");
             _sectionVolume = UiKit.Find<Label>(_root, "section-volume");
+            _sectionEffects = UiKit.Find<Label>(_root, "section-effects");
 
             foreach (Locale locale in LocalizationSettings.AvailableLocales.Locales)
             {
@@ -200,6 +205,14 @@ namespace ShapesBattler.Presentation.Game
             _resolution = UiKit.Find<BeamSelector>(_root, "resolution");
             _resolution.IndexChanged += OnResolutionChanged;
 
+            // Вес ударов выключается по отдельности (ГД-решение 2026-11-27/1): кого укачивает тряска, тому не мешают вспышки.
+            _shake = UiKit.Find<BeamToggle>(_root, "shake");
+            _shake.ValueChanged += on => _applier.Change(s => s.ScreenShake = on);
+            _hitStop = UiKit.Find<BeamToggle>(_root, "hit-stop");
+            _hitStop.ValueChanged += on => _applier.Change(s => s.HitStop = on);
+            _flashes = UiKit.Find<BeamToggle>(_root, "flashes");
+            _flashes.ValueChanged += on => _applier.Change(s => s.ScreenFlashes = on);
+
             _master = UiKit.Find<BeamSlider>(_root, "master");
             _master.ValueChanged += value => _applier.Change(s => s.MasterVolume = value);
             _music = UiKit.Find<BeamSlider>(_root, "music");
@@ -213,6 +226,9 @@ namespace ShapesBattler.Presentation.Game
             BindRow("row-cast-mode", MetaText.SettingsCastMode, MetaText.SettingsCastModeDescription);
             BindRow("row-fullscreen", MetaText.SettingsFullscreen, MetaText.SettingsFullscreenDescription);
             BindRow("row-resolution", MetaText.SettingsResolution, MetaText.SettingsResolutionDescription);
+            BindRow("row-shake", MetaText.SettingsShake, MetaText.SettingsShakeDescription);
+            BindRow("row-hit-stop", MetaText.SettingsHitStop, MetaText.SettingsHitStopDescription);
+            BindRow("row-flashes", MetaText.SettingsFlashes, MetaText.SettingsFlashesDescription);
             BindRow("row-master", MetaText.SettingsMaster, MetaText.SettingsMasterDescription);
             BindRow("row-music", MetaText.SettingsMusic, MetaText.SettingsMusicDescription);
             BindRow("row-effects", MetaText.SettingsEffects, MetaText.SettingsEffectsDescription);
@@ -249,6 +265,7 @@ namespace ShapesBattler.Presentation.Game
             _sectionSkills.text = Caps(MetaText.SettingsSectionSkills);
             _sectionWindow.text = Caps(MetaText.SettingsWindow);
             _sectionVolume.text = Caps(MetaText.SettingsSectionVolume);
+            _sectionEffects.text = Caps(MetaText.SettingsSectionEffects);
             foreach (RowKeys row in _rows) row.Row.Label = Caps(row.NameKey);
 
             _language.SetChoices(_localeNames);
@@ -269,6 +286,10 @@ namespace ShapesBattler.Presentation.Game
             _fullscreen.SetLabels(Caps(MetaText.Off), Caps(MetaText.On));
             _fullscreen.SetValueWithoutNotify(settings.WindowMode != FullScreenMode.Windowed);
             RefreshResolution(settings);
+            foreach (BeamToggle toggle in new[] { _shake, _hitStop, _flashes }) toggle.SetLabels(Caps(MetaText.Off), Caps(MetaText.On));
+            _shake.SetValueWithoutNotify(settings.ScreenShake);
+            _hitStop.SetValueWithoutNotify(settings.HitStop);
+            _flashes.SetValueWithoutNotify(settings.ScreenFlashes);
 
             _master.SetValueWithoutNotify(settings.MasterVolume);
             _music.SetValueWithoutNotify(settings.MusicVolume);

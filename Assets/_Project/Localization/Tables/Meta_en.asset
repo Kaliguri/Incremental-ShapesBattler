@@ -640,6 +640,37 @@ MonoBehaviour:
     m_Localized: Level 30. The story of this level will be written later.
     m_Metadata:
       m_Items: []
+  - m_Id: 1568105665982464
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702720
+    m_Localized: Camera shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702721
+    m_Localized: 'The camera shakes on heavy blows: wounds to the hero, heavy skills,
+      mass deaths, broken shields.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702722
+    m_Localized: Hit-stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702723
+    m_Localized: The battle freezes for a split second when a heavy skill or a broken
+      shield lands.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702724
+    m_Localized: Screen flashes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702725
+    m_Localized: The screen edges flash red when the hero is hit and pulse when health
+      runs low.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

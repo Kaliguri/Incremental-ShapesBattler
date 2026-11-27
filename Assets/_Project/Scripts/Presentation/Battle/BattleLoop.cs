@@ -29,7 +29,11 @@ namespace ShapesBattler.Presentation.Battle
     /// Скорость игры доходит до сима только числом тиков от <see cref="FixedTickClock"/>; время берётся
     /// немасштабированное. Бой не знает о дереве (кор «толпа — данные»): <see cref="BeginAttempt"/> получает уже
     /// собранный <see cref="KineticLoadout"/>. Исход уходит наружу событием <see cref="AttemptEnded"/> один раз; после
-    /// него арена замирает, а трупы и вспышки доигрывают.
+    /// него арена замирает, а трупы и вспышки доигрывают. Финал (ГД-решение 2026-11-27/1) — замедление, золотая волна
+    /// или рассыпавшийся герой — успевает сыграть: исход уходит наружу, когда замедление кончилось.
+    ///
+    /// Хит-стоп и замедление — множитель времени кадра из <see cref="KineticJuice"/>: часы получают меньше реального
+    /// времени, и тиков набирается меньше; скорость игры по-прежнему доходит до сима только числом тиков.
     ///
     /// События боя уходят пачкой за кадр через MessagePipe (<see cref="KineticEventsBatch"/>): цифры подписаны на неё,
     /// звук подпишется так же. Показ арены читает сим напрямую — он того же слоя, что и этот такт.
@@ -63,6 +67,8 @@ namespace ShapesBattler.Presentation.Battle
         private bool _held;
         private bool _running;
         private uint _attempt;
+        private float _endDelay;
+        private BattleOutcome _pendingOutcome;
         private double _statsElapsed;
         private int _statsFrames;
 
@@ -100,7 +106,7 @@ namespace ShapesBattler.Presentation.Battle
             _sim = new KineticSim(capacity, _config.ToCrowdParams(SimTime.TickDuration), _config.ToKinds(), _config.ToStats(), _config.ToPhysics(),
                 _config.ToRules());
             _arena = new KineticArena(_config.Arena, _config, capacity, arenaRadius);
-            _camera = new KineticCameraRig(_config.Arena, _scene);
+            _camera = new KineticCameraRig(_config.Arena, _scene, _arena.Juice);
             _camera.ApplyWorld(arenaRadius);
             _cast = new KineticCastInput();
             _order = new KineticOrderInput();
@@ -123,6 +129,14 @@ namespace ShapesBattler.Presentation.Battle
                 if (_running && !_held) CycleSpeed();
             };
             _speedKey.Enable();
+        }
+
+        /// <summary>Выключатели веса ударов из настроек (ГД-решение 2026-11-27/1).</summary>
+        public void SetJuice(bool shake, bool hitStop, bool flashes)
+        {
+            _arena.Juice.ShakeEnabled = shake;
+            _arena.Juice.HitStopEnabled = hitStop;
+            _arena.Juice.FlashesEnabled = flashes;
         }
 
         /// <summary>Режим выпуска навыков из настроек (ГД-решение 2026-11-23/19).</summary>
@@ -163,6 +177,8 @@ namespace ShapesBattler.Presentation.Battle
             _paused = true;
             _held = false;
             _running = true;
+            _endDelay = 0f;
+            _pendingOutcome = BattleOutcome.None;
             _arena.Clear();
             _numbers.Clear();
             ShowTempo();
@@ -182,7 +198,11 @@ namespace ShapesBattler.Presentation.Battle
         public void SetHeld(bool held) => _held = held;
 
         /// <summary>Обрывает попытку без исхода: выход из боя решает машина режимов.</summary>
-        public void Abort() => _running = false;
+        public void Abort()
+        {
+            _running = false;
+            _pendingOutcome = BattleOutcome.None;
+        }
 
         /// <summary>
         /// Esc в бою сначала снимает взведённый навык классического режима; возвращает, снял ли — тогда пауза не
@@ -201,7 +221,9 @@ namespace ShapesBattler.Presentation.Battle
             _cast.Read(_sim, live, _scene.Camera, overHud);
             _order.Read(_sim, live, _scene.Camera, overHud, (float)delta);
 
-            int ticks = live ? _clock.Advance(delta, _speed) : 0;
+            KineticHero hero = _sim.Hero;
+            float time = _arena.Juice.Advance((float)delta, HealthShare(hero));
+            int ticks = live ? _clock.Advance(delta * time, _speed) : 0;
             if (ticks > 0)
             {
                 _sim.Step(ticks);
@@ -212,14 +234,14 @@ namespace ShapesBattler.Presentation.Battle
             // Трупы, осколки и цифры доигрывают и после исхода, но не на паузе и не за меню.
             bool frozen = _paused || _held || !_started;
             float alpha = live ? _clock.Alpha : 1f;
-            float gameDelta = frozen ? 0f : (float)delta * _speed.TickMultiplier();
+            float gameDelta = frozen ? 0f : (float)delta * _speed.TickMultiplier() * time;
             float2? cursor = live && KineticCastInput.TryCursorOnGround(_scene.Camera, out float2 point) ? point : (float2?)null;
             _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast : null, cursor, _order.Click);
             _numbers.Tick(gameDelta);
 
             // Камера свободная (ГД-решение 2026-11-24/2): кадр «один против армии» стоит, героя она не ведёт — игрок
             // двигает её сам.
-            KineticHero hero = _sim.Hero;
+            hero = _sim.Hero;
             _camera.Tick((float)delta, _cameraHome, !_held, 0f);
 
             ShowHud(hero);
@@ -227,7 +249,20 @@ namespace ShapesBattler.Presentation.Battle
             if (_running && _sim.Outcome != BattleOutcome.None)
             {
                 _running = false;
-                AttemptEnded?.Invoke(_sim.Outcome, _sim.Gold);
+                _pendingOutcome = _sim.Outcome;
+                _endDelay = _config.Arena.Juice.FinaleSeconds;
+                _arena.Finale(_sim, _sim.Outcome == BattleOutcome.Victory);
+            }
+
+            if (_pendingOutcome != BattleOutcome.None)
+            {
+                _endDelay -= (float)delta;
+                if (_endDelay <= 0f)
+                {
+                    BattleOutcome outcome = _pendingOutcome;
+                    _pendingOutcome = BattleOutcome.None;
+                    AttemptEnded?.Invoke(outcome, _sim.Gold);
+                }
             }
 
             _statsElapsed += delta;
@@ -252,8 +287,18 @@ namespace ShapesBattler.Presentation.Battle
             _speedKey?.Dispose();
             _cast?.Dispose();
             _order?.Dispose();
+            _camera?.Dispose();
             _arena?.Dispose();
             _sim?.Dispose();
+        }
+
+        /// <summary>Доля живого запаса героя — щит и HP вместе: по ней пульсируют края экрана.</summary>
+        private float HealthShare(in KineticHero hero)
+        {
+            if (!hero.Alive) return 0f;
+
+            KineticRules rules = _sim.Rules;
+            return (hero.Hp + hero.Shield) / math.max(1e-3f, rules.HeroMaxHp + rules.HeroMaxShield);
         }
 
         private void ShowHud(in KineticHero hero)

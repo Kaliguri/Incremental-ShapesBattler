@@ -85,6 +85,7 @@ namespace ShapesBattler.Presentation.Crowd
         private readonly Mesh _markerMesh;
         private RenderParams _markerParams;
         private NativeArray<float3> _toWhite;
+        private NativeArray<float3> _toGrey;
 
         /// <param name="shapes">Вид каждого типа; индекс совпадает с <see cref="CrowdAgent.Kind"/>.</param>
         /// <param name="capacity">Сколько экземпляров рендерер вмещает.</param>
@@ -129,6 +130,7 @@ namespace ShapesBattler.Presentation.Crowd
             _colors = new NativeArray<float4>(capacity, Allocator.Persistent);
             _deforms = new NativeArray<float4>(capacity, Allocator.Persistent);
             _toWhite = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
+            _toGrey = new NativeArray<float3>(shapes.Length, Allocator.Persistent);
             _markerMesh = markerMesh;
             _markerMatrices = new NativeArray<float4x4>(markerMesh != null ? capacity : 1, Allocator.Persistent);
             if (markerMaterial != null)
@@ -152,6 +154,8 @@ namespace ShapesBattler.Presentation.Crowd
                 // Оттенок экземпляра умножается на цвет материала; белому соответствует обратный цвет.
                 Color baseColor = shapes[kind].Material.HasProperty(BaseColorId) ? shapes[kind].Material.GetColor(BaseColorId) : Color.white;
                 _toWhite[kind] = 1f / math.max(new float3(baseColor.r, baseColor.g, baseColor.b), 0.05f);
+                float luma = baseColor.r * 0.3f + baseColor.g * 0.59f + baseColor.b * 0.11f;
+                _toGrey[kind] = luma * _toWhite[kind];
                 _tintedCounts[kind] = -1;
                 _chunkBlocks[kind] = new MaterialPropertyBlock[chunksPerKind];
                 for (int i = 0; i < chunksPerKind; i++) _chunkBlocks[kind][i] = new MaterialPropertyBlock();
@@ -222,6 +226,7 @@ namespace ShapesBattler.Presentation.Crowd
                     Slots = _slots,
                     KindStart = _kindStart,
                     ToWhite = _toWhite,
+                    ToGrey = _toGrey,
                     TintVariation = _tintVariation,
                     TintSeed = _tintSeed,
                     Colors = _colors,
@@ -272,6 +277,7 @@ namespace ShapesBattler.Presentation.Crowd
             if (_colors.IsCreated) _colors.Dispose();
             if (_deforms.IsCreated) _deforms.Dispose();
             if (_toWhite.IsCreated) _toWhite.Dispose();
+            if (_toGrey.IsCreated) _toGrey.Dispose();
             if (_markerMatrices.IsCreated) _markerMatrices.Dispose();
         }
 
@@ -352,7 +358,8 @@ namespace ShapesBattler.Presentation.Crowd
 
         /// <summary>
         /// Цвет экземпляра на кадр: тот же разброс яркости, что и у статичных оттенков, плюс вспышка попадания —
-        /// сдвиг к белому. Деформация раскладывается по тем же ячейкам.
+        /// сдвиг к белому. Вспышка ниже нуля — фигура блёкнет к серому и темнеет: так выцветает бегущий отряд
+        /// (ГД-решение 2026-11-27/1). Деформация раскладывается по тем же ячейкам.
         /// </summary>
         [BurstCompile(CompileSynchronously = true)]
         private struct FlashColorJob : IJobParallelFor
@@ -364,6 +371,7 @@ namespace ShapesBattler.Presentation.Crowd
             [ReadOnly] public NativeArray<int> Slots;
             [ReadOnly] public NativeArray<int> KindStart;
             [ReadOnly] public NativeArray<float3> ToWhite;
+            [ReadOnly] public NativeArray<float3> ToGrey;
             public float TintVariation;
             public uint TintSeed;
 
@@ -380,7 +388,10 @@ namespace ShapesBattler.Presentation.Crowd
                 Deforms[slot] = Deform[index];
                 uint hash = math.hash(new uint3((uint)(slot - KindStart[kind]), (uint)kind, TintSeed));
                 float shade = 1f + TintVariation * ((hash & 0xFFFF) / 65535f * 2f - 1f);
-                float3 color = math.lerp(new float3(shade), ToWhite[kind], math.saturate(Flash[index]) * 0.85f);
+                float flash = Flash[index];
+                float3 color = flash >= 0f
+                    ? math.lerp(new float3(shade), ToWhite[kind], math.saturate(flash) * 0.85f)
+                    : math.lerp(new float3(shade), ToGrey[kind] * 0.6f, math.saturate(-flash));
                 Colors[slot] = new float4(color, Opacity[index]);
             }
         }

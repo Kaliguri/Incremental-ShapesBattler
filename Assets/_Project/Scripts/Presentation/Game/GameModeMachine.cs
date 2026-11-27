@@ -147,7 +147,7 @@ namespace ShapesBattler.Presentation.Game
             _slots.Build(meta);
             _dialog.Build(meta);
             _battle.Initialize();
-            _battle.SetCastMode(_settingsApplier.Current.CastMode);
+            ApplyCastMode();
 
             _devLevels.AddRange(_battleConfig.Levels);
             _devLevels.Add(_battleConfig.ProvingGround);
@@ -376,7 +376,13 @@ namespace ShapesBattler.Presentation.Game
 
         private void AskQuit() => _dialog.Show(MetaText.DialogQuitTitle, MetaText.DialogQuitBody, Quit);
 
-        private void ApplyCastMode() => _battle.SetCastMode(_settingsApplier.Current.CastMode);
+        /// <summary>Настройки, которые читает бой: режим каста и выключатели веса ударов.</summary>
+        private void ApplyCastMode()
+        {
+            SettingsData settings = _settingsApplier.Current;
+            _battle.SetCastMode(settings.CastMode);
+            _battle.SetJuice(settings.ScreenShake, settings.HitStop, settings.ScreenFlashes);
+        }
 
         private void ApplyTheme() => BeamStyle.ApplyTheme(_document.rootVisualElement, _settingsApplier.Current.Theme, _settingsApplier.Current.Accent);
 

@@ -623,6 +623,34 @@ MonoBehaviour:
     m_Key: level.desc.30
     m_Metadata:
       m_Items: []
+  - m_Id: 1568105665982464
+    m_Key: settings.section_effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702720
+    m_Key: settings.shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702721
+    m_Key: settings.shake_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702722
+    m_Key: settings.hit_stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702723
+    m_Key: settings.hit_stop_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702724
+    m_Key: settings.flashes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1568105724702725
+    m_Key: settings.flashes_desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

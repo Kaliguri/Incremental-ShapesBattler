@@ -37,6 +37,16 @@
                         <beam:BeamSettingRow name="row-resolution">
                             <beam:BeamSelector name="resolution" />
                         </beam:BeamSettingRow>
+                        <ui:Label name="section-effects" class="beam-section" />
+                        <beam:BeamSettingRow name="row-shake">
+                            <beam:BeamToggle name="shake" />
+                        </beam:BeamSettingRow>
+                        <beam:BeamSettingRow name="row-hit-stop">
+                            <beam:BeamToggle name="hit-stop" />
+                        </beam:BeamSettingRow>
+                        <beam:BeamSettingRow name="row-flashes">
+                            <beam:BeamToggle name="flashes" />
+                        </beam:BeamSettingRow>
                     </ui:VisualElement>
                     <ui:VisualElement name="settings-page-audio">
                         <ui:Label name="section-volume" class="beam-section beam-section--first" />

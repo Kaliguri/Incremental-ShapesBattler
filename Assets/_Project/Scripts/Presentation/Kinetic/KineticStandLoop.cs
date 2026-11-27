@@ -49,6 +49,7 @@ namespace ShapesBattler.Presentation.Kinetic
         private GameSpeed _speed = GameSpeed.X1;
         private bool _paused = true;
         private bool _fightStarted;
+        private bool _finaleShown;
 
         private InputAction _pauseKey;
         private InputAction _speedKey;
@@ -72,7 +73,7 @@ namespace ShapesBattler.Presentation.Kinetic
             _sim = new KineticSim(capacity, _config.ToCrowdParams(SimTime.TickDuration), _config.ToKinds(), _config.ToStats(), _config.ToPhysics(),
                 _config.ToRules(arenaRadius));
             _arena = new KineticArena(_config, _config, capacity, arenaRadius);
-            _camera = new KineticCameraRig(_config, _scene);
+            _camera = new KineticCameraRig(_config, _scene, _arena.Juice);
             _camera.ApplyWorld(arenaRadius);
             _cast = new KineticCastInput();
             _order = new KineticOrderInput();
@@ -102,7 +103,8 @@ namespace ShapesBattler.Presentation.Kinetic
             bool overHud = mouse != null && _hud.IsPointerOverHud(mouse.position.ReadValue());
             _cast.Read(_sim, live, _scene.Camera, overHud);
             _order.Read(_sim, live, _scene.Camera, overHud, (float)delta);
-            int ticks = _paused ? 0 : _clock.Advance(delta, _speed);
+            float time = _arena.Juice.Advance((float)delta, HealthShare(_sim.Hero));
+            int ticks = _paused ? 0 : _clock.Advance(delta * time, _speed);
 
             _stopwatch.Restart();
             if (ticks > 0)
@@ -114,7 +116,7 @@ namespace ShapesBattler.Presentation.Kinetic
             double simMilliseconds = _stopwatch.Elapsed.TotalMilliseconds;
 
             float alpha = _paused ? 1f : _clock.Alpha;
-            float gameDelta = _paused ? 0f : (float)delta * _speed.TickMultiplier();
+            float gameDelta = _paused ? 0f : (float)delta * _speed.TickMultiplier() * time;
             _stopwatch.Restart();
             float2? cursor = KineticCastInput.TryCursorOnGround(_scene.Camera, out float2 point) ? point : (float2?)null;
             _arena.Draw(_sim, alpha, (float)delta, gameDelta, live ? _cast : null, cursor, _order.Click);
@@ -123,6 +125,7 @@ namespace ShapesBattler.Presentation.Kinetic
 
             // Камера свободная, как в игре (ГД-решение 2026-11-24/2): кадр «один против армии» стоит, ведёт её игрок.
             KineticHero hero = _sim.Hero;
+            ShowFinale(hero);
             _camera.Tick((float)delta, math.lerp(float2.zero, _armyCenter, 0.5f), true, _hud.PanelShare);
 
             _hud.ShowVitals(hero.Shield, _sim.Rules.HeroMaxShield, hero.Hp, _sim.Rules.HeroMaxHp, hero.Mana, _sim.Rules.HeroMaxMana);
@@ -150,8 +153,29 @@ namespace ShapesBattler.Presentation.Kinetic
             _cancelKey?.Dispose();
             _cast?.Dispose();
             _order?.Dispose();
+            _camera?.Dispose();
             _arena?.Dispose();
             _sim?.Dispose();
+        }
+
+        /// <summary>Финал боя на стенде — тот же, что в игре (ГД-решение 2026-11-27/1): раз за прогон.</summary>
+        private void ShowFinale(in KineticHero hero)
+        {
+            if (!_fightStarted || _finaleShown) return;
+
+            bool fell = !hero.Alive;
+            if (!fell && _sim.Crowd.Count > 0) return;
+
+            _finaleShown = true;
+            _arena.Finale(_sim, !fell);
+        }
+
+        /// <summary>Доля живого запаса героя — щит и HP вместе: по ней пульсируют края экрана.</summary>
+        private float HealthShare(in KineticHero hero)
+        {
+            if (!hero.Alive) return 0f;
+
+            return (hero.Hp + hero.Shield) / math.max(1e-3f, _sim.Rules.HeroMaxHp + _sim.Rules.HeroMaxShield);
         }
 
         /// <summary>Радиус арены, в которую встаёт самая большая армия стенда, с запасом на отброс.</summary>
@@ -237,6 +261,7 @@ namespace ShapesBattler.Presentation.Kinetic
 
             _paused = true;
             _fightStarted = false;
+            _finaleShown = false;
             _clock.Reset();
             _cast.Reset();
             _order.Reset();
